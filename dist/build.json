@@ -1,0 +1,29 @@
+{
+  "version": "6.0",
+  "execution": "Not executed in Roblox during this review",
+  "baseline_sha256": "a984ed3fcb731e1af85dea7d3bd3c3b16c9a249e137c30b93ac9e65744b9da1a",
+  "artifacts": {
+    "public": {
+      "sha256": "3b5dccbde4b5aff5d6491bd7484f66f8d704e25489c311482200e19db5aac056",
+      "bytes": 943281
+    }
+  },
+  "modules": {
+    "Scope": "b296927112f2fbb50ae1cd07043655a3ca2f755ba926445707500f79a45fb94a",
+    "Catalog": "4bebd2d12c36addef5e222622d8696a4f2aba1981b07ddb7514828c3d40954da",
+    "Context": "340ebc87eb6ea972788be7ab2bf6c4e0570bbf205affb3d6f72cb153b53b8859",
+    "Movement": "e97f01b07ae776709cd26895f496502c677386b207e487991b5d61388f9fda06",
+    "Combat": "63066f1040a7004c266db02ba42b81152788b22afdc1fd42a7332558aa09c2e1",
+    "Farm": "4122cd972d644d41dafa6dc7138b48b68e586061ef91a79bca3d4a20cc4c454c",
+    "Boxes": "044693bcf36c2c2798ba363d8f1ff2410f5a9eb28385abacaad989eec5709994",
+    "Optimizer": "83eb64cf3bb1d761341590feb949ee5d7a8d7530e64669b5a5086cf183566906",
+    "ESP": "8c272b900b14305e5b7ee0535e98bb9a56c91dba738b1faaeb46ba2674f41501",
+    "HubUI": "de8104074bf5a8a64b98ef3a7878d0c053524fbd08543504ef2d127f2ab3f8cc",
+    "Runtime": "c3f1f954219f43c6dfb1bd915055b77aa0ed47d10e2bb7d1b1f54294ecf45f94"
+  },
+  "libraries": {
+    "Obsidian": "94394938c3130a10dd5932dcf0e261224efc6cd6",
+    "lucide-roblox-direct": "04f2bbae632268b1c165b4e477340b1566606958"
+  },
+  "reference_sources_executed": false
+}
