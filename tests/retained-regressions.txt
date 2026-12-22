@@ -1,0 +1,150 @@
+PASS	I01	explicit own-account exclusions
+PASS	I02	A cannot donate eight review seconds to B
+PASS	I03	minimum requires independently confirmed current subjects
+PASS	I04	respawn invalidates old verdict
+PASS	I05	same-map next round resets evidence
+PASS	I06	old geometry scope cannot authorize a new epoch
+PASS	I07	living lobby subject is invalidated
+PASS	I08	departed subject cannot commit old verdict
+PASS	I09	new account exemption revokes verdict immediately
+PASS	I10	two possible map containers are unknown
+PASS	Q01	invalid clocks, coordinates and dt rejected
+PASS	Q02	same sample ID is idempotent
+PASS	Q03	long gap never credits unknown interval
+PASS	Q04	recurring 0.7-second samples do not restart warmup
+PASS	Q05	known common round relocation starts fresh scope
+PASS	Q06	three independent under-surface findings remain eligible
+PASS	Q07	common discontinuity pauses without inventing evidence
+PASS	Q08	stationary supported person is normal
+PASS	Q09	eligible time does not include missing render intervals
+PASS	Q10	repeated decision/UI reads cannot change reducer state
+PASS	N01	normal collecting route
+PASS	N02	bounded documented speed allowance
+PASS	N03	supported ramps and stairs
+PASS	N04	supported basement at low global Y
+PASS	N05	jump/freefall mechanic context
+PASS	N06	supported moving platform
+PASS	N07	seat and ladder context remain non-actionable
+PASS	N08	ceiling alone is unknown
+PASS	N09	sound support at nonstandard rig height
+PASS	N10	sampled corner chord is not a solid-crossing invariant
+PASS	N11	unresolved moving door geometry is unknown
+PASS	N12	ballistic/collision impulse is not intent
+PASS	P01	Standard-like plausible surface travel is not automatically abuse
+PASS	P02	Safe-like low-speed geometric route is covered
+PASS	P03	Lay-like orientation or object names are not fingerprints
+PASS	P04	one long snap does not convict
+PASS	P05	Pulse-like under-map travel covered at 21
+PASS	P06	Fast-like plausible surface travel remains unresolved
+PASS	P07	repeated home/item relocations retain 3D sample history
+PASS	P08	unobserved between-sample excursion is not fabricated
+PASS	P09	Axon-like sub-60 glide covered when geometry supports it
+PASS	P10	no pickup dependency in geometric holding history
+PASS	P11	local touch/award invisibility is not invented as peer evidence
+PASS	P12	opaque source names add no magic detection branch
+PASS	A01	empty pickup container does not erase motion tracks
+PASS	A02	batch pickup removal retains geometry-independent tracks
+PASS	A03	pickup height is not a global floor threshold
+PASS	A04	visual child is unnecessary for supported pickup identity
+PASS	A05	similar candidates are explicitly ambiguous
+PASS	A06	one candidate shared by two peers is not attributed
+PASS	A07	removed candidate history has bounded delayed window
+PASS	A08	streamed re-registration is identity-deduplicated
+PASS	A09	counter changes are outside peer motion evidence
+PASS	A10	missing ray geometry is unknown rather than flight
+PASS	A11	reciprocal static slab requires both face observations
+PASS	A12	bounds alone do not become solid geometry evidence
+PASS	R01	candidate dwell does not start a premature review
+PASS	R02	unknown gaps pause and then expire
+PASS	R03	four eligible normal seconds clear finding
+PASS	R04	unrelated weak cue cannot renew the old finding
+PASS	R05	policy changes invalidate prior token
+PASS	R06	speed/displacement correlation is not triple corroboration
+PASS	R07	exemption invalidates preflight token
+PASS	R08	preference reasons never equal movement tokens
+PASS	R09	shadow gate covers every reason category
+PASS	R10	arbitrary preflight repetition does not advance review
+PASS	R11	destroy revokes all future action eligibility
+PASS	R12	one token does not authorize after expiry
+PASS	R13	later independent episode has a new identity
+PASS	R14	stale evidence rejected at action time
+PASS	L01	strict own-ID parser and skip-record validation
+PASS	L02	append records merge without replacing another writer
+PASS	L03	character churn bounds track and sample storage
+PASS	L04	30-minute replay over ten rounds is bounded
+PASS	L05	ray budget degrades explicitly to unknown
+PASS	L06	UI preview cannot enter pure evidence state
+PASS	L07	core and adapter never own camera state
+PASS	L08	adapter teardown disconnects every owned signal
+PASS	L09	destroy and remount are idempotent
+PASS	L10	wall-clock changes do not enter monotonic reducer
+PASS	E01	hover requires an observed distant floor
+PASS	E02	missing round participation stays unknown
+PASS	E03	returning to participation warms up again
+PASS	E04	new round event invalidates current token
+PASS	E05	no-packet metadata or private hub flags invented
+PASS	E06	history always respects configured bound
+PASS	E07	infinite policy durations are rejected
+PASS	E08	unknown policy names are rejected
+PASS	X01	integration produces a token accepted by live-style preflight
+PASS	X02	late own-account registration cancels commit
+PASS	X03	late character replacement cancels commit
+PASS	X04	late death cancels commit
+PASS	X05	late gameplay end cancels commit
+PASS	X06	map removal cancels commit before the next timer tick
+PASS	X07	round-data death cancels commit before the next sample
+PASS	X08	failed sampler records an error and revokes action eligibility
+PASS	X09	integration teardown cancels its timer and revokes tokens
+PASS	X10	snapshot mutations do not change decision identity
+PASS	X11	two maps cancel commit before the next timer tick
+PASS	X12	root replacement cancels commit without a character swap
+PASS	W01	reciprocal barrier with coherent continuation produces one witness
+PASS	W02	a corner-turn chord is rejected by next-pose continuation
+PASS	W03	sample gap invalidates pending wall proof
+PASS	W04	dynamic barrier changes invalidate pending proof
+PASS	W05	door ancestry is excluded
+PASS	W06	noncollidable parts are excluded
+PASS	W07	unanchored moving geometry is excluded
+PASS	W08	edge grazes do not become solid-wall evidence
+PASS	W09	one missing reciprocal body ray leaves the result unresolved
+PASS	W10	an upward floor normal is not a vertical wall
+PASS	W11	no hit is never interpreted as clipping
+PASS	W12	budget exhaustion produces uncertainty
+PASS	W13	root observed inside a wall needs a complete passage
+PASS	W14	map reset discards pending wall witnesses
+PASS	W15	repeated independent crossings at ordinary speed reach review and decision
+PASS	W16	duplicate crossing identifiers cannot manufacture repeated witnesses
+PASS	W17	isolated crossing does not trigger a hop
+PASS	W18	old wall history cannot renew action freshness
+PASS	W19	steady geometric under-map evidence survives airborne state
+PASS	W20	fast vertical falling remains unqualified
+PASS	W21	actual probe plus adapter plus reducer recognize repeated wall tween traces
+PASS	C01	mid-round attachment establishes baseline rather than inventing past gains
+PASS	C02	first receipt of new round counts even before HUD resets
+PASS	C03	hidden HUD does not discard an authoritative receipt
+PASS	C04	HUD callback then identical receipt counts once
+PASS	C05	receipt then identical HUD callback counts once
+PASS	C06	rebuilding the widget at the same value retains cursor
+PASS	C07	HUD decrease and rebound cannot replay the same round gains
+PASS	C08	cumulative batches count exact deltas
+PASS	C09	duplicate or older receipts add nothing
+PASS	C10	currencies retain independent cursors
+PASS	C11	malformed, negative, fractional, infinite, over-cap receipts are rejected
+PASS	C12	stale pre-round HUD value cannot inflate a new server count
+PASS	C13	new-round reset permits the next full bag to count once
+PASS	C14	hot-reload cursor restores without replaying collected coins
+PASS	C15	counter snapshots cannot mutate live cursors
+PASS	C16	strict HUD number parser validates grouping
+PASS	C17	inactive currency display does not create gains
+PASS	C18	destroyed ledger ignores further receipts
+PASS	M01	event Map container is recognized without Base
+PASS	M02	loaded map remains recognized without CoinContainer
+PASS	M03	empty pickup container does not end round context
+PASS	M04	Lobby is excluded from active-map candidates
+PASS	M05	ambiguous loaded maps remain unresolved
+PASS	M06	map disappears only when its structural instance is removed
+PASS	S01	map loading before a real RoundStart cannot create a duplicate cycle
+PASS	S02	structural round fallback works when the event is unavailable
+PASS	S03	actual binding deduplicates cumulative server receipts with no HUD present
+PASS	S04	actual counter binding disconnects every owned remote listener
+SUMMARY	149	0

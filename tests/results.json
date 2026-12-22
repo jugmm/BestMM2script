@@ -1,0 +1,38 @@
+{
+  "unit_tests": 33,
+  "retained_regression_tests": 149,
+  "controls": 139,
+  "static_checks": {
+    "Artifact hashes match written bytes": true,
+    "No downloaded executable dependency in UI": true,
+    "No archived references embedded": true,
+    "No old settings panel": true,
+    "Solo hop threshold retained": true,
+    "Marker easing retained": true,
+    "Currency ledger preserved byte-for-byte": true
+  },
+  "roblox_execution": false,
+  "archive_execution": false,
+  "source_sha256": {
+    "Boxes.luau": "044693bcf36c2c2798ba363d8f1ff2410f5a9eb28385abacaad989eec5709994",
+    "Catalog.luau": "4bebd2d12c36addef5e222622d8696a4f2aba1981b07ddb7514828c3d40954da",
+    "Combat.luau": "63066f1040a7004c266db02ba42b81152788b22afdc1fd42a7332558aa09c2e1",
+    "Context.luau": "340ebc87eb6ea972788be7ab2bf6c4e0570bbf205affb3d6f72cb153b53b8859",
+    "ESP.luau": "8c272b900b14305e5b7ee0535e98bb9a56c91dba738b1faaeb46ba2674f41501",
+    "Farm.luau": "4122cd972d644d41dafa6dc7138b48b68e586061ef91a79bca3d4a20cc4c454c",
+    "HubUI.luau": "de8104074bf5a8a64b98ef3a7878d0c053524fbd08543504ef2d127f2ab3f8cc",
+    "CurrencyLedger.luau": "f41f7d458b80c50df78844928474a14bd5359a71901bfa57eaf94cc26555a468",
+    "DetectorAdapter.luau": "fe81c56b925fe43a49ae4999539276a1b741f320052befa44d98cb9eedc69152",
+    "DetectorCore.luau": "023bc82d61bb65bbeff06ab162fc614d07b10324408ac6b21257cce4e1164697",
+    "DetectorIntegration.luau": "48602c27a16c1b5b3647e41945a07ab6d9e36427448dee38ba40be616fc3b1a8",
+    "MapResolver.luau": "c8addf2f5340ac1776b31bab571bd828e11b377c60eb52b426a856ec763c1dca",
+    "PolicyHelpers.luau": "06967ec13d18cb04f80a6554df8bb0f5e1056d71d447260f16909736ef417278",
+    "SessionBinding.luau": "4b5aba0cdfc1d95c015976f082c65ddfc811f02a3102b871cf15fb72b4966456",
+    "SessionLoad.luau": "bb38fe877bb817b03fda6e88c179fe6fdc64471d536785b4e453e072f50a6897",
+    "WallProbe.luau": "8450dca3de25968320c583521cc63ca8c37a2192638ce7e3d0e107102efab60a",
+    "Movement.luau": "e97f01b07ae776709cd26895f496502c677386b207e487991b5d61388f9fda06",
+    "Optimizer.luau": "83eb64cf3bb1d761341590feb949ee5d7a8d7530e64669b5a5086cf183566906",
+    "Runtime.luau": "c3f1f954219f43c6dfb1bd915055b77aa0ed47d10e2bb7d1b1f54294ecf45f94",
+    "Scope.luau": "b296927112f2fbb50ae1cd07043655a3ca2f755ba926445707500f79a45fb94a"
+  }
+}

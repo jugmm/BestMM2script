@@ -1,0 +1,173 @@
+PASS	Catalog keys are unique and all defaults validate
+PASS	Exactly the seven requested tabs are represented
+PASS	Interface and Behavior settings are excluded
+PASS	Gameplay automation defaults off
+PASS	Toggle values reject numbers and strings
+PASS	Numeric values reject NaN and infinity
+PASS	Sliders accept endpoints and reject out of range
+PASS	Dropdowns reject unknown options
+PASS	Unknown keys are rejected
+PASS	Color settings require Color3 values
+PASS	Defaults are independent snapshots
+PASS	Scope patches restore the original value
+PASS	Scope preserves changes owned by another writer
+PASS	Scope connections stop after destruction
+PASS	Scope destroys owned objects in reverse order once
+PASS	Scope restoreAll handles multiple objects and properties
+PASS	Context validates before mutation
+PASS	Farm excludes fly
+PASS	Fly excludes farm
+PASS	Rejected capability leaves the value unchanged
+PASS	Throwing capability returns a controlled error
+PASS	Invalid configuration is rejected before any value changes
+PASS	Malformed configuration shapes are rejected
+PASS	Configurations reject conflicting motion modes
+PASS	Capability rejection rolls back earlier configuration changes
+PASS	Successful config applies values and emits changes
+PASS	Pack serializes colors as three RGB channels
+PASS	Config color roundtrip preserves RGB values
+PASS	Invalid color channels fail without partial mutation
+PASS	Profiles reject path traversal and empty names
+PASS	Profiles retain a session copy when file APIs are missing
+PASS	Player removal filters stale roster immediately
+PASS	Context teardown is idempotent and reverse ordered
+TOTAL	33
+CONTROL	Auto Farm	Coin farm	FarmMethod	Farm Method	dropdown	Under Map	Under Map follows local floors, Teleport uses paced pickup visits, and Fast travels directly between pickups.
+CONTROL	Auto Farm	Coin farm	FarmSpeed	Farm Speed	slider	21	Travel speed for Under Map, in studs per second. Range: 8 to 22; default: 21.
+CONTROL	Auto Farm	Coin farm	TeleportSpeed	Teleport Speed	slider	25	Controls the delay between Teleport visits according to target distance. Range: 10 to 26; default: 25.
+CONTROL	Auto Farm	Coin farm	FastSpeed	Fast Speed	slider	24	Direct travel speed for Fast, in studs per second. Range: 8 to 24; default: 24.
+CONTROL	Auto Farm	Coin farm	Farm	Auto Farm	toggle	false	Collect pickups in the active round. End stops coin farming. Fly and coin farming exclude each other.
+CONTROL	Auto Farm	Coin farm	Rejoin	Auto Rejoin on Kick	toggle	false	Attempt to rejoin this place after a Roblox error message. No rejoin occurs while this is off.
+CONTROL	Auto Farm	Full bag and pickups	FarmGun	Pick Up Gun	toggle	false	Prioritize a dropped gun before choosing another coin.
+CONTROL	Auto Farm	Full bag and pickups	FullShoot	Shoot Murderer on full bag	toggle	false	Try to shoot the murderer after the verified active bag reaches its collection limit.
+CONTROL	Auto Farm	Full bag and pickups	FullRespawn	Auto-Respawn on full bag	toggle	false	Reset your character after the active bag has remained full for one second.
+CONTROL	Auto Farm	Full bag and pickups	AvoidMurder	Avoid Murderer	toggle	false	Skip pickups within 28 studs of the currently known murderer.
+CONTROL	Auto Farm	Full bag and pickups	FullKill	Kill all on full bag (murder role)	toggle	false	Try a melee attack pass after the bag fills while you are murderer.
+CONTROL	Auto Farm	Role farm	WinInnocent	Innocent Win Farm	toggle	false	Remain near a lobby spawn while the round identifies you as an innocent.
+CONTROL	Auto Farm	Role farm	WinSheriff	Sheriff Win Farm	toggle	false	Move toward a lobby spawn and try to shoot the murderer while sheriff or hero.
+CONTROL	Auto Farm	Role farm	WinMurder	Murderer Kill Farm	toggle	false	Attempt repeated melee attacks while the round identifies you as murderer.
+CONTROL	Auto Farm	Role farm	FarmEXP	EXP Farm	toggle	false	Use the corresponding murderer or sheriff role routine when that role is active.
+CONTROL	Auto Farm	Role farm	Prestige	Auto Prestige	toggle	false	Prestige at level 100, up to prestige X, using replicated profile and level data.
+CONTROL	Auto Farm	Zombies	ZombieShoot	Zombies: shoot as Survivor	toggle	false	While Survivor, select a living Zombie for the shooting routine.
+CONTROL	Auto Farm	Zombies	ZombieKill	Zombies: Kill All as Zombie	toggle	false	While Zombie, attempt melee attacks against living opponents.
+CONTROL	Auto Farm	Boxes	BoxID	Box	dropdown	Select a box	Choose an available box from the current replicated shop catalog. No Robux-priced boxes are included.
+CONTROL	Auto Farm	Boxes	BoxCurrency	Pay With	dropdown	Auto	Auto selects the first supported currency with sufficient replicated balance. Choosing a currency restricts payment to that currency.
+CONTROL	Auto Farm	Boxes	BoxDelay	Open Delay (s)	slider	1	Minimum interval between automatic box-open requests, in seconds. A previous request must finish first. Range: 0.5 to 5; default: 1.
+CONTROL	Auto Farm	Boxes	BoxAnimation	Show Animation	toggle	false	Request the local box-opening presentation after a successful server response.
+CONTROL	Auto Farm	Boxes	AutoBox	Auto Open	toggle	false	Spend the selected game currency on the chosen box repeatedly. Explicitly select a box first.
+CONTROL	Player	Movement	InfJump	Infinite Jumps	toggle	false	Accept jump requests while airborne.
+CONTROL	Player	Movement	NoClip	No Clip	toggle	false	Disable character collisions locally while enabled; restore owned collision changes when disabled.
+CONTROL	Player	Movement	CameraClip	No Clip Camera	toggle	false	Use Invisicam for local camera obstruction handling.
+CONTROL	Player	Movement	AntiFling	Anti-Fling	toggle	false	Clamp exceptionally high linear and angular velocity on your character. This does not guarantee immunity.
+CONTROL	Player	Movement	Fly	Fly	toggle	false	Fly with W/A/S/D, Space, and Left Ctrl. Text input pauses these movement keys.
+CONTROL	Player	Movement	Speed	Walk Speed	toggle	false	Override normal walking speed using the selected method.
+CONTROL	Player	Movement	Jump	Jump Power	toggle	false	Override jump power while enabled. Disabling restores the previous owned values.
+CONTROL	Player	Movement	Spin	Spin	toggle	false	Rotate your character around its vertical axis while walking.
+CONTROL	Player	Movement	Bhop	Bunny Hop	toggle	false	Request another jump when moving on a solid floor.
+CONTROL	Player	Movement values	WalkSpeed	Walk Speed Value	slider	16	Configure walk speed value. Range: 16 to 100; default: 16.
+CONTROL	Player	Movement values	SpeedMethod	Speed Method	dropdown	WalkSpeed	WalkSpeed changes the humanoid speed. CFrame adds only the distance above the current normal walk speed.
+CONTROL	Player	Movement values	JumpPower	Jump Power Value	slider	50	Configure jump power value. Range: 50 to 200; default: 50.
+CONTROL	Player	Movement values	FlySpeed	Fly Speed	slider	40	Fly speed in studs per second. Range: 10 to 150; default: 40.
+CONTROL	Player	Movement values	SpinSpeed	Spin Speed	slider	90	Rotation speed in degrees per second. Range: 0 to 720; default: 90.
+CONTROL	Player	World physics	CustomGravity	Custom Gravity	toggle	false	Configure custom gravity.
+CONTROL	Player	World physics	Gravity	Gravity	slider	196.2	Local workspace gravity. The override applies only while Custom Gravity is on. Range: 0 to 250; default: 196.2.
+CONTROL	Combat	Aim assistance	AimAssist	Aim Assist	toggle	false	While holding the right mouse button, ease the camera toward a visible murderer inside the FOV.
+CONTROL	Combat	Aim assistance	AimResponse	Aim response time	slider	0.12	Camera response time in seconds. Smaller values follow more quickly. Range: 0.02 to 0.5; default: 0.12.
+CONTROL	Combat	Aim assistance	FOV	Show Aim FOV	toggle	false	Draw the aim radius around the cursor.
+CONTROL	Combat	Aim assistance	FOVSize	FOV Size	slider	220	Aim circle radius, in screen pixels. Range: 40 to 1500; default: 220.
+CONTROL	Combat	Aim assistance	FOVColor	FOV Color	color	#78DCFF	Choose the fov color.
+CONTROL	Combat	Aim assistance	FOVTransparency	FOV Transparency	slider	20	Outline transparency: 0 is opaque and 100 is invisible. Range: 0 to 100; default: 20.
+CONTROL	Combat	Aim assistance	FOVFilled	Filled FOV	toggle	false	Add a faint fill inside the aim circle.
+CONTROL	Combat	Aim assistance	FOVFill	Fill Strength	slider	12	Opacity of the aim-circle fill, in percent. Range: 1 to 60; default: 12.
+CONTROL	Combat	Tracers	BulletTracers	Bullet Tracers	toggle	false	Draw a short local tracer for shots issued by this hub.
+CONTROL	Combat	Tracers	KnifeTracers	Knife Tracers	toggle	false	Draw a short local tracer for throws issued by this hub.
+CONTROL	Combat	Tracers	TracerColor	Tracer Color	color	#6ED2FF	Choose the tracer color.
+CONTROL	Combat	Tracers	TracerWidth	Tracer Width	slider	0.08	World tracer thickness in studs. Range: 0.02 to 0.3; default: 0.08.
+CONTROL	Combat	Tracers	TracerDuration	Tracer Duration	slider	1.2	World tracer lifetime, in seconds. Range: 0.3 to 4; default: 1.2.
+CONTROL	Sheriff	Shooting	AutoShoot	Auto Shoot Murder	toggle	false	Attempt shots at a living murderer when a gun and supported shooting remote are available.
+CONTROL	Sheriff	Shooting	AutoGun	Auto Pick Up Gun	toggle	false	Try to collect a dropped gun within 10 studs of your character.
+CONTROL	Sheriff	Shooting	Wallbang	Wallbang	toggle	false	Allow this hub to request shots without a clear local line of sight. The server still decides whether a shot is valid.
+CONTROL	Sheriff	Shooting	ShotTiming	Shot Timing	dropdown	Accurate	Accurate spaces attempts by 0.55 seconds. Instant uses a 0.15-second request interval; game cooldowns still apply.
+CONTROL	Sheriff	Aim	AimType	AimBot Type	dropdown	Direct	Direct sends the target shot immediately. Flick Shot briefly turns the camera, then restores the requested amount if the camera has stayed unchanged.
+CONTROL	Sheriff	Aim	SilentAim	Silent Aim	toggle	false	Use supported WeaponService target functions for gun targeting. Unsupported game versions leave this control off.
+CONTROL	Sheriff	Aim	Resolver	Resolver	toggle	true	Prefer measured recent target displacement when it is available and within the movement bound.
+CONTROL	Sheriff	Aim	Prediction	Prediction (ms)	slider	60	Gun prediction lead in milliseconds. Range: 0 to 200; default: 60.
+CONTROL	Sheriff	Aim	FlickSpeed	Flick Speed	slider	5	Controls the brief camera-flick interval. Range: 1 to 10; default: 5.
+CONTROL	Sheriff	Aim	FlickReturn	Flick Return %	slider	100	Percentage of the flick angle restored after the shot. Range: 0 to 100; default: 100.
+CONTROL	Murderer	Melee	KillAura	Kill Aura	toggle	false	Attempt melee contacts against living opponents inside the radius.
+CONTROL	Murderer	Melee	AuraRadius	Aura Radius	slider	20	Maximum aura distance, in studs. Range: 5 to 200; default: 20.
+CONTROL	Murderer	Melee	KillAll	Kill All	toggle	false	Attempt melee contacts against living opponents without the aura-distance filter.
+CONTROL	Murderer	Melee	KillGun	Kill Gun Players	toggle	false	Restrict the repeated melee routine to known sheriff or hero players.
+CONTROL	Murderer	Throwing	KnifeAim	Knife Throw Aimbot	toggle	false	Use supported WeaponService target functions for knife aiming. Requires a compatible module.
+CONTROL	Murderer	Throwing	AutoThrow	Auto Throw	toggle	false	Attempt a throw at the selected target when it is inside Auto Range.
+CONTROL	Murderer	Throwing	KnifeMode	Target Mode	dropdown	Smart	Nearest prefers world distance, Crosshair prefers on-screen cursor proximity, and Smart gives gun roles higher priority.
+CONTROL	Murderer	Throwing	KnifeDistance	Max Distance	slider	250	Maximum candidate distance in studs. Range: 30 to 400; default: 250.
+CONTROL	Murderer	Throwing	KnifeFOV	Aim FOV	slider	360	Full angular target cone, in degrees. Range: 10 to 360; default: 360.
+CONTROL	Murderer	Throwing	KnifeWall	Wall Check	toggle	true	Require a clear local line of sight for knife target selection.
+CONTROL	Murderer	Throwing	KnifePredict	Predict Movement	toggle	true	Lead the target using recent measured or replicated velocity.
+CONTROL	Murderer	Throwing	KnifeLead	Lead %	slider	100	Scale the 120 ms base knife lead. Range: 0 to 150; default: 100.
+CONTROL	Murderer	Throwing	Sticky	Sticky Target	toggle	true	Give the current valid target a selection preference. Invalid targets are still replaced.
+CONTROL	Murderer	Throwing	TargetMarker	Target Marker	toggle	true	Show a small TARGET tag on the current knife target.
+CONTROL	Murderer	Throwing	AutoRange	Auto Range	slider	70	Maximum automatic-throw distance, in studs. Range: 20 to 200; default: 70.
+CONTROL	Visuals	Player ESP	ESP	Enable ESP	toggle	false	Draw local player overlays for the enabled roles. Drawings are reused between frames.
+CONTROL	Visuals	Player ESP	ShowMurderer	Show Murderer	toggle	true	Include Murderer players in the ESP role filter.
+CONTROL	Visuals	Player ESP	ShowSheriff	Show Sheriff	toggle	true	Include Sheriff players in the ESP role filter.
+CONTROL	Visuals	Player ESP	ShowHero	Show Hero	toggle	true	Include Hero players in the ESP role filter.
+CONTROL	Visuals	Player ESP	ShowInnocent	Show Innocent	toggle	true	Include Innocent players in the ESP role filter.
+CONTROL	Visuals	Player ESP	ShowNoRole	Show No Role	toggle	true	Include No Role players in the ESP role filter.
+CONTROL	Visuals	Player ESP	ESPRange	Max Distance	slider	1000	Cull player overlays beyond this distance in studs. Range: 50 to 2000; default: 1000.
+CONTROL	Visuals	Player ESP	ESPHertz	ESP refresh rate	slider	60	Maximum overlay refresh rate. The actual rate is limited by the client frame rate. Range: 15 to 120; default: 60.
+CONTROL	Visuals	Player ESP	Visibility	Visibility Check	toggle	false	Check occlusion at most five times per second per displayed player.
+CONTROL	Visuals	Player ESP	DimHidden	Dim Hidden	toggle	true	With Visibility Check enabled, dim occluded players instead of hiding their overlays.
+CONTROL	Visuals	Boxes	Boxes	Player Box	toggle	true	Draw a full rectangle or corner frame around the projected character bounds.
+CONTROL	Visuals	Boxes	BoxStyle	Frame Style	dropdown	Corners	Corners uses eight short edge segments. Full uses a continuous rectangle.
+CONTROL	Visuals	Boxes	BoxThickness	Line Thickness	slider	1	Box-line thickness in pixels. Range: 0.5 to 5; default: 1.
+CONTROL	Visuals	Boxes	CornerLength	Corner Length	slider	22	Length of each corner segment as a percentage of its corresponding box edge. Range: 8 to 50; default: 22.
+CONTROL	Visuals	Boxes	BoxFill	Filled Box	toggle	false	Fill the projected character rectangle.
+CONTROL	Visuals	Boxes	FillAlpha	Fill Strength	slider	8	Box fill opacity, in percent. Range: 0 to 100; default: 8.
+CONTROL	Visuals	Boxes	Outline	Dark Outline	toggle	true	Add a dark stroke to box lines and text for contrast.
+CONTROL	Visuals	Skeleton and health	Skeleton	Skeleton	toggle	false	Draw cached R6 or R15 rig links. Missing or unstreamed limbs are skipped.
+CONTROL	Visuals	Skeleton and health	BoneWidth	Bone Thickness	slider	1.5	Skeleton-line thickness in pixels. Range: 0.5 to 4; default: 1.5.
+CONTROL	Visuals	Skeleton and health	Health	Health Bar	toggle	false	Draw the current health ratio beside the box.
+CONTROL	Visuals	Skeleton and health	HealthNumber	Health Number	toggle	false	Show rounded current health next to the health bar position.
+CONTROL	Visuals	Text	Names	Player Name	toggle	true	Show the selected player name format above each box.
+CONTROL	Visuals	Text	NameMode	Name Mode	dropdown	Display name	Choose display name, username, or both.
+CONTROL	Visuals	Text	RoleText	Role Text	toggle	true	Show the current replicated role below the box.
+CONTROL	Visuals	Text	Distance	Distance	toggle	false	Show camera-to-player distance in studs.
+CONTROL	Visuals	Text	Weapons	Weapon Text	toggle	false	Show an equipped Tool name when one is present.
+CONTROL	Visuals	Text	TextSize	Text Size	slider	12	Overlay text size in pixels. Range: 10 to 20; default: 12.
+CONTROL	Visuals	Chams and lines	Chams	Chams	toggle	false	Highlight the character using its role color.
+CONTROL	Visuals	Chams and lines	ChamsThrough	Through Walls	toggle	false	Allow highlights to remain visible through geometry.
+CONTROL	Visuals	Chams and lines	ChamAlpha	Fill Strength	slider	45	Highlight fill opacity, in percent. Range: 0 to 100; default: 45.
+CONTROL	Visuals	Chams and lines	ChamOutline	Chams Outline	toggle	true	Show a thin highlight outline.
+CONTROL	Visuals	Chams and lines	Tracers	Tracers	toggle	false	Draw a screen-space line from the selected screen origin to each player.
+CONTROL	Visuals	Chams and lines	TracerFrom	Start from	dropdown	Bottom	Choose the screen-edge or screen-center line origin.
+CONTROL	Visuals	Chams and lines	LineWidth	Tracer Thickness	slider	1	Screen tracer thickness in pixels. Range: 1 to 4; default: 1.
+CONTROL	Visuals	Chams and lines	Offscreen	Offscreen Arrows	toggle	false	Point toward players outside the viewport using a screen-clamped arrow.
+CONTROL	Visuals	Objects	GunESP	Dropped Gun ESP	toggle	false	Label replicated dropped guns.
+CONTROL	Visuals	Objects	CoinESP	Coin ESP	toggle	false	Label nearby pickups, capped at 150 simultaneous labels.
+CONTROL	Visuals	Objects	CoinRange	Pickup range	slider	200	Maximum camera-to-pickup label distance, in studs. Range: 20 to 500; default: 200.
+CONTROL	Visuals	Role colors	MurdererColor	Murderer Color	color	#FF4040	Choose the murderer color.
+CONTROL	Visuals	Role colors	SheriffColor	Sheriff Color	color	#5096FF	Choose the sheriff color.
+CONTROL	Visuals	Role colors	HeroColor	Hero Color	color	#FFD23C	Choose the hero color.
+CONTROL	Visuals	Role colors	InnocentColor	Innocent Color	color	#5AE682	Choose the innocent color.
+CONTROL	Visuals	Role colors	UnknownColor	No Role Color	color	#B0B6CC	Choose the no role color.
+CONTROL	Settings	Optimizer	NoShadows	No Shadows	toggle	false	Disable global shadows while enabled.
+CONTROL	Settings	Optimizer	NoLights	No Map Lights	toggle	false	Disable local Light instances in the map.
+CONTROL	Settings	Optimizer	NoPost	No Post Effects	toggle	false	Disable local post-processing effects, preserving the Anti-Glare control.
+CONTROL	Settings	Optimizer	NoParticles	No Particles	toggle	false	Disable emitters, trails, beams, smoke, fire, and sparkles locally.
+CONTROL	Settings	Optimizer	NoTextures	No Textures	toggle	false	Hide local decals and textures.
+CONTROL	Settings	Optimizer	Plastic	Plastic Materials	toggle	false	Use SmoothPlastic for local parts.
+CONTROL	Settings	Optimizer	AntiGlare	Anti-Glare	toggle	false	Apply a local color correction effect controlled by Darken.
+CONTROL	Settings	Optimizer	Darken	Darken	slider	45	Strength of the Anti-Glare darkening, in percent. Range: 0 to 100; default: 45.
+CONTROL	Settings	Performance	FPSUnlock	FPS Unlocker (9999)	toggle	false	Request an FPS cap of 9999 if this runtime exposes FPS cap controls. It does not guarantee that frame rate.
+CONTROL	Settings	Performance	LowGraphics	Low Graphics	toggle	false	Lower saved graphics quality, simplify local materials, and suppress selected effects.
+CONTROL	Settings	Performance	SimplePlayers	Simple Players	toggle	false	Hide other players' accessory parts and decals and suppress their shadows.
+CONTROL	Settings	Performance	StopAnimations	Stop Animations (others)	toggle	false	Pause currently playing animation tracks on other players. Restore recorded speeds when disabled.
+CONTROL	Settings	Performance	BackgroundSaver	Background Saver	toggle	false	Request a 30 FPS cap while the Roblox window is unfocused. Restore the previous owned cap on focus or unload.
+CONTROL	Settings	Performance	No3D	Disable 3D Rendering	toggle	false	Disable 3D world rendering while keeping the 2D hub available. Disabling or unloading restores rendering.
+CONTROL	Settings	General	AntiAFK	Anti AFK	toggle	true	Send an idle-controller action when Roblox reports local inactivity, if the runtime supports it.
+CONTROL	Settings	General	Stretch	Screen Stretch	slider	0	Apply a local vertical camera-projection scale after the normal camera update. Range: 0 to 100; default: 0.
+CONTROL	Settings	General	Trolly	Trolly NPC	toggle	false	Show the original lightweight local guide mascot near the position where it was enabled.
+CONTROL	Settings	General	TrollyDance	Trolly Dances	toggle	false	Animate the local mascot and play a short local sound periodically.
+CONTROL	Settings	General	TrollyVolume	Trolly Volume	slider	100	Local mascot sound volume, in percent. Range: 0 to 100; default: 100.
