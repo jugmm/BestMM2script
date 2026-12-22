@@ -1,0 +1,1253 @@
+[
+  {
+    "tab": "Auto Farm",
+    "group": "Coin farm",
+    "key": "FarmMethod",
+    "label": "Farm Method",
+    "kind": "dropdown",
+    "default": "Under Map",
+    "help": "Under Map follows local floors, Teleport uses paced pickup visits, and Fast travels directly between pickups."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Coin farm",
+    "key": "FarmSpeed",
+    "label": "Farm Speed",
+    "kind": "slider",
+    "default": "21",
+    "help": "Travel speed for Under Map, in studs per second. Range: 8 to 22; default: 21."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Coin farm",
+    "key": "TeleportSpeed",
+    "label": "Teleport Speed",
+    "kind": "slider",
+    "default": "25",
+    "help": "Controls the delay between Teleport visits according to target distance. Range: 10 to 26; default: 25."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Coin farm",
+    "key": "FastSpeed",
+    "label": "Fast Speed",
+    "kind": "slider",
+    "default": "24",
+    "help": "Direct travel speed for Fast, in studs per second. Range: 8 to 24; default: 24."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Coin farm",
+    "key": "Farm",
+    "label": "Auto Farm",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Collect pickups in the active round. End stops coin farming. Fly and coin farming exclude each other."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Coin farm",
+    "key": "Rejoin",
+    "label": "Auto Rejoin on Kick",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Attempt to rejoin this place after a Roblox error message. No rejoin occurs while this is off."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Full bag and pickups",
+    "key": "FarmGun",
+    "label": "Pick Up Gun",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Prioritize a dropped gun before choosing another coin."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Full bag and pickups",
+    "key": "FullShoot",
+    "label": "Shoot Murderer on full bag",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Try to shoot the murderer after the verified active bag reaches its collection limit."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Full bag and pickups",
+    "key": "FullRespawn",
+    "label": "Auto-Respawn on full bag",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Reset your character after the active bag has remained full for one second."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Full bag and pickups",
+    "key": "AvoidMurder",
+    "label": "Avoid Murderer",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Skip pickups within 28 studs of the currently known murderer."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Full bag and pickups",
+    "key": "FullKill",
+    "label": "Kill all on full bag (murder role)",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Try a melee attack pass after the bag fills while you are murderer."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Role farm",
+    "key": "WinInnocent",
+    "label": "Innocent Win Farm",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Remain near a lobby spawn while the round identifies you as an innocent."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Role farm",
+    "key": "WinSheriff",
+    "label": "Sheriff Win Farm",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Move toward a lobby spawn and try to shoot the murderer while sheriff or hero."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Role farm",
+    "key": "WinMurder",
+    "label": "Murderer Kill Farm",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Attempt repeated melee attacks while the round identifies you as murderer."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Role farm",
+    "key": "FarmEXP",
+    "label": "EXP Farm",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Use the corresponding murderer or sheriff role routine when that role is active."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Role farm",
+    "key": "Prestige",
+    "label": "Auto Prestige",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Prestige at level 100, up to prestige X, using replicated profile and level data."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Zombies",
+    "key": "ZombieShoot",
+    "label": "Zombies: shoot as Survivor",
+    "kind": "toggle",
+    "default": "false",
+    "help": "While Survivor, select a living Zombie for the shooting routine."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Zombies",
+    "key": "ZombieKill",
+    "label": "Zombies: Kill All as Zombie",
+    "kind": "toggle",
+    "default": "false",
+    "help": "While Zombie, attempt melee attacks against living opponents."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Boxes",
+    "key": "BoxID",
+    "label": "Box",
+    "kind": "dropdown",
+    "default": "Select a box",
+    "help": "Choose an available box from the current replicated shop catalog. No Robux-priced boxes are included."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Boxes",
+    "key": "BoxCurrency",
+    "label": "Pay With",
+    "kind": "dropdown",
+    "default": "Auto",
+    "help": "Auto selects the first supported currency with sufficient replicated balance. Choosing a currency restricts payment to that currency."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Boxes",
+    "key": "BoxDelay",
+    "label": "Open Delay (s)",
+    "kind": "slider",
+    "default": "1",
+    "help": "Minimum interval between automatic box-open requests, in seconds. A previous request must finish first. Range: 0.5 to 5; default: 1."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Boxes",
+    "key": "BoxAnimation",
+    "label": "Show Animation",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Request the local box-opening presentation after a successful server response."
+  },
+  {
+    "tab": "Auto Farm",
+    "group": "Boxes",
+    "key": "AutoBox",
+    "label": "Auto Open",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Spend the selected game currency on the chosen box repeatedly. Explicitly select a box first."
+  },
+  {
+    "tab": "Player",
+    "group": "Movement",
+    "key": "InfJump",
+    "label": "Infinite Jumps",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Accept jump requests while airborne."
+  },
+  {
+    "tab": "Player",
+    "group": "Movement",
+    "key": "NoClip",
+    "label": "No Clip",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Disable character collisions locally while enabled; restore owned collision changes when disabled."
+  },
+  {
+    "tab": "Player",
+    "group": "Movement",
+    "key": "CameraClip",
+    "label": "No Clip Camera",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Use Invisicam for local camera obstruction handling."
+  },
+  {
+    "tab": "Player",
+    "group": "Movement",
+    "key": "AntiFling",
+    "label": "Anti-Fling",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Clamp exceptionally high linear and angular velocity on your character. This does not guarantee immunity."
+  },
+  {
+    "tab": "Player",
+    "group": "Movement",
+    "key": "Fly",
+    "label": "Fly",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Fly with W/A/S/D, Space, and Left Ctrl. Text input pauses these movement keys."
+  },
+  {
+    "tab": "Player",
+    "group": "Movement",
+    "key": "Speed",
+    "label": "Walk Speed",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Override normal walking speed using the selected method."
+  },
+  {
+    "tab": "Player",
+    "group": "Movement",
+    "key": "Jump",
+    "label": "Jump Power",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Override jump power while enabled. Disabling restores the previous owned values."
+  },
+  {
+    "tab": "Player",
+    "group": "Movement",
+    "key": "Spin",
+    "label": "Spin",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Rotate your character around its vertical axis while walking."
+  },
+  {
+    "tab": "Player",
+    "group": "Movement",
+    "key": "Bhop",
+    "label": "Bunny Hop",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Request another jump when moving on a solid floor."
+  },
+  {
+    "tab": "Player",
+    "group": "Movement values",
+    "key": "WalkSpeed",
+    "label": "Walk Speed Value",
+    "kind": "slider",
+    "default": "16",
+    "help": "Configure walk speed value. Range: 16 to 100; default: 16."
+  },
+  {
+    "tab": "Player",
+    "group": "Movement values",
+    "key": "SpeedMethod",
+    "label": "Speed Method",
+    "kind": "dropdown",
+    "default": "WalkSpeed",
+    "help": "WalkSpeed changes the humanoid speed. CFrame adds only the distance above the current normal walk speed."
+  },
+  {
+    "tab": "Player",
+    "group": "Movement values",
+    "key": "JumpPower",
+    "label": "Jump Power Value",
+    "kind": "slider",
+    "default": "50",
+    "help": "Configure jump power value. Range: 50 to 200; default: 50."
+  },
+  {
+    "tab": "Player",
+    "group": "Movement values",
+    "key": "FlySpeed",
+    "label": "Fly Speed",
+    "kind": "slider",
+    "default": "40",
+    "help": "Fly speed in studs per second. Range: 10 to 150; default: 40."
+  },
+  {
+    "tab": "Player",
+    "group": "Movement values",
+    "key": "SpinSpeed",
+    "label": "Spin Speed",
+    "kind": "slider",
+    "default": "90",
+    "help": "Rotation speed in degrees per second. Range: 0 to 720; default: 90."
+  },
+  {
+    "tab": "Player",
+    "group": "World physics",
+    "key": "CustomGravity",
+    "label": "Custom Gravity",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Configure custom gravity."
+  },
+  {
+    "tab": "Player",
+    "group": "World physics",
+    "key": "Gravity",
+    "label": "Gravity",
+    "kind": "slider",
+    "default": "196.2",
+    "help": "Local workspace gravity. The override applies only while Custom Gravity is on. Range: 0 to 250; default: 196.2."
+  },
+  {
+    "tab": "Combat",
+    "group": "Aim assistance",
+    "key": "AimAssist",
+    "label": "Aim Assist",
+    "kind": "toggle",
+    "default": "false",
+    "help": "While holding the right mouse button, ease the camera toward a visible murderer inside the FOV."
+  },
+  {
+    "tab": "Combat",
+    "group": "Aim assistance",
+    "key": "AimResponse",
+    "label": "Aim response time",
+    "kind": "slider",
+    "default": "0.12",
+    "help": "Camera response time in seconds. Smaller values follow more quickly. Range: 0.02 to 0.5; default: 0.12."
+  },
+  {
+    "tab": "Combat",
+    "group": "Aim assistance",
+    "key": "FOV",
+    "label": "Show Aim FOV",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Draw the aim radius around the cursor."
+  },
+  {
+    "tab": "Combat",
+    "group": "Aim assistance",
+    "key": "FOVSize",
+    "label": "FOV Size",
+    "kind": "slider",
+    "default": "220",
+    "help": "Aim circle radius, in screen pixels. Range: 40 to 1500; default: 220."
+  },
+  {
+    "tab": "Combat",
+    "group": "Aim assistance",
+    "key": "FOVColor",
+    "label": "FOV Color",
+    "kind": "color",
+    "default": "#78DCFF",
+    "help": "Choose the fov color."
+  },
+  {
+    "tab": "Combat",
+    "group": "Aim assistance",
+    "key": "FOVTransparency",
+    "label": "FOV Transparency",
+    "kind": "slider",
+    "default": "20",
+    "help": "Outline transparency: 0 is opaque and 100 is invisible. Range: 0 to 100; default: 20."
+  },
+  {
+    "tab": "Combat",
+    "group": "Aim assistance",
+    "key": "FOVFilled",
+    "label": "Filled FOV",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Add a faint fill inside the aim circle."
+  },
+  {
+    "tab": "Combat",
+    "group": "Aim assistance",
+    "key": "FOVFill",
+    "label": "Fill Strength",
+    "kind": "slider",
+    "default": "12",
+    "help": "Opacity of the aim-circle fill, in percent. Range: 1 to 60; default: 12."
+  },
+  {
+    "tab": "Combat",
+    "group": "Tracers",
+    "key": "BulletTracers",
+    "label": "Bullet Tracers",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Draw a short local tracer for shots issued by this hub."
+  },
+  {
+    "tab": "Combat",
+    "group": "Tracers",
+    "key": "KnifeTracers",
+    "label": "Knife Tracers",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Draw a short local tracer for throws issued by this hub."
+  },
+  {
+    "tab": "Combat",
+    "group": "Tracers",
+    "key": "TracerColor",
+    "label": "Tracer Color",
+    "kind": "color",
+    "default": "#6ED2FF",
+    "help": "Choose the tracer color."
+  },
+  {
+    "tab": "Combat",
+    "group": "Tracers",
+    "key": "TracerWidth",
+    "label": "Tracer Width",
+    "kind": "slider",
+    "default": "0.08",
+    "help": "World tracer thickness in studs. Range: 0.02 to 0.3; default: 0.08."
+  },
+  {
+    "tab": "Combat",
+    "group": "Tracers",
+    "key": "TracerDuration",
+    "label": "Tracer Duration",
+    "kind": "slider",
+    "default": "1.2",
+    "help": "World tracer lifetime, in seconds. Range: 0.3 to 4; default: 1.2."
+  },
+  {
+    "tab": "Sheriff",
+    "group": "Shooting",
+    "key": "AutoShoot",
+    "label": "Auto Shoot Murder",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Attempt shots at a living murderer when a gun and supported shooting remote are available."
+  },
+  {
+    "tab": "Sheriff",
+    "group": "Shooting",
+    "key": "AutoGun",
+    "label": "Auto Pick Up Gun",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Try to collect a dropped gun within 10 studs of your character."
+  },
+  {
+    "tab": "Sheriff",
+    "group": "Shooting",
+    "key": "Wallbang",
+    "label": "Wallbang",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Allow this hub to request shots without a clear local line of sight. The server still decides whether a shot is valid."
+  },
+  {
+    "tab": "Sheriff",
+    "group": "Shooting",
+    "key": "ShotTiming",
+    "label": "Shot Timing",
+    "kind": "dropdown",
+    "default": "Accurate",
+    "help": "Accurate spaces attempts by 0.55 seconds. Instant uses a 0.15-second request interval; game cooldowns still apply."
+  },
+  {
+    "tab": "Sheriff",
+    "group": "Aim",
+    "key": "AimType",
+    "label": "AimBot Type",
+    "kind": "dropdown",
+    "default": "Direct",
+    "help": "Direct sends the target shot immediately. Flick Shot briefly turns the camera, then restores the requested amount if the camera has stayed unchanged."
+  },
+  {
+    "tab": "Sheriff",
+    "group": "Aim",
+    "key": "SilentAim",
+    "label": "Silent Aim",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Use supported WeaponService target functions for gun targeting. Unsupported game versions leave this control off."
+  },
+  {
+    "tab": "Sheriff",
+    "group": "Aim",
+    "key": "Resolver",
+    "label": "Resolver",
+    "kind": "toggle",
+    "default": "true",
+    "help": "Prefer measured recent target displacement when it is available and within the movement bound."
+  },
+  {
+    "tab": "Sheriff",
+    "group": "Aim",
+    "key": "Prediction",
+    "label": "Prediction (ms)",
+    "kind": "slider",
+    "default": "60",
+    "help": "Gun prediction lead in milliseconds. Range: 0 to 200; default: 60."
+  },
+  {
+    "tab": "Sheriff",
+    "group": "Aim",
+    "key": "FlickSpeed",
+    "label": "Flick Speed",
+    "kind": "slider",
+    "default": "5",
+    "help": "Controls the brief camera-flick interval. Range: 1 to 10; default: 5."
+  },
+  {
+    "tab": "Sheriff",
+    "group": "Aim",
+    "key": "FlickReturn",
+    "label": "Flick Return %",
+    "kind": "slider",
+    "default": "100",
+    "help": "Percentage of the flick angle restored after the shot. Range: 0 to 100; default: 100."
+  },
+  {
+    "tab": "Murderer",
+    "group": "Melee",
+    "key": "KillAura",
+    "label": "Kill Aura",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Attempt melee contacts against living opponents inside the radius."
+  },
+  {
+    "tab": "Murderer",
+    "group": "Melee",
+    "key": "AuraRadius",
+    "label": "Aura Radius",
+    "kind": "slider",
+    "default": "20",
+    "help": "Maximum aura distance, in studs. Range: 5 to 200; default: 20."
+  },
+  {
+    "tab": "Murderer",
+    "group": "Melee",
+    "key": "KillAll",
+    "label": "Kill All",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Attempt melee contacts against living opponents without the aura-distance filter."
+  },
+  {
+    "tab": "Murderer",
+    "group": "Melee",
+    "key": "KillGun",
+    "label": "Kill Gun Players",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Restrict the repeated melee routine to known sheriff or hero players."
+  },
+  {
+    "tab": "Murderer",
+    "group": "Throwing",
+    "key": "KnifeAim",
+    "label": "Knife Throw Aimbot",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Use supported WeaponService target functions for knife aiming. Requires a compatible module."
+  },
+  {
+    "tab": "Murderer",
+    "group": "Throwing",
+    "key": "AutoThrow",
+    "label": "Auto Throw",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Attempt a throw at the selected target when it is inside Auto Range."
+  },
+  {
+    "tab": "Murderer",
+    "group": "Throwing",
+    "key": "KnifeMode",
+    "label": "Target Mode",
+    "kind": "dropdown",
+    "default": "Smart",
+    "help": "Nearest prefers world distance, Crosshair prefers on-screen cursor proximity, and Smart gives gun roles higher priority."
+  },
+  {
+    "tab": "Murderer",
+    "group": "Throwing",
+    "key": "KnifeDistance",
+    "label": "Max Distance",
+    "kind": "slider",
+    "default": "250",
+    "help": "Maximum candidate distance in studs. Range: 30 to 400; default: 250."
+  },
+  {
+    "tab": "Murderer",
+    "group": "Throwing",
+    "key": "KnifeFOV",
+    "label": "Aim FOV",
+    "kind": "slider",
+    "default": "360",
+    "help": "Full angular target cone, in degrees. Range: 10 to 360; default: 360."
+  },
+  {
+    "tab": "Murderer",
+    "group": "Throwing",
+    "key": "KnifeWall",
+    "label": "Wall Check",
+    "kind": "toggle",
+    "default": "true",
+    "help": "Require a clear local line of sight for knife target selection."
+  },
+  {
+    "tab": "Murderer",
+    "group": "Throwing",
+    "key": "KnifePredict",
+    "label": "Predict Movement",
+    "kind": "toggle",
+    "default": "true",
+    "help": "Lead the target using recent measured or replicated velocity."
+  },
+  {
+    "tab": "Murderer",
+    "group": "Throwing",
+    "key": "KnifeLead",
+    "label": "Lead %",
+    "kind": "slider",
+    "default": "100",
+    "help": "Scale the 120 ms base knife lead. Range: 0 to 150; default: 100."
+  },
+  {
+    "tab": "Murderer",
+    "group": "Throwing",
+    "key": "Sticky",
+    "label": "Sticky Target",
+    "kind": "toggle",
+    "default": "true",
+    "help": "Give the current valid target a selection preference. Invalid targets are still replaced."
+  },
+  {
+    "tab": "Murderer",
+    "group": "Throwing",
+    "key": "TargetMarker",
+    "label": "Target Marker",
+    "kind": "toggle",
+    "default": "true",
+    "help": "Show a small TARGET tag on the current knife target."
+  },
+  {
+    "tab": "Murderer",
+    "group": "Throwing",
+    "key": "AutoRange",
+    "label": "Auto Range",
+    "kind": "slider",
+    "default": "70",
+    "help": "Maximum automatic-throw distance, in studs. Range: 20 to 200; default: 70."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Player ESP",
+    "key": "ESP",
+    "label": "Enable ESP",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Draw local player overlays for the enabled roles. Drawings are reused between frames."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Player ESP",
+    "key": "ShowMurderer",
+    "label": "Show Murderer",
+    "kind": "toggle",
+    "default": "true",
+    "help": "Include Murderer players in the ESP role filter."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Player ESP",
+    "key": "ShowSheriff",
+    "label": "Show Sheriff",
+    "kind": "toggle",
+    "default": "true",
+    "help": "Include Sheriff players in the ESP role filter."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Player ESP",
+    "key": "ShowHero",
+    "label": "Show Hero",
+    "kind": "toggle",
+    "default": "true",
+    "help": "Include Hero players in the ESP role filter."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Player ESP",
+    "key": "ShowInnocent",
+    "label": "Show Innocent",
+    "kind": "toggle",
+    "default": "true",
+    "help": "Include Innocent players in the ESP role filter."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Player ESP",
+    "key": "ShowNoRole",
+    "label": "Show No Role",
+    "kind": "toggle",
+    "default": "true",
+    "help": "Include No Role players in the ESP role filter."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Player ESP",
+    "key": "ESPRange",
+    "label": "Max Distance",
+    "kind": "slider",
+    "default": "1000",
+    "help": "Cull player overlays beyond this distance in studs. Range: 50 to 2000; default: 1000."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Player ESP",
+    "key": "ESPHertz",
+    "label": "ESP refresh rate",
+    "kind": "slider",
+    "default": "60",
+    "help": "Maximum overlay refresh rate. The actual rate is limited by the client frame rate. Range: 15 to 120; default: 60."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Player ESP",
+    "key": "Visibility",
+    "label": "Visibility Check",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Check occlusion at most five times per second per displayed player."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Player ESP",
+    "key": "DimHidden",
+    "label": "Dim Hidden",
+    "kind": "toggle",
+    "default": "true",
+    "help": "With Visibility Check enabled, dim occluded players instead of hiding their overlays."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Boxes",
+    "key": "Boxes",
+    "label": "Player Box",
+    "kind": "toggle",
+    "default": "true",
+    "help": "Draw a full rectangle or corner frame around the projected character bounds."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Boxes",
+    "key": "BoxStyle",
+    "label": "Frame Style",
+    "kind": "dropdown",
+    "default": "Corners",
+    "help": "Corners uses eight short edge segments. Full uses a continuous rectangle."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Boxes",
+    "key": "BoxThickness",
+    "label": "Line Thickness",
+    "kind": "slider",
+    "default": "1",
+    "help": "Box-line thickness in pixels. Range: 0.5 to 5; default: 1."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Boxes",
+    "key": "CornerLength",
+    "label": "Corner Length",
+    "kind": "slider",
+    "default": "22",
+    "help": "Length of each corner segment as a percentage of its corresponding box edge. Range: 8 to 50; default: 22."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Boxes",
+    "key": "BoxFill",
+    "label": "Filled Box",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Fill the projected character rectangle."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Boxes",
+    "key": "FillAlpha",
+    "label": "Fill Strength",
+    "kind": "slider",
+    "default": "8",
+    "help": "Box fill opacity, in percent. Range: 0 to 100; default: 8."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Boxes",
+    "key": "Outline",
+    "label": "Dark Outline",
+    "kind": "toggle",
+    "default": "true",
+    "help": "Add a dark stroke to box lines and text for contrast."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Skeleton and health",
+    "key": "Skeleton",
+    "label": "Skeleton",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Draw cached R6 or R15 rig links. Missing or unstreamed limbs are skipped."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Skeleton and health",
+    "key": "BoneWidth",
+    "label": "Bone Thickness",
+    "kind": "slider",
+    "default": "1.5",
+    "help": "Skeleton-line thickness in pixels. Range: 0.5 to 4; default: 1.5."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Skeleton and health",
+    "key": "Health",
+    "label": "Health Bar",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Draw the current health ratio beside the box."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Skeleton and health",
+    "key": "HealthNumber",
+    "label": "Health Number",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Show rounded current health next to the health bar position."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Text",
+    "key": "Names",
+    "label": "Player Name",
+    "kind": "toggle",
+    "default": "true",
+    "help": "Show the selected player name format above each box."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Text",
+    "key": "NameMode",
+    "label": "Name Mode",
+    "kind": "dropdown",
+    "default": "Display name",
+    "help": "Choose display name, username, or both."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Text",
+    "key": "RoleText",
+    "label": "Role Text",
+    "kind": "toggle",
+    "default": "true",
+    "help": "Show the current replicated role below the box."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Text",
+    "key": "Distance",
+    "label": "Distance",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Show camera-to-player distance in studs."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Text",
+    "key": "Weapons",
+    "label": "Weapon Text",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Show an equipped Tool name when one is present."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Text",
+    "key": "TextSize",
+    "label": "Text Size",
+    "kind": "slider",
+    "default": "12",
+    "help": "Overlay text size in pixels. Range: 10 to 20; default: 12."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Chams and lines",
+    "key": "Chams",
+    "label": "Chams",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Highlight the character using its role color."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Chams and lines",
+    "key": "ChamsThrough",
+    "label": "Through Walls",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Allow highlights to remain visible through geometry."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Chams and lines",
+    "key": "ChamAlpha",
+    "label": "Fill Strength",
+    "kind": "slider",
+    "default": "45",
+    "help": "Highlight fill opacity, in percent. Range: 0 to 100; default: 45."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Chams and lines",
+    "key": "ChamOutline",
+    "label": "Chams Outline",
+    "kind": "toggle",
+    "default": "true",
+    "help": "Show a thin highlight outline."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Chams and lines",
+    "key": "Tracers",
+    "label": "Tracers",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Draw a screen-space line from the selected screen origin to each player."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Chams and lines",
+    "key": "TracerFrom",
+    "label": "Start from",
+    "kind": "dropdown",
+    "default": "Bottom",
+    "help": "Choose the screen-edge or screen-center line origin."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Chams and lines",
+    "key": "LineWidth",
+    "label": "Tracer Thickness",
+    "kind": "slider",
+    "default": "1",
+    "help": "Screen tracer thickness in pixels. Range: 1 to 4; default: 1."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Chams and lines",
+    "key": "Offscreen",
+    "label": "Offscreen Arrows",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Point toward players outside the viewport using a screen-clamped arrow."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Objects",
+    "key": "GunESP",
+    "label": "Dropped Gun ESP",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Label replicated dropped guns."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Objects",
+    "key": "CoinESP",
+    "label": "Coin ESP",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Label nearby pickups, capped at 150 simultaneous labels."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Objects",
+    "key": "CoinRange",
+    "label": "Pickup range",
+    "kind": "slider",
+    "default": "200",
+    "help": "Maximum camera-to-pickup label distance, in studs. Range: 20 to 500; default: 200."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Role colors",
+    "key": "MurdererColor",
+    "label": "Murderer Color",
+    "kind": "color",
+    "default": "#FF4040",
+    "help": "Choose the murderer color."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Role colors",
+    "key": "SheriffColor",
+    "label": "Sheriff Color",
+    "kind": "color",
+    "default": "#5096FF",
+    "help": "Choose the sheriff color."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Role colors",
+    "key": "HeroColor",
+    "label": "Hero Color",
+    "kind": "color",
+    "default": "#FFD23C",
+    "help": "Choose the hero color."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Role colors",
+    "key": "InnocentColor",
+    "label": "Innocent Color",
+    "kind": "color",
+    "default": "#5AE682",
+    "help": "Choose the innocent color."
+  },
+  {
+    "tab": "Visuals",
+    "group": "Role colors",
+    "key": "UnknownColor",
+    "label": "No Role Color",
+    "kind": "color",
+    "default": "#B0B6CC",
+    "help": "Choose the no role color."
+  },
+  {
+    "tab": "Settings",
+    "group": "Optimizer",
+    "key": "NoShadows",
+    "label": "No Shadows",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Disable global shadows while enabled."
+  },
+  {
+    "tab": "Settings",
+    "group": "Optimizer",
+    "key": "NoLights",
+    "label": "No Map Lights",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Disable local Light instances in the map."
+  },
+  {
+    "tab": "Settings",
+    "group": "Optimizer",
+    "key": "NoPost",
+    "label": "No Post Effects",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Disable local post-processing effects, preserving the Anti-Glare control."
+  },
+  {
+    "tab": "Settings",
+    "group": "Optimizer",
+    "key": "NoParticles",
+    "label": "No Particles",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Disable emitters, trails, beams, smoke, fire, and sparkles locally."
+  },
+  {
+    "tab": "Settings",
+    "group": "Optimizer",
+    "key": "NoTextures",
+    "label": "No Textures",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Hide local decals and textures."
+  },
+  {
+    "tab": "Settings",
+    "group": "Optimizer",
+    "key": "Plastic",
+    "label": "Plastic Materials",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Use SmoothPlastic for local parts."
+  },
+  {
+    "tab": "Settings",
+    "group": "Optimizer",
+    "key": "AntiGlare",
+    "label": "Anti-Glare",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Apply a local color correction effect controlled by Darken."
+  },
+  {
+    "tab": "Settings",
+    "group": "Optimizer",
+    "key": "Darken",
+    "label": "Darken",
+    "kind": "slider",
+    "default": "45",
+    "help": "Strength of the Anti-Glare darkening, in percent. Range: 0 to 100; default: 45."
+  },
+  {
+    "tab": "Settings",
+    "group": "Performance",
+    "key": "FPSUnlock",
+    "label": "FPS Unlocker (9999)",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Request an FPS cap of 9999 if this runtime exposes FPS cap controls. It does not guarantee that frame rate."
+  },
+  {
+    "tab": "Settings",
+    "group": "Performance",
+    "key": "LowGraphics",
+    "label": "Low Graphics",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Lower saved graphics quality, simplify local materials, and suppress selected effects."
+  },
+  {
+    "tab": "Settings",
+    "group": "Performance",
+    "key": "SimplePlayers",
+    "label": "Simple Players",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Hide other players' accessory parts and decals and suppress their shadows."
+  },
+  {
+    "tab": "Settings",
+    "group": "Performance",
+    "key": "StopAnimations",
+    "label": "Stop Animations (others)",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Pause currently playing animation tracks on other players. Restore recorded speeds when disabled."
+  },
+  {
+    "tab": "Settings",
+    "group": "Performance",
+    "key": "BackgroundSaver",
+    "label": "Background Saver",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Request a 30 FPS cap while the Roblox window is unfocused. Restore the previous owned cap on focus or unload."
+  },
+  {
+    "tab": "Settings",
+    "group": "Performance",
+    "key": "No3D",
+    "label": "Disable 3D Rendering",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Disable 3D world rendering while keeping the 2D hub available. Disabling or unloading restores rendering."
+  },
+  {
+    "tab": "Settings",
+    "group": "General",
+    "key": "AntiAFK",
+    "label": "Anti AFK",
+    "kind": "toggle",
+    "default": "true",
+    "help": "Send an idle-controller action when Roblox reports local inactivity, if the runtime supports it."
+  },
+  {
+    "tab": "Settings",
+    "group": "General",
+    "key": "Stretch",
+    "label": "Screen Stretch",
+    "kind": "slider",
+    "default": "0",
+    "help": "Apply a local vertical camera-projection scale after the normal camera update. Range: 0 to 100; default: 0."
+  },
+  {
+    "tab": "Settings",
+    "group": "General",
+    "key": "Trolly",
+    "label": "Trolly NPC",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Show the original lightweight local guide mascot near the position where it was enabled."
+  },
+  {
+    "tab": "Settings",
+    "group": "General",
+    "key": "TrollyDance",
+    "label": "Trolly Dances",
+    "kind": "toggle",
+    "default": "false",
+    "help": "Animate the local mascot and play a short local sound periodically."
+  },
+  {
+    "tab": "Settings",
+    "group": "General",
+    "key": "TrollyVolume",
+    "label": "Trolly Volume",
+    "kind": "slider",
+    "default": "100",
+    "help": "Local mascot sound volume, in percent. Range: 0 to 100; default: 100."
+  }
+]
