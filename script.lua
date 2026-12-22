@@ -1,1 +1,1 @@
-loadstring(game:HttpGet("https://project-reverse.org/api/run/f191b31f1137416eb76ce53990b1ac51"))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/jugmm/BestMM2script/main/dist/MM2-Monitor.luau"))()
