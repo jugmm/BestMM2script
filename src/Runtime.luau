@@ -1,0 +1,42 @@
+-- The builder supplies local module factories and the retained monitor backend.
+local Runtime={}
+function Runtime.start(modules,Library,monitor)
+ local h=modules.Context.new(modules.Scope,modules.Catalog);h.Scope=modules.Scope;h.monitor=monitor
+ local env=type(getgenv)=='function'and getgenv()or _G
+ local previous=env.MM2_MONITOR_HUB;if previous and previous.Destroy then previous.Destroy()end
+ local oldStop=monitor and monitor.Stop
+ h.cleanups[#h.cleanups+1]=function()
+  if env.MM2_MONITOR_HUB and env.MM2_MONITOR_HUB.Context==h then env.MM2_MONITOR_HUB=nil end
+  if oldStop then oldStop()end
+ end
+ local ok,result=xpcall(function()
+  local movement=modules.Movement.new(h,modules.Scope)
+  local combat=modules.Combat.new(h,modules.Scope)
+  local farm=modules.Farm.new(h,movement,combat)
+  local boxes=modules.Boxes.new(h)
+  local optimizer=modules.Optimizer.new(h,modules.Scope)
+  local esp=modules.ESP.new(h)
+  local ui=modules.HubUI.new(h,Library,combat,farm,esp,boxes)
+  local nextRoles,nextCombat=0,0
+  local function guarded(name,fn,...)
+   local success,message=pcall(fn,...);if not success then h:fail(name,tostring(message))end
+  end
+  h.scope:connect(h.RunService.Heartbeat,function(dt)
+   local now=os.clock();dt=math.min(dt,.1)
+   if now>=nextRoles then nextRoles=now+.2;guarded('Roles',h.stepRoles,h)end
+   guarded('Movement',movement.step,movement,dt)
+   guarded('Farm',farm.step,farm,dt,now)
+   guarded('Optimizer',optimizer.step,optimizer,now)
+   guarded('Boxes',boxes.step,boxes,now)
+   if now>=nextCombat then nextCombat=now+.1;guarded('Combat',combat.step,combat,now)end
+   guarded('UI',ui.step,ui,now)
+  end)
+  return {Context=h,Destroy=function()Library:Unload();h:destroy()end,Set=function(key,value)return h:set(key,value)end,Get=function()return h:pack()end}
+ end,debug.traceback)
+ if not ok then pcall(Library.Unload,Library);h:destroy();error(result,0)end
+ env.MM2_MONITOR_HUB=result
+ if monitor then monitor.Stop=result.Destroy end
+ h:notify('Ready. All gameplay automation starts off.')
+ return result
+end
+return Runtime
