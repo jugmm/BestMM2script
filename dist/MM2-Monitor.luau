@@ -4098,7 +4098,6 @@ slider('Murderer','Throwing','AutoRange','Auto Range',70,20,200)
 toggle('Visuals','Player ESP','ESP','Enable ESP')
 for _,role in ipairs({'Murderer','Sheriff','Hero','Innocent','No Role'})do toggle('Visuals','Player ESP','Show'..role:gsub(' ',''),'Show '..role,true)end
 slider('Visuals','Player ESP','ESPRange','Max Distance',1000,50,2000)
-slider('Visuals','Player ESP','ESPHertz','ESP refresh rate',60,15,120)
 toggle('Visuals','Player ESP','Visibility','Visibility Check');toggle('Visuals','Player ESP','DimHidden','Dim Hidden',true)
 toggle('Visuals','Boxes','Boxes','Player Box',true)
 choice('Visuals','Boxes','BoxStyle','Frame Style','Corners',{'Corners','Full'})
@@ -4558,11 +4557,11 @@ function Farm.new(h,movement,combat)
  local self={coins={},bin=nil,target=nil,phase='select',arrived=0,skip={},fullAt=nil,gunAt=0,progressAt=0,lastDistance=math.huge}
  local connections={}
  local function clear()
-  for _,c in ipairs(connections)do c:Disconnect()end;connections={};self.coins={};self.skip={};self.target=nil;self.phase='select'
+  for _,c in ipairs(connections)do c:Disconnect()end;connections={};self.coins={};self.skip={};self.target=nil;self.phase='select';self.tp=nil
  end
  h.cleanups[#h.cleanups+1]=clear
  h.scope:connect(h.changed.Event,function(key)
-  if key=='Farm'or key=='FarmMethod'then self.target=nil;self.phase='select';self.fullAt=nil;if not h.values.Fly then movement:stopMover()end end
+  if key=='Farm'or key=='FarmMethod'then self.target=nil;self.phase='select';self.fullAt=nil;self.tp=nil;if not h.values.Fly then movement:stopMover()end end
  end)
  h.setters.Prestige=function(enabled)
   if not enabled then return true end
@@ -4577,7 +4576,7 @@ function Farm.new(h,movement,combat)
   if not bin then return end
   local function add(o)if o:IsA('BasePart')and o.Name=='Coin_Server'then self.coins[o]=true end end
   connections[#connections+1]=bin.ChildAdded:Connect(add)
-  connections[#connections+1]=bin.ChildRemoved:Connect(function(o)self.coins[o]=nil;self.skip[o]=nil;if self.target==o then self.target=nil end end)
+  connections[#connections+1]=bin.ChildRemoved:Connect(function(o)self.coins[o]=nil;self.skip[o]=nil;if self.target==o and h.values.FarmMethod~='Teleport'then self.target=nil end end)
   for _,o in ipairs(bin:GetChildren())do add(o)end
  end
  function self:touch(part)
@@ -4617,6 +4616,37 @@ function Farm.new(h,movement,combat)
   local lobby=h.world:FindFirstChild('Lobby');local spawns=lobby and lobby:FindFirstChild('Spawns');local spot=spawns and spawns:FindFirstChildWhichIsA('BasePart',true)
   if spot and(root.Position-spot.Position).Magnitude>30 then root.CFrame=spot.CFrame+Vector3.new(0,4,0)end
  end
+ function self:teleportHome(root,now)
+  local tp=self.tp
+  if not tp.home or now>=(tp.homeAt or 0)then
+   tp.homeAt=now+5
+   local lobby=h.world:FindFirstChild('Lobby');local spawns=lobby and lobby:FindFirstChild('Spawns')
+   local total,count=Vector3.zero,0
+   if spawns then for _,part in ipairs(spawns:GetDescendants())do if part:IsA('BasePart')then total+=part.Position;count+=1 end end end
+   tp.home=count>0 and CFrame.new(total/count+Vector3.new(0,4,0))or tp.home or tp.start
+  end
+  root.CFrame=tp.home;root.AssemblyLinearVelocity=Vector3.zero
+ end
+ function self:teleport(root,hum,now)
+  movement:mover(root,hum).velocity.Velocity=Vector3.zero
+  if not self.tp then self.tp={start=root.CFrame,lastAt=now};self:teleportHome(root,now);return end
+  local tp=self.tp;local target=self.target
+  if target and(not target.Parent or target:GetAttribute('Collected')or tp.touchAt and now-tp.touchAt>=.9)then
+   if tp.touchAt then tp.lastAt=now;tp.lastPosition=tp.position end
+   if target.Parent and not target:GetAttribute('Collected')then self.skip[target]=now+3 end
+   self.target=nil;tp.touchAt=nil;self:teleportHome(root,now);return
+  end
+  if not target then
+   target=h.values.FarmGun and self:gun()or nil;target=target or self:pick(root,now)
+   self.target=target
+   if not target then self:teleportHome(root,now);return end
+   tp.position=target.Position;tp.touchAt=nil
+   tp.arrival=tp.lastPosition and tp.lastAt+(tp.position-tp.lastPosition).Magnitude/h.values.TeleportSpeed or now
+  end
+  if now<tp.arrival then self:teleportHome(root,now);return end
+  root.CFrame=CFrame.new(target.Position);root.AssemblyLinearVelocity=Vector3.zero
+  tp.touchAt=tp.touchAt or now;self:touch(target)
+ end
  function self:step(dt,now)
   local map,geometry,bin=h:map();self:bind(bin)
   local char,root,hum=h:avatar();local role,alive=h:role(h.me);local v=h.values
@@ -4638,6 +4668,7 @@ function Farm.new(h,movement,combat)
   if v.WinInnocent and role=='Innocent'then movement:stopMover();self:lobby(root);h.farmStatus='Role farm: surviving';return end
   if not v.Farm then h.farmStatus='Off';self.fullAt=nil;if not v.Fly then movement:stopMover()end;return end
   if self:isFull()then
+   if v.FarmMethod=='Teleport'and self.tp then self:teleportHome(root,now)end
    h.farmStatus='Full bag';movement:stopMover()
    if not self.fullAt then self.fullAt=now end
    if v.FullShoot then combat:shoot()end
@@ -4647,6 +4678,7 @@ function Farm.new(h,movement,combat)
   end
   self.fullAt=nil
   movement.farming=true
+  if v.FarmMethod=='Teleport'then h.farmStatus='Farming: Teleport';self:teleport(root,hum,now);return end
   local target=self.target
   if not target or not target.Parent or target:GetAttribute('Collected')then
    target=v.FarmGun and self:gun()or nil;target=target or self:pick(root,now)
@@ -4657,16 +4689,7 @@ function Farm.new(h,movement,combat)
   local distance=(target.Position-root.Position).Magnitude
   if distance<self.lastDistance-.2 then self.progressAt=now;self.lastDistance=distance end
   if now-self.progressAt>5 then self.skip[target]=now+3;self.target=nil;self.phase='select';return end
-  if v.FarmMethod=='Teleport'then
-   movement:mover(root,hum).velocity.Velocity=Vector3.zero
-   if self.phase=='go'then
-    self.home=root.CFrame;self.arrived=now+math.max(.15,distance/v.TeleportSpeed);self.progressAt=self.arrived;self.phase='wait'
-   elseif self.phase=='wait'and now>=self.arrived then root.CFrame=CFrame.new(target.Position);self:touch(target);self.arrived=now;self.phase='touch'
-   elseif self.phase=='touch'then
-    self:touch(target)
-    if now-self.arrived>=.16 then if self.home then root.CFrame=self.home end;self.skip[target]=now+1;self.target=nil end
-   end
-  elseif v.FarmMethod=='Fast'then
+  if v.FarmMethod=='Fast'then
    if movement:move(target.Position,v.FastSpeed,dt)then self:touch(target);self.skip[target]=now+1;self.target=nil end
   else
    if self.phase=='go'then
@@ -5036,7 +5059,6 @@ function ESP.new(h)
   for coin,b in pairs(self.coins)do if not seen[coin]then b:Destroy();self.coins[coin]=nil end end
  end
  scope:connect(h.RunService.PreRender,function(dt)
-  self.elapsed+=dt;if self.elapsed<1/h.values.ESPHertz then return end;self.elapsed=0
   local camera=h.world.CurrentCamera;if not camera then return end
   local now=os.clock();self.frames+=1
   for _,player in ipairs(h.roster)do if player~=h.me then self:draw(player,camera,now)end end
@@ -5219,7 +5241,7 @@ function Runtime.start(modules,Library,monitor)
    if now>=nextCombat then nextCombat=now+.1;guarded('Combat',combat.step,combat,now)end
    guarded('UI',ui.step,ui,now)
   end)
-  return {Context=h,Destroy=function()Library:Unload();h:destroy()end,Set=function(key,value)return h:set(key,value)end,Get=function()return h:pack()end}
+  return {Context=h,Diagnostics={ESP=esp,Farm=farm},Destroy=function()Library:Unload();h:destroy()end,Set=function(key,value)return h:set(key,value)end,Get=function()return h:pack()end}
  end,debug.traceback)
  if not ok then pcall(Library.Unload,Library);h:destroy();error(result,0)end
  env.MM2_MONITOR_HUB=result
