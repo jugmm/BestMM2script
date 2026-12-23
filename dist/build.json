@@ -4,17 +4,17 @@
   "baseline_sha256": "4d1df03fa1c0b5f7e57398fd09ee0661c1a917d9cf8ed1ddcebd6f366d6b53eb",
   "artifacts": {
     "public": {
-      "sha256": "8a59aaa6b421e1eab68466d50ce806e1fe55d70a1f880ee04a2b2b2d295b57b5",
-      "bytes": 408799
+      "sha256": "9ba7d878aa4a98dec405ecd70f8b9a32e4101f1faf99dc051e76a14dade1bd37",
+      "bytes": 412473
     }
   },
   "modules": {
     "Scope": "b296927112f2fbb50ae1cd07043655a3ca2f755ba926445707500f79a45fb94a",
-    "Catalog": "dd1813fbfe131c1b11d81f0636d719fb0a2b3aa18b9bcceee5bbc520d8342753",
+    "Catalog": "3e391a564e7633860cb22edbe6b92cf3a24c01a08f384fd69119669a134b54ce",
     "Context": "326c4c132191a4b4c3a0a8bf550b17d4cb32b5ab7ed27e77e0c034cd557c00bf",
     "Movement": "e97f01b07ae776709cd26895f496502c677386b207e487991b5d61388f9fda06",
     "Combat": "63066f1040a7004c266db02ba42b81152788b22afdc1fd42a7332558aa09c2e1",
-    "Farm": "980fc08837a19fe321b658b7c01abde070eb51a8f5d0c2a64075c53368a56d38",
+    "Farm": "379b0348dd070a682efe9b1f5337cb837b94ca3ff25f152fa2bb21f6a6b79eb7",
     "Boxes": "a7d74235b7cf11a31238bc63b082715bfee2fe92c65f4454149b918a4478d59b",
     "Optimizer": "83eb64cf3bb1d761341590feb949ee5d7a8d7530e64669b5a5086cf183566906",
     "ESP": "8ed627449634dff186a6becdadc2cd278ceee8dc7ba6ae5111f37c1223ce8067",

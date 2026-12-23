@@ -25,3 +25,5 @@ Checked on a live client: the bundle compiles and loads, the Quartz menu builds,
 Teal Glass is the default theme (Christmas and Classic are in Settings > Season, with snow, string lights and a small tree). Teleport is the default farm method and waits at a chosen spot: Map Spawn, Lobby Spawn or Start Position. Pay With reads the currencies each box lists. The monitor now recognises teleport farming: four or more out-and-back relocations around one fixed spot, reaching three or more places, within 25 seconds.
 
 The detector suite (149 old plus 9 new cases) was run inside a live Roblox client, since the official Luau tools are not installed here: 158 of 158 passed. Coin collection in a live round with the new Teleport logic is still not verified.
+
+Teleport farming was reworked: it waits at the lobby spawns by default, jumps to one coin at a time, paces each jump by TeleportSpeed from the last pickup, and only leaves the target coin touchable. New Coin Filter setting (All, SnowToken, Coin). Not yet verified on a live round.
