@@ -2,6 +2,7 @@
 local Runtime={}
 function Runtime.start(modules,Library,monitor)
  local h=modules.Context.new(modules.Scope,modules.Catalog);h.Scope=modules.Scope;h.monitor=monitor
+ h.font=Library and Library.Font
  local env=type(getgenv)=='function'and getgenv()or _G
  local previous=env.MM2_MONITOR_HUB;if previous and previous.Destroy then previous.Destroy()end
  local oldStop=monitor and monitor.Stop
@@ -36,7 +37,7 @@ function Runtime.start(modules,Library,monitor)
  if not ok then pcall(Library.Unload,Library);h:destroy();error(result,0)end
  env.MM2_MONITOR_HUB=result
  if monitor then monitor.Stop=result.Destroy end
- h:notify('Ready. All gameplay automation starts off.')
+ h:notify('Loaded. Everything starts off.')
  return result
 end
 return Runtime

@@ -6,7 +6,6 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = ('Scope', 'Catalog', 'Context', 'Movement', 'Combat', 'Farm', 'Boxes', 'Optimizer', 'ESP', 'HubUI', 'Runtime')
-OBSIDIAN = '94394938c3130a10dd5932dcf0e261224efc6cd6'
 
 
 def digest(body):
@@ -39,6 +38,18 @@ def build():
 end''', '''if env[key] and type(env[key].Stop) == "function" then
     env[key].Stop() -- release owned resources before a deliberate rerun
 end''')
+    edit('    local function toast(kind,title,body,duration)\n        if not preferences.values.Notifications then return end\n',
+         '    local function toast(kind,title,body,duration)\n        if not preferences.values.Notifications then return end\n        if state.HubNotify and state.HubNotify(kind,title,body)then return end -- v6: the hub draws these\n')
+    edit('". Reviewing for "..CONFIG.CheatConfirm.." eligible s."', '". Reviewing for "..CONFIG.CheatConfirm.." more eligible seconds."')
+    edit('        launch.Visible=not black.Visible\n', '        launch.Visible=false -- v6: the hub Floor Plan option replaces this button\n')
+    edit('''    local function toggle()
+        black.Visible=not black.Visible
+        apply()
+    end''', '''    local function toggle()
+        black.Visible=not black.Visible
+        apply()
+        if state.MapToggled then pcall(state.MapToggled,black.Visible) end
+    end''')
     # The new menu owns these controls. Persisted legacy preferences must not hide the world.
     edit('setSaver(stats.saver)', 'setSaver(false) -- v6 hub owns the FPS cap')
     edit('local function setSaver(on)\n', '''local function setSaver(on)
@@ -56,8 +67,9 @@ end''')
     start = source.index('    local settingsPanel=(function()')
     last = '    connections[#connections+1]={Disconnect=function()settingsPanel.Destroy()end}'
     finish = source.index(last, start) + len(last)
-    source = source[:start] + '''    state.OpenMap=function()black.Visible=true;apply()end
-    state.CloseMap=function()black.Visible=false;apply()end
+    source = source[:start] + '''    state.OpenMap=function()black.Visible=true;apply();if state.MapToggled then pcall(state.MapToggled,true)end end
+    state.CloseMap=function()black.Visible=false;apply();if state.MapToggled then pcall(state.MapToggled,false)end end
+    state.IsMapOpen=function()return black.Visible end
     state.SetPreference=function(k,v)return preferences:set(k,v)end
     state.GetPreferences=function()return table.clone(preferences.values)end
     black.Visible=false;apply()
@@ -75,18 +87,9 @@ end''')
         fixed.append(line)
     source = ''.join(fixed)
 
-    icons = read(ROOT / 'vendor/Icons.lua')
-    icons = icons.replace('pcall(PruneCache, ASSET_FOLDER)', '-- v6: leave other runtime caches intact')
-    library = read(ROOT / 'vendor/Library.lua')
-    begin = library.index('local OnlineFetchIcons, OnlineIcons = pcall(')
-    end = library.index('--// Lib Functions', begin)
-    library = library[:begin] + 'Library:SetIconModule((function()\n' + icons + '\nend)())\n\n' + library[end:]
-    # Pin library-owned image URLs; they are assets, never executable modules.
-    library = library.replace('https://raw.githubusercontent.com/deividcomsono/Obsidian/main/',
-                              f'https://raw.githubusercontent.com/deividcomsono/Obsidian/{OBSIDIAN}/')
+    library = read(ROOT / 'src/Quartz.luau')
     if 'loadstring(' in library:
         raise ValueError('Unreviewed executable dependency remains in the UI library')
-    (ROOT / 'vendor/Library.pinned.lua').write_text(library, encoding='utf-8', newline='\n')
 
     factories = '\n'.join(f'modules.{name}={module(ROOT / "src" / (name + ".luau"))}' for name in MODULES)
     hub = '''
@@ -103,8 +106,6 @@ if not VALIDATION then
 end
 '''.replace('FACTORIES', factories).replace('LIBRARY', '(function()\n' + library + '\nend)()')
     source += hub
-    notices = '\n\n'.join(read(ROOT / 'vendor' / name) for name in ('LICENSE', 'LICENSE.lucide'))
-    source = '--[=[\nBundled UI dependency license notices:\n' + notices + '\n]=]\n' + source
     # This repository's baseline is already public. Do not apply the multiline
     # private-list replacement a second time to its single-line empty table.
     assert 'local NAMES = {} -- Optional personal blocklist.' in source
@@ -120,7 +121,7 @@ end
                 'artifacts': {key: {'sha256': digest(body.encode('utf-8')), 'bytes': len(body.encode('utf-8'))}
                               for key, body in versions.items()},
                 'modules': {name: digest((ROOT / 'src' / (name + '.luau')).read_bytes()) for name in MODULES},
-                'libraries': {'Obsidian': OBSIDIAN, 'lucide-roblox-direct': '04f2bbae632268b1c165b4e477340b1566606958'},
+                'ui': {'Quartz': digest((ROOT / 'src/Quartz.luau').read_bytes())},
                 'reference_sources_executed': False}
     (ROOT / 'dist/build.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8', newline='\n')
     print(json.dumps(manifest['artifacts'], indent=2))

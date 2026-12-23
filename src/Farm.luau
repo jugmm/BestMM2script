@@ -1,6 +1,7 @@
 local Farm={}
+local MAP_REACH=1500 -- shortcut: fixed reach in studs; coins farther than this mean we are not in the map, add a setting if a map ever needs more
 function Farm.new(h,movement,combat)
- local self={coins={},bin=nil,target=nil,phase='select',arrived=0,skip={},fullAt=nil,gunAt=0,progressAt=0,lastDistance=math.huge}
+ local self={collected=0,activeTime=0,stuck=0,coins={},bin=nil,target=nil,phase='select',arrived=0,skip={},fullAt=nil,gunAt=0,progressAt=0,lastDistance=math.huge}
  local connections={}
  local function clear()
   for _,c in ipairs(connections)do c:Disconnect()end;connections={};self.coins={};self.skip={};self.target=nil;self.phase='select'
@@ -22,9 +23,13 @@ function Farm.new(h,movement,combat)
   if not bin then return end
   local function add(o)if o:IsA('BasePart')and o.Name=='Coin_Server'then self.coins[o]=true end end
   connections[#connections+1]=bin.ChildAdded:Connect(add)
-  connections[#connections+1]=bin.ChildRemoved:Connect(function(o)self.coins[o]=nil;self.skip[o]=nil;if self.target==o then self.target=nil end end)
+  connections[#connections+1]=bin.ChildRemoved:Connect(function(o)
+   self.coins[o]=nil;self.skip[o]=nil
+   if self.target==o then self.target=nil;if h.values.Farm then self.collected+=1;self.stuck=0 end end
+  end)
   for _,o in ipairs(bin:GetChildren())do add(o)end
  end
+ function self:resetStats()self.collected=0;self.activeTime=0;self.stuck=0 end
  function self:touch(part)
   if type(firetouchinterest)~='function'then return end
   local char,root=h:avatar();if not root or not part or not part.Parent then return end
@@ -35,15 +40,29 @@ function Farm.new(h,movement,combat)
   for _,o in ipairs(h.world:GetChildren())do if o.Name=='GunDrop'then return o:IsA('BasePart')and o or o:FindFirstChildWhichIsA('BasePart',true)end end
  end
  function self:pick(root,now)
-  local best,score=nil,math.huge
-  local murderer=combat:findRole('Murderer')
-  local mr
-  if murderer then local _,root=h:avatar(murderer);mr=root end
+  local v=h.values;local limit=v.MaxCoinDistance
+  local murderer=combat:findRole('Murderer');local mr
+  if murderer then local _,mroot=h:avatar(murderer);mr=mroot end
+  local list={}
   for coin in pairs(self.coins)do
    if coin.Parent==self.bin and not coin:GetAttribute('Collected')and(self.skip[coin]or 0)<=now then
-    local distance=(coin.Position-root.Position).Magnitude
-    if not(h.values.AvoidMurder and mr and(coin.Position-mr.Position).Magnitude<28)and distance<score then best,score=coin,distance end
+    local d=(coin.Position-root.Position).Magnitude
+    if(limit==0 or d<=limit)and not(v.AvoidMurder and mr and(coin.Position-mr.Position).Magnitude<28)then list[#list+1]={coin=coin,d=d}end
    end
+  end
+  if #list==0 then return nil end
+  table.sort(list,function(a,b)return a.d<b.d end)
+  if v.FarmOrder=='Nearest'or #list==1 then return list[1].coin end
+  -- Only the ten nearest are scored, each against at most 24 neighbours, so a big map stays cheap.
+  local best,score=nil,math.huge
+  for i=1,math.min(#list,10)do
+   local c=list[i];local near,count=math.huge,0
+   for k=1,math.min(#list,24)do if k~=i then
+    local gap=(list[k].coin.Position-c.coin.Position).Magnitude
+    if gap<near then near=gap end;if gap<20 then count+=1 end
+   end end
+   local s=v.FarmOrder=='Densest Cluster'and c.d-5*count or c.d+(near<math.huge and near*.6 or 0)
+   if s<score then best,score=c.coin,s end
   end
   return best
  end
@@ -66,6 +85,8 @@ function Farm.new(h,movement,combat)
   local map,geometry,bin=h:map();self:bind(bin)
   local char,root,hum=h:avatar();local role,alive=h:role(h.me);local v=h.values
   if not char or not alive or not map then h.farmStatus='Waiting for round';if not v.Fly then movement:stopMover()end;return end
+  -- 'No Role' means the server has not put us in this round (lobby, spectating, joined late). Never move in that state.
+  if role=='No Role'then h.farmStatus='Waiting: not in this round';self.target=nil;if not v.Fly then movement:stopMover()end;return end
   if v.Prestige and now>=(self.prestigeAt or 0)then
    self.prestigeAt=now+2
    local ok,level=pcall(self.levelModule.GetLevel,self.profile.NewXP)
@@ -91,17 +112,25 @@ function Farm.new(h,movement,combat)
    return
   end
   self.fullAt=nil
+  if self.recoverAt and now<self.recoverAt then h.farmStatus='Recovering';return end
   movement.farming=true
   local target=self.target
   if not target or not target.Parent or target:GetAttribute('Collected')then
    target=v.FarmGun and self:gun()or nil;target=target or self:pick(root,now)
    self.target=target;self.phase='go';self.progressAt=now;self.lastDistance=math.huge
   end
+  if target and(target.Position-root.Position).Magnitude>MAP_REACH then
+   h.farmStatus='Waiting: not in the map area';self.target=nil;if not v.Fly then movement:stopMover()end;return
+  end
   if not target then h.farmStatus='Waiting for pickups';if movement.flight then movement.flight.velocity.Velocity=Vector3.zero end;return end
-  h.farmStatus='Farming: '..v.FarmMethod
+  h.farmStatus='Farming: '..v.FarmMethod;self.activeTime+=dt
   local distance=(target.Position-root.Position).Magnitude
   if distance<self.lastDistance-.2 then self.progressAt=now;self.lastDistance=distance end
-  if now-self.progressAt>5 then self.skip[target]=now+3;self.target=nil;self.phase='select';return end
+  if now-self.progressAt>v.StuckTimeout then
+   self.skip[target]=now+3;self.target=nil;self.phase='select';self.stuck+=1
+   if self.stuck>=3 then self.stuck=0;movement:stopMover();self.recoverAt=now+.5 end
+   return
+  end
   if v.FarmMethod=='Teleport'then
    movement:mover(root,hum).velocity.Velocity=Vector3.zero
    if self.phase=='go'then

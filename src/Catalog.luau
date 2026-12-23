@@ -14,6 +14,9 @@ choice('Auto Farm','Coin farm','FarmMethod','Farm Method','Under Map',{'Under Ma
 slider('Auto Farm','Coin farm','FarmSpeed','Farm Speed',21,8,22)
 slider('Auto Farm','Coin farm','TeleportSpeed','Teleport Speed',25,10,26)
 slider('Auto Farm','Coin farm','FastSpeed','Fast Speed',24,8,24)
+choice('Auto Farm','Coin farm','FarmOrder','Coin Order','Shortest Path',{'Shortest Path','Nearest','Densest Cluster'})
+slider('Auto Farm','Coin farm','MaxCoinDistance','Max Distance (0 = any)',0,0,500)
+slider('Auto Farm','Coin farm','StuckTimeout','Stuck Timeout (s)',5,2,12)
 toggle('Auto Farm','Coin farm','Farm','Auto Farm')
 toggle('Auto Farm','Coin farm','Rejoin','Auto Rejoin on Kick')
 for _,r in ipairs({{'FarmGun','Pick Up Gun'},{'FullShoot','Shoot Murderer on full bag'},{'FullRespawn','Auto-Respawn on full bag'},{'AvoidMurder','Avoid Murderer'},{'FullKill','Kill all on full bag (murder role)'}})do toggle('Auto Farm','Full bag and pickups',r[1],r[2])end
@@ -24,6 +27,7 @@ choice('Auto Farm','Boxes','BoxID','Box','Select a box',{'Select a box'})
 choice('Auto Farm','Boxes','BoxCurrency','Pay With','Auto',{'Auto','Candies2026','HalloweenKey2026','Coins','Key','Gems'})
 slider('Auto Farm','Boxes','BoxDelay','Open Delay (s)',1,.5,5,1)
 toggle('Auto Farm','Boxes','BoxAnimation','Show Animation')
+toggle('Auto Farm','Session monitor','FloorPlan','Floor Plan (F8)')
 toggle('Auto Farm','Boxes','AutoBox','Auto Open')
 for _,r in ipairs({{'InfJump','Infinite Jumps'},{'NoClip','No Clip'},{'CameraClip','No Clip Camera'},{'AntiFling','Anti-Fling'},{'Fly','Fly'},{'Speed','Walk Speed'},{'Jump','Jump Power'},{'Spin','Spin'},{'Bhop','Bunny Hop'}})do toggle('Player','Movement',r[1],r[2])end
 slider('Player','Movement values','WalkSpeed','Walk Speed Value',16,16,100)
@@ -65,6 +69,7 @@ slider('Visuals','Player ESP','ESPRange','Max Distance',1000,50,2000)
 slider('Visuals','Player ESP','ESPHertz','ESP refresh rate',60,15,120)
 toggle('Visuals','Player ESP','Visibility','Visibility Check');toggle('Visuals','Player ESP','DimHidden','Dim Hidden',true)
 toggle('Visuals','Boxes','Boxes','Player Box',true)
+toggle('Visuals','Boxes','BoxGlow','Box Glow',true)
 choice('Visuals','Boxes','BoxStyle','Frame Style','Corners',{'Corners','Full'})
 slider('Visuals','Boxes','BoxThickness','Line Thickness',1,.5,5,1)
 slider('Visuals','Boxes','CornerLength','Corner Length',22,8,50)
@@ -74,7 +79,7 @@ toggle('Visuals','Skeleton and health','Skeleton','Skeleton');slider('Visuals','
 toggle('Visuals','Skeleton and health','Health','Health Bar');toggle('Visuals','Skeleton and health','HealthNumber','Health Number')
 toggle('Visuals','Text','Names','Player Name',true);choice('Visuals','Text','NameMode','Name Mode','Display name',{'Display name','Username','Both'})
 toggle('Visuals','Text','RoleText','Role Text',true);toggle('Visuals','Text','Distance','Distance');toggle('Visuals','Text','Weapons','Weapon Text')
-slider('Visuals','Text','TextSize','Text Size',12,10,20)
+slider('Visuals','Text','TextSize','Text Size',11,8,18)
 toggle('Visuals','Chams and lines','Chams','Chams');toggle('Visuals','Chams and lines','ChamsThrough','Through Walls')
 slider('Visuals','Chams and lines','ChamAlpha','Fill Strength',45,0,100);toggle('Visuals','Chams and lines','ChamOutline','Chams Outline',true)
 toggle('Visuals','Chams and lines','Tracers','Tracers');choice('Visuals','Chams and lines','TracerFrom','Start from','Bottom',{'Top','Center','Bottom'})
@@ -89,57 +94,50 @@ for _,r in ipairs({{'FPSUnlock','FPS Unlocker (9999)'},{'LowGraphics','Low Graph
 toggle('Settings','General','AntiAFK','Anti AFK',true);slider('Settings','General','Stretch','Screen Stretch',0,0,100)
 toggle('Settings','General','Trolly','Trolly NPC');toggle('Settings','General','TrollyDance','Trolly Dances');slider('Settings','General','TrollyVolume','Trolly Volume',100,0,100)
 local hints={
- FarmMethod='Under Map follows local floors, Teleport uses paced pickup visits, and Fast travels directly between pickups.',
- FarmSpeed='Travel speed for Under Map, in studs per second.',TeleportSpeed='Controls the delay between Teleport visits according to target distance.',FastSpeed='Direct travel speed for Fast, in studs per second.',
- Farm='Collect pickups in the active round. End stops coin farming. Fly and coin farming exclude each other.',
- Rejoin='Attempt to rejoin this place after a Roblox error message. No rejoin occurs while this is off.',
- FarmGun='Prioritize a dropped gun before choosing another coin.',FullShoot='Try to shoot the murderer after the verified active bag reaches its collection limit.',
- FullRespawn='Reset your character after the active bag has remained full for one second.',FullKill='Try a melee attack pass after the bag fills while you are murderer.',
- AvoidMurder='Skip pickups within 28 studs of the currently known murderer.',WinInnocent='Remain near a lobby spawn while the round identifies you as an innocent.',
- WinSheriff='Move toward a lobby spawn and try to shoot the murderer while sheriff or hero.',WinMurder='Attempt repeated melee attacks while the round identifies you as murderer.',
- FarmEXP='Use the corresponding murderer or sheriff role routine when that role is active.',Prestige='Prestige at level 100, up to prestige X, using replicated profile and level data.',
- ZombieShoot='While Survivor, select a living Zombie for the shooting routine.',ZombieKill='While Zombie, attempt melee attacks against living opponents.',
- BoxID='Choose an available box from the current replicated shop catalog. No Robux-priced boxes are included.',
- BoxCurrency='Auto selects the first supported currency with sufficient replicated balance. Choosing a currency restricts payment to that currency.',
- BoxDelay='Minimum interval between automatic box-open requests, in seconds. A previous request must finish first.',
- BoxAnimation='Request the local box-opening presentation after a successful server response.',AutoBox='Spend the selected game currency on the chosen box repeatedly. Explicitly select a box first.',
- InfJump='Accept jump requests while airborne.',NoClip='Disable character collisions locally while enabled; restore owned collision changes when disabled.',
- CameraClip='Use Invisicam for local camera obstruction handling.',AntiFling='Clamp exceptionally high linear and angular velocity on your character. This does not guarantee immunity.',
- Fly='Fly with W/A/S/D, Space, and Left Ctrl. Text input pauses these movement keys.',Speed='Override normal walking speed using the selected method.',
- SpeedMethod='WalkSpeed changes the humanoid speed. CFrame adds only the distance above the current normal walk speed.',
- Jump='Override jump power while enabled. Disabling restores the previous owned values.',Spin='Rotate your character around its vertical axis while walking.',Bhop='Request another jump when moving on a solid floor.',
- FlySpeed='Fly speed in studs per second.',SpinSpeed='Rotation speed in degrees per second.',Gravity='Local workspace gravity. The override applies only while Custom Gravity is on.',
- AimAssist='While holding the right mouse button, ease the camera toward a visible murderer inside the FOV.',AimResponse='Camera response time in seconds. Smaller values follow more quickly.',
- FOV='Draw the aim radius around the cursor.',FOVSize='Aim circle radius, in screen pixels.',FOVTransparency='Outline transparency: 0 is opaque and 100 is invisible.',
- FOVFilled='Add a faint fill inside the aim circle.',FOVFill='Opacity of the aim-circle fill, in percent.',BulletTracers='Draw a short local tracer for shots issued by this hub.',KnifeTracers='Draw a short local tracer for throws issued by this hub.',
- TracerWidth='World tracer thickness in studs.',TracerDuration='World tracer lifetime, in seconds.',
- AutoShoot='Attempt shots at a living murderer when a gun and supported shooting remote are available.',AutoGun='Try to collect a dropped gun within 10 studs of your character.',Wallbang='Allow this hub to request shots without a clear local line of sight. The server still decides whether a shot is valid.',
- ShotTiming='Accurate spaces attempts by 0.55 seconds. Instant uses a 0.15-second request interval; game cooldowns still apply.',
- AimType='Direct sends the target shot immediately. Flick Shot briefly turns the camera, then restores the requested amount if the camera has stayed unchanged.',
- SilentAim='Use supported WeaponService target functions for gun targeting. Unsupported game versions leave this control off.',Resolver='Prefer measured recent target displacement when it is available and within the movement bound.',
- Prediction='Gun prediction lead in milliseconds.',FlickSpeed='Controls the brief camera-flick interval.',FlickReturn='Percentage of the flick angle restored after the shot.',
- KillAura='Attempt melee contacts against living opponents inside the radius.',AuraRadius='Maximum aura distance, in studs.',KillAll='Attempt melee contacts against living opponents without the aura-distance filter.',KillGun='Restrict the repeated melee routine to known sheriff or hero players.',
- KnifeAim='Use supported WeaponService target functions for knife aiming. Requires a compatible module.',AutoThrow='Attempt a throw at the selected target when it is inside Auto Range.',
- KnifeMode='Nearest prefers world distance, Crosshair prefers on-screen cursor proximity, and Smart gives gun roles higher priority.',KnifeDistance='Maximum candidate distance in studs.',KnifeFOV='Full angular target cone, in degrees.',
- KnifeWall='Require a clear local line of sight for knife target selection.',KnifePredict='Lead the target using recent measured or replicated velocity.',KnifeLead='Scale the 120 ms base knife lead.',Sticky='Give the current valid target a selection preference. Invalid targets are still replaced.',TargetMarker='Show a small TARGET tag on the current knife target.',AutoRange='Maximum automatic-throw distance, in studs.',
- ESP='Draw local player overlays for the enabled roles. Drawings are reused between frames.',ESPRange='Cull player overlays beyond this distance in studs.',ESPHertz='Maximum overlay refresh rate. The actual rate is limited by the client frame rate.',
- Visibility='Check occlusion at most five times per second per displayed player.',DimHidden='With Visibility Check enabled, dim occluded players instead of hiding their overlays.',
- Boxes='Draw a full rectangle or corner frame around the projected character bounds.',BoxStyle='Corners uses eight short edge segments. Full uses a continuous rectangle.',BoxThickness='Box-line thickness in pixels.',CornerLength='Length of each corner segment as a percentage of its corresponding box edge.',
- BoxFill='Fill the projected character rectangle.',FillAlpha='Box fill opacity, in percent.',Outline='Add a dark stroke to box lines and text for contrast.',
- Skeleton='Draw cached R6 or R15 rig links. Missing or unstreamed limbs are skipped.',BoneWidth='Skeleton-line thickness in pixels.',Health='Draw the current health ratio beside the box.',HealthNumber='Show rounded current health next to the health bar position.',
- Names='Show the selected player name format above each box.',NameMode='Choose display name, username, or both.',RoleText='Show the current replicated role below the box.',Distance='Show camera-to-player distance in studs.',Weapons='Show an equipped Tool name when one is present.',TextSize='Overlay text size in pixels.',
- Chams='Highlight the character using its role color.',ChamsThrough='Allow highlights to remain visible through geometry.',ChamAlpha='Highlight fill opacity, in percent.',ChamOutline='Show a thin highlight outline.',
- Tracers='Draw a screen-space line from the selected screen origin to each player.',TracerFrom='Choose the screen-edge or screen-center line origin.',LineWidth='Screen tracer thickness in pixels.',Offscreen='Point toward players outside the viewport using a screen-clamped arrow.',
- GunESP='Label replicated dropped guns.',CoinESP='Label nearby pickups, capped at 150 simultaneous labels.',CoinRange='Maximum camera-to-pickup label distance, in studs.',
- NoShadows='Disable global shadows while enabled.',NoLights='Disable local Light instances in the map.',NoPost='Disable local post-processing effects, preserving the Anti-Glare control.',NoParticles='Disable emitters, trails, beams, smoke, fire, and sparkles locally.',NoTextures='Hide local decals and textures.',Plastic='Use SmoothPlastic for local parts.',AntiGlare='Apply a local color correction effect controlled by Darken.',Darken='Strength of the Anti-Glare darkening, in percent.',
- FPSUnlock='Request an FPS cap of 9999 if this runtime exposes FPS cap controls. It does not guarantee that frame rate.',LowGraphics='Lower saved graphics quality, simplify local materials, and suppress selected effects.',SimplePlayers='Hide other players\' accessory parts and decals and suppress their shadows.',StopAnimations='Pause currently playing animation tracks on other players. Restore recorded speeds when disabled.',
- BackgroundSaver='Request a 30 FPS cap while the Roblox window is unfocused. Restore the previous owned cap on focus or unload.',No3D='Disable 3D world rendering while keeping the 2D hub available. Disabling or unloading restores rendering.',
- AntiAFK='Send an idle-controller action when Roblox reports local inactivity, if the runtime supports it.',Stretch='Apply a local vertical camera-projection scale after the normal camera update.',Trolly='Show the original lightweight local guide mascot near the position where it was enabled.',TrollyDance='Animate the local mascot and play a short local sound periodically.',TrollyVolume='Local mascot sound volume, in percent.'
+ FarmMethod='Under Map moves beneath the floor. Teleport hops from coin to coin. Fast flies straight at each coin.',
+ FarmSpeed='Under Map speed, in studs per second.',TeleportSpeed='Teleport speed, in studs per second.',FastSpeed='Fast speed, in studs per second.',
+ FarmOrder='Shortest Path avoids backtracking. Nearest takes the closest coin. Densest Cluster heads for piles of coins.',
+ MaxCoinDistance='Skips coins farther away than this. 0 means no limit.',StuckTimeout='Seconds without getting closer before a coin is skipped.',
+ Farm='Collects coins for you. The End key stops it.',Rejoin='Rejoins the game if you get kicked.',
+ FarmGun='Grabs the dropped gun before going for coins.',FullShoot='Shoots the murderer once your bag is full.',FullRespawn='Resets your character once your bag is full.',
+ AvoidMurder='Ignores coins within 28 studs of the murderer.',FullKill='Kills everyone once your bag is full, if you are the murderer.',
+ WinInnocent='Waits at the lobby spawn while you are innocent.',WinSheriff='Goes to the lobby spawn and shoots the murderer as sheriff or hero.',
+ WinMurder='Keeps attacking as murderer.',FarmEXP='Runs the sheriff or murderer routine for whichever role you get.',Prestige='Prestiges at level 100, up to prestige 10.',
+ ZombieShoot='Shoots zombies while you are a survivor.',ZombieKill='Attacks everyone while you are a zombie.',
+ BoxID='The box to open.',BoxCurrency='What to pay with. Auto uses the first currency you can afford.',BoxDelay='Seconds between opens.',
+ BoxAnimation='Plays the opening animation.',AutoBox='Keeps opening the selected box.',FloorPlan='Full-screen floor plan. F8 does the same.',
+ InfJump='Jump again while in the air.',NoClip='Walk through walls.',CameraClip='Camera no longer gets blocked by walls.',AntiFling='Caps your velocity so you cannot be flung.',
+ Fly='W/A/S/D to move, Space up, Left Ctrl down.',Speed='Overrides your walk speed.',SpeedMethod='WalkSpeed edits the humanoid. CFrame adds extra distance on top.',
+ Jump='Overrides your jump power.',Spin='Spins your character.',Bhop='Jumps again on landing while you move.',
+ FlySpeed='Studs per second.',SpinSpeed='Degrees per second.',Gravity='Only applies while Custom Gravity is on.',
+ AimAssist='Hold right mouse to pull the camera toward the murderer.',AimResponse='How fast the camera follows. Lower is faster.',
+ FOV='Shows the aim circle.',FOVSize='Circle radius in pixels.',FOVTransparency='0 is solid, 100 is invisible.',FOVFilled='Fills the aim circle.',FOVFill='Fill opacity, in percent.',
+ BulletTracers='Draws a line for your gun shots.',KnifeTracers='Draws a line for your knife throws.',TracerWidth='Line width in studs.',TracerDuration='Seconds the line stays.',
+ AutoShoot='Shoots the murderer when you hold the gun.',AutoGun='Picks up a dropped gun within 10 studs.',Wallbang='Shoots through walls.',
+ ShotTiming='Accurate waits 0.55 s between shots. Instant waits 0.15 s.',AimType='Direct snaps to the target. Flick Shot turns the camera briefly, then back.',
+ SilentAim='Aims through the weapon code in the game. Needs a compatible game version.',Resolver='Uses recent movement to work out where the target really is.',
+ Prediction='How far ahead to aim, in milliseconds.',FlickSpeed='How quick the flick is.',FlickReturn='How much of the flick turns back, in percent.',
+ KillAura='Attacks players inside the radius.',AuraRadius='Radius in studs.',KillAll='Attacks everyone at any distance.',KillGun='Targets players holding the gun.',
+ KnifeAim='Aims knife throws through the weapon code in the game.',AutoThrow='Throws at the target when it is inside Auto Range.',
+ KnifeMode='Smart favors players with guns. Nearest is closest to you. Crosshair is closest to your cursor.',KnifeDistance='Farthest target, in studs.',KnifeFOV='Widest angle a target can be at.',
+ KnifeWall='Skips targets behind walls.',KnifePredict='Leads the target using its movement.',KnifeLead='Scales the lead. 100 is normal.',Sticky='Keeps the same target until it is gone.',
+ TargetMarker='Marks the current target.',AutoRange='Auto Throw only fires inside this many studs.',
+ ESP='Draws boxes and info on players. The preview window shows the layout.',ESPRange='Hides players farther away than this, in studs.',ESPHertz='Updates per second.',
+ Visibility='Checks if each player is in line of sight.',DimHidden='Dims players behind walls instead of hiding them.',
+ Boxes='Box around each player.',BoxGlow='Soft glow around full boxes.',BoxStyle='Corners draws the corners only. Full draws the whole box.',BoxThickness='Line width in pixels.',
+ CornerLength='Corner size, in percent of the box.',BoxFill='Fills the box.',FillAlpha='Fill opacity, in percent.',Outline='Dark outline on text and bars.',
+ Skeleton='Draws the bones.',BoneWidth='Bone width in pixels.',Health='Health bar on the left of the box.',HealthNumber='Health as a number.',
+ Names='Name above the box.',NameMode='Display name, username or both.',RoleText='Role next to the box.',Distance='Distance under the box.',Weapons='Held tool under the distance.',TextSize='Text size in pixels.',
+ Chams='Highlights the whole character.',ChamsThrough='Shows highlights through walls.',ChamAlpha='Fill opacity, in percent.',ChamOutline='Thin outline on the highlight.',
+ Tracers='Line from the screen edge to each player.',TracerFrom='Where the lines start.',LineWidth='Line width in pixels.',Offscreen='Arrows for players who are off screen.',
+ GunESP='Labels the dropped gun.',CoinESP='Labels nearby coins. Capped at 150.',CoinRange='Hides coin labels farther away than this, in studs.',
+ NoShadows='Turns off shadows.',NoLights='Turns off map lights.',NoPost='Turns off post-processing but keeps Anti-Glare.',NoParticles='Turns off particles and trails.',
+ NoTextures='Strips textures.',Plastic='Swaps materials for plastic.',Darken='How dark Optimizer makes the world, in percent.',
+ FPSUnlock='Raises the FPS cap to 9999 if your executor can.',LowGraphics='Drops graphics quality and simplifies materials.',SimplePlayers='Simplifies other players.',
+ StopAnimations='Stops other players\' animations.',BackgroundSaver='Drops to 30 FPS while Roblox is in the background.',No3D='Stops 3D rendering. The menu stays up.',
+ AntiAFK='Stops you being kicked for idling.',Stretch='Stretches the camera vertically.',Trolly='Shows the Trolly NPC.',TrollyDance='Lets Trolly dance.',TrollyVolume='Trolly volume, in percent.',
 }
-for _,r in ipairs(C.rows)do
- r.help=hints[r.key]or(r.key:match('Color$')and('Choose the '..r.label:lower()..'.'))or(r.key:match('^Show')and('Include '..r.label:sub(6)..' players in the ESP role filter.'))or('Configure '..r.label:lower()..'.')
- if r.kind=='slider'then r.help=r.help..' Range: '..r.min..' to '..r.max..'; default: '..r.default..'.'end
-end
+for _,r in ipairs(C.rows)do r.help=hints[r.key]end
 local map={};for _,r in ipairs(C.rows)do map[r.key]=r end;C.byKey=map
 function C.valid(key,value)
  local r=map[key];if not r then return false end

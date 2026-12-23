@@ -16,18 +16,29 @@ function ESP.new(h)
   local outline=Instance.new('UIStroke');outline.Name='DarkOutline';outline.Color=Color3.new();outline.Thickness=1;outline.Enabled=false;outline.Parent=f
   return f
  end
- local function label(parent)
-  local f=Instance.new('TextLabel');f.BackgroundTransparency=1;f.Font=Enum.Font.GothamMedium;f.TextStrokeTransparency=.25;f.TextWrapped=false;f.Parent=parent;return f
+ local function label(parent,align)
+  local f=Instance.new('TextLabel');f.BackgroundTransparency=1;f.TextWrapped=false;f.TextXAlignment=align or Enum.TextXAlignment.Left
+  if h.font then f.FontFace=h.font.Regular else f.Font=Enum.Font.GothamMedium end
+  f.Parent=parent;return f
  end
  local function segment(f,a,b,color,width)
   local d=b-a;f.Position=UDim2.fromOffset((a.X+b.X)/2,(a.Y+b.Y)/2);f.Size=UDim2.fromOffset(d.Magnitude,width);f.Rotation=math.deg(math.atan2(d.Y,d.X));f.BackgroundColor3=color;f.Visible=true
  end
  local function build(player,char)
   local row={character=char,links={},visibleAt=0,visible=true}
-  row.root=frame(gui);row.boxOutline=frame(row.root);row.outlineStroke=Instance.new('UIStroke');row.outlineStroke.Color=Color3.new();row.outlineStroke.Parent=row.boxOutline
+  row.root=frame(gui)
   row.fill=frame(row.root);row.fill.BackgroundTransparency=1
   row.stroke=Instance.new('UIStroke');row.stroke.Parent=row.fill
-  row.name=label(row.root);row.info=label(row.root);row.health=line(row.root);row.healthNumber=label(row.root)
+  row.glow=Instance.new('UIShadow');row.glow.BlurRadius=UDim.new(0,18);row.glow.Parent=row.fill
+  local middle=Enum.TextXAlignment.Center
+  row.name=label(row.root,middle);row.flags=label(row.root);row.dist=label(row.root,middle);row.tool=label(row.root,middle)
+  row.healthNumber=label(row.root,Enum.TextXAlignment.Right)
+  row.healthTrack=frame(row.root);row.healthTrack.BackgroundTransparency=.4;row.healthTrack.BackgroundColor3=Color3.new()
+  local trackStroke=Instance.new('UIStroke');trackStroke.Color=Color3.new();trackStroke.Parent=row.healthTrack
+  row.healthClip=frame(row.root);row.healthClip.AnchorPoint=Vector2.new(0,1);row.healthClip.ClipsDescendants=true
+  row.healthFill=frame(row.healthClip);row.healthFill.AnchorPoint=Vector2.new(0,1);row.healthFill.Position=UDim2.fromScale(0,1);row.healthFill.BackgroundTransparency=0;row.healthFill.BackgroundColor3=Color3.new(1,1,1)
+  local ramp=Instance.new('UIGradient');ramp.Rotation=90
+  ramp.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(0,255,0)),ColorSequenceKeypoint.new(.5,Color3.fromRGB(255,165,0)),ColorSequenceKeypoint.new(1,Color3.fromRGB(255,0,0))});ramp.Parent=row.healthFill
   row.arrow=label(row.root);row.arrow.Text='^';row.arrow.TextSize=20;row.arrow.Size=UDim2.fromOffset(24,24);row.arrow.AnchorPoint=Vector2.new(.5,.5)
   row.lines={};row.bones={};for i=1,8 do row.lines[i]=line(row.root)end
   row.trace=line(row.root)
@@ -73,7 +84,7 @@ function ESP.new(h)
   local p,onscreen=camera:WorldToViewportPoint(root.Position)
   for _,f in ipairs(row.lines)do f.Visible=false end
   for _,f in ipairs(row.bones)do f.Visible=false end
-  row.fill.Visible=false;row.boxOutline.Visible=false;row.name.Visible=false;row.info.Visible=false;row.health.Visible=false;row.healthNumber.Visible=false;row.trace.Visible=false;row.arrow.Visible=false
+  row.fill.Visible=false;row.name.Visible=false;row.flags.Visible=false;row.dist.Visible=false;row.tool.Visible=false;row.healthTrack.Visible=false;row.healthClip.Visible=false;row.healthNumber.Visible=false;row.trace.Visible=false;row.arrow.Visible=false
   if not onscreen or p.Z<=0 then
    if v.Offscreen then
     local view=camera.ViewportSize;local delta=Vector2.new(p.X-view.X/2,p.Y-view.Y/2);if p.Z<=0 then delta=-delta end
@@ -88,11 +99,12 @@ function ESP.new(h)
    minimum=Vector2.new(math.min(minimum.X,projected.X),math.min(minimum.Y,projected.Y));maximum=Vector2.new(math.max(maximum.X,projected.X),math.max(maximum.Y,projected.Y))
   end
   local x,y,w,hh=minimum.X,minimum.Y,maximum.X-minimum.X,maximum.Y-minimum.Y
+  local full=v.Boxes and v.BoxStyle=='Full'
   row.fill.Position=UDim2.fromOffset(x,y);row.fill.Size=UDim2.fromOffset(w,hh);row.fill.BackgroundColor3=c
-  row.boxOutline.Position=row.fill.Position;row.boxOutline.Size=row.fill.Size;row.boxOutline.Visible=v.Outline and v.Boxes and v.BoxStyle=='Full';row.outlineStroke.Thickness=v.BoxThickness+2;row.outlineStroke.Transparency=alpha
   row.fill.BackgroundTransparency=v.BoxFill and 1-v.FillAlpha/100 or 1
   row.fill.Visible=v.Boxes or v.BoxFill
-  row.stroke.Enabled=v.Boxes and v.BoxStyle=='Full';row.stroke.Color=c;row.stroke.Thickness=v.BoxThickness;row.stroke.Transparency=alpha
+  row.stroke.Enabled=full;row.stroke.Color=c;row.stroke.Thickness=v.BoxThickness;row.stroke.Transparency=alpha
+  row.glow.Color=c;row.glow.Transparency=(full and v.BoxGlow)and .75+alpha*.25 or 1
   local function drawLine(i,a,b)segment(row.lines[i],a,b,c,v.BoxThickness);row.lines[i].BackgroundTransparency=alpha;row.lines[i].DarkOutline.Enabled=v.Outline;row.lines[i].DarkOutline.Transparency=alpha end
   if v.Boxes and v.BoxStyle=='Corners'then
    local xx,yy=w*v.CornerLength/100,hh*v.CornerLength/100
@@ -101,17 +113,23 @@ function ESP.new(h)
    drawLine(5,Vector2.new(x,y+hh),Vector2.new(x+xx,y+hh));drawLine(6,Vector2.new(x,y+hh),Vector2.new(x,y+hh-yy))
    drawLine(7,maximum,maximum-Vector2.new(xx,0));drawLine(8,maximum,maximum-Vector2.new(0,yy))
   end
-  for _,f in ipairs({row.name,row.info,row.healthNumber})do f.TextColor3=c;f.TextSize=v.TextSize;f.TextStrokeTransparency=v.Outline and .15 or 1;f.TextTransparency=alpha end
-  row.name.Visible=v.Names;row.name.Position=UDim2.fromOffset(x+w/2-140,y-23);row.name.Size=UDim2.fromOffset(280,22)
+  -- Same layout as the menu preview: name above, role flag to the right, distance and tool underneath, health bar on the left.
+  for _,f in ipairs({row.name,row.flags,row.dist,row.tool,row.healthNumber})do f.TextSize=v.TextSize;f.TextStrokeTransparency=v.Outline and 0 or 1;f.TextTransparency=alpha end
+  row.name.TextColor3=c;row.flags.TextColor3=c;row.dist.TextColor3=Color3.new(1,1,1);row.tool.TextColor3=Color3.new(1,1,1);row.healthNumber.TextColor3=Color3.new(1,1,1)
+  row.name.Visible=v.Names;row.name.Position=UDim2.fromOffset(x+w/2-140,y-17);row.name.Size=UDim2.fromOffset(280,12)
   row.name.Text=v.NameMode=='Username'and player.Name or v.NameMode=='Both'and(player.DisplayName..' (@'..player.Name..')')or player.DisplayName
-  local info={};if v.RoleText then info[#info+1]=role end;if v.Distance then info[#info+1]=math.floor(range)..' st'end
-  if v.Weapons then local t=char:FindFirstChildOfClass('Tool');if t then info[#info+1]=t.Name end end
-  row.info.Visible=#info>0;row.info.Text=table.concat(info,' | ');row.info.Position=UDim2.fromOffset(x+w/2-150,y+hh+2);row.info.Size=UDim2.fromOffset(300,20)
+  row.flags.Visible=v.RoleText;row.flags.Text=tostring(role);row.flags.Position=UDim2.fromOffset(x+w+6,y-2);row.flags.Size=UDim2.fromOffset(90,12)
+  local below=y+hh+4
+  row.dist.Visible=v.Distance;row.dist.Text=math.floor(range)..'st';row.dist.Position=UDim2.fromOffset(x+w/2-70,below);row.dist.Size=UDim2.fromOffset(140,12)
+  if v.Distance then below+=15 end
+  local tool=v.Weapons and char:FindFirstChildOfClass('Tool')
+  row.tool.Visible=v.Weapons==true;row.tool.Text=tool and tool.Name or'none';row.tool.Position=UDim2.fromOffset(x+w/2-70,below);row.tool.Size=UDim2.fromOffset(140,12)
   if v.Health then
    local ratio=math.clamp(hum.Health/math.max(1,hum.MaxHealth),0,1)
-   row.health.Visible=true;row.health.Position=UDim2.fromOffset(x-5,y+hh-hh*ratio/2);row.health.Size=UDim2.fromOffset(3,hh*ratio);row.health.BackgroundColor3=Color3.fromRGB(240,70,70):Lerp(Color3.fromRGB(80,225,115),ratio)
+   row.healthTrack.Visible=true;row.healthTrack.Position=UDim2.fromOffset(x-7,y);row.healthTrack.Size=UDim2.fromOffset(2,hh);row.healthTrack.BackgroundTransparency=.4+alpha*.6
+   row.healthClip.Visible=ratio>0;row.healthClip.Position=UDim2.fromOffset(x-7,y+hh);row.healthClip.Size=UDim2.fromOffset(2,math.max(1,hh*ratio));row.healthFill.Size=UDim2.new(1,0,0,hh)
   end
-  row.healthNumber.Visible=v.HealthNumber;row.healthNumber.Text=tostring(math.ceil(hum.Health));row.healthNumber.Position=UDim2.fromOffset(x-40,y);row.healthNumber.Size=UDim2.fromOffset(34,20)
+  row.healthNumber.Visible=v.HealthNumber;row.healthNumber.Text=tostring(math.ceil(hum.Health));row.healthNumber.Position=UDim2.fromOffset(x-48,y-2);row.healthNumber.Size=UDim2.fromOffset(34,12)
   if v.Skeleton then
    for i,pair in ipairs(row.links)do if pair[1].Parent and pair[2].Parent then
     local a,va=camera:WorldToViewportPoint(pair[1].Position);local b,vb=camera:WorldToViewportPoint(pair[2].Position)

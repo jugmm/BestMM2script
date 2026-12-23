@@ -52,7 +52,7 @@ function Context.new(Scope,Catalog)
   return true
  end
  function h:pack()
-  local out={};for k,v in pairs(self.values)do out[k]=typeof(v)=='Color3'and{math.floor(v.R*255+.5),math.floor(v.G*255+.5),math.floor(v.B*255+.5)}or v end
+  local out={};for k,v in pairs(self.values)do if k~='FloorPlan'then out[k]=typeof(v)=='Color3'and{math.floor(v.R*255+.5),math.floor(v.G*255+.5),math.floor(v.B*255+.5)}or v end end
   return {version=1,values=out}
  end
  function h:apply(document)
@@ -60,7 +60,7 @@ function Context.new(Scope,Catalog)
   local nextValues={}
   for _,r in ipairs(Catalog.rows)do
    local v=document.values[r.key]
-   if v~=nil then
+   if v~=nil and r.key~='FloorPlan'then
     if r.kind=='color'and type(v)=='table'and #v==3 then
      for _,n in ipairs(v)do if type(n)~='number'or n~=n or n<0 or n>255 then return false,'Invalid color: '..r.key end end
      v=Color3.fromRGB(v[1],v[2],v[3])

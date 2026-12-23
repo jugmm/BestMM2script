@@ -11,3 +11,11 @@ The retained detector is a client-side observer. Replication, streaming, missing
 Before a release, verify a full active/dead/lobby round cycle; bag reset and receipts; each movement method; ESP respawn/leave behavior; player selection; optimizer restoration; configuration rejection/rollback; unload; and deliberate rerun. Check menu clipping on the target display and compare measured frame time and instance counts with and without overlays.
 
 The public baseline has an empty personal-name blocklist. Local settings, account-specific profiles, visited-server files, and exact private backups are not stored here.
+
+## UI rewrite (branch ui/rayfield-gen2-hub)
+
+The menu now runs on Quartz (`src/Quartz.luau`, the author's own library). The Obsidian copy is no longer bundled. The ESP follows the layout of Quartz's preview window: box with glow, name above, role flag to the right, distance and tool below, gradient health bar on the left. Descriptions were rewritten as short plain text.
+
+Added: coin order, max coin distance and stuck timeout for the farm, a farm stats readout, a Floor Plan toggle (F8 still works), a check that stops the farm while you are not in the round or are far from the map, and the logo in `assets/`.
+
+Checked on a live client: the bundle compiles and loads, the Quartz menu builds, the floor plan toggle, the not-in-round check, and notifications. Not checked: coin collection in a live round, ESP drawing on other players, saved configs, keybinds, the player list actions, and the Luau test suite (it needs the official Luau CLI).
