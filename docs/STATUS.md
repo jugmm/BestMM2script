@@ -19,3 +19,9 @@ The menu now runs on Quartz (`src/Quartz.luau`, the author's own library). The O
 Added: coin order, max coin distance and stuck timeout for the farm, a farm stats readout, a Floor Plan toggle (F8 still works), a check that stops the farm while you are not in the round or are far from the map, and the logo in `assets/`.
 
 Checked on a live client: the bundle compiles and loads, the Quartz menu builds, the floor plan toggle, the not-in-round check, and notifications. Not checked: coin collection in a live round, ESP drawing on other players, saved configs, keybinds, the player list actions, and the Luau test suite (it needs the official Luau CLI).
+
+## Later changes
+
+Teal Glass is the default theme (Christmas and Classic are in Settings > Season, with snow, string lights and a small tree). Teleport is the default farm method and waits at a chosen spot: Map Spawn, Lobby Spawn or Start Position. Pay With reads the currencies each box lists. The monitor now recognises teleport farming: four or more out-and-back relocations around one fixed spot, reaching three or more places, within 25 seconds.
+
+The detector suite (149 old plus 9 new cases) was run inside a live Roblox client, since the official Luau tools are not installed here: 158 of 158 passed. Coin collection in a live round with the new Teleport logic is still not verified.

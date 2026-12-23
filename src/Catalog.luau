@@ -10,10 +10,11 @@ local function toggle(t,g,k,l,d)return add(t,g,k,l,d or false)end
 local function slider(t,g,k,l,d,a,b,round)return add(t,g,k,l,d,'slider',{min=a,max=b,round=round or 0})end
 local function choice(t,g,k,l,d,values)return add(t,g,k,l,d,'dropdown',{values=values})end
 local function color(t,g,k,l,rgb)return add(t,g,k,l,rgb,'color')end
-choice('Auto Farm','Coin farm','FarmMethod','Farm Method','Under Map',{'Under Map','Teleport','Fast'})
+choice('Auto Farm','Coin farm','FarmMethod','Farm Method','Teleport',{'Under Map','Teleport','Fast'})
 slider('Auto Farm','Coin farm','FarmSpeed','Farm Speed',21,8,22)
 slider('Auto Farm','Coin farm','TeleportSpeed','Teleport Speed',25,10,26)
 slider('Auto Farm','Coin farm','FastSpeed','Fast Speed',24,8,24)
+choice('Auto Farm','Coin farm','TeleportHome','Teleport Home','Map Spawn',{'Map Spawn','Lobby Spawn','Start Position'})
 choice('Auto Farm','Coin farm','FarmOrder','Coin Order','Shortest Path',{'Shortest Path','Nearest','Densest Cluster'})
 slider('Auto Farm','Coin farm','MaxCoinDistance','Max Distance (0 = any)',0,0,500)
 slider('Auto Farm','Coin farm','StuckTimeout','Stuck Timeout (s)',5,2,12)
@@ -94,8 +95,9 @@ for _,r in ipairs({{'FPSUnlock','FPS Unlocker (9999)'},{'LowGraphics','Low Graph
 toggle('Settings','General','AntiAFK','Anti AFK',true);slider('Settings','General','Stretch','Screen Stretch',0,0,100)
 toggle('Settings','General','Trolly','Trolly NPC');toggle('Settings','General','TrollyDance','Trolly Dances');slider('Settings','General','TrollyVolume','Trolly Volume',100,0,100)
 local hints={
- FarmMethod='Under Map moves beneath the floor. Teleport hops from coin to coin. Fast flies straight at each coin.',
+ FarmMethod='Teleport waits at a map spawn and hops out to each coin and back. Under Map moves beneath the floor. Fast flies straight at each coin.',
  FarmSpeed='Under Map speed, in studs per second.',TeleportSpeed='Teleport speed, in studs per second.',FastSpeed='Fast speed, in studs per second.',
+ TeleportHome='Where Teleport waits and returns after each coin. Map Spawn is the closest spawn on the round map. Lobby Spawn is the lobby. Start Position is wherever you were when farming began.',
  FarmOrder='Shortest Path avoids backtracking. Nearest takes the closest coin. Densest Cluster heads for piles of coins.',
  MaxCoinDistance='Skips coins farther away than this. 0 means no limit.',StuckTimeout='Seconds without getting closer before a coin is skipped.',
  Farm='Collects coins for you. The End key stops it.',Rejoin='Rejoins the game if you get kicked.',

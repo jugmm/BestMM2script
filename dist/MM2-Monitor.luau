@@ -782,7 +782,8 @@ local defaults = table.freeze({Revision=2, Warmup=4, MaxGap=1, MaxCredit=0.35, F
     UnderDwell=6, HoverDwell=8, SpeedDwell=4, ReviewSeconds=10, NormalSeconds=4, UnknownExpiry=8,
     SpeedLimit=60, SpeedOnlyHop=false, MinTravel=3, VerticalTolerance=8, SnapDistance=18, SnapSpeed=60,
     SnapWindow=20, SnapCount=4, HistoryLimit=100, TrackLimit=64, IdleExpiry=60,
-    WallWindow=25, WallMinEvents=3, WallMaxAge=5, WallEventGap=0.75})
+    WallWindow=25, WallMinEvents=3, WallMaxAge=5, WallEventGap=0.75,
+    TripWindow=25, TripCount=4, TripMaxExcursion=1.5, TripHomeRadius=8, TripBackRadius=6, TripDestinations=3, TripDestGap=10, TripDwell=3})
 local function finite(n: any): boolean
     return type(n)=="number" and n==n and math.abs(n)<math.huge
 end
@@ -837,8 +838,8 @@ function Core._new(self: any,o: Observation,now: number): any
     if old then self:_event(old,"invalidated","character changed",now) end
     local t={id=o.id,character=o.character,born=now,last=now,lastSeen=now,lastSupport=-math.huge,
         position=o.position,state="Warmup",reason="character warmup",episode=(old and old.episode or 0)+1,
-        under=family(),hover=family(),speed=family(),review=0,normal=0,unknown=0,
-        snaps={},samples={},walls={},lastWallSerial=0,lastWall=-math.huge,
+        under=family(),hover=family(),speed=family(),tele=family(),review=0,normal=0,unknown=0,
+        snaps={},snapLog={},samples={},walls={},lastWallSerial=0,lastWall=-math.huge,
         qualified=false,activeFamily=nil,evidenceId=0,supportedTravelUntil=-math.huge}
     self.tracks[o.id]=t
     self:_event(t,"warmup","new character context",now)
@@ -849,7 +850,7 @@ function Core._unknown(self: any,t: any,now: number,elapsed: number,reason: stri
     t.qualified=false
     t.normal=0
     if t.unknown>=self.policy.UnknownExpiry then
-        t.review=0 t.activeFamily=nil t.under=family() t.hover=family() t.speed=family()
+        t.review=0 t.activeFamily=nil t.under=family() t.hover=family() t.speed=family() t.tele=family()
         t.walls={}
         self:_state(t,"Expired",reason,now)
     else
@@ -859,6 +860,46 @@ end
 local function updateFamily(f: any,cue: boolean?,credit: number,now: number)
     if cue==true then f.support+=credit f.normal=0 f.lastSupport=now
     elseif cue==false then f.normal+=credit f.support=math.max(0,f.support-credit*0.5) end
+end
+-- Out-and-back relocations: a jump of SnapDistance or more away from a spot, then straight back to that spot within
+-- TripMaxExcursion seconds. True needs TripCount such trips in TripWindow around one home (TripHomeRadius), reaching
+-- at least TripDestinations places TripDestGap apart. One spot, few trips or a drifting home stays nil, so rubber-banding,
+-- a single teleporter or a lag spike can never qualify on their own.
+function Core._trips(self: any,t: any): boolean?
+    local log=t.snapLog
+    if #log==0 then return false end
+    local p=self.policy
+    local function gap(a: Point,b: Point): number
+        local dx,dy,dz=a.x-b.x,a.y-b.y,a.z-b.z
+        return math.sqrt(dx*dx+dy*dy+dz*dz)
+    end
+    local trips: {any}={}
+    local i=1
+    while i<#log do
+        local a,b=log[i],log[i+1]
+        if b.time-a.time<=p.TripMaxExcursion and gap(a.to,b.from)<=p.TripBackRadius and gap(a.from,b.to)<=p.TripBackRadius then
+            table.insert(trips,{home=a.from,dest=a.to})
+            i+=2
+        else
+            i+=1
+        end
+    end
+    if #trips<p.TripCount then return nil end
+    local ref=trips[#trips].home
+    local count=0
+    local dests: {any}={}
+    for _,trip in ipairs(trips) do
+        if gap(trip.home,ref)<=p.TripHomeRadius then
+            count+=1
+            local fresh=true
+            for _,d in ipairs(dests) do
+                if gap(d,trip.dest)<p.TripDestGap then fresh=false break end
+            end
+            if fresh then table.insert(dests,trip.dest) end
+        end
+    end
+    if count>=p.TripCount and #dests>=p.TripDestinations then return true end
+    return nil
 end
 function Core.update(self: any,now: number,frame: Frame): boolean
     if self.destroyed or not finite(now) or now<self.now or not finite(frame.sequence) or frame.sequence<=self.sequence then return false end
@@ -878,7 +919,7 @@ function Core.update(self: any,now: number,frame: Frame): boolean
         local dt=now-t.last
         if o.participating==false then
             t.qualified=false t.review=0 t.activeFamily=nil
-            t.under=family() t.hover=family() t.speed=family() t.inactive=true
+            t.under=family() t.hover=family() t.speed=family() t.tele=family() t.snapLog={} t.snaps={} t.inactive=true
             t.walls={}
             self:_state(t,"Invalidated","not a living round participant",now)
             t.last=now t.position=o.position
@@ -900,6 +941,7 @@ function Core.update(self: any,now: number,frame: Frame): boolean
             continue
         end
         local pos=o.position :: Point
+        local prev=t.position
         local dx,dy,dz=pos.x-t.position.x,pos.y-t.position.y,pos.z-t.position.z
         local horizontal=math.sqrt(dx*dx+dz*dz)
         local speed=horizontal/dt
@@ -922,11 +964,16 @@ function Core.update(self: any,now: number,frame: Frame): boolean
         -- Retain relocation history even when the current sample is suppressed as an impulse.
         if horizontal>=self.policy.SnapDistance and speed>self.policy.SnapSpeed then
             table.insert(t.snaps,now)
+            table.insert(t.snapLog,{time=now,from=prev,to=table.clone(pos)})
+            if #t.snapLog>32 then table.remove(t.snapLog,1) end
         end
         while t.snaps[1] and now-t.snaps[1]>self.policy.SnapWindow do table.remove(t.snaps,1) end
+        while t.snapLog[1] and now-t.snapLog[1].time>self.policy.TripWindow do table.remove(t.snapLog,1) end
+        -- Repeated out-and-back relocations around one fixed spot are a different thing from a single impulse.
+        local tele=self:_trips(t)
         -- A single impact/ballistic discontinuity does not prove intentional speed abuse.
-        if math.abs(vy)>30 and speed>100 then t.impulseUntil=now+3 end
-        if t.impulseUntil and now<t.impulseUntil then
+        if math.abs(vy)>30 and speed>100 and tele~=true then t.impulseUntil=now+3 end
+        if t.impulseUntil and now<t.impulseUntil and tele~=true then
             self:_unknown(t,now,dt,"collision/ballistic discontinuity")
             continue
         end
@@ -962,10 +1009,12 @@ function Core.update(self: any,now: number,frame: Frame): boolean
         updateFamily(t.under,under,credit,now)
         updateFamily(t.hover,hover,credit,now)
         updateFamily(t.speed,speeding,credit,now)
+        updateFamily(t.tele,tele,credit,now)
         local name=nil
         local strong=false
         if under==true and t.under.support>=self.policy.UnderDwell then name="under map" strong=true
         elseif hover==true and t.hover.support>=self.policy.HoverDwell then name="flying" strong=true
+        elseif tele==true and t.tele.support>=self.policy.TripDwell then name="teleport farming" strong=true
         elseif wallReady then name="wall crossing" strong=now-t.lastWall<=self.policy.FreshSeconds
         elseif speeding and t.speed.support>=self.policy.SpeedDwell then name="speed" strong=self.policy.SpeedOnlyHop end
         if name then
@@ -976,16 +1025,16 @@ function Core.update(self: any,now: number,frame: Frame): boolean
             end
             t.review+=credit t.qualified=strong
             self:_state(t,t.review>=self.policy.ReviewSeconds and strong and "Confirmed" or "Reviewing",name,now)
-        elseif geometryKnown and under==false and hover==false and not speeding and not wallReady then
+        elseif geometryKnown and under==false and hover==false and not speeding and not wallReady and tele~=true then
             t.unknown=0 t.qualified=false t.normal+=credit
             if t.normal>=self.policy.NormalSeconds then
                 if t.activeFamily then self:_event(t,"cleared",t.activeFamily,now) end
-                t.review=0 t.activeFamily=nil t.under=family() t.hover=family() t.speed=family()
+                t.review=0 t.activeFamily=nil t.under=family() t.hover=family() t.speed=family() t.tele=family()
                 self:_state(t,"Observing","observed normal movement",now)
             elseif not t.activeFamily then self:_state(t,"Observing","observed normal movement",now) end
-        elseif under==true or hover==true or speeding or wallReady then
+        elseif under==true or hover==true or speeding or wallReady or tele==true then
             t.unknown=0 t.normal=0 t.qualified=false
-            if not t.activeFamily then self:_state(t,"Suspected",under==true and "under map" or hover==true and "flying" or "speed",now) end
+            if not t.activeFamily then self:_state(t,"Suspected",under==true and "under map" or hover==true and "flying" or tele==true and "teleport farming" or "speed",now) end
         else
             self:_unknown(t,now,dt,"geometry or support insufficient")
         end
@@ -3754,7 +3803,7 @@ task.spawn(function()
     local cam=workspace.CurrentCamera
     local RS=game:GetService("RunService")
     local spec={target=nil,saved=nil,current=nil,offX=0,closing=false}
-    local FLAG_TEXT={speed="unusual speed",flying="unsupported airborne movement",["under map"]="below-surface movement",["coin jumps"]="pickup-area relocation",["wall crossing"]="repeated solid-wall crossings"}
+    local FLAG_TEXT={["teleport farming"]="teleporting out and back around one spot",speed="unusual speed",flying="unsupported airborne movement",["under map"]="below-surface movement",["coin jumps"]="pickup-area relocation",["wall crossing"]="repeated solid-wall crossings"}
     local function cameraGoal(root)
         local look=root.CFrame.LookVector
         local flat=Vector3.new(look.X,0,look.Z)
@@ -4049,10 +4098,11 @@ local function toggle(t,g,k,l,d)return add(t,g,k,l,d or false)end
 local function slider(t,g,k,l,d,a,b,round)return add(t,g,k,l,d,'slider',{min=a,max=b,round=round or 0})end
 local function choice(t,g,k,l,d,values)return add(t,g,k,l,d,'dropdown',{values=values})end
 local function color(t,g,k,l,rgb)return add(t,g,k,l,rgb,'color')end
-choice('Auto Farm','Coin farm','FarmMethod','Farm Method','Under Map',{'Under Map','Teleport','Fast'})
+choice('Auto Farm','Coin farm','FarmMethod','Farm Method','Teleport',{'Under Map','Teleport','Fast'})
 slider('Auto Farm','Coin farm','FarmSpeed','Farm Speed',21,8,22)
 slider('Auto Farm','Coin farm','TeleportSpeed','Teleport Speed',25,10,26)
 slider('Auto Farm','Coin farm','FastSpeed','Fast Speed',24,8,24)
+choice('Auto Farm','Coin farm','TeleportHome','Teleport Home','Map Spawn',{'Map Spawn','Lobby Spawn','Start Position'})
 choice('Auto Farm','Coin farm','FarmOrder','Coin Order','Shortest Path',{'Shortest Path','Nearest','Densest Cluster'})
 slider('Auto Farm','Coin farm','MaxCoinDistance','Max Distance (0 = any)',0,0,500)
 slider('Auto Farm','Coin farm','StuckTimeout','Stuck Timeout (s)',5,2,12)
@@ -4133,8 +4183,9 @@ for _,r in ipairs({{'FPSUnlock','FPS Unlocker (9999)'},{'LowGraphics','Low Graph
 toggle('Settings','General','AntiAFK','Anti AFK',true);slider('Settings','General','Stretch','Screen Stretch',0,0,100)
 toggle('Settings','General','Trolly','Trolly NPC');toggle('Settings','General','TrollyDance','Trolly Dances');slider('Settings','General','TrollyVolume','Trolly Volume',100,0,100)
 local hints={
- FarmMethod='Under Map moves beneath the floor. Teleport hops from coin to coin. Fast flies straight at each coin.',
+ FarmMethod='Teleport waits at a map spawn and hops out to each coin and back. Under Map moves beneath the floor. Fast flies straight at each coin.',
  FarmSpeed='Under Map speed, in studs per second.',TeleportSpeed='Teleport speed, in studs per second.',FastSpeed='Fast speed, in studs per second.',
+ TeleportHome='Where Teleport waits and returns after each coin. Map Spawn is the closest spawn on the round map. Lobby Spawn is the lobby. Start Position is wherever you were when farming began.',
  FarmOrder='Shortest Path avoids backtracking. Nearest takes the closest coin. Densest Cluster heads for piles of coins.',
  MaxCoinDistance='Skips coins farther away than this. 0 means no limit.',StuckTimeout='Seconds without getting closer before a coin is skipped.',
  Farm='Collects coins for you. The End key stops it.',Rejoin='Rejoins the game if you get kicked.',
@@ -4564,7 +4615,7 @@ function Farm.new(h,movement,combat)
  end
  h.cleanups[#h.cleanups+1]=clear
  h.scope:connect(h.changed.Event,function(key)
-  if key=='Farm'or key=='FarmMethod'then self.target=nil;self.phase='select';self.fullAt=nil;if not h.values.Fly then movement:stopMover()end end
+  if key=='Farm'or key=='FarmMethod'or key=='TeleportHome'then self.home=nil;self.target=nil;self.phase='select';self.fullAt=nil;if not h.values.Fly then movement:stopMover()end end
  end)
  h.setters.Prestige=function(enabled)
   if not enabled then return true end
@@ -4584,6 +4635,18 @@ function Farm.new(h,movement,combat)
    if self.target==o then self.target=nil;if h.values.Farm then self.collected+=1;self.stuck=0 end end
   end)
   for _,o in ipairs(bin:GetChildren())do add(o)end
+ end
+ -- Teleport mode waits at one fixed spot (a map spawn, nearest to where we are) and goes back to it after every coin.
+ function self:spawnPoint(folder,root)
+  local best,distance
+  if folder then for _,spawn in ipairs(folder:GetDescendants())do if spawn:IsA('BasePart')then
+   local d=(spawn.Position-root.Position).Magnitude;if not distance or d<distance then best,distance=spawn,d end
+  end end end
+  return best and CFrame.new(best.Position+Vector3.new(0,4,0))or nil
+ end
+ function self:hold(root,hum)
+  movement:mover(root,hum).velocity.Velocity=Vector3.zero
+  if(root.Position-self.home.Position).Magnitude>8 then root.CFrame=self.home end
  end
  function self:resetStats()self.collected=0;self.activeTime=0;self.stuck=0 end
  function self:touch(part)
@@ -4670,6 +4733,12 @@ function Farm.new(h,movement,combat)
   self.fullAt=nil
   if self.recoverAt and now<self.recoverAt then h.farmStatus='Recovering';return end
   movement.farming=true
+  if v.FarmMethod=='Teleport'and(not self.home or self.homeMap~=map)then
+   local mode=v.TeleportHome;local lobby=h.world:FindFirstChild('Lobby')
+   local folder=mode=='Map Spawn'and map:FindFirstChild('Spawns')or mode=='Lobby Spawn'and lobby and lobby:FindFirstChild('Spawns')or nil
+   self.home=folder and self:spawnPoint(folder,root)or root.CFrame;self.homeMap=map
+   if mode~='Start Position'and not(folder and self:spawnPoint(folder,root))then h:notify('No spawn found for '..mode..'. Waiting where you are.')end
+  end
   local target=self.target
   if not target or not target.Parent or target:GetAttribute('Collected')then
    target=v.FarmGun and self:gun()or nil;target=target or self:pick(root,now)
@@ -4678,8 +4747,10 @@ function Farm.new(h,movement,combat)
   if target and(target.Position-root.Position).Magnitude>MAP_REACH then
    h.farmStatus='Waiting: not in the map area';self.target=nil;if not v.Fly then movement:stopMover()end;return
   end
-  if not target then h.farmStatus='Waiting for pickups';if movement.flight then movement.flight.velocity.Velocity=Vector3.zero end;return end
-  h.farmStatus='Farming: '..v.FarmMethod;self.activeTime+=dt
+  if not target then
+   if v.FarmMethod=='Teleport'and self.home then self:hold(root,hum)end
+   h.farmStatus='Waiting for pickups';if movement.flight then movement.flight.velocity.Velocity=Vector3.zero end;return end
+  h.farmStatus='Farming: '..v.FarmMethod..(v.FarmMethod=='Teleport'and' ('..v.TeleportHome..')'or'');self.activeTime+=dt
   local distance=(target.Position-root.Position).Magnitude
   if distance<self.lastDistance-.2 then self.progressAt=now;self.lastDistance=distance end
   if now-self.progressAt>v.StuckTimeout then
@@ -4688,9 +4759,9 @@ function Farm.new(h,movement,combat)
    return
   end
   if v.FarmMethod=='Teleport'then
-   movement:mover(root,hum).velocity.Velocity=Vector3.zero
+   if self.phase~='touch'then self:hold(root,hum)else movement:mover(root,hum).velocity.Velocity=Vector3.zero end
    if self.phase=='go'then
-    self.home=root.CFrame;self.arrived=now+math.max(.15,distance/v.TeleportSpeed);self.progressAt=self.arrived;self.phase='wait'
+    self.arrived=now+math.max(.15,(target.Position-self.home.Position).Magnitude/v.TeleportSpeed);self.progressAt=self.arrived;self.phase='wait'
    elseif self.phase=='wait'and now>=self.arrived then root.CFrame=CFrame.new(target.Position);self:touch(target);self.arrived=now;self.phase='touch'
    elseif self.phase=='touch'then
     self:touch(target)
@@ -5116,6 +5187,17 @@ modules.HubUI=(function()
 local HubUI={}
 function HubUI.new(h,Library,combat,farm,esp,boxes)
  local self={controls={},groups={},tabs={},syncing=false,nextStats=0}
+ local rgb=Color3.fromRGB
+ -- Colors are Quartz theme keys. Christmas is the default while the event runs; Classic is Quartz's own palette.
+ local THEMES={
+  ['Teal Glass']={Accent=rgb(84,222,204),Background=rgb(20,68,68),PageHolder=rgb(14,54,56),PageBackground=rgb(22,76,76),ElementBackground=rgb(17,62,62),
+   Outline=rgb(70,160,152),SelectedText=rgb(255,255,255),UnselectedText=rgb(176,214,208),UpperGradient=rgb(24,80,80),LowerGradient=rgb(16,58,58)},
+  Christmas={Accent=rgb(230,66,78),Background=rgb(17,23,36),PageHolder=rgb(11,15,25),PageBackground=rgb(17,24,38),ElementBackground=rgb(13,18,30),
+   Outline=rgb(36,52,80),SelectedText=rgb(255,255,255),UnselectedText=rgb(176,194,218),UpperGradient=rgb(17,24,38),LowerGradient=rgb(13,18,30)},
+  Classic={Accent=rgb(197,199,255),Background=rgb(22,21,28),PageHolder=rgb(16,15,22),PageBackground=rgb(22,21,28),ElementBackground=rgb(18,17,24),
+   Outline=rgb(32,31,38),SelectedText=rgb(255,255,255),UnselectedText=rgb(180,180,184),UpperGradient=rgb(22,21,28),LowerGradient=rgb(18,17,24)},
+ }
+ for key,color in pairs(THEMES['Teal Glass'])do Library.Theme[key]=color end
  local window=Library:CreateWindow({Title='MM2 Monitor',Size=Vector2.new(601,802),ToggleKey='Home',ConfigFolder='MM2 Monitor'})
  self.window=window
  local names={'Auto Farm','Combat','Player','Visuals','Murderer','Sheriff','Settings'}
@@ -5243,7 +5325,80 @@ function HubUI.new(h,Library,combat,farm,esp,boxes)
   local _,message=h:apply({version=1,values=h.catalog.values()});h:notify(message)
  end})
  self.healthLabel=backup:AddLabel('ESP diagnostics will show here.')
+ -- Season: theme switch and a light snowfall inside the window.
+ local season=self.tabs.Settings:AddLeftGroupbox('Season')
+ local snowOn=true
+ season:AddDropdown('ThemePreset',{Text='Theme',Values={'Teal Glass','Christmas','Classic'},Default='Teal Glass',Callback=function(name)
+  for key,color in pairs(THEMES[name]or{})do Library:SetColor(key,color)end
+ end})
+ -- Glass: translucent panels with rounded corners. The amount is the window's transparency; inner panels scale from it.
+ local glassFactor={}
+ local theme=Library.Theme
+ local function round(inst,radius)local c=Instance.new('UICorner');c.CornerRadius=UDim.new(0,radius);c.Parent=inst end
+ local frame0=window.Window.Frame
+ local glassAmount=22
+ local function collect()
+ glassFactor[frame0]=1;round(frame0,12)
+ for _,d in ipairs(frame0:GetDescendants())do
+  if d:IsA('Frame')then
+   if d.BackgroundColor3==theme.PageHolder then glassFactor[d]=1.2;round(d,10)
+   elseif d.BackgroundColor3==theme.PageBackground and d.Name~='Decor'then glassFactor[d]=1.4;round(d,8)
+   elseif d.BackgroundColor3==theme.ElementBackground then glassFactor[d]=1.8;round(d,8)
+   elseif d.BackgroundColor3==Color3.new(1,1,1)and d:FindFirstChildOfClass('UIGradient')and d:FindFirstChildOfClass('UIStroke')then glassFactor[d]=1.4;round(d,5)end
+  end
+ end
+ end
+ local function applyGlass(percent)
+  glassAmount=percent
+  for inst,factor in pairs(glassFactor)do if inst.Parent then inst.BackgroundTransparency=math.clamp(percent/100*factor,0,.92)end end
+ end
+ season:AddSlider('GlassAmount',{Text='Glass',Min=0,Max=60,Default=22,Suffix='%',Tooltip='How see-through the menu is. 0 is solid.',Callback=applyGlass})
+ season:AddToggle('Snowfall',{Text='Decorations',Default=true,Tooltip='Snow, string lights and a tree on the menu.',Callback=function(on)snowOn=on end})
+ local frame=window.Window.Frame
+ local snow=Instance.new('Frame');snow.Name='Snow';snow.BackgroundTransparency=1;snow.Size=UDim2.fromScale(1,1);snow.ClipsDescendants=true;snow.ZIndex=30;snow.Active=false;snow.Parent=frame
+ local flakes={}
+ for i=1,30 do
+  local size=math.random(2,3)
+  local flake=Instance.new('Frame');flake.BorderSizePixel=0;flake.BackgroundColor3=Color3.new(1,1,1);flake.BackgroundTransparency=math.random(25,60)/100
+  flake.Size=UDim2.fromOffset(size,size);flake.Active=false;flake.Parent=snow
+  flakes[i]={frame=flake,x=math.random(),y=math.random(),speed=math.random(18,42),sway=math.random(4,12),phase=math.random()*6.28}
+ end
+ -- Decorations: a string of blinking lights along the top edge and a small pixel tree beside the title.
+ local decor=Instance.new('Frame');decor.Name='Decor';decor.BackgroundTransparency=1;decor.Size=UDim2.fromScale(1,1);decor.ZIndex=31;decor.Active=false;decor.Parent=frame
+ local wire=Instance.new('Frame');wire.BorderSizePixel=0;wire.BackgroundColor3=Color3.fromRGB(70,86,118);wire.Position=UDim2.fromOffset(0,2);wire.Size=UDim2.new(1,0,0,1);wire.Active=false;wire.Parent=decor
+ local bulbColors={rgb(232,64,76),rgb(70,205,115),rgb(250,202,72),rgb(120,190,255)}
+ local bulbs,bulbCount={},0
+ local function rebuildLights(width)
+  for _,b in ipairs(bulbs)do b:Destroy()end;bulbs={};bulbCount=math.floor(width/16)
+  for i=1,bulbCount do
+   local bulb=Instance.new('Frame');bulb.BorderSizePixel=0;bulb.BackgroundColor3=bulbColors[(i-1)%#bulbColors+1];bulb.Active=false
+   bulb.Size=UDim2.fromOffset(4,5);bulb.Position=UDim2.fromOffset(math.floor((i-.5)*width/bulbCount)-2,3);bulb.Parent=decor;bulbs[i]=bulb
+  end
+ end
+ local TREE={'....y....','...ggg...','..gggrg..','...ggg...','..grgggg.','.ggggbggg','...ggg...','.gbgggrgg','ggggggggg','....t....','....t....'}
+ local treeColors={y=rgb(250,214,86),g=rgb(52,160,86),r=rgb(232,64,76),b=rgb(120,190,255),t=rgb(130,88,52)}
+ local tree=Instance.new('Frame');tree.Name='Tree';tree.BackgroundTransparency=1;tree.Size=UDim2.fromOffset(18,22);tree.AnchorPoint=Vector2.new(1,0);tree.Position=UDim2.new(1,-10,0,6);tree.Active=false;tree.Parent=decor
+ for y,row in ipairs(TREE)do for x=1,#row do
+  local color=treeColors[row:sub(x,x)]
+  if color then local px=Instance.new('Frame');px.BorderSizePixel=0;px.BackgroundColor3=color;px.Active=false;px.Size=UDim2.fromOffset(2,2);px.Position=UDim2.fromOffset((x-1)*2,(y-1)*2);px.Parent=tree end
+ end end
+ h.scope:connect(h.RunService.Heartbeat,function(dt)
+  decor.Visible=snowOn and frame.Visible
+  snow.Visible=snowOn and frame.Visible
+  if not snow.Visible then return end
+  local area=snow.AbsoluteSize;if area.Y<=0 then return end
+  local t=os.clock()
+  if math.floor(area.X/16)~=bulbCount then rebuildLights(area.X)end
+  for i,b in ipairs(bulbs)do b.BackgroundTransparency=.5+.5*math.sin(t*2.2+i*1.3)*.9 end
+  for _,f in ipairs(flakes)do
+   f.y+=f.speed*dt/area.Y
+   if f.y>1.02 then f.y=-.02;f.x=math.random()end
+   f.frame.Position=UDim2.fromOffset(math.floor(f.x*area.X+math.sin(t+f.phase)*f.sway),math.floor(f.y*area.Y))
+  end
+ end)
  window:AddSettingsTab('Menu')
+ -- Quartz's opening fade restores the original opacities when it ends, so glass is applied after it.
+ task.delay(.7,function()if not h.dead then collect();applyGlass(glassAmount)end end)
  Library:OnUnload(function()h:destroy()end)
 
  local function classify(message)

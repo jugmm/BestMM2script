@@ -174,5 +174,53 @@ function Regression.run(t: any)
         local f=bindingFixture(true);f.events.RoundStart:Fire();f.binding.stop();for _,c in ipairs(f.connections)do equal(c.Connected,false)end
         f.events.CoinCollected:Fire('SnowToken',2,50);equal(f.stats.SnowToken,0)
     end)
+
+    -- Teleport farming: out-and-back relocations around one fixed spot.
+    local function trips(period: number,dests: {any},dwell: number?,homeStep: number?): any
+        local excursion=dwell or 0.5
+        return function(_id: number,now: number): any
+            local cycle=math.floor(now/period)
+            local phase=now-cycle*period
+            local home={x=(homeStep or 0)*cycle,y=0,z=0}
+            local away=dests[cycle%#dests+1]
+            if phase>=period*0.375 and phase<period*0.375+excursion then return {position=away} end
+            return {position=home}
+        end
+    end
+    local FOUR={{x=40,y=0,z=0},{x=0,y=0,z=45},{x=-50,y=0,z=0},{x=0,y=0,z=-55}}
+    test('T01','teleport farming around one home is confirmed',function()
+        local h=t.harness() t.feed(h,45,trips(2,FOUR))
+        check(h.core:decision(h.now)~=nil,'expected a confirmed teleport-farming decision')
+        equal(h.core:view(1).family,'teleport farming')
+    end)
+    test('T02','one destination only is not convicted',function()
+        local h=t.harness() t.feed(h,45,trips(2,{FOUR[1]})) equal(h.core:decision(h.now),nil)
+    end)
+    test('T03','two destinations are not enough',function()
+        local h=t.harness() t.feed(h,45,trips(2,{FOUR[1],FOUR[2]})) equal(h.core:decision(h.now),nil)
+    end)
+    test('T04','three trips and then idling is never convicted',function()
+        local h=t.harness() t.feed(h,6,trips(2,FOUR)) t.feed(h,40,{position={x=0,y=0,z=0}}) equal(h.core:decision(h.now),nil)
+    end)
+    test('T05','long stays at the destination are not trips',function()
+        local h=t.harness() t.feed(h,60,trips(10,FOUR,4)) equal(h.core:decision(h.now),nil)
+    end)
+    test('T06','a drifting home is not one fixed spot',function()
+        local h=t.harness() t.feed(h,45,trips(2,FOUR,0.5,30)) equal(h.core:decision(h.now),nil)
+    end)
+    test('T07','large vertical relocations do not hide the pattern',function()
+        local tall={{x=40,y=14,z=0},{x=0,y=-12,z=45},{x=-50,y=16,z=0},{x=0,y=-14,z=-55}}
+        local h=t.harness() t.feed(h,45,trips(2,tall))
+        check(h.core:decision(h.now)~=nil,'expected a decision despite impulse-sized vertical speed')
+    end)
+    test('T08','normal walking afterwards clears the finding',function()
+        local h=t.harness() t.feed(h,45,trips(2,FOUR)) check(h.core:decision(h.now)~=nil)
+        t.feed(h,30,{geometry=t.ground})
+        equal(h.core:decision(h.now),nil)
+        equal(h.core:view(1).family,nil)
+    end)
+    test('T09','teleporters used by another player do not leak into a new character',function()
+        local h=t.harness() t.feed(h,30,trips(2,FOUR)) h.char=2 t.feed(h,6,{geometry=t.ground}) equal(h.core:decision(h.now),nil)
+    end)
 end
 return Regression

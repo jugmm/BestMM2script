@@ -8,7 +8,7 @@ function Farm.new(h,movement,combat)
  end
  h.cleanups[#h.cleanups+1]=clear
  h.scope:connect(h.changed.Event,function(key)
-  if key=='Farm'or key=='FarmMethod'then self.target=nil;self.phase='select';self.fullAt=nil;if not h.values.Fly then movement:stopMover()end end
+  if key=='Farm'or key=='FarmMethod'or key=='TeleportHome'then self.home=nil;self.target=nil;self.phase='select';self.fullAt=nil;if not h.values.Fly then movement:stopMover()end end
  end)
  h.setters.Prestige=function(enabled)
   if not enabled then return true end
@@ -28,6 +28,18 @@ function Farm.new(h,movement,combat)
    if self.target==o then self.target=nil;if h.values.Farm then self.collected+=1;self.stuck=0 end end
   end)
   for _,o in ipairs(bin:GetChildren())do add(o)end
+ end
+ -- Teleport mode waits at one fixed spot (a map spawn, nearest to where we are) and goes back to it after every coin.
+ function self:spawnPoint(folder,root)
+  local best,distance
+  if folder then for _,spawn in ipairs(folder:GetDescendants())do if spawn:IsA('BasePart')then
+   local d=(spawn.Position-root.Position).Magnitude;if not distance or d<distance then best,distance=spawn,d end
+  end end end
+  return best and CFrame.new(best.Position+Vector3.new(0,4,0))or nil
+ end
+ function self:hold(root,hum)
+  movement:mover(root,hum).velocity.Velocity=Vector3.zero
+  if(root.Position-self.home.Position).Magnitude>8 then root.CFrame=self.home end
  end
  function self:resetStats()self.collected=0;self.activeTime=0;self.stuck=0 end
  function self:touch(part)
@@ -114,6 +126,12 @@ function Farm.new(h,movement,combat)
   self.fullAt=nil
   if self.recoverAt and now<self.recoverAt then h.farmStatus='Recovering';return end
   movement.farming=true
+  if v.FarmMethod=='Teleport'and(not self.home or self.homeMap~=map)then
+   local mode=v.TeleportHome;local lobby=h.world:FindFirstChild('Lobby')
+   local folder=mode=='Map Spawn'and map:FindFirstChild('Spawns')or mode=='Lobby Spawn'and lobby and lobby:FindFirstChild('Spawns')or nil
+   self.home=folder and self:spawnPoint(folder,root)or root.CFrame;self.homeMap=map
+   if mode~='Start Position'and not(folder and self:spawnPoint(folder,root))then h:notify('No spawn found for '..mode..'. Waiting where you are.')end
+  end
   local target=self.target
   if not target or not target.Parent or target:GetAttribute('Collected')then
    target=v.FarmGun and self:gun()or nil;target=target or self:pick(root,now)
@@ -122,8 +140,10 @@ function Farm.new(h,movement,combat)
   if target and(target.Position-root.Position).Magnitude>MAP_REACH then
    h.farmStatus='Waiting: not in the map area';self.target=nil;if not v.Fly then movement:stopMover()end;return
   end
-  if not target then h.farmStatus='Waiting for pickups';if movement.flight then movement.flight.velocity.Velocity=Vector3.zero end;return end
-  h.farmStatus='Farming: '..v.FarmMethod;self.activeTime+=dt
+  if not target then
+   if v.FarmMethod=='Teleport'and self.home then self:hold(root,hum)end
+   h.farmStatus='Waiting for pickups';if movement.flight then movement.flight.velocity.Velocity=Vector3.zero end;return end
+  h.farmStatus='Farming: '..v.FarmMethod..(v.FarmMethod=='Teleport'and' ('..v.TeleportHome..')'or'');self.activeTime+=dt
   local distance=(target.Position-root.Position).Magnitude
   if distance<self.lastDistance-.2 then self.progressAt=now;self.lastDistance=distance end
   if now-self.progressAt>v.StuckTimeout then
@@ -132,9 +152,9 @@ function Farm.new(h,movement,combat)
    return
   end
   if v.FarmMethod=='Teleport'then
-   movement:mover(root,hum).velocity.Velocity=Vector3.zero
+   if self.phase~='touch'then self:hold(root,hum)else movement:mover(root,hum).velocity.Velocity=Vector3.zero end
    if self.phase=='go'then
-    self.home=root.CFrame;self.arrived=now+math.max(.15,distance/v.TeleportSpeed);self.progressAt=self.arrived;self.phase='wait'
+    self.arrived=now+math.max(.15,(target.Position-self.home.Position).Magnitude/v.TeleportSpeed);self.progressAt=self.arrived;self.phase='wait'
    elseif self.phase=='wait'and now>=self.arrived then root.CFrame=CFrame.new(target.Position);self:touch(target);self.arrived=now;self.phase='touch'
    elseif self.phase=='touch'then
     self:touch(target)
