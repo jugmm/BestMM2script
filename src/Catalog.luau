@@ -24,7 +24,7 @@ for _,r in ipairs({{'WinInnocent','Innocent Win Farm'},{'WinSheriff','Sheriff Wi
 toggle('Auto Farm','Zombies','ZombieShoot','Zombies: shoot as Survivor')
 toggle('Auto Farm','Zombies','ZombieKill','Zombies: Kill All as Zombie')
 choice('Auto Farm','Boxes','BoxID','Box','Select a box',{'Select a box'})
-choice('Auto Farm','Boxes','BoxCurrency','Pay With','Auto',{'Auto','Candies2026','HalloweenKey2026','Coins','Key','Gems'})
+choice('Auto Farm','Boxes','BoxCurrency','Pay With','Auto',{'Auto'})
 slider('Auto Farm','Boxes','BoxDelay','Open Delay (s)',1,.5,5,1)
 toggle('Auto Farm','Boxes','BoxAnimation','Show Animation')
 toggle('Auto Farm','Session monitor','FloorPlan','Floor Plan (F8)')
@@ -104,7 +104,7 @@ local hints={
  WinInnocent='Waits at the lobby spawn while you are innocent.',WinSheriff='Goes to the lobby spawn and shoots the murderer as sheriff or hero.',
  WinMurder='Keeps attacking as murderer.',FarmEXP='Runs the sheriff or murderer routine for whichever role you get.',Prestige='Prestiges at level 100, up to prestige 10.',
  ZombieShoot='Shoots zombies while you are a survivor.',ZombieKill='Attacks everyone while you are a zombie.',
- BoxID='The box to open.',BoxCurrency='What to pay with. Auto uses the first currency you can afford.',BoxDelay='Seconds between opens.',
+ BoxID='The box to open.',BoxCurrency='What to pay with. Auto tries the event currency first, then Coins, Gems and Key. The list comes from the box prices.',BoxDelay='Seconds between opens.',
  BoxAnimation='Plays the opening animation.',AutoBox='Keeps opening the selected box.',FloorPlan='Full-screen floor plan. F8 does the same.',
  InfJump='Jump again while in the air.',NoClip='Walk through walls.',CameraClip='Camera no longer gets blocked by walls.',AntiFling='Caps your velocity so you cannot be flung.',
  Fly='W/A/S/D to move, Space up, Left Ctrl down.',Speed='Overrides your walk speed.',SpeedMethod='WalkSpeed edits the humanoid. CFrame adds extra distance on top.',

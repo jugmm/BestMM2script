@@ -1,7 +1,19 @@
 local Boxes={}
+local STANDARD={Coins=true,Key=true,Gems=true}
+-- Currencies a box accepts, event currencies first, then Coins, Gems, Key. Whatever the box lists is accepted,
+-- so a new event never needs a code change.
+function Boxes.rank(price)
+ local names={}
+ for name,cost in pairs(price)do if type(name)=='string'and type(cost)=='number'and cost>=0 then names[#names+1]=name end end
+ table.sort(names,function(a,b)
+  local sa,sb=STANDARD[a]==true,STANDARD[b]==true
+  if sa~=sb then return not sa end
+  return a<b
+ end)
+ return names
+end
 function Boxes.new(h)
  local self={items={},busy=false,nextOpen=0,opened=0,status='Off',lastDrop='-',catalogAt=0}
- local currencies={'Candies2026','HalloweenKey2026','Coins','Key','Gems'}
  local function load(parent,name)
   local object=parent and parent:FindFirstChild(name);if not object then return nil end
   local ok,value=pcall(require,object);return ok and type(value)=='table'and value or nil
@@ -23,6 +35,10 @@ function Boxes.new(h)
   local values={'Select a box'};self.display={}
   for _,item in ipairs(items)do values[#values+1]=item.id;self.display[item.id]=item.name end
   h.catalog.byKey.BoxID.values=values
+  -- Pay With lists every currency any shown box accepts.
+  local pay,seen={'Auto'},{}
+  for _,item in ipairs(items)do for _,name in ipairs(Boxes.rank(item.price))do if not seen[name]then seen[name]=true;pay[#pay+1]=name end end end
+  h.catalog.byKey.BoxCurrency.values=pay
  end
  function self:balance(currency)
   local p=self.profile;if not p then return 0 end
@@ -36,9 +52,8 @@ function Boxes.new(h)
   local item;for _,candidate in ipairs(self.items)do if candidate.id==h.values.BoxID then item=candidate;break end end
   if not item then self.status='Select an available box';return end
   local currency
-  for _,name in ipairs(currencies)do
-   local price=item.price[name]
-   if (h.values.BoxCurrency=='Auto'or h.values.BoxCurrency==name)and type(price)=='number'and price>=0 and self:balance(name)>=price then currency=name;break end
+  for _,name in ipairs(Boxes.rank(item.price))do
+   if (h.values.BoxCurrency=='Auto'or h.values.BoxCurrency==name)and self:balance(name)>=item.price[name]then currency=name;break end
   end
   if not currency then self.status='Insufficient selected currency';return end
   local remotes=h.ReplicatedStorage:FindFirstChild('Remotes');local shop=remotes and remotes:FindFirstChild('Shop');local remote=shop and shop:FindFirstChild('OpenCrate')

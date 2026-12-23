@@ -42,7 +42,7 @@ def main():
     outputs['compile'] = run([executable('luau-compile'), '--null', *source_files, *artifacts])
     fixture = (ROOT / 'tests/fixtures.luau').read_text(encoding='utf-8')
     modules = '\n'.join(f'local {name}={build.module(ROOT / "src" / (name + ".luau"))}'
-                        for name in ('Scope', 'Catalog', 'Context'))
+                        for name in ('Scope', 'Catalog', 'Context', 'Boxes'))
     fixture = fixture.replace('-- MODULES --', modules)
     generated = SCRATCH / 'unit-tests.generated.luau'
     SCRATCH.mkdir(parents=True, exist_ok=True)

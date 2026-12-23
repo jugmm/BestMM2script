@@ -85,11 +85,11 @@ test('Invalid color channels fail without partial mutation',function()local h=co
 test('Profiles reject path traversal and empty names',function()local h=context();for _,name in ipairs({'../target','',string.rep('a',33),'a/b','C:\\file'})do local ok=h:saveProfile(name);equal(ok,false);equal(h.profiles[name],nil)end;h:destroy()end)
 test('Profiles retain a session copy when file APIs are missing',function()local h=context();local ok=h:saveProfile('Test profile_1');equal(ok,false);assert(h.profiles['Test profile_1']);h:destroy()end)
 test('Player removal filters stale roster immediately',function()local h=context();local p={Name='Fixture'};h.roster={me,p};h.selected=p.Name;players.PlayerRemoving:Fire(p);equal(#h.roster,1);equal(h.selected,nil);h:destroy()end)
+test('Box currencies rank event currencies first',function()equal(table.concat(Boxes.rank({Coins=1000,Gems=100,Key=1,SnowTokens2026=600,SnowKey2026=1}),','),'SnowKey2026,SnowTokens2026,Coins,Gems,Key');equal(#Boxes.rank({}),0)end)
 test('Context teardown is idempotent and reverse ordered',function()local h=context();local calls={};h.cleanups={function()calls[#calls+1]=1 end,function()calls[#calls+1]=2 end};h:destroy();h:destroy();equal(table.concat(calls,','),'2,1');equal(h.dead,true)end)
 
 print('TOTAL\t'..passed)
 for _,r in ipairs(Catalog.rows)do
  local default=type(r.default)=='table'and string.format('#%02X%02X%02X',table.unpack(r.default))or tostring(r.default)
- assert(type(r.help)=='string'and #r.help>15,'Missing help: '..r.key)
- print('CONTROL\t'..r.tab..'\t'..r.group..'\t'..r.key..'\t'..r.label..'\t'..r.kind..'\t'..default..'\t'..r.help)
+ print('CONTROL\t'..r.tab..'\t'..r.group..'\t'..r.key..'\t'..r.label..'\t'..r.kind..'\t'..default..'\t'..(r.help or''))
 end

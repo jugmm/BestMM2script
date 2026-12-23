@@ -148,6 +148,8 @@ function HubUI.new(h,Library,combat,farm,esp,boxes)
   self.statsLabel:SetText(string.format('Farmed: %d coins | %.1f/min | %dm %02ds',farm.collected,rate,math.floor(farm.activeTime/60),math.floor(farm.activeTime%60)))
   local boxValues=h.catalog.byKey.BoxID.values;local boxKey=table.concat(boxValues,'\0')
   if boxKey~=self.boxKey then self.boxKey=boxKey;self.controls.BoxID:SetValues(boxValues)end
+  local payValues=h.catalog.byKey.BoxCurrency.values;local payKey=table.concat(payValues,'\0')
+  if payKey~=self.payKey then self.payKey=payKey;self.controls.BoxCurrency:SetValues(payValues)end
   self.boxLabel:SetText('Boxes: '..boxes.status..' | opened '..boxes.opened..'\nLast drop: '..boxes.lastDrop)
   local map=h:map();local role,alive=h:role(h.me)
   self.roundLabel:SetText('Map: '..(map and map.Name or'lobby')..' | '..tostring(role or'dead')..(alive and''or' | inactive'))

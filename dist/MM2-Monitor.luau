@@ -4063,7 +4063,7 @@ for _,r in ipairs({{'WinInnocent','Innocent Win Farm'},{'WinSheriff','Sheriff Wi
 toggle('Auto Farm','Zombies','ZombieShoot','Zombies: shoot as Survivor')
 toggle('Auto Farm','Zombies','ZombieKill','Zombies: Kill All as Zombie')
 choice('Auto Farm','Boxes','BoxID','Box','Select a box',{'Select a box'})
-choice('Auto Farm','Boxes','BoxCurrency','Pay With','Auto',{'Auto','Candies2026','HalloweenKey2026','Coins','Key','Gems'})
+choice('Auto Farm','Boxes','BoxCurrency','Pay With','Auto',{'Auto'})
 slider('Auto Farm','Boxes','BoxDelay','Open Delay (s)',1,.5,5,1)
 toggle('Auto Farm','Boxes','BoxAnimation','Show Animation')
 toggle('Auto Farm','Session monitor','FloorPlan','Floor Plan (F8)')
@@ -4143,7 +4143,7 @@ local hints={
  WinInnocent='Waits at the lobby spawn while you are innocent.',WinSheriff='Goes to the lobby spawn and shoots the murderer as sheriff or hero.',
  WinMurder='Keeps attacking as murderer.',FarmEXP='Runs the sheriff or murderer routine for whichever role you get.',Prestige='Prestiges at level 100, up to prestige 10.',
  ZombieShoot='Shoots zombies while you are a survivor.',ZombieKill='Attacks everyone while you are a zombie.',
- BoxID='The box to open.',BoxCurrency='What to pay with. Auto uses the first currency you can afford.',BoxDelay='Seconds between opens.',
+ BoxID='The box to open.',BoxCurrency='What to pay with. Auto tries the event currency first, then Coins, Gems and Key. The list comes from the box prices.',BoxDelay='Seconds between opens.',
  BoxAnimation='Plays the opening animation.',AutoBox='Keeps opening the selected box.',FloorPlan='Full-screen floor plan. F8 does the same.',
  InfJump='Jump again while in the air.',NoClip='Walk through walls.',CameraClip='Camera no longer gets blocked by walls.',AntiFling='Caps your velocity so you cannot be flung.',
  Fly='W/A/S/D to move, Space up, Left Ctrl down.',Speed='Overrides your walk speed.',SpeedMethod='WalkSpeed edits the humanoid. CFrame adds extra distance on top.',
@@ -4724,9 +4724,21 @@ return Farm
 end)()
 modules.Boxes=(function()
 local Boxes={}
+local STANDARD={Coins=true,Key=true,Gems=true}
+-- Currencies a box accepts, event currencies first, then Coins, Gems, Key. Whatever the box lists is accepted,
+-- so a new event never needs a code change.
+function Boxes.rank(price)
+ local names={}
+ for name,cost in pairs(price)do if type(name)=='string'and type(cost)=='number'and cost>=0 then names[#names+1]=name end end
+ table.sort(names,function(a,b)
+  local sa,sb=STANDARD[a]==true,STANDARD[b]==true
+  if sa~=sb then return not sa end
+  return a<b
+ end)
+ return names
+end
 function Boxes.new(h)
  local self={items={},busy=false,nextOpen=0,opened=0,status='Off',lastDrop='-',catalogAt=0}
- local currencies={'Candies2026','HalloweenKey2026','Coins','Key','Gems'}
  local function load(parent,name)
   local object=parent and parent:FindFirstChild(name);if not object then return nil end
   local ok,value=pcall(require,object);return ok and type(value)=='table'and value or nil
@@ -4748,6 +4760,10 @@ function Boxes.new(h)
   local values={'Select a box'};self.display={}
   for _,item in ipairs(items)do values[#values+1]=item.id;self.display[item.id]=item.name end
   h.catalog.byKey.BoxID.values=values
+  -- Pay With lists every currency any shown box accepts.
+  local pay,seen={'Auto'},{}
+  for _,item in ipairs(items)do for _,name in ipairs(Boxes.rank(item.price))do if not seen[name]then seen[name]=true;pay[#pay+1]=name end end end
+  h.catalog.byKey.BoxCurrency.values=pay
  end
  function self:balance(currency)
   local p=self.profile;if not p then return 0 end
@@ -4761,9 +4777,8 @@ function Boxes.new(h)
   local item;for _,candidate in ipairs(self.items)do if candidate.id==h.values.BoxID then item=candidate;break end end
   if not item then self.status='Select an available box';return end
   local currency
-  for _,name in ipairs(currencies)do
-   local price=item.price[name]
-   if (h.values.BoxCurrency=='Auto'or h.values.BoxCurrency==name)and type(price)=='number'and price>=0 and self:balance(name)>=price then currency=name;break end
+  for _,name in ipairs(Boxes.rank(item.price))do
+   if (h.values.BoxCurrency=='Auto'or h.values.BoxCurrency==name)and self:balance(name)>=item.price[name]then currency=name;break end
   end
   if not currency then self.status='Insufficient selected currency';return end
   local remotes=h.ReplicatedStorage:FindFirstChild('Remotes');local shop=remotes and remotes:FindFirstChild('Shop');local remote=shop and shop:FindFirstChild('OpenCrate')
@@ -5247,6 +5262,8 @@ function HubUI.new(h,Library,combat,farm,esp,boxes)
   self.statsLabel:SetText(string.format('Farmed: %d coins | %.1f/min | %dm %02ds',farm.collected,rate,math.floor(farm.activeTime/60),math.floor(farm.activeTime%60)))
   local boxValues=h.catalog.byKey.BoxID.values;local boxKey=table.concat(boxValues,'\0')
   if boxKey~=self.boxKey then self.boxKey=boxKey;self.controls.BoxID:SetValues(boxValues)end
+  local payValues=h.catalog.byKey.BoxCurrency.values;local payKey=table.concat(payValues,'\0')
+  if payKey~=self.payKey then self.payKey=payKey;self.controls.BoxCurrency:SetValues(payValues)end
   self.boxLabel:SetText('Boxes: '..boxes.status..' | opened '..boxes.opened..'\nLast drop: '..boxes.lastDrop)
   local map=h:map();local role,alive=h:role(h.me)
   self.roundLabel:SetText('Map: '..(map and map.Name or'lobby')..' | '..tostring(role or'dead')..(alive and''or' | inactive'))
