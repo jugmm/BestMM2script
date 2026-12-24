@@ -1,0 +1,72 @@
+{
+  "generator": "https://cooltext.com/Logo-Design-Burning",
+  "font": "Agate",
+  "font_size": 60,
+  "frames": 5,
+  "fps": 20,
+  "cell": [
+    512,
+    128
+  ],
+  "grid": [
+    2,
+    3
+  ],
+  "titles": [
+    {
+      "key": "double",
+      "text": "DOUBLE KILL",
+      "generated_url": "https://r72.cooltext.com/rendered/cooltext521599057934129.gif"
+    },
+    {
+      "key": "triple",
+      "text": "TRIPLE KILL",
+      "generated_url": "https://r72.cooltext.com/rendered/cooltext521599066441527.gif"
+    },
+    {
+      "key": "ultra",
+      "text": "ULTRA KILL",
+      "generated_url": "https://r72.cooltext.com/rendered/cooltext521599067522234.gif"
+    },
+    {
+      "key": "spree",
+      "text": "KILLING SPREE",
+      "generated_url": "https://r72.cooltext.com/rendered/cooltext521599068416649.gif"
+    },
+    {
+      "key": "dominating",
+      "text": "DOMINATING",
+      "generated_url": "https://r74.cooltext.com/rendered/cooltext521599072354977.gif"
+    },
+    {
+      "key": "mega",
+      "text": "MEGA KILL",
+      "generated_url": "https://r74.cooltext.com/rendered/cooltext521599073864956.gif"
+    },
+    {
+      "key": "unstoppable",
+      "text": "UNSTOPPABLE",
+      "generated_url": "https://r72.cooltext.com/rendered/cooltext521599075170538.gif"
+    },
+    {
+      "key": "wicked",
+      "text": "WICKED SICK",
+      "generated_url": "https://r74.cooltext.com/rendered/cooltext521599091687758.gif"
+    },
+    {
+      "key": "monster",
+      "text": "MONSTER KILL",
+      "generated_url": "https://r76.cooltext.com/rendered/cooltext521599097007902.gif"
+    },
+    {
+      "key": "godlike",
+      "text": "GODLIKE",
+      "generated_url": "https://r72.cooltext.com/rendered/cooltext521599102196985.gif"
+    },
+    {
+      "key": "beyond",
+      "text": "BEYOND GODLIKE",
+      "generated_url": "https://r72.cooltext.com/rendered/cooltext521599107113183.gif"
+    }
+  ]
+}
