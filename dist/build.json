@@ -4,8 +4,8 @@
   "baseline_sha256": "4d1df03fa1c0b5f7e57398fd09ee0661c1a917d9cf8ed1ddcebd6f366d6b53eb",
   "artifacts": {
     "public": {
-      "sha256": "2443826d5c1c8f69f93571a49994e98c7c8a8d1d971421121cd8195fcae33ce8",
-      "bytes": 1288870
+      "sha256": "befbbb748e03e8520a8df362ac7f748d908bf0f53f27947b1f5d04e1f06eda4e",
+      "bytes": 1288884
     }
   },
   "modules": {
@@ -28,7 +28,7 @@
     "ColorAnim": "ff04ee40e39e880928ecc0106fd07764338e264ed8494634ae52b70cc06b389b",
     "Search": "b21465e7fb83a1bf56a0e5c357195ea88ec03e7b8bba3aba84bb2a284890b8e9",
     "SearchBar": "422fed01a9d5ca338e64180e144c3a68e6ca394c9843c6eeea85c520619a820e",
-    "Visuals": "76396f61a2f01492f7c5b0e05ed0efcb2ae147d83a8eb2e94995bc54d205f620",
+    "Visuals": "f2dc91293e83962396a671a25106a5c028c1e66fc7750855f849678de15b0c3f",
     "World": "c4c6def29fc87ee6e0ec962e565a28631ac3958e30c273ac05aed8b3ad3307e4",
     "KillIcons": "927b99546fcbf7238098bc9feec9d0816228c1a8753c9660ae14bb1e1ea84d62",
     "SkinExtras": "e58c3f6bfc608ac6ea93f1b981ec48baa7749cd16ae76727d3da0f9969cb9051",

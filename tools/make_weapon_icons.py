@@ -1,11 +1,11 @@
 """Builds the kill feed's weapon icons: a flat white silhouette of every weapon in the game, from the game's own item pictures.
 Usage: python tools/make_weapon_icons.py weapons.json icons/weapons [preview.png]
 weapons.json is exported from the game's Sync table: a list of {key, kind, rarity, image}. Each picture is a transparent render with the tip
-toward the top left and the handle toward the bottom right; it is rotated so the long axis is horizontal (tip left, handle right) and drawn
+toward the top left and the handle toward the bottom right; it is rotated so the long axis is horizontal, then mirrored so the tip points right (handle left), and drawn
 white at 132x44 (twice the size it is shown at). Every weapon in the table gets its own file, named by its key."""
 import io, json, os, sys, time, urllib.request, concurrent.futures
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 
 W, H = 132, 44
 src = json.load(open(sys.argv[1])); out = sys.argv[2]; os.makedirs(out, exist_ok=True)
@@ -48,7 +48,7 @@ def silhouette(im):
     col = (ra[:, xs2[0]:xs2[-1] + 1] > 40).sum(0)               # thickness along the axis
     n = max(4, len(col) // 7)
     if col[:n].mean() > col[-n:].mean() * 1.25:                 # thick end on the left: it is the handle, so turn it around
-        r = r.rotate(180, resample=Image.BICUBIC)
+        r = ImageOps.mirror(r)   # mirrored, not turned over: turning it 180 degrees would hang a grip upward
         ra = np.asarray(r.getchannel("A"), dtype=np.float32)
         xs2 = np.nonzero((ra > 40).any(0))[0]; ys2 = np.nonzero((ra > 40).any(1))[0]
     r = r.crop((xs2[0], ys2[0], xs2[-1] + 1, ys2[-1] + 1))
@@ -58,7 +58,7 @@ def silhouette(im):
     canvas = Image.new("RGBA", (W, H), (255, 255, 255, 0))
     mask = Image.new("RGBA", size, (255, 255, 255, 255)); mask.putalpha(alpha)
     canvas.alpha_composite(mask, ((W - size[0]) // 2, (H - size[1]) // 2))
-    return canvas
+    return ImageOps.mirror(canvas)   # weapons point right, toward the victim, like the CS:GO feed
 
 todo = [x for x in want if not os.path.exists(f"{out}/{x['key']}.png")]
 print(len(want), "wanted,", len(todo), "to make")

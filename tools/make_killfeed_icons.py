@@ -1,8 +1,8 @@
 """Draws the kill feed's own icons as smooth anti-aliased PNGs (supersampled, then reduced) and prints them as a Luau table of base64.
 Usage: python tools/make_killfeed_icons.py [preview.png]
-Weapons are 270x90 and point left; the condition icons are 64x64. White (or tinted) on transparent."""
+Weapons are 270x90 and point right (toward the victim); the condition icons are 64x64. White (or tinted) on transparent."""
 import base64, io, math, sys
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
 SS = 6
 W = (255, 255, 255, 255)
@@ -31,7 +31,7 @@ def knife():
     for x in range(184, 238, 12): rrect(d, (x, 32, x + 4, 56), 2, CUT)   # grip slits
     ellipse(d, (238, 30, 262, 58), W)                               # pommel
     ellipse(d, (246, 38, 254, 50), CUT)                             # lanyard hole
-    return finish(im, (270, 90))
+    return ImageOps.mirror(finish(im, (270, 90)))
 
 def gun():
     im, d = canvas(270, 90)
@@ -46,7 +46,7 @@ def gun():
     d.polygon(pts([(158, 48), (206, 48), (230, 88), (180, 88)]), fill=W)            # grip
     for gx in range(176, 214, 9):
         for gy in range(58, 84, 9): ellipse(d, (gx + (gy - 58) * .35, gy, gx + (gy - 58) * .35 + 3.4, gy + 3.4), CUT)   # stippling
-    return finish(im, (270, 90))
+    return ImageOps.mirror(finish(im, (270, 90)))
 
 def skull():
     im, d = canvas(64, 64)
