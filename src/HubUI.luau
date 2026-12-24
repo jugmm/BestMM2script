@@ -2,13 +2,13 @@
 -- so config loads, key presses and code that calls h:set all end up on screen and the other way round.
 local HubUI={}
 local COLUMN=635 -- usable height of one column, in pixels, with the 720 px window
-local HEADER=250 -- width available for the tab names of one tabbed box
-local TABS={'Auto Farm','Combat','Player','Visuals','Murderer','Sheriff','Settings'}
+local HEADER=340 -- width available for the tab names of one tabbed box
+local TABS={'Auto Farm','Combat','Player','Visuals','Style','Chams','World','Skins','Murderer','Sheriff','Settings'}
 local SHORT={['Skeleton and health']='Skeleton',['Chams and lines']='Chams',['Player ESP']='Players',['Role colors']='Colors',['Aim assistance']='Aim assist',
  ['Session monitor']='Session',['Movement values']='Values',['World physics']='World',['Full bag and pickup']='Full bag'}
 local NO_LIMIT={CoinRange={[2000]='No limit'},AutoGunDistance={[1000]='No limit'},MaxCoinDistance={[0]='Any'}}
 -- Toggles that get a key chip: the key flips the control.
-local KEYED={GrabGun=true,Farm=true,Fly=true,NoClip=true,Speed=true,Jump=true,ESP=true,KillAura=true,AutoShoot=true,AimAssist=true,Chams=true}
+local KEYED={GrabGun=true,Farm=true,Fly=true,NoClip=true,Speed=true,Jump=true,ESP=true,KillAura=true,AutoShoot=true,AimAssist=true,Chams=true,InspectNow=true}
 
 -- Presets. The panels are derived from one body color the same way the default palette is, so each theme is just an accent and a body.
 local function shade(c,f)return Color3.new(math.clamp(c.R*f,0,1),math.clamp(c.G*f,0,1),math.clamp(c.B*f,0,1))end
@@ -95,7 +95,7 @@ function HubUI.layout(groups)
  return entries,overflow
 end
 
-function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
+function HubUI.new(h,Snowfall,combat,farm,esp,boxes,tools)
  local self={bindings={},byKey={},last={},actions={},nextPoll=0,nextStats=0,nextRoster=0,rosterKey=''}
  local themeName=savedTheme()
  self.themeIndex=table.find(THEME_ORDER,themeName)or 1
@@ -128,6 +128,8 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
    option={type='slider',name=row.label,value=value,minvalue=row.min,maxvalue=row.max,decimal=places>0 and 10^-places or nil,custom=NO_LIMIT[row.key]}
   elseif row.kind=='dropdown'then
    option={type='dropbox',name=row.label,value=table.find(row.values,value)or 1,values=row.values}
+  elseif row.kind=='text'then
+   option={type='textbox',name=row.label,text=value}
   elseif row.kind=='color'then
    -- Colors only exist as an extra on a toggle in this library; the toggle itself does nothing.
    option={type='toggle',name=row.label,value=true,extra={type='single colorpicker',name=row.label,color={math.floor(value.R*255+.5),math.floor(value.G*255+.5),math.floor(value.B*255+.5)}}}
@@ -172,7 +174,23 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
  end)
  h.cleanups[#h.cleanups+1]=endSpectate
 
- action('Visuals','Skin changer','Reset skins',function()if h.skins then h.skins.reset()end end)
+ action('Skins','Changer','Reset skins',function()if h.skins then h.skins.reset()end end)
+ action('Skins','Browse','Favourite / Unfavourite',function()tools.extras:toggleFavourite()end)
+ action('Skins','Loadouts','Use Current Skins For Role',function()tools.extras:saveLoadout()end)
+ action('Skins','Animation','Play / Stop Emote',function()tools.extras:emote()end)
+ action('Skins','Inventory','Open Inventory',function()tools.inventory:toggle()end)
+ action('Skins','Inventory','Open 3D Preview',function()tools.skinPreview:toggle()end)
+ action('Skins','Inventory','Apply Rarity And Nametag',function()tools.extras:applyTag()end)
+ action('Skins','Inventory','Add Rarity',function()tools.extras:addRarity()end)
+ action('Skins','Victory','Play Pose Now',function()tools.extras:pose()end)
+ action('Style','Presets','Save Preset',function()tools.editor:savePreset()end)
+ action('Style','Presets','Load Preset',function()tools.editor:loadPreset()end)
+ action('Style','Presets','Delete Preset',function()tools.editor:deletePreset()end).doubleclick=true
+ action('Style','Presets','Reset This Element',function()tools.editor:resetElement()end)
+ action('Style','Presets','Reset This Role',function()tools.editor:resetRole()end).doubleclick=true
+ action('Style','Presets','Open Preview',function()tools.preview:toggle()end)
+ action('Chams','Cham presets','Save Cham Preset',function()tools.editor:saveChamPreset()end)
+ action('Chams','Cham presets','Load Cham Preset',function()tools.editor:loadChamPreset()end)
  action('Murderer','Melee','Attack selected player',function()local player=selected();if player then combat:killPass(true,player.Name)end end)
  action('Murderer','Throwing','Throw at target',function()if not combat:throw()then h:notify('No target, or the knife is not ready')end end)
  action('Sheriff','Shooting','Shoot murderer (Q)',function()if not combat:shoot()then h:notify('No target, or the gun is not ready')end end)
@@ -290,13 +308,15 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
    local v=option[1];if row.round and row.round>0 then local m=10^row.round;v=math.floor(v*m+.5)/m end
    return math.clamp(v,row.min,row.max)
   elseif kind=='dropdown'then return option[6][option[1]]
-  elseif kind=='color'then local c=option[5][1];return rgb(c[1],c[2],c[3])end
+  elseif kind=='color'then local c=option[5][1];return rgb(c[1],c[2],c[3])
+  elseif kind=='text'then return type(option[1])=='string'and option[1]or nil end
  end
  local function write(binding,option,value)
   local kind=binding.kind
   if kind=='toggle'or kind=='slider'then option[1]=value
   elseif kind=='dropdown'then option[1]=table.find(option[6],value)or 1
-  elseif kind=='color'then local c=option[5][1];c[1],c[2],c[3]=math.floor(value.R*255+.5),math.floor(value.G*255+.5),math.floor(value.B*255+.5)end
+  elseif kind=='color'then local c=option[5][1];c[1],c[2],c[3]=math.floor(value.R*255+.5),math.floor(value.G*255+.5),math.floor(value.B*255+.5)
+  elseif kind=='text'then option[1]=value;if option[4]and option[4].text then option[4].text.Text=value end end
   menu:refresh_option(binding.tab,binding.group,binding.name)
  end
 
@@ -344,6 +364,7 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
    if binding.kind=='toggle'then def.value=value==true
    elseif binding.kind=='slider'then def.value=value
    elseif binding.kind=='dropdown'then def.value=table.find(binding.row.values,value)or 1
+   elseif binding.kind=='text'then def.text=value
    elseif binding.kind=='color'then def.extra.color={math.floor(value.R*255+.5),math.floor(value.G*255+.5),math.floor(value.B*255+.5)}end
    if def.extra and def.extra.type=='keybind'then def.extra.key=option[5][1]end
   end
@@ -375,7 +396,7 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
   if snapshot then for kind,row in pairs(snapshot.rows or{})do if row.active then totals[#totals+1]=kind..' '..tostring(row.value)..(row.limit and'/'..row.limit or'')end end end
   text('Auto Farm','Session','Currency',#totals>0 and table.concat(totals,' | ')or'Waiting for a round counter')
   text('Auto Farm','Boxes','Boxes',boxes.status..' | opened '..boxes.opened..' | '..boxes.lastDrop)
-  local count=0;for _ in pairs(esp.pool)do count+=1 end
+  local count=0;for _,t in pairs(esp.targets)do if t.alpha>0 then count+=1 end end
   text('Settings','Backup','Diagnostics','ESP: '..count..' players | '..#esp.coinList..' coins')
   self:refreshRoster(now)
   if statsStart then h:prof('UI status',statsStart)end

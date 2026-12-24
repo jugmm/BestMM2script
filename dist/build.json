@@ -4,13 +4,13 @@
   "baseline_sha256": "4d1df03fa1c0b5f7e57398fd09ee0661c1a917d9cf8ed1ddcebd6f366d6b53eb",
   "artifacts": {
     "public": {
-      "sha256": "65f9b74fe9d227e86c53710a6b80eb414aebc4f4980c945d0805cb57325dd882",
-      "bytes": 574116
+      "sha256": "b3a8a3c6b12fbd760310efbcd5bb2856bd3612043508218fe7ef5df140b52c65",
+      "bytes": 1202749
     }
   },
   "modules": {
     "Scope": "b296927112f2fbb50ae1cd07043655a3ca2f755ba926445707500f79a45fb94a",
-    "Catalog": "3dfaca6bc4e0fc5f56bf543643c92a96635213c8e30c0ab7ed91d279a7672f2c",
+    "Catalog": "a8fdbaab5691f5b29abd99e4da516e5bd33edf7ef5b2699de9b6565ee0214287",
     "Context": "9b458914d464d47a6a5b56fea98e066efc5b5e99350d8611caac4646a6759394",
     "Movement": "19259b7dae4482b36d154d513ab6349ab5f85a56cf5fa3b30534ef062bd4acea",
     "Combat": "6d5754d7db9420bf2664a21e51437897e214025e292154765feb39f89b35eda3",
@@ -18,13 +18,23 @@
     "Boxes": "a7d74235b7cf11a31238bc63b082715bfee2fe92c65f4454149b918a4478d59b",
     "Optimizer": "d828c19a43252924d5b09dc8d9802da6106a16ebe1e11fff8df44ad30a3933a7",
     "Guard": "be327f7b71935ddb17522d633cf5174714d06e7f428762e585c610d60e5dc124",
-    "SkinChanger": "c0ee1a2e4d49ff132f0facd0c4d1aab3da7d0fdb6933f9c9ddacd1ef1995a3c1",
-    "ESP": "29db291d91eae88a11c025f064bc734c67b03ae21b78f2b442ad69eb973b0a3c",
-    "HubUI": "a4fc358d5bf5dbf960130a1159798ceb5844554dd4a6a488ad9c0abe5f046238",
-    "Runtime": "6c8930c01b7f2a660af36e386a6663fc9b8c593ef0c9eae345e8914d8a3f5bbe"
+    "SkinDb": "6d7d619ae2c1519c338c0ec34eeaf7ebc5a7ab92156102de2b03e0d08a0c7e76",
+    "SkinChanger": "c84825098d65d8e327b6d77e4dd68b138e82bd17417ac59d4dd8eeed0e92d4fa",
+    "EspStyle": "2bd7a254b597123bfe5ae8cb29f75801c141db974da405190d963bf21879657e",
+    "Chams": "cf283f3fd582b3ca960816755a909f6e9ca4eee186b69eb4b5f6f1add6e5ed01",
+    "ESP": "937b78442dea65638d8a5abdc3f7cd8cd48108c4a4cddbce41589ecffd4cc760",
+    "StyleEditor": "e3422eaced96473f8e6309b168f509f7f720435367824df991eb2fdea389e03c",
+    "Visuals": "ac768bdf4faa22a09ade4ffaca6bec86dd0e234853d0c599f362b0d044d42fcd",
+    "World": "663125432bcc718ebbfa678983b246afb9b61cc26b3f523b00b1fe8b41532137",
+    "SkinExtras": "e58c3f6bfc608ac6ea93f1b981ec48baa7749cd16ae76727d3da0f9969cb9051",
+    "EspPreview": "f326da51bc213122c52439cbfb8d73869f8ffaee1a10f85a9403e0ab669941a2",
+    "SkinPreview": "208f7f57ae7cbf9d3d572c698c639f74540b43087ed7ec51b808bf28320a117d",
+    "SkinInventory": "fd50565010d58530b908b50bcfbb1c3c160da858260c2757a6587504fd9e4080",
+    "HubUI": "cbb92430177956297b3094fe356d6fc6df7ad7e3bf2bff7fce59ff36d799f3af",
+    "Runtime": "512d6f427a09d596bc2e09b8e380e6262abc26dbf388e0cf3c61da047945a385"
   },
   "ui": {
-    "Snowfall": "2e38c30085390eaf98dffe1a0cb52c844396801ab6a2e8ed209175b2bc6f1659"
+    "Snowfall": "816733c2a6f60b612eaacf1fadf8dcdda87130f8e34e6025eda41041b266fe24"
   },
   "reference_sources_executed": false
 }

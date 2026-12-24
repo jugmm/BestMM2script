@@ -22,9 +22,127 @@ local CUSTOM_SKINS={
 }
 SkinChanger.SKINS=CUSTOM_SKINS
 
-local SkinModel={}
-function SkinModel.frame(environment,values)
-	return environment.CFrame.new(table.unpack(values,1,12))
+local SkinModel = {}
+
+function SkinModel.decode(environment, value)
+	if type(value) ~= "table" then return value end
+	local kind = value[1]
+	if kind == "V" then return environment.Vector3.new(value[2], value[3], value[4]) end
+	if kind == "C" then return environment.Color3.new(value[2], value[3], value[4]) end
+	if kind == "F" then return environment.CFrame.new(table.unpack(value, 2, 13)) end
+	if kind == "NR" then return environment.NumberRange.new(value[2], value[3]) end
+	if kind == "E" then
+		local ok, item = pcall(function() return environment.Enum[value[2]][value[3]] end)
+		return ok and item or nil
+	end
+	if kind == "CS" then
+		local points = {}
+		for index = 2, #value do
+			local point = value[index]
+			table.insert(points, environment.ColorSequenceKeypoint.new(point[1], environment.Color3.new(point[2], point[3], point[4])))
+		end
+		local ok, sequence = pcall(environment.ColorSequence.new, points)
+		return ok and sequence or nil
+	end
+	if kind == "NS" then
+		local points = {}
+		for index = 2, #value do
+			local point = value[index]
+			table.insert(points, environment.NumberSequenceKeypoint.new(point[1], point[2], point[3] or 0))
+		end
+		local ok, sequence = pcall(environment.NumberSequence.new, points)
+		return ok and sequence or nil
+	end
+	return nil
+end
+
+function SkinModel.frame(environment, values)
+	return environment.CFrame.new(table.unpack(values, 1, 12))
+end
+
+function SkinModel.mesh(state, meshId)
+	if state.meshes[meshId] then return state.meshes[meshId]:Clone() end
+	while state.loading[meshId] do state.context.environment.task.wait() end
+	if state.meshes[meshId] then return state.meshes[meshId]:Clone() end
+
+	state.loading[meshId] = true
+	local environment = state.context.environment
+	local ok, result = pcall(function()
+		return state.context.insertService:CreateMeshPartAsync(meshId, environment.Enum.CollisionFidelity.Box, environment.Enum.RenderFidelity.Automatic)
+	end)
+	state.loading[meshId] = nil
+	if not ok or not result then return nil end
+	state.meshes[meshId] = result
+	return result:Clone()
+end
+
+function SkinModel.node(state, data, root, references, unresolved, options)
+	if options and options.skip and options.skip(data) then return nil end
+	local context, environment = state.context, state.context.environment
+	local object
+	if data.c == "MeshPart" then
+		object = SkinModel.mesh(state, data.p.MeshId or "")
+		if not object then object = environment.Instance.new("Part"); object.Transparency = 1 end
+	end
+	if not object then
+		local ok, created = pcall(environment.Instance.new, data.c)
+		if not ok or not created then return nil end
+		object = created
+	end
+	object.Name = data.n
+	for property, value in data.p or {} do
+		if property == "MeshId" and data.c == "MeshPart" then continue end
+		if type(value) == "table" and value[1] == "R" then
+			table.insert(unresolved, {object, property, value[2]})
+			continue
+		end
+		local decoded = SkinModel.decode(environment, value)
+		if decoded ~= nil then pcall(function() object[property] = decoded end) end
+	end
+	if data.i then references[data.i] = object end
+	if object:IsA("BasePart") then
+		object.Anchored, object.CanCollide, object.CanQuery, object.CanTouch, object.Massless = false, false, false, false, true
+		pcall(function() object.AudioCanCollide = false end)
+		if root and data.r then
+			local weld = environment.Instance.new("Weld")
+			weld.Name, weld.Part0, weld.Part1, weld.C0, weld.Parent = "PW", root, object, SkinModel.frame(environment, data.r), object
+		end
+	end
+	for key, value in data.a or {} do pcall(object.SetAttribute, object, key, SkinModel.decode(environment, value)) end
+	for _, tag in data.t or {} do pcall(context.collection.AddTag, context.collection, object, tag) end
+	local parentRoot = root or object
+	for _, child in data.k or {} do
+		local built = SkinModel.node(state, child, parentRoot, references, unresolved, options)
+		if built then built.Parent = object end
+	end
+	return object
+end
+
+function SkinModel.build(state, data, options)
+	local references, unresolved = {}, {}
+	local root = SkinModel.node(state, data, nil, references, unresolved, options)
+	if not root then return nil end
+	for _, reference in unresolved do
+		local target = references[reference[3]]
+		if target then pcall(function() reference[1][reference[2]] = target end) end
+	end
+	return root
+end
+
+function SkinModel.hasChroma(data)
+	for _, tag in data.t or {} do
+		if tag == "ChromaPart" or tag == "ChromaDecal" or tag == "ChromaFire" then return true end
+	end
+	for _, child in data.k or {} do if SkinModel.hasChroma(child) then return true end end
+	return false
+end
+
+function SkinModel.applyChroma(state, skin, model)
+	if not skin.ch or SkinModel.hasChroma(skin.d) then return end
+	for _, object in model:GetDescendants() do
+		if object:IsA("Decal") and object.Name:lower():find("chroma") then pcall(state.context.collection.AddTag, state.context.collection, object, "ChromaDecal") end
+		if object:IsA("Fire") then pcall(state.context.collection.AddTag, state.context.collection, object, "ChromaFire") end
+	end
 end
 
 local CustomSkin={}
@@ -53,15 +171,17 @@ function CustomSkin.register(state,database,sync)
 	end
 	if type(sync.Rarities)=="table" and not sync.Rarities.Custom then sync.Rarities.Custom={Name="Custom",Hex="#2ef2ff",Sort=60,Color={r=46,g=242,b=255}} end
 	if type(sync.Rarity)=="table" and not sync.Rarity.Custom then sync.Rarity.Custom=environment.Color3.fromRGB(46,242,255) end
-	state.skin={context=state.context,templates={},loading={},ITEMS=items,byKey=byKey}
+	state.skin={context=state.context,templates={},loading={},failedAt={},owner=state,ITEMS=items,byKey=byKey}
 	return added
 end
 
 function CustomSkin.template(state,asset)
-	if state.templates[asset]~=nil then return state.templates[asset] or nil end
 	local environment=state.context.environment
+	-- A failed load is remembered for 30 seconds only, so a transient failure heals itself and a missing asset is not retried every frame.
+	if state.templates[asset] then return state.templates[asset] end
+	if state.failedAt[asset] and environment.os.clock()-state.failedAt[asset]<30 then return nil end
 	while state.loading[asset] do environment.task.wait() end
-	if state.templates[asset]~=nil then return state.templates[asset] or nil end
+	if state.templates[asset] then return state.templates[asset] end
 	state.loading[asset]=true
 	local result
 	local ok,objects=pcall(function() return environment.game:GetObjects("rbxassetid://"..asset) end)
@@ -77,7 +197,12 @@ function CustomSkin.template(state,asset)
 			if root:IsA("LuaSourceContainer") then root:Destroy() else root.Parent=result end
 		end
 	end
-	state.templates[asset],state.loading[asset]=result or false,nil
+	state.loading[asset]=nil
+	if result then state.templates[asset]=result; state.failedAt[asset]=nil
+	else
+		state.failedAt[asset]=environment.os.clock()
+		if state.owner.onMissing then pcall(state.owner.onMissing,asset) end
+	end
 	return result
 end
 
@@ -445,6 +570,73 @@ function WeaponSkins.disconnect(entry)
 	end
 end
 
+local SKIN_SOUND_PROPERTIES = {"SoundId", "Volume", "PlaybackSpeed", "RollOffMaxDistance", "RollOffMinDistance", "RollOffMode", "Looped"}
+
+function WeaponSkins.sound(state, entry, sound, spec)
+	if not sound:IsA("Sound") or entry.sounds[sound] then return end
+	if entry.visual and sound:IsDescendantOf(entry.visual) then return end
+	entry.sounds[sound] = true
+	local values = {}
+	for _, property in SKIN_SOUND_PROPERTIES do
+		if spec.p[property] == nil then continue end
+		local value = SkinModel.decode(state.context.environment, spec.p[property])
+		values[property] = value
+		table.insert(entry.restore, {sound, property, sound[property]})
+		pcall(function() sound[property] = value end)
+	end
+	if values.SoundId then
+		table.insert(entry.connections, state.context.connect(sound:GetPropertyChangedSignal("SoundId"), function()
+			if sound.SoundId == values.SoundId then return end
+			for property, value in values do pcall(function() sound[property] = value end) end
+		end))
+	end
+	for _, effect in spec.fx or {} do
+		local ok, object = pcall(state.context.environment.Instance.new, effect.c)
+		if not ok or not object then continue end
+		for property, value in effect.p or {} do
+			pcall(function() object[property] = SkinModel.decode(state.context.environment, value) end)
+		end
+		object.Name, object.Parent = "SkinFx", sound
+		table.insert(entry.restore, {object, "Parent", nil})
+	end
+end
+
+function WeaponSkins.applySounds(state, entry, tool, skin)
+	local specs = {}
+	for _, spec in skin.sounds or {} do specs[spec.n] = spec end
+	if not next(specs) then return end
+	entry.sounds = {}
+	local function apply(object)
+		local spec = specs[object.Name]
+		if spec then WeaponSkins.sound(state, entry, object, spec) end
+	end
+	for _, object in tool:GetDescendants() do apply(object) end
+	table.insert(entry.connections, state.context.connect(tool.DescendantAdded, apply))
+end
+
+function WeaponSkins.findBeam(node)
+	if not node then return nil end
+	if node.c == "Beam" and node.n == "CustomBeam" then return node end
+	for _, child in node.k or {} do
+		local beam = WeaponSkins.findBeam(child)
+		if beam then return beam end
+	end
+	return nil
+end
+
+function WeaponSkins.applyBeam(state, entry, handle, skin)
+	local previous = handle:FindFirstChild("CustomBeam")
+	if previous then
+		table.insert(entry.restore, {previous, "Name", previous.Name})
+		previous.Name = "CustomBeamOff"
+	end
+	local data = WeaponSkins.findBeam(skin.h or skin.d) or WeaponSkins.findBeam(skin.d)
+	if not data then return end
+	local beam = SkinModel.build(state.model, data)
+	if not beam then return end
+	beam.Name, beam.Parent, entry.beam = "CustomBeam", handle, beam
+end
+
 function WeaponSkins.updateBackpack(state,oldImage,newImage,name)
 	local playerGui=state.context.player:FindFirstChild("PlayerGui")
 	local backpack=playerGui and playerGui:FindFirstChild("BackpackUI")
@@ -652,14 +844,22 @@ function WeaponSkins.applyTool(state,tool)
 	if state.profile.Weapons.Equipped[kind]~=equipped then return end
 	local entry={name=equipped,handle=handle,connections={},restore={}}
 	state.tools[tool]=entry
-	local visual=skin.cx and CustomSkin.build(state.skin,skin)
+	WeaponSkins.applySounds(state,entry,tool,skin)
+	local data=skin.h or skin.d
+	local visual
+	if skin.cx then visual=CustomSkin.build(state.skin,skin) end
+	if not skin.cx and data then
+		visual=SkinModel.build(state.model,data,{skip=function(node) return node.c=="Beam" and node.n=="CustomBeam" or node.c=="Sound" end})
+	end
 	if state.tools[tool]~=entry then if visual then visual:Destroy() end; return end
 	if not visual then
+		if kind=="Gun" then WeaponSkins.applyBeam(state,entry,handle,skin) end
 		WeaponSkins.applyDetails(state,entry,tool); WeaponSkins.applyHold(state,entry,tool,skin)
 		WeaponSkins.watchTool(state,entry,tool)
 		return
 	end
 
+	SkinModel.applyChroma(state.model,skin,visual)
 	WeaponSkins.copyEffects(state,handle,visual,state.realName[kind])
 	visual.Name="VH"
 	local offset=environment.CFrame.identity
@@ -715,6 +915,7 @@ function WeaponSkins.applyTool(state,tool)
 		if child.Name~="Handle" then return end
 		environment.task.defer(function() if state.tools[tool]==entry then WeaponSkins.hideLinked(state,entry,child) end end)
 	end))
+	if kind=="Gun" then WeaponSkins.applyBeam(state,entry,handle,skin) end
 	WeaponSkins.applyDetails(state,entry,tool); WeaponSkins.applyHold(state,entry,tool,skin)
 	WeaponSkins.watchTool(state,entry,tool)
 end
@@ -817,10 +1018,15 @@ function WeaponSkins.applyDisplay(state,kind)
 	local rigid=WeaponSkins.waitMount(state,kind,display,token)
 	if not rigid or not WeaponSkins.claimDisplay(state,kind,display) then return end
 
-	local visual=skin.cx and CustomSkin.build(state.skin,skin)
+	local visual
+	if skin.cx then visual=CustomSkin.build(state.skin,skin) end
+	if not skin.cx and skin.d then
+		visual=SkinModel.build(state.model,skin.d,{skip=function(node) return node.c=="Beam" and node.n=="CustomBeam" end})
+	end
 	if not visual then return end
 	if token~=state.displayTokens[kind] or not state.enabled or not display.Parent or context.player.Character~=character
 		or state.profile.Weapons.Equipped[kind]~=equipped then visual:Destroy(); return end
+	SkinModel.applyChroma(state.model,skin,visual)
 	WeaponSkins.copyEffects(state,display,visual,state.realName[kind])
 	visual.Name="CustomSkin"..kind
 	visual:SetAttribute("SkinOwner",state.owner)
@@ -1218,6 +1424,10 @@ function WeaponSkins.load(state)
 	local fullInventory=remotes:WaitForChild("Extras"):WaitForChild("GetFullInventory")
 	if not state.alive or not context.isAlive() then return end
 
+	for key,entry in context.skinDb() do
+		local listed=sync.Weapons[key]
+		if type(entry)=="table" and listed and(entry.t=="Knife" or entry.t=="Gun")and entry.d then database[key]=entry end
+	end
 	state.addedKeys=CustomSkin.register(state,database,sync)
 	state.sync=sync
 	state.DB,state.weapons,state.profile,state.equipService,state.inventoryChanged=database,sync.Weapons,profile,equip,inventory
@@ -1263,7 +1473,7 @@ function WeaponSkins.install(context)
 		return connection
 	end
 	local state={context=context,DB={},realName={},displays={},displayTokens={},tools={},conns=connections,repairing={},
-		enabled=true,alive=true,ready=false,knifeBelt=false}
+		enabled=true,alive=true,ready=false,knifeBelt=false,model={context=context,meshes={},loading={}}}
 	state.owner=context.http:GenerateGUID(false)
 	state.birth=context.workspace:GetServerTimeNow()
 	context.connect(context.runService.RenderStepped,function()
@@ -1282,9 +1492,10 @@ function WeaponSkins.install(context)
 		for _,connection in state.conns do pcall(function() connection:Disconnect() end) end
 		WeaponSkins.setEnabled(state,false)
 		if state.stopInventory then pcall(state.stopInventory) end
+		for _,mesh in state.model.meshes do pcall(function() mesh:Destroy() end) end
 		if state.sync and state.addedKeys then for _,key in state.addedKeys do state.sync.Weapons[key]=nil end end
 		if state.skin then
-			for _,template in state.skin.templates do if template then pcall(function() template:Destroy() end) end end
+			for _,template in state.skin.templates do pcall(function() template:Destroy() end) end
 		end
 	end
 	globals.__skinChangerWeapons=state
@@ -1296,20 +1507,69 @@ function WeaponSkins.install(context)
 end
 
 -- The hub side: three menu choices (on/off, knife, gun) and a belt switch drive the state above.
-function SkinChanger.new(h)
+local ENVIRONMENT={
+	getgenv=getgenv,task=task,os=os,game=game,Instance=Instance,Vector3=Vector3,Vector2=Vector2,Color3=Color3,CFrame=CFrame,UDim2=UDim2,
+	Enum=Enum,NumberRange=NumberRange,NumberSequence=NumberSequence,NumberSequenceKeypoint=NumberSequenceKeypoint,ColorSequence=ColorSequence,
+	ColorSequenceKeypoint=ColorSequenceKeypoint,typeof=typeof,require=require,
+}
+
+-- A model of one skin for a preview. Parts are placed from their weld offsets by hand, because nothing simulates physics in a ViewportFrame.
+-- `cache` is a table {} kept by the caller so each asset is only fetched once. Returns the model, or nil and the reason.
+function SkinChanger.preview(cache,entry)
+	cache.context=cache.context or{environment=ENVIRONMENT,collection=game:GetService('CollectionService'),insertService=game:GetService('InsertService')}
+	cache.templates=cache.templates or{};cache.loading=cache.loading or{};cache.failedAt=cache.failedAt or{};cache.owner=cache.owner or{}
+	cache.model=cache.model or{context=cache.context,meshes={},loading={}}
+	local ok,root
+	if entry.cx then ok,root=pcall(CustomSkin.build,cache,{cx=entry.cx,t=entry.t})
+	else ok,root=pcall(SkinModel.build,cache.model,entry.raw.d,{skip=function(node)return node.c=='Beam'and node.n=='CustomBeam'end})end
+	if not ok then return nil,tostring(root)end
+	if not root then return nil,'the game returns no model for this asset'end
+	if not root:IsA('BasePart')then return nil,'unexpected model shape'end
+	root.Anchored=true;root.CFrame=CFrame.new()
+	for _,weld in ipairs(root:GetDescendants())do
+		if weld:IsA('Weld')and weld.Part0==root and weld.Part1 then weld.Part1.Anchored=true;weld.Part1.CFrame=root.CFrame*weld.C0;weld:Destroy()end
+	end
+	local model=Instance.new('Model');root.Parent=model;model.PrimaryPart=root
+	return model
+end
+
+local RARITY_RANK={Custom=0,Ancient=1,Unique=2,Godly=3,Classic=4,Legendary=5,Rare=6}
+
+function SkinChanger.new(h,skinDb)
 	local self={}
-	local environment={
-		getgenv=getgenv,task=task,os=os,game=game,Instance=Instance,Vector3=Vector3,Vector2=Vector2,Color3=Color3,CFrame=CFrame,UDim2=UDim2,
-		Enum=Enum,NumberRange=NumberRange,NumberSequence=NumberSequence,NumberSequenceKeypoint=NumberSequenceKeypoint,ColorSequence=ColorSequence,
-		ColorSequenceKeypoint=ColorSequenceKeypoint,typeof=typeof,require=require,
-	}
+	local environment=ENVIRONMENT
+	-- Every skin the menu can offer: the custom eight, plus each database skin the game itself lists (a weapon the game does not list cannot be equipped).
+	local list,byKey,byName={}, {}, {}
+	do
+		local ok,sync=pcall(function()return environment.require(h.ReplicatedStorage.Database.Sync)end)
+		local listed=ok and type(sync)=='table'and sync.Weapons or nil
+		for key,e in skinDb()do
+			if type(e)=='table'and e.d and(e.t=='Knife'or e.t=='Gun')and(not listed or listed[key])then
+				list[#list+1]={key=key,nm=e.nm or key,t=e.t,rarity=e.r or'Rare',chroma=e.ch==true,img=e.img,raw=e}
+			end
+		end
+		for _,spec in ipairs(CUSTOM_SKINS)do list[#list+1]={key=spec.key,nm=spec.nm,t=spec.t,rarity='Custom',img='rbxthumb://type=Asset&w=150&h=150&id='..spec.asset,cx=spec}end
+		table.sort(list,function(a,b)
+			local ra,rb=(RARITY_RANK[a.rarity]or 9)+(a.chroma and .5 or 0),(RARITY_RANK[b.rarity]or 9)+(b.chroma and .5 or 0)
+			if ra~=rb then return ra<rb end
+			if a.t~=b.t then return a.t<b.t end
+			return a.nm:lower()<b.nm:lower()
+		end)
+		for _,e in ipairs(list)do byKey[e.key]=e;byName[e.t..'|'..e.nm:lower()]=e end
+	end
+	self.entries,self.byKey=list,byKey
+	local applyRarities -- defined below; start() needs it
+	local addedRarities={} -- rarity names this run put into the game's table, taken out again by stop()
 	local SLOTS={Knife='SkinKnife',Gun='SkinGun'}
+	-- A menu value is 'Real', a skin key, or a display name (older saved configs hold names).
 	local function skinKey(kind,label)
-		for _,spec in ipairs(CUSTOM_SKINS)do if spec.t==kind and spec.nm==label then return spec.key end end
+		local e=byKey[label]or byName[kind..'|'..tostring(label):lower()]
+		return e and e.t==kind and e.key or nil
 	end
 	local function use(kind,label)
 		local state=self.state;if not state or not state.ready then return end
 		local key=skinKey(kind,label)
+		if label~='Real'and label~=''and not key then h:notify(tostring(label)..' is not a '..kind..' skin')end
 		if key then if state.equipped(kind)~=key then state.equip(key)end
 		elseif state.equipped(kind)~=state.realName[kind] then state.resetSlot(kind)end
 	end
@@ -1318,13 +1578,20 @@ function SkinChanger.new(h)
 		local state=WeaponSkins.install({
 			environment=environment,connect=function(signal,callback)return signal:Connect(callback)end,
 			player=h.me,players=h.Players,workspace=h.world,runService=h.RunService,collection=game:GetService('CollectionService'),
-			http=h.HttpService,insertService=game:GetService('InsertService'),storage=h.ReplicatedStorage,isAlive=function()return not h.dead end,
+			http=h.HttpService,insertService=game:GetService('InsertService'),storage=h.ReplicatedStorage,isAlive=function()return not h.dead end,skinDb=skinDb,
 		})
 		self.state=state
+		-- Checked on the live client: GetObjects returns nothing for Enma and Dragon Lore (3 retries each), so say so instead of showing nothing.
+		state.onMissing=function(asset)
+			for _,spec in ipairs(CUSTOM_SKINS)do
+				if spec.asset==asset then h:fail('Skins',spec.nm..' cannot be shown: the game returns no model for its asset')end
+			end
+		end
 		task.spawn(function()
 			for _=1,300 do if state.ready or self.state~=state or h.dead then break end;task.wait(.1)end
 			if self.state~=state then return end
 			if not state.ready then h:fail('Skins',state.lastError or'the game modules did not load');return end
+			applyRarities()
 			state.setKnifeBelt(h.values.SkinBelt)
 			for kind,setting in pairs(SLOTS)do use(kind,h.values[setting])end
 		end)
@@ -1333,7 +1600,24 @@ function SkinChanger.new(h)
 		local state=self.state;if not state then return end
 		self.state=nil
 		if state.ready then state.resetSlot('Knife');state.resetSlot('Gun')end
+		if state.sync and type(state.sync.Rarities)=='table'then for _,name in ipairs(addedRarities)do state.sync.Rarities[name]=nil end end
+		addedRarities={}
 		state.destroy()
+	end
+	-- Custom rarities: written into the game's own rarity and weapon tables while the changer runs, so a held tool reports them.
+	local function hex(c)return string.format('#%02x%02x%02x',math.floor(c.R*255+.5),math.floor(c.G*255+.5),math.floor(c.B*255+.5))end
+	function self.setRarity(key,name,color)
+		local state=self.state;if not state or not state.ready or not state.sync then return end
+		local item=state.sync.Weapons[key];if not item then return end
+		item.Rarity=name
+		if type(state.sync.Rarities)=='table'and not state.sync.Rarities[name]then
+			state.sync.Rarities[name]={Name=name,Hex=hex(color),Sort=60,Color={r=math.floor(color.R*255+.5),g=math.floor(color.G*255+.5),b=math.floor(color.B*255+.5)}}
+			addedRarities[#addedRarities+1]=name
+		end
+	end
+	applyRarities=function()
+		if not self.rarityProvider then return end
+		for _,spec in ipairs(CUSTOM_SKINS)do local name,color=self.rarityProvider(spec.key);if name then self.setRarity(spec.key,name,color)end end
 	end
 	h.setters.SkinChanger=function(on)if on then start()else stop()end;return true end
 	h.setters.SkinKnife=function(label)use('Knife',label);return true end

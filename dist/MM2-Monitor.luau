@@ -4098,6 +4098,7 @@ end
 local function toggle(t,g,k,l,d)return add(t,g,k,l,d or false)end
 local function slider(t,g,k,l,d,a,b,round)return add(t,g,k,l,d,'slider',{min=a,max=b,round=round or 0})end
 local function choice(t,g,k,l,d,values)return add(t,g,k,l,d,'dropdown',{values=values})end
+local function text(t,g,k,l,d)return add(t,g,k,l,d or'','text')end
 local function color(t,g,k,l,rgb)return add(t,g,k,l,rgb,'color')end
 toggle('Auto Farm','Coin farm','Farm','Auto Farm')
 toggle('Auto Farm','Coin farm','Rejoin','Auto Rejoin on Kick')
@@ -4166,7 +4167,7 @@ slider('Visuals','Player ESP','ESPRange','Max Distance',1000,50,2000)
 toggle('Visuals','Player ESP','Visibility','Visibility Check');toggle('Visuals','Player ESP','DimHidden','Dim Hidden',true)
 toggle('Visuals','Boxes','Boxes','Player Box',true)
 toggle('Visuals','Boxes','BoxGlow','Box Glow',true)
-choice('Visuals','Boxes','BoxStyle','Frame Style','Corners',{'Corners','Full'})
+choice('Visuals','Boxes','BoxStyle','Frame Style','Corners',{'Corners','Full','Rounded','Gradient'})
 slider('Visuals','Boxes','BoxThickness','Line Thickness',1,.5,5,1)
 slider('Visuals','Boxes','CornerLength','Corner Length',22,8,50)
 toggle('Visuals','Boxes','BoxFill','Filled Box');slider('Visuals','Boxes','FillAlpha','Fill Strength',8,0,100)
@@ -4191,10 +4192,10 @@ slider('Visuals','Objects','CoinESPOutline','Coin Outline Strength',100,0,100)
 color('Visuals','Objects','CoinESPColor','Coin Color',{255,200,60})
 color('Visuals','Objects','CoinEventColor','Event Coin Color',{110,210,255})
 color('Visuals','Objects','GunESPColor','Gun Color',{80,230,110})
-toggle('Visuals','Skin changer','SkinChanger','Skin Changer')
-choice('Visuals','Skin changer','SkinKnife','Knife Skin','Real',{'Real','Oni Katana','Enma'})
-choice('Visuals','Skin changer','SkinGun','Gun Skin','Real',{'Real','Pink Royale','Kawaii Pop','Dragon Lore','Hydra KRNL','Ejder Vandal','Bone Reaper'})
-toggle('Visuals','Skin changer','SkinBelt','Knife On Belt')
+toggle('Skins','Changer','SkinChanger','Skin Changer')
+text('Skins','Changer','SkinKnife','Knife Skin (key, or Real)','Real')
+text('Skins','Changer','SkinGun','Gun Skin (key, or Real)','Real')
+toggle('Skins','Changer','SkinBelt','Knife On Belt')
 for _,r in ipairs({{'MurdererColor','Murderer Color',{255,64,64}},{'SheriffColor','Sheriff Color',{80,150,255}},{'HeroColor','Hero Color',{255,210,60}},{'InnocentColor','Innocent Color',{90,230,130}},{'UnknownColor','No Role Color',{176,182,204}}})do color('Visuals','Role colors',r[1],r[2],r[3])end
 for _,r in ipairs({{'NoShadows','No Shadows'},{'NoLights','No Map Lights'},{'NoPost','No Post Effects'},{'NoParticles','No Particles'},{'NoTextures','No Textures'},{'Plastic','Plastic Materials'},{'AntiGlare','Anti-Glare'}})do toggle('Settings','Optimizer',r[1],r[2])end
 slider('Settings','Optimizer','Darken','Darken',45,0,100)
@@ -4203,6 +4204,97 @@ toggle('Settings','Anticheat','GuardGunGrab','Detect gun grabbing',true);toggle(
 toggle('Settings','Server hopping','HopAlone','Hop when alone');toggle('Settings','Server hopping','HopRank','Hop for Elite and prestige servers');toggle('Settings','Server hopping','HopMix','Hop for low-level lobbies')
 toggle('Settings','General','AntiAFK','Anti AFK',true);slider('Settings','General','Stretch','Screen Stretch',0,0,100)
 toggle('Settings','General','Trolly','Trolly NPC');toggle('Settings','General','TrollyDance','Trolly Dances');slider('Settings','General','TrollyVolume','Trolly Volume',100,0,100)
+
+-- Style editor: the controls under 'Edit' show and change the style of one element for one role; everything else is read by the ESP directly.
+local FONTS={'UI','System','Plex','Monospace'}
+local ROLES_ALL={'All Roles','Innocent','Sheriff','Murderer','Hero','No Role','Local'}
+local ELEMENTS={'box','name','role','distance','weapon','health','healthBar','skeleton','tracer','arrow','chams'}
+choice('Style','Edit','StyleRole','Role','All Roles',ROLES_ALL)
+choice('Style','Edit','StyleElement','Element','box',ELEMENTS)
+toggle('Style','Edit','StyleShow','Show This Element',true)
+color('Style','Color','StyleColor','Color',{255,255,255});color('Style','Color','StyleColor2','Second Color (gradient)',{255,255,255})
+slider('Style','Color','StyleTransparency','Transparency %',0,0,100)
+toggle('Style','Outline','StyleOutline','Outline',true);color('Style','Outline','StyleOutlineColor','Outline Color',{0,0,0})
+slider('Style','Outline','StyleOutlineTransparency','Outline Transparency %',0,0,100)
+slider('Style','Outline','StyleThickness','Thickness',1,.5,8,1);slider('Style','Outline','StyleOutlineThickness','Outline Thickness',3,1,10,1)
+toggle('Style','Fill','StyleFill','Filled');slider('Style','Fill','StyleFillTransparency','Fill Transparency %',92,0,100)
+choice('Style','Box','StyleBoxStyle','Frame Style','Corners',{'Corners','Full','Rounded','Gradient'})
+slider('Style','Box','StyleCornerLength','Corner Length %',22,5,50);slider('Style','Box','StyleSegments','Gradient Segments',4,2,12)
+choice('Style','Text','StyleFont','Font','Plex',FONTS);slider('Style','Text','StyleSize','Size',13,8,32)
+toggle('Style','Text','StyleShadow','Shadow');color('Style','Text','StyleShadowColor','Shadow Color',{0,0,0})
+slider('Style','Text','StyleShadowOffset','Shadow Offset',1,0,6);slider('Style','Text','StyleShadowTransparency','Shadow Transparency %',30,0,100)
+toggle('Style','Text','StyleBg','Background');color('Style','Text','StyleBgColor','Background Color',{0,0,0})
+slider('Style','Text','StyleBgTransparency','Background Transparency %',50,0,100);slider('Style','Text','StyleBgPad','Background Padding',3,0,12)
+choice('Style','Layout','StyleSlot','Place','Above',{'Above','Below','Left','Right','Anchor'});slider('Style','Layout','StyleOrder','Order',1,1,9)
+choice('Style','Layout','StyleAnchor','Anchor','TopCenter',{'TopLeft','TopCenter','TopRight','Left','Center','Right','BottomLeft','BottomCenter','BottomRight'})
+slider('Style','Layout','StyleDX','Offset X',0,-400,400);slider('Style','Layout','StyleDY','Offset Y',0,-400,400)
+slider('Style','Spacing','EspGapAbove','Gap Above Box',2,0,20);slider('Style','Spacing','EspGapBelow','Gap Below Box',2,0,20);slider('Style','Spacing','EspGapSide','Gap Beside Box',3,0,20)
+toggle('Style','Spacing','EspSeparate','Keep Text From Overlapping')
+toggle('Style','Spacing','TextScaled','Scale Text With Distance');slider('Style','Spacing','TextMin','Smallest Text',9,8,20);slider('Style','Spacing','TextMax','Largest Text',18,10,32)
+slider('Style','Spacing','EspFade','Fade Speed (0 = off)',15,0,100)
+toggle('Style','Spacing','EspSelf','Draw Yourself');toggle('Style','Spacing','BoxAccessories','Include Hats In Box')
+text('Style','Presets','PresetName','Preset Name','');choice('Style','Presets','PresetList','Presets','None',{'None'})
+-- Chams
+toggle('Chams','Chams','ChamVisCheck','Visible / Hidden Colors');color('Chams','Chams','ChamVisColor','Visible Color',{255,60,60});color('Chams','Chams','ChamHiddenColor','Hidden Color',{60,100,255})
+choice('Chams','Chams','ChamMaterial','Material','None',{'None','ForceField','Neon','Glass','Metal','Plastic','Texture'})
+choice('Chams','Chams','ChamColorMode','Color Mode','Role',{'Role','Solid','Gradient','Rainbow'})
+color('Chams','Chams','ChamSolid','Solid Color',{255,80,200})
+color('Chams','Chams','ChamGradA','Gradient Top',{255,80,200});color('Chams','Chams','ChamGradB','Gradient Middle',{120,80,255});color('Chams','Chams','ChamGradC','Gradient Bottom',{60,200,255})
+slider('Chams','Chams','ChamGradStops','Gradient Stops',3,2,3)
+choice('Chams','Chams','ChamAnim','Animation','None',{'None','Pulse','Breathing'});slider('Chams','Chams','ChamAnimSpeed','Animation Speed',1,.2,5,1)
+choice('Chams','Chams','ChamAnimDirection','Direction','Up',{'Up','Down'})
+slider('Chams','Chams','ChamRainbowSpeed','Rainbow Speed',10,1,50);slider('Chams','Chams','ChamRainbowSat','Rainbow Saturation %',100,0,100);slider('Chams','Chams','ChamRainbowVal','Rainbow Brightness %',100,0,100)
+toggle('Chams','Chams','ChamRim','Rim (approximate)');color('Chams','Chams','ChamRimColor','Rim Color',{255,255,255})
+text('Chams','Chams','ChamTexture','Texture File Or rbxassetid','')
+toggle('Chams','My weapons','ArmChams','Arm Chams');color('Chams','My weapons','ArmChamColor','Arm Color',{255,120,200})
+toggle('Chams','My weapons','GunChams','Gun Chams');color('Chams','My weapons','GunChamColor','Gun Color',{120,200,255})
+toggle('Chams','My weapons','KnifeChams','Knife Chams');color('Chams','My weapons','KnifeChamColor','Knife Color',{255,200,120})
+choice('Chams','My weapons','LocalChamMaterial','Material','ForceField',{'None','ForceField','Neon','Glass','Metal','Plastic'})
+text('Chams','Cham presets','ChamPresetName','Preset Name','');choice('Chams','Cham presets','ChamPresetList','Presets','None',{'None'})
+-- World: the visual suite
+local SKY_NAMES={'Realistic Sky','Cloudy Day','Mountain Valley','Mirror Clouds','Dark Storm','Rain Sky','Anime Sky','Anime Ocean','Heavenly Clouds','Rainbow Clouds','Violet Dream','Cartoon Sky','Pastel Sky','Pink Sky','Minecraft Sky','Blood Sky','Moonlit Night','Starry Night','Space Sky','Earth Orbit','Pink Nebula','Rainbow Galaxy','Clear Blue','Realistic Day','Cumulus','Golden Clouds','Golden Haze','Sunset','Fiery Sunset','Amber Dusk','Classic Dusk','Rose Dusk','Mountain Sunset','Overcast','Storm','Foggy Sea','Whiteout','Night Mountains','Aurora Fjord','Aurora Lake','Aurora Teal','City Night','Neon Dusk'}
+local LOOK_NAMES={'Natural','Cinematic','Golden Hour','Dusk','Night','Moonlight','Dark Fog','Blood Moon','Horror','Vivid','Overcast','Noir','Neon','Competitive','Ultra Realism','Golden Valley','Rainy Night','Neon City','Frostbite','Cinematic Film','Silent Fog'}
+toggle('World','Look','WorldOn','Lighting Look');choice('World','Look','WorldLook','Look','Cinematic',LOOK_NAMES);slider('World','Look','WorldStrength','Strength %',100,0,100)
+toggle('World','Look','WorldLookSky','Use The Look\'s Sky');toggle('World','Look','WorldTimeOn','Set Time Of Day');slider('World','Look','WorldTime','Time Of Day',14,0,24,1)
+toggle('World','Look','WorldFogOn','Fog',true);slider('World','Look','WorldFogStart','Fog Start',70,0,1000);slider('World','Look','WorldFogEnd','Fog End',650,50,3000)
+toggle('World','Look','WorldShadows','Shadows',true);slider('World','Look','WorldShadowSoft','Shadow Softness',20,0,100)
+toggle('World','Sky','SkyOn','Custom Sky');choice('World','Sky','SkyName','Sky','Blood Sky',SKY_NAMES)
+toggle('World','Sky','SkyCelestial','Sun And Moon',true);slider('World','Sky','SkyStars','Stars',3000,0,5000)
+toggle('World','Weather','WeatherOn','Weather');choice('World','Weather','WeatherKind','Kind','Snow',{'Snow','Rain','Leaves','Blossom','Embers','Ash','Mist','Pollen','Fireflies'})
+slider('World','Weather','WeatherAmount','Amount',55,0,100);slider('World','Weather','WeatherWind','Wind',4,0,20);slider('World','Weather','WeatherSpeed','Speed',40,0,100);color('World','Weather','WeatherTint','Tint',{255,255,255})
+toggle('World','Map textures','TexOn','Change Map Materials');choice('World','Map textures','TexMaterial','Material','Plastic',{'Plastic','SmoothPlastic','Neon','Glass','Metal','Wood','Marble','Brick','Concrete','Ice'})
+toggle('World','Map textures','TexRecolor','Tint Map');color('World','Map textures','TexTint','Tint Color',{204,217,255});slider('World','Map textures','TexBlend','Tint Strength %',35,0,100)
+toggle('World','Crosshair','CrossOn','Crosshair');choice('World','Crosshair','CrossShape','Shape','Cross',{'Dot','Cross','Circle','T','Gap','Chevron'})
+slider('World','Crosshair','CrossSize','Size',10,2,40);slider('World','Crosshair','CrossGap','Gap',4,0,20);slider('World','Crosshair','CrossThickness','Thickness',2,1,6)
+color('World','Crosshair','CrossColor','Color',{51,255,140});toggle('World','Crosshair','CrossOutline','Outline',true);toggle('World','Crosshair','CrossDot','Center Dot',true);toggle('World','Crosshair','CrossDynamic','Grows While Moving',true)
+toggle('World','Feedback','HitSoundOn','Hit Sound');slider('World','Feedback','HitSoundVol','Hit Volume %',60,0,100)
+toggle('World','Feedback','KillSoundOn','Kill Sound');slider('World','Feedback','KillSoundVol','Kill Volume %',80,0,100)
+toggle('World','Feedback','KillfeedOn','Killfeed');toggle('World','Feedback','KillstreakOn','Killstreak Banner');toggle('World','Feedback','DamageOn','Damage Numbers')
+toggle('World','Feedback','CamFxOn','Camera Shake And Punch On Kill')
+toggle('World','Rounds','RoundsOn','Round Start And End Banners');choice('World','Rounds','RoundStartAnim','Start','Sweep',{'Sweep','Fade','Zoom','Shatter','None'});choice('World','Rounds','RoundEndAnim','End','Fade',{'Sweep','Fade','Zoom','Shatter','None'})
+toggle('World','Rounds','VictoryOn','Victory Screen');choice('World','Rounds','VictoryStyle','Victory Style','Banner',{'Banner','Burst','Minimal'})
+toggle('World','Camera','VmOn','Viewmodel Offset');slider('World','Camera','VmX','Viewmodel X',0,-5,5,1);slider('World','Camera','VmY','Viewmodel Y',0,-5,5,1);slider('World','Camera','VmZ','Viewmodel Z',0,-5,5,1);slider('World','Camera','VmFov','Viewmodel FOV',70,30,120)
+toggle('World','Camera','CinOn','Cinematic Mode');toggle('World','Camera','CinBars','Letterbox Bars',true);toggle('World','Camera','CinGrain','Film Grain',true)
+toggle('World','Camera','PhotoOn','Photo Mode (P)');choice('World','Camera','PhotoFilter','Photo Filter','None',{'None','Noir','Warm','Cold','Vivid','Dream','Horror'})
+
+toggle('Skins','Victory','VictoryPoseOn','Pose When You Win');choice('Skins','Victory','VictoryPose','Pose','Cheer',{'Wave','Point','Cheer','Laugh','Dance','Dance 2','Dance 3','Salute'})
+slider('Skins','Victory','VictoryPoseTime','Pose Length (s)',4,2,10)
+choice('Skins','Inventory','SkinInvType','Show','All',{'All','Knife','Gun'});choice('Skins','Inventory','SkinRarityFilter','Rarity','Any',{'Any','Godly','Ancient','Legendary','Unique','Rare','Classic','Custom'})
+choice('Skins','Inventory','SkinRarity','Rarity For Picked Skin','Custom',{'Custom','Ancient','Godly','Unique','Legendary','Rare'});text('Skins','Inventory','SkinTag','Nametag For Picked Skin','')
+text('Skins','Inventory','NewRarityName','New Rarity Name','');color('Skins','Inventory','NewRarityColor','New Rarity Color',{255,120,255})
+-- Skins: extras on top of the skin changer
+text('Skins','Browse','SkinSearch','Search Skins','');choice('Skins','Browse','SkinPick','Skin','None',{'None'})
+toggle('Skins','Browse','SkinFavOnly','Favourites Only')
+toggle('Skins','Loadouts','SkinLoadouts','Skin Per Role');choice('Skins','Loadouts','LoadoutRole','Edit Role','Innocent',{'Innocent','Sheriff','Murderer','Hero'})
+text('Skins','Loadouts','LoadoutKnife','Knife For This Role','Real');text('Skins','Loadouts','LoadoutGun','Gun For This Role','Real')
+toggle('Skins','Loadouts','SkinRandom','Random Skins Each Round')
+toggle('Skins','Effects','TrailOn','Knife Trail');color('Skins','Effects','TrailColor','Trail Color',{255,80,200});slider('Skins','Effects','TrailLife','Trail Life (ds)',3,1,10);slider('Skins','Effects','TrailWidth','Trail Width',3,1,10)
+toggle('Skins','Effects','CharmOn','Weapon Charm');choice('Skins','Effects','CharmShape','Charm Shape','Ball',{'Ball','Block','Cylinder'});color('Skins','Effects','CharmColor','Charm Color',{255,220,80})
+slider('Skins','Effects','CharmX','Charm X',0,-3,3,1);slider('Skins','Effects','CharmY','Charm Y',-1,-3,3,1);slider('Skins','Effects','CharmZ','Charm Z',0,-3,3,1)
+toggle('Skins','Animation','InspectNow','Inspect (bind a key)');toggle('Skins','Animation','AnimPackOn','Replace Walk And Idle');text('Skins','Animation','AnimIdle','Idle Animation Id','');text('Skins','Animation','AnimWalk','Walk Animation Id','');text('Skins','Animation','AnimRun','Run Animation Id','')
+text('Skins','Animation','EmoteId','Emote Animation Id','');text('Skins','Animation','InspectId','Inspect Animation Id','')
+toggle('Skins','Sounds','WeaponSoundOn','Custom Weapon Sound');text('Skins','Sounds','WeaponSoundId','Sound File Or rbxassetid','');slider('Skins','Sounds','WeaponSoundVol','Volume %',80,0,100)
+toggle('Skins','Pets','PetOn','Pet Skin (needs a pet)')
 local hints={
  FarmMethod='Teleport waits at home and hops out to one coin at a time, pacing itself by TeleportSpeed. Under Map moves beneath the floor. Fast flies straight at each coin.',
  FarmSpeed='Under Map speed, in studs per second.',TeleportSpeed='Teleport speed, in studs per second.',FastSpeed='Fast speed, in studs per second.',
@@ -4240,7 +4332,7 @@ local hints={
  CornerLength='Corner size, in percent of the box.',BoxFill='Fills the box.',FillAlpha='Fill opacity, in percent.',Outline='Dark outline on text and bars.',
  Skeleton='Draws the bones.',BoneWidth='Bone width in pixels.',Health='Health bar on the left of the box.',HealthNumber='Health as a number.',
  Names='Name above the box.',NameMode='Display name, username or both.',RoleText='Role next to the box.',Distance='Distance under the box.',Weapons='Held tool under the distance.',TextSize='Text size in pixels.',
- Chams='Highlights the whole character.',ChamsThrough='Shows highlights through walls.',ChamAlpha='Fill opacity, in percent.',ChamOutline='Thin outline on the highlight.',
+ Chams='Highlights the whole character.',ChamsThrough='Shows the flat highlight through walls. Material, gradient and visible/hidden chams always show through walls.',ChamAlpha='Fill opacity, in percent.',ChamOutline='Thin outline on the highlight.',
  Tracers='Line from the screen edge to each player.',TracerFrom='Where the lines start.',LineWidth='Line width in pixels.',Offscreen='Arrows for players who are off screen.',
  GunESP='Chams on the dropped gun, in the same style as the player chams.',GunESPColor='Color of the dropped gun chams.',CoinESP='Highlights the nearest coins. Roblox draws at most 31 highlights, so only the 31 nearest are lit.',CoinRange='Coins farther from the camera than this are not shown, in studs. The top of the slider means no limit.',CoinESPStyle='Highlight outlines the nearest coins (Roblox draws 31 highlights at most, shared with player chams). Marker draws a dot on every coin. Both does both.',
  CoinESPFilter='All lights every coin. SnowToken lights only the event coins. Coin lights only regular coins.',CoinESPWalls='Shows coin highlights through walls.',
@@ -4253,6 +4345,53 @@ local hints={
  GuardGunGrab='Flags a player who takes the dropped gun from far away. A real pickup needs a touch, so that is a remote grab.',GuardLeave='Hops to another server when the monitor confirms someone is moving illegally or a gun grab is caught. Nobody can be kicked from here, only you can leave.',
  AntiAFK='Stops you being kicked for idling.',Stretch='Stretches the picture sideways, like a stretched resolution. Players, the map and the game menus look wider; the cheat menu does not.',SkinChanger='Shows the chosen knife and gun skins on you. Only you see them. Off puts your real weapons back.',SkinKnife='Knife skin to show. Real shows your own knife.',SkinGun='Gun skin to show. Real shows your own gun.',SkinBelt='Shows the knife skin on your belt while it is not in your hand.',Trolly='Shows the Trolly NPC.',TrollyDance='Lets Trolly dance.',TrollyVolume='Trolly volume, in percent.',
 }
+
+local more={
+ StyleRole='Which role the controls below edit. All Roles changes every role at once.',StyleElement='Which part of the ESP the controls below edit.',
+ StyleShow='Shows or hides this element for this role. It starts out following the main switch for it.',StyleColor='Color of this element. Starts as the role color.',
+ StyleColor2='Second color, used by the Gradient box.',StyleTransparency='0 is solid, 100 is invisible.',StyleOutline='Dark outline behind this element.',
+ StyleOutlineTransparency='0 is solid, 100 is invisible.',StyleThickness='Line width in pixels.',StyleOutlineThickness='Width of the outline behind lines.',
+ StyleFill='Fills the box.',StyleFillTransparency='0 is solid, 100 is invisible.',
+ StyleBoxStyle='Corners and Full are cheap. Rounded uses 16 lines and Gradient uses four per segment, each with an outline, so they cost more.',
+ StyleCornerLength='Share of the smaller side. At 50 the corners meet and the box is whole.',StyleSegments='Pieces per side of a Gradient box. Every piece is a line, so higher costs more.',
+ StyleFont='Drawing fonts are a small fixed set.',StyleSize='Text size in pixels. Fixed unless Scale Text With Distance is on.',
+ StyleShadow='A darker copy of the text drawn behind it.',StyleBg='A filled rectangle behind the text.',StyleBgPad='Space between the text and the rectangle edge.',
+ StyleSlot='Above and Below stack over and under the box; Left and Right stack beside it. Anchor puts the element on a point of the box plus the offsets below.',
+ StyleOrder='Position in its stack. 1 is next to the box.',StyleAnchor='Point of the box the element is attached to (used by Place: Anchor).',
+ StyleDX='Pixels right of the anchor.',StyleDY='Pixels below the anchor.',
+ EspGapAbove='Space between the box and the stack above it.',EspGapBelow='Space between the box and the stack below it.',EspGapSide='Space beside the box.',
+ InspectNow='Plays the Inspect animation. Bind a key to it with the key chip.',EspSeparate='Moves overlapping name and role text of different players apart.',TextScaled='Text shrinks with distance, between the two sizes below.',
+ TextMin='Smallest scaled text.',TextMax='Largest scaled text.',EspFade='How quickly players fade in and out. 0 turns fading off.',
+ EspSelf='Draws your own ESP too. Uses the Local role style.',BoxAccessories='Counts hats in the box size. Tools are never counted.',
+ PresetName='Name for the preset to save. Presets are plain files in MM2Hub/esp_presets; nothing is uploaded.',PresetList='Saved ESP presets.',
+ ChamVisCheck='Parts you can see get the visible color and parts behind walls get the hidden color. Each part is checked with a ray that ignores that player\'s own hair, clothes and items. Draws a copy of the body over the screen, so the material below applies too.',ChamVisColor='Color of the parts in view.',ChamHiddenColor='Color of the parts behind walls.',ChamMaterial='Writes this material onto the target\'s parts and puts the original back afterwards. Texture needs a file or asset below.',
+ ChamColorMode='Role uses the role color. Gradient runs down the body. Rainbow cycles.',ChamGradStops='Two or three colors. A preset file holds more.',
+ ChamAnim='Pulse follows a sine wave. Breathing is slower and rests at both ends.',ChamAnimSpeed='Cycles per second.',ChamAnimDirection='Which way gradients and textures scroll.',
+ ChamRainbowSpeed='Hue cycles per 10 seconds.',ChamRim='A second outline-only highlight in the rim color. This is an approximation; Roblox has no real rim light.',
+ ChamTexture='A file in your executor workspace (png or jpg), or rbxassetid://. Only read from your machine.',
+ ChamOutline='Thin outline on the highlight. It is the engine\'s own outline and cannot be smoothed.',
+ ArmChams='Colors your own arms.',GunChams='Colors your own gun.',KnifeChams='Colors your own knife.',LocalChamMaterial='Material for your arms, gun and knife.',
+ ChamPresetName='Name for the cham preset to save.',ChamPresetList='Saved cham presets.',
+ WorldOn='Applies a lighting look.',WorldLook='Hand-tuned lighting look.',WorldStrength='How much of the look is applied.',WorldLookSky='Each look names a sky it was tuned with. On: the look switches the sky to that one and keeps it there, so the Custom Sky controls are overridden while a look is on. Off: the Custom Sky switch and list decide.',SkyOn='Replaces the sky.',SkyName='Skybox to show.',
+ WeatherOn='Draws weather around you. Only you see it.',TexOn='Changes the material of the map. Heavy on big maps.',CrossOn='Draws a crosshair.',
+ HitSoundOn='Plays a sound on a hit.',KillSoundOn='Plays a sound on a kill.',KillfeedOn='Shows kills as they happen. Kills are guessed: the nearest tool holder within 60 studs of a death.',
+ KillstreakOn='Counts your kills on this client and announces streaks.',DamageOn='Shows health changes. MM2 kills in one hit, so this rarely fires.',
+ CamFxOn='Shakes the camera on a kill.',RoundsOn='Banners at round start and end.',VictoryOn='Victory screen.',VmOn='Offsets the first-person view.',CinOn='Letterbox bars and a tighter field of view.',
+ PhotoOn='Free camera. P toggles it.',
+ SkinSearch='Filters the skin list by name.',SkinPick='Equips the chosen skin. The list shows up to 80 matches: use the search, type and rarity filters to narrow it. Only skins the game itself lists can be equipped.',SkinFavOnly='Shows only favourites.',
+ SkinLoadouts='Switches skins when your role changes.',SkinRandom='Picks a random skin at the start of each round (a role change after a lobby counts as a round start).',
+ TrailOn='A trail behind your knife. Only you see it.',CharmOn='A small part on your weapon handle.',
+ AnimPackOn='Replaces your walk, run and idle animations. Only you see them.',EmoteId='Animation id to play locally. Others cannot see it.',InspectId='Animation id played by the Inspect key.',
+ WeaponSoundOn='Replaces weapon sounds on your tools. Only you hear it.',PetOn='Not available: no pet model has been found on this client.',
+}
+for k,v in pairs(more)do hints[k]=v end
+
+more2={
+ VictoryPoseOn='Plays a pose when a round ends and you were still alive. Only checked as: alive at the last reading before the round ended.',VictoryPose='Standard Roblox emote animations that load on this client.',
+ VictoryPoseTime='How long the pose plays.',SkinInvType='Which skins the inventory panel lists.',SkinRarity='Rarity label for the skin picked in the list above. Shown in the inventory panel, the preview and, while the skin changer runs, on the held tool.',
+ SkinTag='A line of text shown under the skin in the inventory panel and preview.',NewRarityName='Type a name, pick a color, then press Add Rarity.',NewRarityColor='Color of the new rarity.',
+}
+for k,v in pairs(more2)do hints[k]=v end
 for _,r in ipairs(C.rows)do r.help=hints[r.key]end
 local map={};for _,r in ipairs(C.rows)do map[r.key]=r end;C.byKey=map
 function C.valid(key,value)
@@ -4261,6 +4400,7 @@ function C.valid(key,value)
  if r.kind=='slider'then return type(value)=='number'and value==value and value>=r.min and value<=r.max end
  if r.kind=='dropdown'then return table.find(r.values,value)~=nil end
  if r.kind=='color'then return typeof(value)=='Color3'end
+ if r.kind=='text'then return type(value)=='string'and #value<=200 end
  return false
 end
 function C.values()
@@ -5444,6 +5584,70 @@ end
 return Guard
 
 end)()
+modules.SkinDb=(function()
+--[[
+	skins_db -- the full MM2 skin database, as a Luau module.
+
+	383 skins: 236 knives, 147 guns.
+	Returns the decoded table, keyed by internal skin id.
+
+		local SKINS = loadstring(readfile("skins-db.luau"))()
+		print(SKINS.TheSeer.nm)        --> Seer
+		print(SKINS.FangChroma.r)      --> Godly
+
+	Entry fields (first six are on all 383):
+		t      "Knife" | "Gun"
+		r      rarity: Godly Rare Legendary Ancient Classic Unique
+		nm     display name
+		img    rbxthumb://type=Asset&w=150&h=150&id=...
+		src    "old" | "live" | "full"
+		d      display model, serialized Instance tree
+		g      grip CFrame, 12 floats (3 position + 9 rotation)   373 entries
+		h      separate handle part, same tree format             162
+		sounds sound definitions                                  165
+		a1     alternate grip, 12 floats                           96
+		ch     has chroma (bool)                                   40
+		hold   hold animation asset id                              1
+
+	Tree format: { c = ClassName, n = Name, p = {props}, k = {children} }
+	Tagged property values, decoded by SkinModel.decode in the skin changer:
+		{"V", x, y, z}                 -> Vector3.new(x, y, z)
+		{"C", r, g, b}                 -> Color3.new(r, g, b)
+		{"E", "Material", "Plastic"}   -> Enum.Material.Plastic
+		{"R", ...}                     -> reference to another node in the tree
+	Anything untagged is a plain number, string or bool.
+
+	The JSON is held in long-bracket chunks below -- verified to contain no
+	closing sequence, so the bytes are exact. Needs HttpService:JSONDecode,
+	which is always available; nothing is read from disk and nothing is fetched.
+]]
+
+local parts = {
+	[==[{"Tropical_K_2025":{"t":"Knife","r":"Rare","nm":"Tropical","img":"rbxthumb://type=Asset&w=150&h=150&id=111291962899457","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://6600901997","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://113497909930790","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"SeerChroma":{"t":"Knife","r":"Godly","nm":"Chroma Seer","img":"rbxassetid://3184140321","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.5,3.1,1]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.7,0.91,1],"MeshId":"http://www.roblox.com/asset?id=156092238","TextureId":"rbxassetid://3184059718"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0.92799,0,1],"Face":["E","NormalId","Left"],"ZIndex":1,"Texture":"rbxassetid://3184061374"},"t":["ChromaDecal"]}]},"ch":true,"g":[0.061,-1,0.2,1,0,0,0,1,0,0,0,1]},"Cursed_G_2024":{"t":"Gun","r":"Legendary","nm":"Cursed","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=122855768693454","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"rbxassetid://134978959658778"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Sunny_G_2025":{"t":"Gun","r":"Rare","nm":"Sunny","img":"rbxthumb://type=Asset&w=150&h=150&id=93906279038399","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://105937622090347","Transparency":0,"MeshId":"rbxassetid://6600918074","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",1.83,0.95,0.325]}},"a1":[0,-0.15,-0.05,1e-05,-0.76607,0.64276,0,0.64276,0.76607,-1,0,1e-05],"g":[0.69973,-0.30598,0.00109,0,0,1,0,1,0,-1,0,0]},"Cane":{"t":"Knife","r":"Rare","nm":"Cane","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=331140746","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0.01,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.8],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://5359571109","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"FangChroma":{"t":"Knife","r":"Godly","nm":"Chroma Fang","img":"rbxassetid://3187397850","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.38824,0.37255,0.38431],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Concrete"],"CastShadow":true,"Size":["V",0.94,3.09,0.75]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.4,0.37,0.37],"MeshId":"http://www.roblox.com/asset/?id=117500241","TextureId":""}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0,0.46256,1],"Face":["E","NormalId","Front"],"ZIndex":1,"Texture":"rbxassetid://3167057391"},"t":["ChromaDecal"]}]},"a1":[0,0,0,-0.03957,-0.0005,-0.99922,0.01768,0.99984,-0.0012,0.99906,-0.01771,-0.03955],"ch":true,"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.38824,0.37255,0.38431],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Concrete"],"CastShadow":true,"Size":["V",0.94,3.09,0.75]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.4,0.37,0.37],"MeshId":"http://www.roblox.com/asset/?id=117500241","TextureId":""}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0,1,0.18065],"Face":["E","NormalId","Front"],"ZIndex":1,"Texture":"rbxassetid://3167057391"},"t":["ChromaDecal"]}]},"g":[0,-0.75,0,0,0,-1,0,1,0,1,0,0],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"EternalCane":{"t":"Knife","r":"Godly","nm":"Eternalcane","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4488391411","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3.15,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.95,0.95,0.95],"MeshId":"rbxassetid://3132923779","TextureId":"http://www.roblox.com/asset/?id=4488374804"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3.15,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.95,0.95,0.95],"MeshId":"rbxassetid://3132923779","TextureId":"http://www.roblox.com/asset/?id=4488374804"}}]},"g":[0.01774,-1.21739,0.07,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Sorry":{"t":"Knife","r":"Unique","nm":"Corrupt","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=197879343","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=162016526"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=162016526"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Shadow_G_2026":{"t":"Gun","r":"Legendary","nm":"Shadow","img":"rbxthumb://type=Asset&w=150&h=150&id=131289807674112","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://105697659722595","Transparency":0,"MeshId":"rbxassetid://6600918074","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",1.83,0.95,0.325]}},"a1":[0,-0.15,-0.05,1e-05,-0.76607,0.64276,0,0.64276,0.76607,-1,0,1e-05],"g":[0.69973,-0.30598,0.00109,0,0,1,0,1,0,-1,0,0]},"XenoKnife":{"t":"Knife","r":"Godly","nm":"Xenoknife","img":"rbxthumb://type=Asset&w=150&h=150&id=115021756767182","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://113651973865393","Transparency":0,"MeshId":"rbxassetid://136619680236977","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.20411,3.91908,0.74307]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://113651973865393","Transparency":0,"MeshId":"rbxassetid://136619680236977","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.20411,3.91908,0.74307]}},"g":[0,-1.1,0,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Ritual_G_2024":{"t":"Gun","r":"Rare","nm":"Ritual","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=122021199074749","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"rbxassetid://122499606241450"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"ConstellationChroma":{"t":"Gun","r":"Godly","nm":"Chroma Constellation","img":"rbxthumb://type=Asset&w=150&h=150&id=98517109155878","src":"full","d":{"c":"Part","n":"GunDisplay","p":{"CastShadow":true,"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.537,1.583,2.367],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://124598402927958","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",0.10123,0.10123,0.10123],"TextureId":"rbxassetid://123603327635244","VertexColor":["V",1,1,1]}},{"c":"Decal","n":"Chroma","p":{"Color3":["C",1,0.03529,0],"Face":["E","NormalId","Left"],"Texture":"rbxassetid://97672028439457","Transparency":0,"ZIndex":1}}]},"a1":[0,-0.51294,0.23058,1,0,0,0,0.64276,0.76607,0,-0.76607,0.64276],"ch":true,"g":[0.0,-0.4231,0.773,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"Snowflakes_K_2020":{"t":"Knife","r":"Rare","nm":"Snowflakes","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=6123338102","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0.01,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://9308906310","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Vortex":{"t":"Knife","r":"Rare","nm":"Vortex","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=235371508","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=235347825"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Saw":{"t":"Knife","r":"Godly","nm":"Saw","img":"rbxassetid://3187397991","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.5,3,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.5,0.5,0.55],"MeshId":"http://www.roblox.com/asset?id=168119698","TextureId":"http://www.roblox.com/asset?id=168119736"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.5,3,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.5,0.5,0.55],"MeshId":"http://www.roblox.com/asset?id=168119698","TextureId":"http://www.roblox.com/asset?id=168119736"}}]},"g":[-0.1,-1.1,0.2,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Sunset_G_2026":{"t":"Gun","r":"Rare","nm":"Sunset","img":"rbxthumb://type=Asset&w=150&h=150&id=120907601916735","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://118189428777054","Transparency":0,"MeshId":"rbxassetid://6600918074","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",1.83,0.95,0.325]}},"a1":[0,-0.15,-0.05,1e-05,-0.76607,0.64276,0,0.64276,0.76607,-1,0,1e-05],"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://118189428777054","Transparency":0,"MeshId":"rbxassetid://6600918074","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",1.83,0.95,0.325]}},"g":[0.69973,-0.30598,0.00109,0,0,1,0,1,0,-1,0,0],"sounds":[{"n":"Gunshot","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.7,"SoundId":"http://www.roblox.com/asset/?id=10209803","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Plasmabeam":{"t":"Gun","r":"Godly","nm":"Plasmabeam","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=10014717343","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://10015208201","Transparency":0,"MeshId":"rbxassetid://9702755186","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":false,"Size":["V",0.36478,1.08321,2.17692]}},"a1":[0.06429,0.05647,0.19187,1,0,0,0,0.29232,0.95632,0,-0.95632,0.29232],"g":[0.0,-0.3029,0.6953,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"SunsetGun":{"t":"Gun","r":"Godly","nm":"Sunrise","img":"rbxthumb://type=Asset&w=150&h=150&id=129480661108374","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.459,1.355,2.346]},"k":[{"c":"Decal","n":"Chroma","p":{"Transparency":0.75,"Color3":["C",10.01961,9.10588,0.78431],"Face":["E","NormalId","Left"],"ZIndex":1,"Texture":"rbxassetid://122480499480858"}},{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.04585,0.04585,0.04585],"MeshId":"rbxassetid://109742397574153","TextureId":"rbxassetid://71731808219690"}}]},"a1":[0,-0.2,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"g":[0,-0.3124,0.59895,1,0,0,0,1,0,0,0,1]},"GhostG2018":{"t":"Gun","r":"Legendary","nm":"Ghost","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=2513741407","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","SmoothPlastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.83,1.03],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.6,1.6,1.6],"TextureId":"rbxassetid://2513648114","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Spider":{"t":"Knife","r":"Godly","nm":"Spider","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=315120760","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,0.7,3]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.55,0.57,0.52],"MeshId":"http://www.roblox.com/asset/?id=302165984","TextureId":"http://www.roblox.com/asset/?id=315122091"}},{"c":"Part","n":"EffectFull","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.2,3,0.8]},"r":[1645.57813,6375.26953,6176.73877,-0.16847,-0.43911,0.8825,-0.72799,0.65904,0.18895,-0.66457,-0.61061,-0.4307]},{"c":"Part","n":"EffectCenter","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.2,0.2,0.4]},"r":[1645.70984,6375.07178,6176.92188,-0.16847,-0.43911,0.8825,-0.72799,0.65904,0.18895,-0.66457,-0.61061,-0.4307]},{"c":"Part","n":"EffectHalf","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.2,1.4,0.8]},"r":[1645.62207,6375.20361,6176.7998,-0.16847,-0.43911,0.8825,-0.72799,0.65904,0.18895,-0.66457,-0.61061,-0.4307]}]},"a1":[-0.00147,0.08732,-0.12196,0.99817,-0.06049,-0.00075,0.00608,0.08798,0.9961,-0.06019,-0.99428,0.08818]},"Clockwork":{"t":"Knife","r":"Godly","nm":"Clockwork","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=360609441","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,0.65,3]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.1,1.6,1.2],"MeshId":"http://www.roblox.com/asset/?id=352571495","TextureId":"http://www.roblox.com/asset/?id=352570357"}}]},"a1":[0.00151,-0.12698,-0.15451,-0.99867,0.03727,0.03568,-0.04098,-0.15276,-0.98741,-0.03135,-0.98756,0.15409],"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,0.65,3]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.1,1.6,1.2],"MeshId":"http://www.roblox.com/asset/?id=352571495","TextureId":"http://www.roblox.com/asset/?id=352570357"}},{"c":"Part","n":"EffectFull","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3.05,0.8]},"r":[-6e-05,0.09998,0.00098,1,0,0,0,0,1,0,-1,0]},{"c":"Part","n":"EffectHalf","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,1.05,0.8]},"r":[-6e-05,0.1001,0.40039,1,0,0,0,0,1,0,-1,0]},{"c":"Part","n":"EffectCenter","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,0.2,0.4]},"r":[-0.00012,0.1001,0.42578,1,0,0,0,0,1,0,-1,0]}]},"g":[0,-0.01206,1.13687,-1,0,0,0,0,-1,0,-1,0],"sounds":[{"n":"Unsheath","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=12222225","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Slash","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.7,"SoundId":"http://www.roblox.com/asset/?id=12222216","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"SunsetKnifeChroma":{"t":"Knife","r":"Godly","nm":"Chroma Sunset","img":"rbxassetid://118232478609755","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Glass"],"CastShadow":true,"Size":["V",0.236,3.866,1.184]},"k":[{"c":"Decal","n":"Glow","p":{"Transparency":0.55,"Color3":["C",100.21568,100.21568,100.21568],"Face":["E","NormalId","Left"],"ZIndex":1,"Texture":"rbxassetid://95001575076131"}},{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.074,0.074,0.074],"MeshId":"rbxassetid://137082284051764","TextureId":"rbxassetid://93782017269677"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0.32349,0,1],"Face":["E","NormalId","Left"],"ZIndex":0,"Texture":"rbxassetid://70538223885127"},"t":["ChromaDecal"]}]},"ch":true,"g":[0,-1.19981,-0.03794,1,0,0,0,1,0,0,0,1]},"Space":{"t":"Knife","r":"Rare","nm":"Space","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=3183607442","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"rbxassetid://3183404232"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"rbxassetid://3183404232"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Splash":{"t":"Knife","r":"Legendary","nm":"Splash","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=235371439","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=235343795"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=235343795"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Ripper_G_2020":{"t":"Gun","r":"Legendary","nm":"Ripper","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=5866460591","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"http://www.roblox.com/asset/?id=5866373797"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Harvester":{"t":"Gun","r":"Ancient","nm":"Harvester","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=7800847534","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"http://www.roblox.com/asset/?id=7775245551","Transparency":0,"MeshId":"rbxassetid://7775027413","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",2.24476,0.65492,2.88]},"k":[{"c":"Beam","n":"CustomBeam","p":{"FaceCamera":false,"Color":["CS",[0,0,1,0],[1,0,1,0]],"ZOffset":0,"LightInfluence":0,"Width0":0.2,"Width1":0.2,"Brightness":1,"TextureMode":["E","TextureMode","Stretch"],"Texture":"","Enabled":true,"TextureSpeed":1,"Transparency":["NS",[0,0.5,0],[1,0.5,0]],"TextureLength":1,"LightEmission":0.5,"CurveSize1":0,"Segments":10,"CurveSize0":0}}]},"a1":[0.1299,0,0.075,2e-05,-0.5,-0.86603,1,-4e-05,5e-05,-6e-05,-0.86603,0.5],"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"http://www.roblox.com/asset/?id=7775245551","Transparency":0,"MeshId":"rbxassetid://7775027413","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",2.24476,0.65492,2.88]},"k":[{"c":"Beam","n":"CustomBeam","p":{"FaceCamera":false,"Color":["CS",[0,0,1,0],[1,0,1,0]],"ZOffset":0,"LightInfluence":0,"Width0":0.2,"Width1":0.2,"Brightness":1,"TextureMode":["E","TextureMode","Stretch"],"Texture":"","Enabled":true,"TextureSpeed":1,"Transparency":["NS",[0,0.5,0],[1,0.5,0]],"TextureLength":1,"LightEmission":0.5,"CurveSize1":0,"Segments":10,"CurveSize0":0}}]},"g":[0,-0.51094,0.34054,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"AltSound","p":{"PlaybackSpeed":1.4,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://7808472682","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Gunshot","p":{"PlaybackSpeed":1.4,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://7808472682","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Nether":{"t":"Knife","r":"Rare","nm":"Nether","img":"http://www.roblox.com/asset/?id=197657098","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=166089996"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Cavern_K_2019":{"t":"Knife","r":"Legendary","nm":"Cavern","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4534861110","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://957726558","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://4534822092","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Heat":{"t":"Knife","r":"Godly","nm":"Heat","img":"rbxassetid://3187444758","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.76863,0.15686,0.1098],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,2.9,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.3,0.3,0.3],"MeshId":"http://www.roblox.com/asset/?id=105333894","TextureId":"http://www.roblox.com/asset/?id=105334003"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.76863,0.15686,0.1098],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,2.9,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.3,0.3,0.3],"MeshId":"http://www.roblox.com/asset/?id=105333894","TextureId":"http://www.roblox.com/asset/?id=105334003"}}]},"g":[0,-1.2,0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"GreenLuger":{"t":"Gun","r":"Godly","nm":"Green Luger","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=332044679","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0,0.56078,0.61176],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.51,1.18,1.35]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",0,0.7,0],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.8,1.8,1.8],"MeshId":"http://www.roblox.com/asset/?id=95356090","TextureId":"http://www.roblox.com/asset/?id=126534866"}}]},"a1":[0.15,0.03835,0.33321,1,0,0,0,0,1,0,-1,0],"g":[0,-0.206,0.5,1,0,0,0,1,0,0,0,1]},"Snowflake":{"t":"Knife","r":"Godly","nm":"Snowflake","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=1268932977","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.3,2.95,0.65]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.3,0.5,0.5],"MeshId":"http://www.roblox.com/asset/?id=582120569","TextureId":"http://www.roblox.com/asset/?id=582120836"}}]},"g":[-0.04851,-1.32605,-0.14025,-0.99825,0,-0.05919,0,1,0,0.05919,0,-0.99825]},"Sweet":{"t":"Knife","r":"Godly","nm":"Sweet","img":"rbxthumb://type=Asset&w=150&h=150&id=126937716954396","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://102552849874873","Transparency":0,"MeshId":"rbxassetid://88250692342609","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.40389,3.45344,1.00807]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://102552849874873","Transparency":0,"MeshId":"rbxassetid://88250692342609","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.40389,3.45344,1.00807]}},"g":[0,-1,-0.08518,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"AuroraKnife":{"t":"Knife","r":"Godly","nm":"Australis","img":"rbxthumb://type=Asset&w=150&h=150&id=101343256002049","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.56078,0.13333,0.13333],"TextureID":"rbxassetid://97521579968070","Transparency":0,"MeshId":"rbxassetid://16025287191","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.22988,3.76599,1.15339]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.56078,0.13333,0.13333],"TextureID":"rbxassetid://97521579968070","Transparency":0,"MeshId":"rbxassetid://16025287191","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.22988,3.76599,1.15339]}},"g":[0,-1.19981,-0.10474,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Plasmablade":{"t":"Knife","r":"Godly","nm":"Plasmablade","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=10014680882","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://10015130416","Transparency":0,"MeshId":"rbxassetid://9702732853","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":false,"Size":["V",0.33805,3.62275,0.84841]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://10015130416","Transparency":0,"MeshId":"rbxassetid://9702732853","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":false,"Size":["V",0.33805,3.62275,0.84841]}},"g":[0.00261,-1.25,0.04993,0.99863,0,0.05229,0,1,0,-0.05229,0,0.99863],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Blaster":{"t":"Gun","r":"Godly","nm":"Blaster","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=386277381","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0,0.56078,0.61176],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.2,1,1.9]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.4,0.45,0.5],"MeshId":"http://www.roblox.com/asset/?id=92656610","TextureId":"https://www.roblox.com/asset/?id=386269992"}}]},"a1":[0.15,0.0549,0.2049,1,0,0,0,0.17362,0.98481,0,-0.98481,0.17362],"g":[0.0,-0.2861,0.6611,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"MagmaK":{"t":"Knife","r":"Rare","nm":"Magma","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=1133317890","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"rbxassetid://1133317743"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Scratch":{"t":"Knife","r":"Legendary","nm":"Scratch","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=531873371","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"rbxassetid://531835091"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"HallowsBlade":{"t":"Knife","r":"Godly","nm":"Hallow's Blade","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=1132775323","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.55,0.55,0.555],"MeshId":"http://www.roblox.com/asset?id=179155055","TextureId":"rbxassetid://1132750758"}}]},"g":[0.01774,-1.21739,0.07,1,0,0,0,1,0,0,0,1]},"WraithGun":{"t":"Gun","r":"Godly","nm":"Soul","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=75233248021696","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://80102752403085","Transparency":0,"MeshId":"rbxassetid://79527507796407","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",0.45523,1.37271,2.21931]}},"a1":[0,-0.2,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"g":[0.0,-0.3366,0.7799,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"Darkbringer":{"t":"Gun","r":"Godly","nm":"Darkbringer","img":"http://www.roblox.com/asset/?id=4751387674","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"http://www.roblox.com/asset/?id=4728494788","Transparency":0,"MeshId":"rbxassetid://4730813852","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",0.3976,1.62008,1.96392]}},"a1":[0,-0.1866,0.12321,1,0,0,0,0.17362,0.98481,0,-0.98481,0.17362],"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"http://www.roblox.com/asset/?id=4728494788","Transparency":0,"MeshId":"rbxassetid://4730813852","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",0.3976,1.62008,1.96392]}},"g":[0,-0.606,0.7,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Gunshot","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.7,"SoundId":"http://www.roblox.com/asset/?id=10209803","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"ScratchBlue":{"t":"Knife","r":"Legendary","nm":"Scratch Blue","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=1133316381","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0.01,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://1781892712","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Survivors_K_2022":{"t":"Knife","r":"Rare","nm":"Makeshift","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=11254180750","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://11218956882","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"BaubleKnifeChroma":{"t":"Knife","r":"Godly","nm":"Chroma Ornament","img":"rbxassetid://74528014775455","src":"full","d":{"c":"Part","n":"KnifeDisplay","p":{"CastShadow":true,"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.46874,3.47609,0.78916],"Transparency":0},"k":[{"c":"Decal","n":"Chroma","p":{"Color3":["C",1,0.03922,0],"Face":["E","NormalId","Left"],"Texture":"rbxassetid://101916509598198","Transparency":0,"ZIndex":1}},{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://116508096109443","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",0.07326,0.07326,0.07326],"TextureId":"rbxassetid://135843404105980","VertexColor":["V",1,1,1]}}]},"ch":true,"g":[0,-1.3,0,1,0,0,0,1,0,0,0,1]},"VampireGunChroma":{"t":"Gun","r":"Godly","nm":"Chroma Vampire's Gun","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=85107391551890","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.422,1.292,2.412]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.05,0.05,0.05],"MeshId":"rbxassetid://126591885289479","TextureId":"rbxassetid://104946799389637"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0.75518,0,1],"Face":["E","NormalId","Left"],"ZIndex":1,"Texture":"rbxassetid://126923923696531"},"t":["ChromaDecal"]}]},"a1":[0,-0.2,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"ch":true,"g":[0.0,-0.3474,0.9079,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"JD":{"t":"Knife","r":"Legendary","nm":"JD","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=566867312","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"rbxassetid://559676009"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"rbxassetid://559676009"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Snowy2017":{"t":"Knife","r":"Rare","nm":"Snowy","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=1268705947","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0.01,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://9308765927","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"SilentNight_G_2020":{"t":"Gun","r":"Rare","nm":"Silent Night","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=6121862034","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","SmoothPlastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.83,1.03],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.6,1.6,1.6],"TextureId":"rbxassetid://6121861331","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"IcecreamChroma":{"t":"Knife","r":"Godly","nm":"Chroma Icecream","img":"rbxassetid://71468636903740","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.50027,1.42083,2.1545]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.69601,0.69601,0.69601],"MeshId":"rbxassetid://82044527712515","TextureId":"rbxassetid://133533169721039"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0,1,0.47029],"Face":["E","NormalId","Left"],"ZIndex":1,"Texture":"rbxassetid://98918130519475"},"t":["ChromaDecal"]}]},"a1":[0,-0.24657,0.11084,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"ch":true,"g":[0,-1.03407,-0.04609,1,0,0,0,1,0,0,0,1]},"Sakura_K":{"t":"Knife","r":"Godly","nm":"Sakura","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=12339366064","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://12307707797","Transparency":0,"MeshId":"rbxassetid://12307707430","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.52985,3.70591,0.52184]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://12307707797","Transparency":0,"MeshId":"rbxassetid://12307707430","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.52985,3.70591,0.52184]}},"g":[0.00699,-1.25001,-0.04975,0.99756,0,-0.06979,0,1,0,0.06979,0,0.99]==],
+	[==[756],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"RedSeer":{"t":"Knife","r":"Godly","nm":"Red Seer","img":"rbxassetid://3184139367","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.5,3.1,1]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.7,0.91,1],"MeshId":"http://www.roblox.com/asset?id=156092238","TextureId":"rbxassetid://3184063443"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.5,3.1,1]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.7,0.91,1],"MeshId":"http://www.roblox.com/asset?id=156092238","TextureId":"rbxassetid://3184063443"}}]},"g":[0.061,-1,0.2,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"BattleAxe2":{"t":"Knife","r":"Godly","nm":"BattleAxe II","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=2513535503","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://2513526862","Transparency":0,"MeshId":"rbxassetid://2397016406","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.37879,3.6555,1.67011]},"k":[{"c":"Attachment","n":"RightGripAttachment","p":{"Visible":false,"CFrame":["F",0,-1.21537,0,1,0,0,0,1,0,0,0,1]}}]},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://2513526862","Transparency":0,"MeshId":"rbxassetid://2397016406","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.37879,3.6555,1.67011]},"k":[{"c":"Attachment","n":"RightGripAttachment","p":{"Visible":false,"CFrame":["F",0,-1.21537,0,1,0,0,0,1,0,0,0,1]}}]},"g":[0,-1.0273,0,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"PopArt_K_2025":{"t":"Knife","r":"Rare","nm":"Pop Art","img":"rbxthumb://type=Asset&w=150&h=150&id=123269723073737","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://71491705339389"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://71491705339389"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"MLG":{"t":"Knife","r":"Legendary","nm":"Shiny","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=473626979","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"rbxassetid://473623765"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"rbxassetid://473623765"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Ginger":{"t":"Knife","r":"Rare","nm":"Ginger","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=331744703","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0.01,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.8],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://5353674093","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"TimeKnife":{"t":"Knife","r":"Classic","nm":"Prince","img":"http://www.roblox.com/asset/?id=143917700","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0.01,"Color":["C",0.06667,0.06667,0.06667],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","DiamondPlate"],"CastShadow":true,"Size":["V",0.6,0.4,2.4]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.5,0.8,0.6],"MeshId":"http://www.roblox.com/asset/?id=70990583","TextureId":"http://www.roblox.com/asset/?id=70990591"}}]},"a1":[0.08699,-0.00752,0.12197,0.04202,0.08392,0.99559,0.99559,-0.08712,-0.03468,0.08383,0.99266,-0.08721]},"Snowcannon":{"t":"Gun","r":"Godly","nm":"Snowcannon","img":"rbxthumb://type=Asset&w=150&h=150&id=129186939023729","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://122392330922281","Transparency":0,"MeshId":"rbxassetid://99836890880541","DoubleSided":false,"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.55858,1.35489,2.49957]},"k":[{"c":"Beam","n":"CustomBeam","p":{"FaceCamera":false,"Color":["CS",[0,1,1,1],[1,1,1,1]],"ZOffset":0,"LightInfluence":0,"Width0":0.5,"Width1":0.5,"Brightness":1,"TextureMode":["E","TextureMode","Stretch"],"Texture":"","Enabled":true,"TextureSpeed":1,"Transparency":["NS",[0,0.5,0],[1,0.5,0]],"TextureLength":1,"LightEmission":0.5,"CurveSize1":0,"Segments":10,"CurveSize0":0}},{"c":"MeshPart","n":"Glass","p":{"Reflectance":0,"Color":["C",0.97255,0.97255,0.97255],"TextureID":"","Transparency":0.8,"MeshId":"rbxassetid://127037890709284","DoubleSided":false,"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.46142,0.46142,1.40329]},"r":[0,0.39825,-0.44934,1,0,0,0,1,0,0,0,1]}]},"a1":[0,0,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"sounds":[{"n":"Gunshot","p":{"PlaybackSpeed":1.4,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.5,"SoundId":"rbxassetid://76834305559381","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}],"g":[0.0,-0.3097,0.3428,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"Icecream":{"t":"Knife","r":"Godly","nm":"Icecream","img":"rbxthumb://type=Asset&w=150&h=150&id=87189663191639","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://133533169721039","Transparency":0,"MeshId":"rbxassetid://82044527712515","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.80223,3.37661,0.97476]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://133533169721039","Transparency":0,"MeshId":"rbxassetid://82044527712515","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.80223,3.37661,0.97476]}},"g":[0,-1.03407,-0.04609,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Eternal2":{"t":"Knife","r":"Godly","nm":"Eternal II","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=2545253030","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.35,2.9,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.5,0.5,0.5],"MeshId":"rbxassetid://532155954","TextureId":"rbxassetid://2545251852"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.35,2.9,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.5,0.5,0.5],"MeshId":"rbxassetid://532155954","TextureId":"rbxassetid://2545251852"}}]},"g":[0.05008,-1.27523,0.05,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Musical":{"t":"Knife","r":"Rare","nm":"Musical","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=365569566","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=365566387"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=365566387"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Cursed_K_2024":{"t":"Knife","r":"Legendary","nm":"Cursed","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=132565936309463","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://137589393181339"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Fang":{"t":"Knife","r":"Godly","nm":"Fang","img":"rbxassetid://3187397768","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.38824,0.37255,0.38431],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Concrete"],"CastShadow":true,"Size":["V",0.94,3.09,0.75]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.4,0.37,0.37],"MeshId":"http://www.roblox.com/asset/?id=117500241","TextureId":"http://www.roblox.com/asset/?id=117500388"}}]},"a1":[0,0,0,-0.03957,-0.0005,-0.99922,0.01768,0.99984,-0.0012,0.99906,-0.01771,-0.03955],"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.38824,0.37255,0.38431],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Concrete"],"CastShadow":true,"Size":["V",0.94,3.09,0.75]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.4,0.37,0.37],"MeshId":"http://www.roblox.com/asset/?id=117500241","TextureId":"http://www.roblox.com/asset/?id=117500388"}}]},"g":[0,-0.75,0,0,0,-1,0,1,0,1,0,0],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Storm_K_2024":{"t":"Knife","r":"Rare","nm":"Storm","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=97369825731567","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://124972846638078"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Ghostblade":{"t":"Knife","r":"Godly","nm":"Ghostblade","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4217586790","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"http://www.roblox.com/asset/?id=4210531490","Transparency":0,"MeshId":"rbxassetid://4217554208","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.35426,2.6727,0.62834]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"http://www.roblox.com/asset/?id=4210531490","Transparency":0,"MeshId":"rbxassetid://4217554208","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.35426,2.6727,0.62834]},"k":[{"c":"Part","n":"EffectCenter","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.05,0.09,1.75]},"r":[-814.41833,-1788.45117,-8813.48926,0.04767,-0.74212,-0.66857,0.19001,0.66384,-0.72333,0.98062,-0.09255,0.17266]}]},"g":[0.01467,-1.02177,0.21003,0.98258,0,0.18581,0,1,0,-0.18581,0,0.98258],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Ginger_K_2018":{"t":"Knife","r":"Legendary","nm":"Ginger","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=2669638742","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"rbxassetid://2669621733"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Constellation":{"t":"Gun","r":"Godly","nm":"Constellation","img":"rbxthumb://type=Asset&w=150&h=150&id=114197436469014","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://123603327635244","Transparency":0,"MeshId":"rbxassetid://124598402927958","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.53716,1.58302,2.36713]}},"a1":[0,-0.2,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"g":[0.0,-0.4207,0.7686,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"Darkshot":{"t":"Gun","r":"Godly","nm":"Darkshot","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=15080280688","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://15027451643","Transparency":0,"MeshId":"rbxassetid://15027451531","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.45536,1.23,2.36939]}},"a1":[0,-0.2,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"g":[0.0,-0.3202,0.7903,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"Traveler_K_2023":{"t":"Knife","r":"Legendary","nm":"Traveler","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=15091407901","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://15069923204"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Witched":{"t":"Knife","r":"Legendary","nm":"Witched","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4210938270","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://957726558","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://4210410129","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Nova":{"t":"Knife","r":"Rare","nm":"Nova","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=235371686","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=198766824"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=198766824"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Aurora_G_2019":{"t":"Gun","r":"Rare","nm":"Aurora","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4534875165","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.10588,0.16471,0.20784],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.18,1.35],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.5,1.5,1.5],"TextureId":"http://www.roblox.com/asset/?id=4534843833","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Cowboy_K_2026":{"t":"Knife","r":"Rare","nm":"Cowboy","img":"rbxthumb://type=Asset&w=150&h=150&id=137905346768007","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://117823570562742"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://117823570562742"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Chill":{"t":"Knife","r":"Godly","nm":"Chill","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=332022166","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0,0.12549,0.37647],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,2.9,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.5,0.5,0.5],"MeshId":"http://www.roblox.com/asset/?id=105329941","TextureId":"http://www.roblox.com/asset/?id=105978218"}}]}},"EliteBlue":{"t":"Knife","r":"Legendary","nm":"Blue Elite","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=1269374321","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://2746385518","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"VampireK2018":{"t":"Knife","r":"Rare","nm":"Vampire","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=2513734708","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0.01,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://2513708625","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"GingerLuger":{"t":"Gun","r":"Godly","nm":"Ginger Luger","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=2674983099","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0,0.56078,0.61176],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.51,1.18,1.35]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.8,1.8,1.8],"MeshId":"http://www.roblox.com/asset/?id=95356090","TextureId":"rbxassetid://2674981863"}}]},"a1":[0.15,0.03835,0.33321,1,0,0,0,0,1,0,-1,0],"g":[0,-0.206,0.5,1,0,0,0,1,0,0,0,1]},"VampireGun":{"t":"Gun","r":"Godly","nm":"Vampire's Gun","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=90274872705656","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://104946799389637","Transparency":0,"MeshId":"rbxassetid://126591885289479","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",0.42254,1.29266,2.41271]}},"a1":[0,-0.2,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"g":[0.0,-0.3353,0.8762,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"Aquarium_G_2025":{"t":"Gun","r":"Legendary","nm":"Aquarium","img":"rbxthumb://type=Asset&w=150&h=150&id=129460052425837","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://87938563271071","Transparency":0,"MeshId":"rbxassetid://6600918074","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",1.83,0.95,0.325]}},"a1":[0,-0.15,-0.05,1e-05,-0.76607,0.64276,0,0.64276,0.76607,-1,0,1e-05],"g":[0.69973,-0.30598,0.00109,0,0,1,0,1,0,-1,0,0]},"Tree":{"t":"Knife","r":"Legendary","nm":"Tree","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=331745577","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0.01,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.8],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://5359685972","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"BlizzardChroma":{"t":"Gun","r":"Godly","nm":"Chroma Blizzard","img":"rbxassetid://139495852635932","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4211,1.43482,2.0708]},"k":[{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",1,0.2133,0],"Face":["E","NormalId","Left"],"ZIndex":1,"Texture":"rbxassetid://110354859513948"},"t":["ChromaDecal"]},{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.04334,0.04334,0.04334],"MeshId":"rbxassetid://77235373292363","TextureId":"rbxassetid://97280881789656"}}]},"a1":[0,-0.19272,0.08664,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"ch":true,"g":[0.0,-0.377,0.7275,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"BattleAxe":{"t":"Knife","r":"Godly","nm":"BattleAxe","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=1133237368","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.55,0.55,0.555],"MeshId":"rbxassetid://1084767698","TextureId":"rbxassetid://1084767901"}}]},"g":[0.01774,-0.71368,0.07,1,0,0,0,1,0,0,0,1]},"OrangeSeer":{"t":"Knife","r":"Godly","nm":"Orange Seer","img":"rbxassetid://3184139504","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.5,3.1,1]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1.2,0.8,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.7,0.91,1],"MeshId":"http://www.roblox.com/asset?id=156092238","TextureId":"rbxassetid://3184063179"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.5,3.1,1]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1.2,0.8,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.7,0.91,1],"MeshId":"http://www.roblox.com/asset?id=156092238","TextureId":"rbxassetid://3184063179"}}]},"g":[0.061,-1,0.2,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"UFOKnife":{"t":"Knife","r":"Godly","nm":"Alienbeam","img":"rbxthumb://type=Asset&w=150&h=150&id=77607127867154","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://94763497877100","Transparency":0,"MeshId":"rbxassetid://86649405964534","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.93289,3.79124,1.0541]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://94763497877100","Transparency":0,"MeshId":"rbxassetid://86649405964534","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.93289,3.79124,1.0541]}},"g":[0,-1.33999,-0.04851,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Eternal4":{"t":"Knife","r":"Godly","nm":"Eternal IV","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4999958740","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3.15,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.95,0.95,0.95],"MeshId":"rbxassetid://3132923779","TextureId":"http://www.roblox.com/asset/?id=4999951444"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3.15,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.95,0.95,0.95],"MeshId":"rbxassetid://3132923779","TextureId":"http://www.roblox.com/asset/?id=4999951444"}}]},"g":[0.01774,-1.21739,0.07,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Plasmite":{"t":"Knife","r":"Legendary","nm":"Plasmite","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=161369368","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=161369273"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=161369273"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"ElderwoodGun":{"t":"Gun","r":"Godly","nm":"Elderwood Revolver","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4468571736","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"http://www.roblox.com/asset/?id=4210038158","Transparency":0,"MeshId":"rbxassetid://4210029922","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",1.49,1.13204,0.3587]}},"g":[0.2194,-0.4736,0.0,0.0,0.0,1.0,0.0,1.0,0.0,-1.0,0.0,0.0]},"HeartWand":{"t":"Knife","r":"Godly","nm":"Heart Wand","img":"rbxthumb://type=Asset&w=150&h=150&id=118334707962654","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.56078,0.13333,0.13333],"TextureID":"rbxassetid://76246633927299","Transparency":0,"MeshId":"rbxassetid://77738838473091","DoubleSided":true,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.43272,3.35869,1.91866]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.56078,0.13333,0.13333],"TextureID":"rbxassetid://76246633927299","Transparency":0,"MeshId":"rbxassetid://77738838473091","DoubleSided":true,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.43272,3.35869,1.91866]}},"g":[0,-0.83971,0,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Floral_K_2023":{"t":"Knife","r":"Rare","nm":"Floral","img":"rbxassetid://13944135218","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://13894957068"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://13894957068"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Painted_K_2023":{"t":"Knife","r":"Rare","nm":"Painted","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=12965311567","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://6600901997","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://12935208652","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"UFOKnifeChroma":{"t":"Knife","r":"Godly","nm":"Chroma Alienbeam","img":"rbxthumb://type=Asset&w=150&h=150&id=104256106059730","src":"full","d":{"c":"Part","n":"KnifeDisplay","p":{"CastShadow":true,"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","Glass"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.933,3.791,1.054],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://86649405964534","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",0.07697,0.07697,0.07697],"TextureId":"rbxassetid://94763497877100","VertexColor":["V",1,1,1]}},{"c":"Decal","n":"Chroma","p":{"Color3":["C",1,0,0],"Face":["E","NormalId","Left"],"Texture":"rbxassetid://138018131999412","Transparency":0,"ZIndex":0}}]},"ch":true,"g":[0,-1.33999,-0.04851,1,0,0,0,1,0,0,0,1]},"Blossom_G":{"t":"Gun","r":"Godly","nm":"Blossom","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=12339377105","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://12322809917","Transparency":0,"MeshId":"rbxassetid://12322809632","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.44416,0.99761,2.18826]}},"a1":[0,-0.2,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"g":[0.0,-0.2648,0.7374,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"MoltenKnife":{"t":"Knife","r":"Rare","nm":"Molten","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=235371809","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","DiamondPlate"],"Reflectance":0.01,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.8],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://234944774","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"TreeGun":{"t":"Gun","r":"Legendary","nm":"Tree","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=332497688","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","SmoothPlastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.83,1.03],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.5,1.5,1.5],"TextureId":"http://www.roblox.com/asset/?id=5359694233","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Midnight":{"t":"Knife","r":"Legendary","nm":"Midnight","img":"http://www.roblox.com/asset/?id=197664126","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=161367322"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=161367322"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Sugar":{"t":"Gun","r":"Godly","nm":"Sugar","img":"rbxassetid://3215356000","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.76863,0.15686,0.1098],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.2,1,1.9]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.5,0.5,0.5],"MeshId":"http://www.roblox.com/asset/?id=101086719","TextureId":"http://www.roblox.com/asset/?id=101086650"}}]},"a1":[-0.1,0.28232,0.30719,-1,0,0,0,-0.08713,-0.9962,0,-0.9962,0.08713],"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.76863,0.15686,0.1098],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.2,1,1.9]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.5,0.5,0.5],"MeshId":"http://www.roblox.com/asset/?id=101086719","TextureId":"http://www.roblox.com/asset/?id=101086650"}}]},"g":[-0.1,0.53702,0.85152,-1,0,0,0,-1,0,0,0,1],"sounds":[{"n":"Gunshot","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.7,"SoundId":"http://www.roblox.com/asset/?id=10209803","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Runic_K_2022":{"t":"Knife","r":"Rare","nm":"Curse","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=11254123390","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://11246439789","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Universe":{"t":"Gun","r":"Legendary","nm":"Universe","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=238546660","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"http://www.roblox.com/asset/?id=238542777"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"BloodKnife":{"t":"Knife","r":"Classic","nm":"Blood","img":"http://www.roblox.com/asset/?id=144307188","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0.01,"Color":["C",0.06667,0.06667,0.06667],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","DiamondPlate"],"CastShadow":true,"Size":["V",0.6,0.4,2.4]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.5,0.5,0.3],"MeshId":"http://www.roblox.com/asset/?id=51682254","TextureId":"http://www.roblox.com/asset/?id=51941734"}}]},"a1":[0.00344,-0.20374,0.28457,0.99782,0.00088,-0.06605,-0.06573,-0.08616,-0.99411,-0.00656,0.99628,-0.08592]},"Ripper_K_2020":{"t":"Knife","r":"Legendary","nm":"Ripper","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=5866441301","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://957726558","TextureId":"http://www.roblox.com/asset/?id=5866360934"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://957726558","TextureId":"http://www.roblox.com/asset/?id=5866360934"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Logchopper":{"t":"Knife","r":"Ancient","nm":"Logchopper","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4528268775","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://4535641077","Transparency":0,"MeshId":"rbxassetid://4535643726","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.4855,3.30639,1.552]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://4535641077","Transparency":0,"MeshId":"rbxassetid://4535643726","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.4855,3.30639,1.552]}},"g":[0.00589,-0.82466,0.35,0.99996,-0.00656,0.00656,0.00656,0.99998,2e-05,-0.00656,2e-05,0.99998],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"LaserChroma":{"t":"Gun","r":"Godly","nm":"Chroma Laser","img":"rbxassetid://3187422628",]==],
+	[==["src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.38,1.34,1.88]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.5,0.5,0.5],"MeshId":"http://www.roblox.com/asset?id=130099641","TextureId":""}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",1,0,0.35372],"Face":["E","NormalId","Back"],"ZIndex":1,"Texture":"rbxassetid://3171220436"},"t":["ChromaDecal"]}]},"ch":true,"g":[0,-0.1,0.75,1,0,0,0,1,0,0,0,1]},"Frostfade_G_2023":{"t":"Gun","r":"Legendary","nm":"Frostfade","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=15635577623","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"rbxassetid://15383614259"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Ginger_G_2018":{"t":"Gun","r":"Legendary","nm":"Ginger","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=2669785821","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","SmoothPlastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.83,1.03],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.6,1.6,1.6],"TextureId":"rbxassetid://2726367848","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Icebeam":{"t":"Gun","r":"Godly","nm":"Icebeam","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=8305000161","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://8231066536","Transparency":0,"MeshId":"rbxassetid://8310908064","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.328,2.199,1.0898]}},"g":[0.0,-0.7016,-0.2904,1.0,0.0,0.0,0.0,0.0,-1.0,0.0,1.0,0.0]},"Icicles_K_2018":{"t":"Knife","r":"Rare","nm":"Icicles","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=2669639638","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"rbxassetid://2669622211"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Candy":{"t":"Knife","r":"Godly","nm":"Candy","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=332021011","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.80392,0.80392,0.80392],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.6]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.1,1.4,1.1],"MeshId":"http://www.roblox.com/asset/?id=19040337","TextureId":"http://www.roblox.com/asset/?id=19040326"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.80392,0.80392,0.80392],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.6]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.1,1.4,1.1],"MeshId":"http://www.roblox.com/asset/?id=19040337","TextureId":"http://www.roblox.com/asset/?id=19040326"}}]},"g":[0.07707,0.79429,0,-5e-05,0,1,-0.04186,-0.99912,0,0.99912,-0.04186,5e-05],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Lightbringer":{"t":"Gun","r":"Godly","nm":"Lightbringer","img":"http://www.roblox.com/asset/?id=4751387063","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"http://www.roblox.com/asset/?id=4728487789","Transparency":0,"MeshId":"rbxassetid://4730813852","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",0.3976,1.62008,1.96392]}},"a1":[0,-0.1866,0.12321,1,0,0,0,0.17362,0.98481,0,-0.98481,0.17362],"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"http://www.roblox.com/asset/?id=4728487789","Transparency":0,"MeshId":"rbxassetid://4730813852","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",0.3976,1.62008,1.96392]}},"g":[0,-0.606,0.7,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Gunshot","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.7,"SoundId":"http://www.roblox.com/asset/?id=10209803","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"TravelerGun":{"t":"Gun","r":"Godly","nm":"Traveler's Gun","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=15091442039","src":"full","d":{"c":"MeshPart","n":"GunDisplay","p":{"CastShadow":true,"Color":["C",0.06667,0.06667,0.06667],"DoubleSided":false,"Material":["E","Material","Brick"],"MeshId":"rbxassetid://15090814396","Reflectance":0,"Size":["V",0.48155,1.26318,2.45505],"TextureID":"rbxassetid://15090814672","Transparency":0}},"g":[0.0,-0.3896,0.8379,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"Makeshift":{"t":"Gun","r":"Godly","nm":"Makeshift","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=11229837140","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"http://www.roblox.com/asset/?id=11274360089","Transparency":0,"MeshId":"rbxassetid://11158364935","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.58832,1.25,2.73145]}},"a1":[0,-0.2,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"g":[0.0,-0.356,0.814,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"Gingercookie_G_2025":{"t":"Gun","r":"Rare","nm":"Gingercookie","img":"rbxthumb://type=Asset&w=150&h=150&id=99160839686845","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://112196863510306","Transparency":0,"MeshId":"rbxassetid://6600918074","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",1.83,0.95,0.325]}},"a1":[0,-0.15,-0.05,1e-05,-0.76607,0.64276,0,0.64276,0.76607,-1,0,1e-05],"g":[0.69973,-0.30598,0.00109,0,0,1,0,1,0,-1,0,0]},"Splash_G":{"t":"Gun","r":"Legendary","nm":"Splash","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4659626370","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"http://www.roblox.com/asset/?id=4659576260"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"http://www.roblox.com/asset/?id=4659576260"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0],"sounds":[{"n":"Gunshot","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.7,"SoundId":"http://www.roblox.com/asset/?id=10209803","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Dark_G_2023":{"t":"Gun","r":"Rare","nm":"Darkgun","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=15091406343","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"rbxassetid://15082826256"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Icecracker_K_2020":{"t":"Knife","r":"Legendary","nm":"Icecracker","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=6121848805","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0.01,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://957726558","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://9308907230","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Aquarium_K_2025":{"t":"Knife","r":"Legendary","nm":"Aquarium","img":"rbxthumb://type=Asset&w=150&h=150&id=80900354672590","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://133476959535888"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://133476959535888"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"ShadowKnife":{"t":"Knife","r":"Classic","nm":"Shadow","img":"http://www.roblox.com/asset/?id=144070096","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0.01,"Color":["C",0.06667,0.06667,0.06667],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","DiamondPlate"],"CastShadow":true,"Size":["V",0.6,0.4,2.4]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.4,0.2,0.25],"MeshId":"http://www.roblox.com/asset/?id=86297695","TextureId":"http://www.roblox.com/asset/?id=86290910"}}]},"a1":[0.01748,0.00359,0.11037,0,0.08719,0.99619,1,0,0,0,0.99619,-0.08719],"h":{"c":"Part","n":"Handle","p":{"Reflectance":0.01,"Color":["C",0.06667,0.06667,0.06667],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","DiamondPlate"],"CastShadow":true,"Size":["V",0.6,0.4,2.4]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.4,0.2,0.25],"MeshId":"http://www.roblox.com/asset/?id=86297695","TextureId":"http://www.roblox.com/asset/?id=86290910"}},{"c":"Part","n":"EffectFull","p":{"Reflectance":0.01,"Color":["C",0.06667,0.06667,0.06667],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","DiamondPlate"],"CastShadow":true,"Size":["V",0.6,2.6,0.4]},"r":[0.00049,0,0.09961,1,0,0,0,0,-1,0,1,0]},{"c":"Part","n":"EffectHalf","p":{"Reflectance":0.01,"Color":["C",0.06667,0.06667,0.06667],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","DiamondPlate"],"CastShadow":true,"Size":["V",0.6,2.4,0.4]},"r":[0,0,0,1,0,0,0,0,-1,0,1,0]},{"c":"Part","n":"EffectCenter","p":{"Reflectance":0.01,"Color":["C",0.06667,0.06667,0.06667],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","DiamondPlate"],"CastShadow":true,"Size":["V",0.2,0.2,0.4]},"r":[0.00049,0.00049,-0.10059,1,0,0,0,0,-1,0,1,0]}]},"g":[0,0,-0.9,0,0,1,1,0,0,0,1,0],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Bones_K_2020":{"t":"Knife","r":"Rare","nm":"Bones","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=5872492951","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","DiamondPlate"],"Reflectance":0.01,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.8],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://957726558","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://5872477763","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Bioblade":{"t":"Knife","r":"Godly","nm":"Bioblade","img":"http://www.roblox.com/asset/?id=4751540097","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"http://www.roblox.com/asset/?id=4751538400","Transparency":0,"MeshId":"rbxassetid://4662600017","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.31064,3.42103,1.08776]}},"g":[0,-1.17,0.07,1,0,0,0,1,0,0,0,1]},"AmericaGun":{"t":"Gun","r":"Classic","nm":"America","img":"http://www.roblox.com/asset/?id=164676043","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.10588,0.16471,0.20784],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,1.4,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=25298496","TextureId":"http://www.roblox.com/asset/?id=164669251"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.10588,0.16471,0.20784],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,1.4,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=25298496","TextureId":"http://www.roblox.com/asset/?id=164669251"}}]},"g":[0,-0.65,-0.3,1,0,0,0,0,-1,0,1,0],"sounds":[{"n":"Gunshot","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.7,"SoundId":"http://www.roblox.com/asset/?id=10209803","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Viper":{"t":"Gun","r":"Legendary","nm":"Viper","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=160299600","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"http://www.roblox.com/asset/?id=159991281"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Neon_G_2025":{"t":"Gun","r":"Rare","nm":"Neon 2025","img":"rbxthumb://type=Asset&w=150&h=150&id=134429631587448","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://73839340981831","Transparency":0,"MeshId":"rbxassetid://6600918074","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",1.83,0.95,0.325]}},"a1":[0,-0.15,-0.05,1e-05,-0.76607,0.64276,0,0.64276,0.76607,-1,0,1e-05],"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://73839340981831","Transparency":0,"MeshId":"rbxassetid://6600918074","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",1.83,0.95,0.325]}},"g":[0.69973,-0.30598,0.00109,0,0,1,0,1,0,-1,0,0],"sounds":[{"n":"Gunshot","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.7,"SoundId":"http://www.roblox.com/asset/?id=10209803","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"IceCamo_G_2021":{"t":"Gun","r":"Rare","nm":"Ice Camo","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=8304767724","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","SmoothPlastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.83,1.03],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.6,1.6,1.6],"TextureId":"rbxassetid://8275032575","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"HeartWandChroma":{"t":"Knife","r":"Godly","nm":"Chroma Heart Wand","img":"rbxassetid://99154743764163","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.80402,2.28355,3.46268]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.07821,0.07821,0.07821],"MeshId":"rbxassetid://77738838473091","TextureId":"rbxassetid://78842905206144"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0,1,0.98129],"Face":["E","NormalId","Left"],"ZIndex":1,"Texture":"rbxassetid://106915560132163"},"t":["ChromaDecal"]}]},"ch":true,"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.80402,2.28355,3.46268]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.07821,0.07821,0.07821],"MeshId":"rbxassetid://77738838473091","TextureId":"rbxassetid://78842905206144"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",1,0,0.92629],"Face":["E","NormalId","Left"],"ZIndex":1,"Texture":"rbxassetid://106915560132163"},"t":["ChromaDecal"]}]},"g":[0,-0.84,0,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"SweetChroma":{"t":"Knife","r":"Godly","nm":"Chroma Sweet","img":"rbxassetid://90923771881248","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.71067,2.0184,3.06062]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.06913,0.06913,0.06913],"MeshId":"rbxassetid://88250692342609","TextureId":"rbxassetid://120707737118924"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",1,0,0.72963],"Face":["E","NormalId","Left"],"ZIndex":1,"Texture":"rbxassetid://87741741305052"},"t":["ChromaDecal"]}]},"ch":true,"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.71067,2.0184,3.06062]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.06913,0.06913,0.06913],"MeshId":"rbxassetid://88250692342609","TextureId":"rbxassetid://120707737118924"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0.03708,1,0],"Face":["E","NormalId","Left"],"ZIndex":1,"Texture":"rbxassetid://87741741305052"},"t":["ChromaDecal"]}]},"g":[0,-1,-0.08518,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Squire":{"t":"Knife","r":"Rare","nm":"Squire","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=315501560","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=243372276"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=243372276"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Bats":{"t":"Knife","r":"Rare","nm":"Bats","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=531873625","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.8],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://531836446","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Broken_K_2023":{"t":"Knife","r":"Legendary","nm":"Broken","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=12339323856","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://12237805628"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"SnowcannonChroma":{"t":"Gun","r":"Godly","nm":"Chroma Snowcannon","img":"rbxassetid://110767110638211","src":"full","d":{"c":"Part","n":"GunDisplay","p":{"CastShadow":true,"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.559,1.355,2.5],"Transparency":0},"k":[{"c":"Decal","n":"Chroma","p":{"Color3":["C",1,0,0],"Face":["E","NormalId","Left"],"Texture":"rbxassetid://84894022221722","Transparency":0,"ZIndex":1}},{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://99836890880541","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",0.04964,0.04964,0.04964],"TextureId":"rbxassetid://122392330922281","VertexColor":["V",1,1,1]}},{"c":"Beam","n":"CustomBeam","p":{"Color":["CS",[0,1,0,0.01569],[0.18339,0.66667,0,0.61176],[0.391,0,0,0.77255],[0.61938,0,1,0.96863],[0.8045,0,0.65098,0.04314],[1,1,0.93333,0]],"CurveSize0":0,"CurveSize1":0,"Enabled":true,"FaceCamera":false,"LightEmission":0.5,"LightInfluence":0,"Segments":10,"Texture":"","TextureLength":1,"TextureMode":["E","TextureMode","Stretch"],"TextureSpeed":1,"Transparency":["NS",[0,0.5,0],[1,0.5,0]],"Width0":0.5,"Width1":0.5,"ZOffset":0}}]},"a1":[0,-0.25153,0.11305,1,0,0,0,0.64276,0.76607,0,-0.76607,0.64276],"ch":true,"g":[0.0,-0.3075,0.3404,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"Frostsaber":{"t":"Knife","r":"Godly","nm":"Frostsaber","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=1268934541","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.3,0.85,3.05]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.55,0.55,0.6],"MeshId":"rbxassetid://1192795322","TextureId":"rbxassetid://1192795941"}}]},"a1":[0.00213,0.01837,-0.04646,1,0,0,0,-0.15645,0.98769,0,-0.98769,-0.15645],"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.3,0.85,3.05]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.55,0.55,0.6],"MeshId":"rbxassetid://1192795322","TextureId":"rbxassetid://1192795941"}}]},"g":[-0.04851,-0.14025,1.32605,-0.99825,0,-0.05918,0.05918,2e-05,-0.99825,0,-1,-2e-05],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Molten":{"t":"Gun","r":"Rare","nm":"Molten","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=203869308","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"http://www.roblox.com/asset/?id=160570263"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Dartbringer":{"t":"Gun","r":"Unique","nm":"Dartbringer","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=8626617523","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://8624545129","Transparency":0,"MeshId":"rbxassetid://8624544930","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.68092,1.55152,1.93261]}},"a1":[0,-0.13972,0.08991,1,0,0,0,0.17362,0.98481,0,-0.98481,0.17362],"g":[0,-0.606,0.4,1,0,0,0,1,0,0,0,1]},"TreeKnife2023Chroma":{"t":"Knife","r":"Godly","nm":"Chroma Evergreen","img":"rbxassetid://15694192241","src":"full","d":{"c":"Part","n":"KnifeDisplay","p":{"CastShadow":true,"Color":["C",1,0.03529,0],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.41435,4.1435,1.02114],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://15408280573","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",0.0046,0.0046,0.0046],"TextureId":"","VertexColor":["V",1,1,1]}},{"c":"Decal","n":"Decal","p":{"Color3":["C",1,1,1],"Face":["E","NormalId","Front"],"Texture":"rbxassetid://15693337518","Transparency":0.6,"ZIndex":1}},{"c":"Decal","n":"Decal","p":{"Color3":["C",1,1,1],"Face":["E","NormalId","Front"],"Texture":"rbxassetid://15693352412","Transparency":0,"ZIndex":1}},{"c":"MeshPart","n":"LightPart","p":{"CastShadow":true,"Color":["C",1,1,1],"DoubleSided":false,"Material":["E","Material","Neon"],"MeshId":"rbxassetid://15408281396","Reflectance":0,"Size":["V",1.0546,2.20523,0.84565],"TextureID":"","Transparency":0},"r":[0.0249,0.00073,-0.13696,1,0,0,0,1,0,0,0,1]},{"c":"MeshPart","n":"LightPart","p":{"CastShadow":true,"Color":["C",1,1,1],"DoubleSided":false,"Material":["E","Material","Neon"],"MeshId":"rbxassetid://15408281127","Reflectance":0,"Size":["V",1.00342,2.14222,1.0312],"TextureID":"","Transparency":0},"r":[0.07666,-0.19095,0.12332,1,0,0,0,1,0,0,0,1]},{"c":"MeshPart","n":"LightPart","p":{"CastShadow":true,"Color":["C",1,1,1],"DoubleSided":false,"Material":["E","Material","Neon"],"MeshId":"rbxassetid://15408281298","Reflectance":0,"Size":["V",0.11299,0.13324,0.06312],"TextureID":"","Transparency":0},"r":[-0.0376,1.17355,-0.03003,1,0,0,0,1,0,0,0,1]},{"c":"MeshPart","n":"LightPart","p":{"CastShadow":true,"Color":["C",1,1,1],"DoubleSided":false,"Material":["E","Material","Neon"],"MeshId":"rbxassetid://15408281195","Reflectance":0,"Size":["V",0.93531,1.86433,0.91616],"TextureID":"","Transparency":0},"r":[0.08155,-0.31226,0.07007,1,0,0,0,1,0,0,0,1]},{"c":"MeshPart","n":"LightPart","p":{"CastShadow":true,"Color":["C",1,1,1],"DoubleSided":false,"Material":["E","Material","Neon"],"MeshId":"rbxassetid://15408281466","Reflectance":0,"Size":["V",1.02064,1.13292,0.87231],"TextureID":"","Transparency":0},"r":[0.0415,-0.60669,0.02859,1,0,0,0,1,0,0,0,1]}]},"ch":true,"g":[0,-1.78239,-0.03774,1,0,0,0,1,0,0,0,1]},"SnowDaggerChroma":{"t":"Knife","r":"Godly","nm":"Chroma Snow Dagger","img":"rbxassetid://128749805685925","src":"full","d":{"c":"Part","n":"KnifeDisplay","p":{"CastShadow":true,"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.33126,2.75126,0.65699],"Transparency":0},"k":[{"c":"Decal","n":"Chroma","p":{"Color3":["C",1,0.03529,0],"Face":["E","NormalId","Left"],"Texture":"rbxassetid://109403096491788","Transparency":0,"ZIndex":1}},{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://140633396635861","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",0.05978,0.05978,0.05978],"TextureId":"rbxassetid://77812964601215","VertexColor":["V",1,1,1]}}]},"ch":true,"g":[0,-0.81162,-0.09256,1,0,0,0,1,0,0,0,1]},"SlasherChroma":{"t":"Knife","r":"Godly","nm":"Chroma Slasher","img":"rbxassetid://3187398385","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.45,0.45,0.45],"MeshId":"http://www.roblox.com/asset/?id=283709822","TextureId":"rbxassetid://3171107559"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0,0.47089,1],"Face":["E","NormalId","Back"],"ZIndex":1,"Texture":"rbxassetid://3171107715"},"t":["ChromaDecal"]}]},"ch":true},"YellowSeer":{"t":"Knife","r":"Godly","nm":"Yellow Seer","img":"rbxassetid://3184139648","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.5,3.1,1]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.7,0.91,1],"MeshId":"http://www.roblox.com/asset?id=156092238","TextureId":"rbxassetid://3184063623"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.5,3.1,1]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.7,0.91,1],"MeshId":"http://www.roblox.com/asset?id=156092238","TextureId":"rbxassetid://3184063623"}}]},"g":[0.061,-1,0.2,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Ace":{"t":"Gun","r":"Rare","nm":"Ace","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=238546577","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"http://www.roblox.com/asset/?id=178208194"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"SnowDagger":{"t":"Knife","r":"Godly","nm":"Snow Dagger","img":"rbxthumb://type=Asset&w=150&h=150&id=95328449981238","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://77812964601215","Transparency":0,"MeshId":"rbxassetid://140633396635861","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.36039,2.99009,0.71375]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://77812964601215","Transparency":0,"MeshId":"rbxassetid://140633396635861","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.36039,2.99009,0.71375]}},"g":[0,-0.81162,-0.09256,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Pixel":{"t":"Knife","r":"Godly","nm":"Pixel","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=365347166","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.25,0.75,3]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",2,3,3],"MeshId":"http://www.roblox.com/asset/?id=361629844","TextureId":"http://www.roblox.com/asset/?id=361630114"}}]},"a1":[-0.00634,0.03517,-0.22073,0.99817,-0.06049,-0.00075,0.00608,0.08798,0.9961,-0.06019,-0.99428,0.08818],"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.25,0.75,3]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",2,3,3],"MeshId":"http://www.roblox.com/asset/?id=361629844","TextureId":"http://www.roblox.com/asset/?id=361630114"}},{"c":"Part","n":"EffectFull","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.25,3.15,0.6]},"r":[0,0,0,1,0,0,0,0,1,0,-1,0]},{"c":"Part","n":"EffectHalf","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.25,2.75,0.6]},"r":[0.00024,0.00024,0.19971,1,0,0,0,0,1,0,-1,0]},{"c":"Part","n":"EffectCenter","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.25,0.2,0.2]},"r":[0,0,0.12451,1,0,0,0,0,1,0,-1,0]}]},"g":[0.04096,0.02286,1.10536,1,0,0,0,0,1,0,-1,0],"sounds":[{"n":"Lunge","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.5,"SoundId":"http://www.roblox.com/asset/?id=12222208","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Slash","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.5,"SoundId":"http://www.roblox.com/asset/?id=12222216","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Unsheath","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.5,"SoundId":"http://www.roblox.com/asset/?id=12222225","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"CandySwirl_G_2019":{"t":"Gun","r":"Rare","nm":"Candy Swirl","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4534874602","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.97255,0.97255,0.97255],"Material":["E","Material","Fabric"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.83,1.03],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.6,1.6,1.6],"TextureId":"rbxassetid://4534836730","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Bio_K_2023":{"t":"Knife","r":"Rare","nm":"Bio","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=12965298174","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://12926766355"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://12926766355"}},{"c":"ParticleEmitter","n":"boxcyan","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,0,0],[1,0,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,0,1,0.96863],[1,0,1,0.96863]],"Drag":0,"ZOffset":-1,"TimeScale":1,"LightInfluence":0,"FlipbookFramerate":["NR",15.9,30],"FlipbookStartRandom":false,"Lifetime":["NR",1,1],"Speed":["NR",0,0],"Brightness":2.57,"FlipbookLayout":["E","ParticleFlipbookLayout","Grid8x8"],"Texture":"rbxassetid://115520269747305","Enabled":true,"Acceleration":["V",0,0,0],"RotSpeed":["NR",-20,20],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","Outward"],"LockedToPart":false,"Rate":3,"Rotation":["NR",-360,360],"Transparency":["NS",[0,1,0],[0.16936,0,0],[0.51183,0,0],[0.87547,0.275,0],[1,1,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":1,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0.1875,0],[1,0.4375,0]]}},{"c":"ParticleEmitter","n":"boxcyan","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,0,0],[1,0,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,0,1,0.96863],[1,0,1,0.96863]],"Drag":0,"ZOffset":-1,"TimeScale":1,"LightInfluence":0,"FlipbookFramerate":["NR",15.9,30],"FlipbookStartRandom":false,"Lifetime":["NR",1,1],"Speed":["NR",0,0],"Brightness":2.57,"FlipbookLayout":["E","ParticleFlipbookLayout","Grid8x8"],"Texture":"rbxassetid://115520269747305","Enabled":true,"Acceleration":["V",0,0,0],"RotSpeed":["NR",-20,20],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","Outward"],"LockedToPart":true,"Rate":3,"Rotation":["NR",-360,360],"Transparency":["NS",[0,1,0],[0.16936,0,0],[0.51183,0,0],[0.87547,0.275,0],[1,1,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":1,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0.4,0],[1,0.8125,0]]}},{"c":"ParticleEmitter","n":"boxpink","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,0,0],[1,0,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,1,0,0.90196],[1,1,0,0.90196]],"Drag":0,"ZOffset":-1,"TimeScale":1,"LightInfluence":0,"FlipbookFramerate":["NR",15.9,30],"FlipbookStartRandom":false,"Lifetime":["NR",1,1],"Speed":["NR",0,0],"Brightness":2.57,"FlipbookLayout":["E","ParticleFlipbookLayout","Grid8x8"],"Texture":"rbxassetid://115520269747305","Enabled":true,"Acceleration":["V",0,0,0],"RotSpeed":["NR",-20,20],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","Outward"],"LockedToPart":false,"Rate":3,"Rotation":["NR",-360,360],"Transparency":["NS",[0,1,0],[0.16936,0,0],[0.51183,0,0],[0.87547,0.275,0],[1,1,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":1,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0.1875,0],[1,0.3125,0]]}},{"c":"ParticleEmitter","n":"boxpink","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,0,0],[1,0,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,1,0,0.90196],[1,1,0,0.90196]],"Drag":0,"ZOffset":-1,"TimeScale":1,"LightInfluence":0,"FlipbookFramerate":["NR",15.9,30],"FlipbookStartRandom":false,"Lifetime":["NR",1,1],"Speed":["NR",0,0],"Brightness":2.57,"FlipbookLayout":["E","ParticleFlipbookLayout","Grid8x8"],"Texture":"rbxassetid://115520269747305","Enabled":true,"Acceleration":["V",0,0,0],"RotSpeed":["NR",-20,20],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","Outward"],"LockedToPart":true,"Rate":3,"Rotation":["NR",-360,360],"Transparency":["NS",[0,1,0],[0.16936,0,0],[0.51183,0,0],[0.87547,0.275,0],[1,1,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":1,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0.4,0],[1,0.8125,0]]}},{"c":"ParticleEmitter","n":"dotcyan","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,0,0],[1,0,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,0,0.6,1],[1,0,0.6,1]],"Drag":5,"ZOffset":1,"TimeScale":0.35,"LightInfluence":0,"FlipbookFramerate":["NR",1,1],"FlipbookStartRandom":false,"Lifetime":["NR",0.7,1],"Speed":["NR",3,3],"Brightness":7.115,"FlipbookLayout":["E","ParticleFlipbookLayout","None"],"Texture":"rbxassetid://1539332776","Enabled":true,"Acceleration":["V",0,0,0],"RotSpeed":["NR",0,0],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","Outward"],"LockedToPart":false,"Rate":5,"Rotation":["NR",0,0],"Transparency":["NS",[0,1,0],[0.0884,1,0],[0.18829,0.74375,0],[0.26292,0.55,0],[0.3341,0.38125,0],[0.48794,0.06875,0],[0.67623,0.075,0],[0.80023,0.2,0],[0.89897,0.41875,0],[0.95752,0.6125,0],[1,0.99375,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":1,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0.05,0],[1,0,0]]}},{"c":"ParticleEmitter","n":"dotpink","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,0,0],[1,0,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,0.88235,0,1],[1,0.88235,0,1]],"Drag":5,"ZOffset":1,"TimeScale":0.35,"LightInfluence":0,"FlipbookFramerate":["NR",1,1],"FlipbookStartRandom":false,"Lifetime":["NR",0.7,1],"Speed":["NR",3,3],"Brightness":7.115,"FlipbookLayout":["E","ParticleFlipbookLayout","None"],"Texture":"rbxassetid://1539332776","Enabled":true,"Acceleration":["V",0,0,0],"RotSpeed":["NR",0,0],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","Outward"],"LockedToPart":false,"Rate":5,"Rotation":["NR",0,0],"Transparency":["NS",[0,1,0],[0.0884,1,0],[0.18829,0.74375,0],[0.26292,0.55,0],[0.3341,0.38125,0],[0.48794,0.06875,0],[0.67623,0.075,0],[0.80023,0.2,0],[0.89897,0.41875,0],[0.95752,0.6125,0],[1,0.99375,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":1,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","Parti]==],
+	[==[cleEmitterShape","Box"],"Size":["NS",[0,0.05,0],[1,0,0]]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Magma_G_2021":{"t":"Gun","r":"Rare","nm":"Magma","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=7800252572","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.10588,0.16471,0.20784],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.18,1.35],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.5,1.5,1.5],"TextureId":"rbxassetid://7758322982","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Peppermint":{"t":"Knife","r":"Godly","nm":"Peppermint","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=6076067750","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"http://www.roblox.com/asset/?id=6074789360","Transparency":0,"MeshId":"rbxassetid://6085025295","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.257,2.964,1.104]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"http://www.roblox.com/asset/?id=6074789360","Transparency":0,"MeshId":"rbxassetid://6085025295","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.257,2.964,1.104]}},"g":[0,-1.25,0,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Damp":{"t":"Knife","r":"Rare","nm":"Damp","img":"http://www.roblox.com/asset/?id=198461253","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"http://www.roblox.com/asset/?id=161673042","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Krypto":{"t":"Knife","r":"Rare","nm":"Krypto","img":"http://www.roblox.com/asset/?id=198458841","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=155572642"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=155572642"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Jinglegun":{"t":"Gun","r":"Godly","nm":"Jinglegun","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=6121678262","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://6125843755","Transparency":0,"MeshId":"rbxassetid://6125843704","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.7515,1.79905,1.17533]},"k":[{"c":"Attachment","n":"Up","p":{"Visible":false,"CFrame":["F",0,0,1,1,0,0,0,1,0,0,0,1]}},{"c":"Attachment","n":"Forward","p":{"Visible":false,"CFrame":["F",0,1,0,1,0,0,0,1,0,0,0,1]}}]},"g":[0.0,-0.5404,-0.3314,1.0,0.0,0.0,0.0,0.0,-1.0,0.0,1.0,0.0]},"RedLuger":{"t":"Gun","r":"Godly","nm":"Red Luger","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=332044583","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0,0.56078,0.61176],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.51,1.18,1.35]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,0.2,0.3],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.8,1.8,1.8],"MeshId":"http://www.roblox.com/asset/?id=95356090","TextureId":"http://www.roblox.com/asset/?id=126534866"}}]},"a1":[0.15,0.03835,0.33321,1,0,0,0,0,1,0,-1,0],"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0,0.56078,0.61176],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.51,1.18,1.35]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,0.2,0.3],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.8,1.8,1.8],"MeshId":"http://www.roblox.com/asset/?id=95356090","TextureId":"http://www.roblox.com/asset/?id=126534866"}}]},"g":[0,-0.206,0.5,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Gunshot","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.7,"SoundId":"http://www.roblox.com/asset/?id=10209803","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"TheSeer":{"t":"Knife","r":"Godly","nm":"Seer","img":"rbxassetid://3184139765","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.5,3.1,1]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.7,0.91,1],"MeshId":"http://www.roblox.com/asset?id=156092238","TextureId":"http://www.roblox.com/asset?id=156092253"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.5,3.1,1]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.7,0.91,1],"MeshId":"http://www.roblox.com/asset?id=156092238","TextureId":"http://www.roblox.com/asset?id=156092253"}}]},"g":[0.061,-1,0.2,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Sleigh_K_2024":{"t":"Knife","r":"Rare","nm":"Sleigh","img":"rbxthumb://type=Asset&w=150&h=150&id=74917318027165","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://85646229893233","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Mummy":{"t":"Gun","r":"Rare","nm":"Mummy","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=315155591","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","SmoothPlastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.83,1.03],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.6,1.6,1.6],"TextureId":"rbxassetid://315154445","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Xeno_K_2025":{"t":"Knife","r":"Rare","nm":"Xeno","img":"rbxthumb://type=Asset&w=150&h=150&id=80492487454400","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://101379516858862"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"GingerGun":{"t":"Gun","r":"Rare","nm":"Ginger","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=332497038","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","SmoothPlastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.83,1.03],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.5,1.5,1.5],"TextureId":"http://www.roblox.com/asset/?id=5353677573","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Spectrum":{"t":"Knife","r":"Rare","nm":"Spectrum","img":"http://www.roblox.com/asset/?id=198458862","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=162718300"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=162718300"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"RainbowGun":{"t":"Gun","r":"Rare","nm":"Rainbow","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=3183640145","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"rbxassetid://3183408196"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"rbxassetid://3183408196"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0],"sounds":[{"n":"Gunshot","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.7,"SoundId":"http://www.roblox.com/asset/?id=10209803","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Icedriller_G_2020":{"t":"Gun","r":"Legendary","nm":"Icedriller","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=6121866490","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","SmoothPlastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.83,1.03],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.6,1.6,1.6],"TextureId":"rbxassetid://6121865669","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"SantasSpirit":{"t":"Knife","r":"Legendary","nm":"Santa's Spirit","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=6123357775","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://957726558","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://6123356424","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"TreeKnife2023":{"t":"Knife","r":"Godly","nm":"Evergreen","img":"rbxassetid://15694357137","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",1,0,0],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.41435,4.1435,1.02114]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.0046,0.0046,0.0046],"MeshId":"rbxassetid://15408280573","TextureId":"rbxassetid://15408244684"}},{"c":"Model","n":"LightParts","p":{},"k":[{"c":"MeshPart","n":"LightPart","p":{"Reflectance":0,"Color":["C",0.97255,0.85098,0.42745],"TextureID":"","Transparency":0,"MeshId":"rbxassetid://15408281396","DoubleSided":false,"Material":["E","Material","Neon"],"CastShadow":true,"Size":["V",1.0546,2.20523,0.84565]},"r":[0.02479,0.00092,-0.13669,1,0,0,0,1,0,0,0,1]},{"c":"MeshPart","n":"LightPart","p":{"Reflectance":0,"Color":["C",0.97255,0.85098,0.42745],"TextureID":"","Transparency":0,"MeshId":"rbxassetid://15408281127","DoubleSided":false,"Material":["E","Material","Neon"],"CastShadow":true,"Size":["V",1.00342,2.14222,1.0312]},"r":[0.07667,-0.19073,0.12338,1,0,0,0,1,0,0,0,1]},{"c":"MeshPart","n":"LightPart","p":{"Reflectance":0,"Color":["C",0.97255,0.85098,0.42745],"TextureID":"","Transparency":0,"MeshId":"rbxassetid://15408281298","DoubleSided":false,"Material":["E","Material","Neon"],"CastShadow":true,"Size":["V",0.11299,0.13324,0.06312]},"r":[-0.03771,1.1741,-0.02979,1,0,0,0,1,0,0,0,1]},{"c":"MeshPart","n":"LightPart","p":{"Reflectance":0,"Color":["C",0.97255,0.85098,0.42745],"TextureID":"","Transparency":0,"MeshId":"rbxassetid://15408281195","DoubleSided":false,"Material":["E","Material","Neon"],"CastShadow":true,"Size":["V",0.93531,1.86433,0.91616]},"r":[0.08112,-0.31232,0.07019,1,0,0,0,1,0,0,0,1]},{"c":"MeshPart","n":"LightPart","p":{"Reflectance":0,"Color":["C",0.97255,0.85098,0.42745],"TextureID":"","Transparency":0,"MeshId":"rbxassetid://15408281466","DoubleSided":false,"Material":["E","Material","Neon"],"CastShadow":true,"Size":["V",1.02064,1.13292,0.87231]},"r":[0.04151,-0.60657,0.02872,1,0,0,0,1,0,0,0,1]}]},{"c":"ParticleEmitter","n":"facingcamera","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,0.2625,0],[0.05112,-0.2625,0],[0.13716,0.1125,0],[0.35411,-0.1125,0],[0.702,0.1125,0],[1,0,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,1,1,1],[1,1,1,1]],"Drag":1,"ZOffset":0,"TimeScale":1,"LightInfluence":1,"FlipbookFramerate":["NR",1,1],"FlipbookStartRandom":false,"Lifetime":["NR",1,1],"Speed":["NR",1,3],"Brightness":1,"FlipbookLayout":["E","ParticleFlipbookLayout","None"],"Texture":"rbxassetid://119783673624381","Enabled":true,"Acceleration":["V",0,0,0],"RotSpeed":["NR",-300,300],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","Outward"],"LockedToPart":true,"Rate":10,"Rotation":["NR",-360,360],"Transparency":["NS",[0,1,0],[0.18204,0.875,0],[0.30424,0.10625,0],[0.50873,0,0],[0.88404,0.5375,0],[1,1,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":1,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0.375,0],[1,0,0]]}},{"c":"ParticleEmitter","n":"parallelparticles","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,0.2625,0],[0.05112,-0.2625,0],[0.13716,0.1125,0],[0.35411,-0.1125,0],[0.702,0.1125,0],[1,0,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,1,1,1],[1,1,1,1]],"Drag":1,"ZOffset":0,"TimeScale":1,"LightInfluence":1,"FlipbookFramerate":["NR",1,1],"FlipbookStartRandom":false,"Lifetime":["NR",1,1],"Speed":["NR",1,1],"Brightness":1,"FlipbookLayout":["E","ParticleFlipbookLayout","None"],"Texture":"rbxassetid://119783673624381","Enabled":true,"Acceleration":["V",0,0,0],"RotSpeed":["NR",-300,300],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","Outward"],"LockedToPart":true,"Rate":20,"Rotation":["NR",-360,360],"Transparency":["NS",[0,1,0],[0.18204,0.875,0],[0.30424,0.10625,0],[0.50873,0,0],[0.88404,0.5375,0],[1,1,0]],"Orientation":["E","ParticleOrientation","VelocityParallel"],"VelocityInheritance":0,"LightEmission":1,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0.375,0],[1,0,0]]}},{"c":"ParticleEmitter","n":"smalldots","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,-0.15306,0],[0.4939,0.18367,0],[1,-0.18367,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,1,1,1],[1,1,1,1]],"Drag":4.5,"ZOffset":1,"TimeScale":1,"LightInfluence":0,"FlipbookFramerate":["NR",1,1],"FlipbookStartRandom":false,"Lifetime":["NR",0.5,3],"Speed":["NR",1.5,4],"Brightness":1,"FlipbookLayout":["E","ParticleFlipbookLayout","None"],"Texture":"rbxassetid://2346141109","Enabled":true,"Acceleration":["V",0,-2,0],"RotSpeed":["NR",0,0],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","Outward"],"LockedToPart":false,"Rate":3,"Rotation":["NR",-360,360],"Transparency":["NS",[0,1,0],[0.06983,0.325,0],[0.22693,0,0],[0.50287,0.13125,0],[1,1,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":1,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0.2,0],[1,0.2,0]]}},{"c":"ParticleEmitter","n":"c","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,0.6375,0],[0.06608,-0.375,0],[0.10973,0.1125,0],[0.21571,-0.375,0],[0.41147,0.15,0],[0.72444,-0.3375,0],[1,0,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,0.60392,0.61961,0.61569],[1,0.60392,0.61961,0.61569]],"Drag":0,"ZOffset":-1,"TimeScale":0.8,"LightInfluence":0,"FlipbookFramerate":["NR",1,1],"FlipbookStartRandom":false,"Lifetime":["NR",3.5,5],"Speed":["NR",0,0],"Brightness":3.92,"FlipbookLayout":["E","ParticleFlipbookLayout","None"],"Texture":"rbxassetid://85529637071676","Enabled":true,"Acceleration":["V",0,0,0],"RotSpeed":["NR",-10,10],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","InAndOut"],"LockedToPart":true,"Rate":25,"Rotation":["NR",0,360],"Transparency":["NS",[0,1,0],[0.09975,0.61875,0],[0.20075,0.675,0],[0.30425,1,0],[1,1,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":1,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0,0],[0.1995,0.8125,0],[0.52494,1.125,0],[0.7793,1.1875,0],[1,0.8125,0]]}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",1,0,0],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.41435,4.1435,1.02114]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.0046,0.0046,0.0046],"MeshId":"rbxassetid://15408280573","TextureId":"rbxassetid://15408244684"}},{"c":"Model","n":"LightParts","p":{},"k":[{"c":"MeshPart","n":"LightPart","p":{"Reflectance":0,"Color":["C",0.97255,0.85098,0.42745],"TextureID":"","Transparency":0,"MeshId":"rbxassetid://15408281396","DoubleSided":false,"Material":["E","Material","Neon"],"CastShadow":true,"Size":["V",1.0546,2.20523,0.84565]},"r":[0.02539,0.00098,-0.13721,1,0,0,0,1,0,0,0,1]},{"c":"MeshPart","n":"LightPart","p":{"Reflectance":0,"Color":["C",0.97255,0.85098,0.42745],"TextureID":"","Transparency":0,"MeshId":"rbxassetid://15408281127","DoubleSided":false,"Material":["E","Material","Neon"],"CastShadow":true,"Size":["V",1.00342,2.14222,1.0312]},"r":[0.07715,-0.19092,0.12256,1,0,0,0,1,0,0,0,1]},{"c":"MeshPart","n":"LightPart","p":{"Reflectance":0,"Color":["C",0.97255,0.85098,0.42745],"TextureID":"","Transparency":0,"MeshId":"rbxassetid://15408281298","DoubleSided":false,"Material":["E","Material","Neon"],"CastShadow":true,"Size":["V",0.11299,0.13324,0.06312]},"r":[-0.0376,1.17432,-0.03027,1,0,0,0,1,0,0,0,1]},{"c":"MeshPart","n":"LightPart","p":{"Reflectance":0,"Color":["C",0.97255,0.85098,0.42745],"TextureID":"","Transparency":0,"MeshId":"rbxassetid://15408281195","DoubleSided":false,"Material":["E","Material","Neon"],"CastShadow":true,"Size":["V",0.93531,1.86433,0.91616]},"r":[0.08105,-0.3125,0.06982,1,0,0,0,1,0,0,0,1]},{"c":"MeshPart","n":"LightPart","p":{"Reflectance":0,"Color":["C",0.97255,0.85098,0.42745],"TextureID":"","Transparency":0,"MeshId":"rbxassetid://15408281466","DoubleSided":false,"Material":["E","Material","Neon"],"CastShadow":true,"Size":["V",1.02064,1.13292,0.87231]},"r":[0.04199,-0.60645,0.02832,1,0,0,0,1,0,0,0,1]}]}]},"g":[0,-1.78239,-0.03774,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Hacker":{"t":"Gun","r":"Rare","nm":"Hacker","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=203819271","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"http://www.roblox.com/asset/?id=198413638"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Korblox":{"t":"Knife","r":"Rare","nm":"Korblox","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=315501501","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=313561541"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=313561541"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Gingermint_K":{"t":"Knife","r":"Godly","nm":"Cookiecane","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=11855306927","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://11837984504","Transparency":0,"MeshId":"rbxassetid://11837984324","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.28923,3.32081,0.98662]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://11837984504","Transparency":0,"MeshId":"rbxassetid://11837984324","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.28923,3.32081,0.98662]}},"g":[0.00699,-1.25001,-0.04975,0.99756,0,-0.06979,0,1,0,0.06979,0,0.99756],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Chromatic_K_2023":{"t":"Knife","r":"Legendary","nm":"Chromatic","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=12965304445","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://12927939898"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"AuroraGun":{"t":"Gun","r":"Godly","nm":"Borealis","img":"rbxthumb://type=Asset&w=150&h=150&id=108635848059846","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.56078,0.13333,0.13333],"TextureID":"rbxassetid://107873598804292","Transparency":0,"MeshId":"rbxassetid://16070198638","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.45911,1.35493,2.3463]}},"a1":[0,-0.2,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"g":[0.0,-0.3322,0.6545,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"PurpleSeer":{"t":"Knife","r":"Godly","nm":"Purple Seer","img":"rbxassetid://3184140119","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.5,3.1,1]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.7,0.91,1],"MeshId":"http://www.roblox.com/asset?id=156092238","TextureId":"rbxassetid://3184063317"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.5,3.1,1]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.7,0.91,1],"MeshId":"http://www.roblox.com/asset?id=156092238","TextureId":"rbxassetid://3184063317"}}]},"g":[0.061,-1,0.2,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Frostfade_K_2023":{"t":"Knife","r":"Legendary","nm":"Frostfade","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=15635565488","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://15344578184"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://15344578184"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"GemstoneChroma":{"t":"Knife","r":"Godly","nm":"Chroma Gemstone","img":"rbxassetid://3183657875","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3.15,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",25,25,25],"MeshId":"rbxassetid://1626714161","TextureId":"rbxassetid://3183577898"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0,0.58931,1],"Face":["E","NormalId","Left"],"ZIndex":1,"Texture":"rbxassetid://3183578044"},"t":["ChromaDecal"]}]},"ch":true,"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3.15,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",25,25,25],"MeshId":"rbxassetid://1626714161","TextureId":"rbxassetid://3183577898"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",1,0.25287,0],"Face":["E","NormalId","Left"],"ZIndex":1,"Texture":"rbxassetid://3183578044"},"t":["ChromaDecal"]}]},"g":[0.01774,-1.21739,0.07,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"GreenFire":{"t":"Knife","r":"Legendary","nm":"Green Fire","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=1268706374","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"rbxassetid://1268253789"}},{"c":"ParticleEmitter","n":"b","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,0,0],[1,0,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,0.27843,0.02745,0.45882],[1,0.27843,0.02745,0.45882]],"Drag":10,"ZOffset":-2,"TimeScale":0.4,"LightInfluence":0,"FlipbookFramerate":["NR",1,1],"FlipbookStartRandom":false,"Lifetime":["NR",5,5],"Speed":["NR",0.5,0.5],"Brightness":1.985,"FlipbookLayout":["E","ParticleFlipbookLayout","None"],"Texture":"rbxassetid://1538950131","Enabled":true,"Acceleration":["V",0,0,0],"RotSpeed":["NR",-10,10],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","Outward"],"LockedToPart":true,"Rate":20,"Rotation":["NR",0,360],"Transparency":["NS",[0,1,0],[0.04201,0.5875,0],[0.10677,0,0],[0.25144,0,0],[0.38347,0.2125,0],[0.53961,1,0],[0.6992,1,0],[1,1,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":1,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0.25,0],[0.7581,1.5,0],[1,2.375,0]]}},{"c":"ParticleEmitter","n":"b","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,0,0],[1,0,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,0,0,0],[1,0,0,0]],"Drag":10,"ZOffset":-1,"TimeScale":0.4,"LightInfluence":0,"FlipbookFramerate":["NR",1,1],"FlipbookStartRandom":false,"Lifetime":["NR",5,5],"Speed":["NR",0.5,0.5],"Brightness":1,"FlipbookLayout":["E","ParticleFlipbookLayout","None"],"Texture":"rbxassetid://1538950131","Enabled":true,"Acceleration":["V",0,0,0],"RotSpeed":["NR",-10,10],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","Outward"],"LockedToPart":true,"Rate":12,"Rotation":["NR",0,360],"Transparency":["NS",[0,1,0],[0.04201,0.5875,0],[0.10677,0,0],[0.25144,0,0],[0.38347,0.2125,0],[0.53961,1,0],[0.6992,1,0],[1,1,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":0,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0.25,0],[0.75561,1.125,0],[1,1.25,0]]}},{"c":"ParticleEmitter","n":"c","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,0,0],[1,0,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,0.81569,0.34902,0.96863],[1,0.81569,0.34902,0.96863]],"Drag":0,"ZOffset":1,"TimeScale":1,"LightInfluence":0,"FlipbookFramerate":["NR",1,1],"FlipbookStartRandom":false,"Lifetime":["NR",1,3],"Speed":["NR",1,2],"Brightness":1.21,"FlipbookLayout":["E","ParticleFlipbookLayout","None"],"Texture":"rbxassetid://2346141109","Enabled":true,"Acceleration":["V",0,1,0],"RotSpeed":["NR",-200,200],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","Outward"],"LockedToPart":true,"Rate":25,"Rotation":["NR",0,360],"Transparency":["NS",[0,1,0],[0.07692,0.76875,0],[0.19862,0.03125,0],[0.28932,0.99375,0],[0.40413,1,0],[0.58783,1,0],[1,1,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":0.95,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0.0625,0],[1,0.0625,0]]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Celestial":{"t":"Knife","r":"Ancient","nm":"Celestial","img":"rbxthumb://type=Asset&w=150&h=150&id=136673966529736","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://120904608273443","Transparency":0,"MeshId":"rbxassetid://109711282082830","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.39762,2.66487,2.364]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://120904608273443","Transparency":0,"MeshId":"rbxassetid://109711282082830","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.39762,2.66487,2.364]}},"g":[0,-0.04442,0.23832,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Fade":{"t":"Knife","r":"Legendary","nm":"Fade","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=315501640","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=288136894"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=288136894"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Frozen_G_2025":{"t":"Gun","r":"Legendary","nm":"Frozen","img":"rbxthumb://type=Asset&w=150&h=150&id=90622014285727","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://87079980851460","Transparency":0,"MeshId":"rbxassetid://6600918074","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",1.83,0.95,0.325]}},"a1":[0,-0.15,-0.05,1e-05,-0.76607,0.64276,0,0.64276,0.76607,-1,0,1e-05],"g":[0.69973,-0.30598,0.00109,0,0,1,0,1,0,-1,0,0]},"Snowflake_G_2023":{"t":"Gun","r":"Rare","nm":"Snowflake","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=15635575718","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"rbxassetid://15351058932"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Gingermint_G":{"t":"Gun","r":"Godly","nm":"Gingermint","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=11872179646","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://11866444253","Transparency":0,"MeshId":"rbxassetid://11866444071","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.39795,1.02803,2.37765]}},"a1":[-0.09469,-0.09926,0.23668,0.99179,0.11365,0.05858,-0.11578,0.60394,0.78857,0.05425,-0.78888,0.61214],"g":[0.0,-0.2602,0.7375,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"Ghostfire_G_2022":{"t":"Gun","r":"Rare","nm":"Ghostfire","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=11284140034","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","SmoothPlastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.83,1.03],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.6,1.6,1.6],"TextureId":"rbxassetid://11254634864","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Frozen_K_2025":{"t":"Knife","r":"Legendary","nm":"Frozen","img":"rbxthumb://type=Asset&w=150&h=150&id=108996627787763","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://103391577880162"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Shark":{"t":"Gun","r":"Godly","nm":"Shark","img":"rbxassetid://3187421705","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.2,1.03,1.83]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.3,0.43,0.4],"MeshId":"http://www.roblox.com/asset/?id=118269783","TextureId":"http://www.roblox.com/asset/?id=203858007"}}]},"a1":[0.15,-0.24356,0.23061,1,0,0,0,0,1,0,-1,0],"g":[0.0,-0.4262,0.544,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"Prince_G_2026":{"t":"Gun","r":"Rare","nm":"Prince","img":"rbxthumb://type=Asset&w=150&h=150&id=87296563281923","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://111820243905028","Transparency":0,"MeshId":"rbxassetid://6600918074","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",1.83,0.95,0.325]}},"a1":[0,-0.15,-0.05,1e-05,-0.76607,0.64276,0,0.64276,0.76607,-1,0,1e-05],"g":[0.69973,-0.30598,0.00109,0,0,1,0,1,0,-1,0,0]},"Bleed":{"t":"Gun","r":"Legendary","nm":"Rupture","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=315100702","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.10588,0.16471,0.20784],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.4,0.8],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.5,1.5,1.5],"TextureId":"rbxassetid://6046467922","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"EliteGreen":{"t":"Knife","r":"Legendary","nm":"Green Elite","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=332754554","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"https://www.roblox.com/asset/?id=332730728"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Bloom":{"t":"Knife","r":"Godly","nm":"Bloom","img":"rbxassetid://132419834610569","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.56078,0.13333,0.13333],"TextureID":"rbxassetid://103489229144925","Transparency":0,"MeshId":"rbxassetid://73266355643345","DoubleSided":true,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.46137,3.7,1.03854]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.56078,0.13333,0.13333],"TextureID":"rbxassetid://103489229144925","Transparency":0,"MeshId":"rbxassetid://73266355643345","DoubleSided":true,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.46137,3.7,1.03854]}},"g":[0,-1.19981,-0.02326,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Bubbles_K_2026":{"t":"Knife","r":"Legendary","nm":"Bubbles","img":"rbxthumb://type=Asset&w=150&h=150&id=138388933477235","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://132791933859175"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://132791933859175"}},{"c":"ParticleEmitter","n":"a","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,0.15,0],[0.51746,-0.4125,0],[1,-0.075,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,1,0.77255,0.38431],[1,1,0.77255,0.38431]],"Drag":12,"ZOffset":-0.25,"TimeScale":1,"LightInfluence":0,"FlipbookFramerate":["NR",1,1],"FlipbookStartRandom":false,"Lifetime":["NR",5,6],"Speed":["NR",0,0],"Brightness":0.515,"FlipbookLayout":["E","ParticleFlipbookLayout","None"],"Texture":"rbxassetid://18276926698","Enabled":true,"Acceleration":["V",0,0,0],"RotSpeed":["NR",-20,20],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","InAndOut"],"LockedToPart":true,"Rate":3,"Rotation":["NR",0,360],"Transparency":["NS",[0,1,0],[0.08662,1,0],[0.12229,0.03125,0],[0.19977,0.04375,0],[0.32147,0.54375,0],[0.47562,1,0],[1,1,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":1,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0.6875,0],[1,1.5,0]]}},{"c":"ParticleEmitter","n":"a","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,0.15,0],[0.51746,-0.4125,0],[1,-0.075,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,1,0.42353,0.01176],[1,1,0.42353,0.01176]],"Drag":12,"ZOffset":-0.25,"TimeScale":1,"LightInfluence":0,"FlipbookFramerate]==],
+	[==[":["NR",1,1],"FlipbookStartRandom":false,"Lifetime":["NR",2,4],"Speed":["NR",0,0],"Brightness":0.515,"FlipbookLayout":["E","ParticleFlipbookLayout","None"],"Texture":"rbxassetid://18276926698","Enabled":true,"Acceleration":["V",0,0,0],"RotSpeed":["NR",-20,20],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","Inward"],"LockedToPart":true,"Rate":1,"Rotation":["NR",0,360],"Transparency":["NS",[0,1,0],[0.08662,1,0],[0.12229,0.03125,0],[0.19977,0.04375,0],[0.32147,0.54375,0],[0.47562,1,0],[1,1,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":1,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0.6875,0],[1,1.625,0]]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Knife1":{"t":"Knife","r":"Classic","nm":"Splitter","img":"http://www.roblox.com/asset/?id=143820641","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0.01,"Color":["C",0.06667,0.06667,0.06667],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","DiamondPlate"],"CastShadow":true,"Size":["V",0.6,0.4,2.4]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.15,0.15,0.15],"MeshId":"http://www.roblox.com/asset/?id=22771612","TextureId":"http://www.roblox.com/asset/?id=22771560"}}]},"a1":[0.01734,0.01969,0.31908,-0.00759,-0.08677,-0.9962,-0.99619,0.08718,-1e-05,0.08685,0.99241,-0.0871],"h":{"c":"Part","n":"Handle","p":{"Reflectance":0.01,"Color":["C",0.06667,0.06667,0.06667],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","DiamondPlate"],"CastShadow":true,"Size":["V",0.6,0.4,2.4]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.15,0.15,0.15],"MeshId":"http://www.roblox.com/asset/?id=22771612","TextureId":"http://www.roblox.com/asset/?id=22771560"}},{"c":"Part","n":"EffectFull","p":{"Reflectance":0.01,"Color":["C",0.06667,0.06667,0.06667],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","DiamondPlate"],"CastShadow":true,"Size":["V",0.6,2.2,0.4]},"r":[-0.00024,0,0.10004,1,0,0,0,0,-1,0,1,0]},{"c":"Part","n":"EffectHalf","p":{"Reflectance":0.01,"Color":["C",0.06667,0.06667,0.06667],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","DiamondPlate"],"CastShadow":true,"Size":["V",0.6,2,0.4]},"r":[0,0,0,1,0,0,0,0,-1,0,1,0]},{"c":"Part","n":"EffectCenter","p":{"Reflectance":0.01,"Color":["C",0.06667,0.06667,0.06667],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","DiamondPlate"],"CastShadow":true,"Size":["V",0.2,0.2,0.4]},"r":[0,0,-0.10001,1,0,0,0,0,-1,0,1,0]}]},"g":[0,0,-0.9,0,0,1,1,0,0,0,1,0],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Watcher_K_2021":{"t":"Knife","r":"Rare","nm":"Watcher","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=7800227475","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0.01,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://7756613596","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"OverseerKnife":{"t":"Knife","r":"Legendary","nm":"Overseer","img":"http://www.roblox.com/asset/?id=198458910","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=198299790"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=198299790"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Virtual":{"t":"Knife","r":"Godly","nm":"Virtual","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=386276987","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.6,0.6,0.7],"MeshId":"http://www.roblox.com/asset/?id=130101214","TextureId":"https://www.roblox.com/asset/?id=386250868"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.6,0.6,0.7],"MeshId":"http://www.roblox.com/asset/?id=130101214","TextureId":"https://www.roblox.com/asset/?id=386250868"}}]},"g":[0,-1.35075,0.05,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"SharkSeeker":{"t":"Gun","r":"Unique","nm":"SharkSeeker","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=6967771328","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.74118,0.74118,0.74118],"TextureID":"rbxassetid://6967743637","Transparency":0,"MeshId":"rbxassetid://6967743598","DoubleSided":false,"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",1.14225,2.66447,1.19837]}},"a1":[0.15001,-0.13254,-0.25967,1,-1e-05,-9e-05,-1e-05,0.97816,-0.20784,9e-05,0.20784,0.97816],"g":[0.0,0.4634,0.2961,1.0,0.0,0.0,0.0,0.0,1.0,0.0,-1.0,0.0]},"SnakebiteG":{"t":"Gun","r":"Rare","nm":"Snakebite","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4210925026","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","SmoothPlastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.83,1.03],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.6,1.6,1.6],"TextureId":"rbxassetid://9309364596","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"SantasMagic":{"t":"Knife","r":"Legendary","nm":"Santa's Magic","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4535483042","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://957726558","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://4535479726","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Reaver_Godly":{"t":"Knife","r":"Godly","nm":"Reaver","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=7791511648","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://7774175135","Transparency":0,"MeshId":"rbxassetid://7774174974","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.31993,3.3399,0.90269]}},"g":[0.0,-1.22,0.0362,1,0,0,0,1,0,0,0,1]},"Cavern_G_2019":{"t":"Gun","r":"Legendary","nm":"Cavern","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4534875511","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"http://www.roblox.com/asset/?id=4534837513"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Tides":{"t":"Knife","r":"Godly","nm":"Tides","img":"rbxassetid://3187398809","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.45,0.7,3.05]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.7,0.9,0.7],"MeshId":"http://www.roblox.com/asset/?id=238314382","TextureId":"http://www.roblox.com/asset/?id=238314431"}}]},"a1":[-0.0034,0.12727,-0.21515,0.99799,-0.06327,-0.00357,0.00363,0.00083,0.99999,-0.06326,-0.998,0.00106],"g":[-0.00129,-0.02078,1.27181,1,0,0,0,0,1,0,-1,0]},"Watcher_G_2021":{"t":"Gun","r":"Rare","nm":"Watcher","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=7800256309","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.10588,0.16471,0.20784],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.18,1.35],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.5,1.5,1.5],"TextureId":"rbxassetid://7757907850","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Latte_K_2023":{"t":"Knife","r":"Legendary","nm":"Latte","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=15413114703","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://15319905553"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://15319905553"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Luger":{"t":"Gun","r":"Godly","nm":"Luger","img":"rbxassetid://3187399148","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0,0.56078,0.61176],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.51,1.18,1.35]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.8,1.8,1.8],"MeshId":"http://www.roblox.com/asset/?id=95356090","TextureId":"http://www.roblox.com/asset/?id=126534866"}}]},"a1":[0.15,0.03835,0.33321,1,0,0,0,0,1,0,-1,0],"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0,0.56078,0.61176],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.51,1.18,1.35]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.8,1.8,1.8],"MeshId":"http://www.roblox.com/asset/?id=95356090","TextureId":"http://www.roblox.com/asset/?id=126534866"}}]},"g":[0,-0.206,0.5,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Gunshot","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.7,"SoundId":"http://www.roblox.com/asset/?id=10209803","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Sweet_K_2026":{"t":"Knife","r":"Rare","nm":"Yummy","img":"rbxthumb://type=Asset&w=150&h=150&id=113677688954146","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://139481558107907"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://139481558107907"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"CaneGun":{"t":"Gun","r":"Rare","nm":"Cane","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=332497187","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","SmoothPlastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.83,1.03],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.5,1.5,1.5],"TextureId":"http://www.roblox.com/asset/?id=5359589686","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"TreeGun2023Chroma":{"t":"Gun","r":"Godly","nm":"Chroma Evergun","img":"rbxassetid://15694208971","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",1,0,0.25882],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.833,1.384,2.519]},"t":["ChromaPart"],"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.021,0.021,0.0205],"MeshId":"rbxassetid://15408863676","TextureId":""}},{"c":"Decal","n":"Decal","p":{"Transparency":0,"Color3":["C",1,1,1],"Face":["E","NormalId","Front"],"ZIndex":1,"Texture":"rbxassetid://15694615445"}},{"c":"Decal","n":"Decal","p":{"Transparency":0.8,"Color3":["C",1,1,1],"Face":["E","NormalId","Front"],"ZIndex":1,"Texture":"rbxassetid://15694616343"}},{"c":"Model","n":"LightParts","p":{},"k":[{"c":"MeshPart","n":"LightPart","p":{"Reflectance":0,"Color":["C",0.10588,0.89804,0],"TextureID":"","Transparency":0,"MeshId":"rbxassetid://15408864622","DoubleSided":false,"Material":["E","Material","Neon"],"CastShadow":true,"Size":["V",0.72726,0.83294,1.26788]},"r":[-0.08684,0.19962,-0.21368,1,0,0,0,1,0,0,0,1]},{"c":"MeshPart","n":"LightPart","p":{"Reflectance":0,"Color":["C",0,0.73725,0.70196],"TextureID":"","Transparency":0,"MeshId":"rbxassetid://15408864712","DoubleSided":false,"Material":["E","Material","Neon"],"CastShadow":true,"Size":["V",0.64613,0.7764,1.10341]},"r":[-0.04935,0.20328,-0.14172,1,0,0,0,1,0,0,0,1]},{"c":"MeshPart","n":"LightPart","p":{"Reflectance":0,"Color":["C",0.92157,0,0],"TextureID":"","Transparency":0,"MeshId":"rbxassetid://15408864833","DoubleSided":false,"Material":["E","Material","Neon"],"CastShadow":true,"Size":["V",0.05203,0.09871,0.06772]},"r":[0.06592,0.09766,-0.87973,1,0,0,0,1,0,0,0,1]},{"c":"MeshPart","n":"LightPart","p":{"Reflectance":0,"Color":["C",0.94118,0.87059,0],"TextureID":"","Transparency":0,"MeshId":"rbxassetid://15408864925","DoubleSided":false,"Material":["E","Material","Neon"],"CastShadow":true,"Size":["V",0.5964,0.87543,1.30518]},"r":[0.09659,0.15652,-0.32709,1,0,0,0,1,0,0,0,1]},{"c":"MeshPart","n":"LightPart","p":{"Reflectance":0,"Color":["C",0.86275,0,0.86275],"TextureID":"","Transparency":0,"MeshId":"rbxassetid://15408864995","DoubleSided":false,"Material":["E","Material","Neon"],"CastShadow":true,"Size":["V",0.6152,0.84724,0.67052]},"r":[-0.0201,0.17041,0.03247,1,0,0,0,1,0,0,0,1]}]}]},"a1":[0,-0.2,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"ch":true,"g":[0.0,-0.4313,0.6919,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"Bacon":{"t":"Gun","r":"Rare","nm":"Bacon","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=238546467","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"http://www.roblox.com/asset/?id=178240361"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"IceHammer_Godly":{"t":"Knife","r":"Godly","nm":"Icecrusher","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=11855282546","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://11855737599","Transparency":0,"MeshId":"rbxassetid://11855737283","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.28,3.159,0.955]}},"g":[0.0,-1.1295,0.0,1,0,0,0,1,0,0,0,1]},"GhostKnife":{"t":"Knife","r":"Classic","nm":"Ghost","img":"http://www.roblox.com/asset/?id=144268841","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0.01,"Color":["C",0.06667,0.06667,0.06667],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","DiamondPlate"],"CastShadow":true,"Size":["V",0.6,0.4,2.4]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",3,2,2],"MeshId":"http://www.roblox.com/asset/?id=64131019","TextureId":"http://www.roblox.com/asset/?id=64131051"}},{"c":"Part","n":"EffectCenter","p":{"Reflectance":0.01,"Color":["C",0.06667,0.06667,0.06667],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","DiamondPlate"],"CastShadow":true,"Size":["V",0.2,0.2,0.4]},"r":[0,0,-0.10001,1,0,0,0,0,-1,0,1,0]},{"c":"Part","n":"EffectHalf","p":{"Reflectance":0.01,"Color":["C",0.06667,0.06667,0.06667],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","DiamondPlate"],"CastShadow":true,"Size":["V",0.2,1.6,0.4]},"r":[0,0,0,1,0,0,0,0,-1,0,1,0]},{"c":"Part","n":"EffectFull","p":{"Reflectance":0.01,"Color":["C",0.06667,0.06667,0.06667],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","DiamondPlate"],"CastShadow":true,"Size":["V",0.2,1.6,0.4]},"r":[0,0,0,1,0,0,0,0,-1,0,1,0]}]},"a1":[-0.05103,0.18213,0.12933,-0.99867,-0.00639,0.0511,0.05137,-0.05386,0.99723,-0.00362,0.99853,0.05412]},"SnowstormChroma":{"t":"Knife","r":"Godly","nm":"Chroma Snowstorm","img":"rbxassetid://94202294092932","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.26,3.852,0.958]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.07705,0.07705,0.07705],"MeshId":"rbxassetid://86944837615327","TextureId":"rbxassetid://86253759560362"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",1,0,0.37482],"Face":["E","NormalId","Left"],"ZIndex":1,"Texture":"rbxassetid://118939212650553"},"t":["ChromaDecal"]}]},"ch":true,"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.26,3.852,0.958]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.07705,0.07705,0.07705],"MeshId":"rbxassetid://86944837615327","TextureId":"rbxassetid://86253759560362"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0,0.16426,1],"Face":["E","NormalId","Left"],"ZIndex":1,"Texture":"rbxassetid://118939212650553"},"t":["ChromaDecal"]}]},"g":[0,-1.247,-0.209,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Lugercane":{"t":"Gun","r":"Godly","nm":"Lugercane","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4535482609","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.51,1.18,1.35]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.8,1.8,1.8],"MeshId":"http://www.roblox.com/asset/?id=95356090","TextureId":"http://www.roblox.com/asset/?id=4535479829"}}]},"a1":[0.15,0.03835,0.33321,1,0,0,0,0,1,0,-1,0],"g":[0,-0.206,0.5,1,0,0,0,1,0,0,0,1]},"Candleflame":{"t":"Knife","r":"Godly","nm":"Candleflame","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=7805833970","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://7791364988","Transparency":0,"MeshId":"rbxassetid://7791364860","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.44978,3.33759,1.10873]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://7791364988","Transparency":0,"MeshId":"rbxassetid://7791364860","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.44978,3.33759,1.10873]}},"g":[0,-1.37884,-0.12828,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"CandleflameChroma":{"t":"Knife","r":"Godly","nm":"Chroma Candleflame","img":"http://www.roblox.com/asset/?id=7806149582","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.45,3.338,1.109]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.065,0.065,0.065],"MeshId":"rbxassetid://7791364860","TextureId":"http://www.roblox.com/asset/?id=7806078587"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0,0.4675,1],"Face":["E","NormalId","Right"],"ZIndex":1,"Texture":"rbxassetid://7806088865"},"t":["ChromaDecal"]}]},"ch":true,"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.45,3.338,1.109]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.065,0.065,0.065],"MeshId":"rbxassetid://7791364860","TextureId":"http://www.roblox.com/asset/?id=7806078587"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",1,0.25316,0.00023],"Face":["E","NormalId","Right"],"ZIndex":1,"Texture":"rbxassetid://7806088865"},"t":["ChromaDecal"]}]},"g":[0,-1.37884,-0.12828,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Pearl_K":{"t":"Knife","r":"Godly","nm":"Pearl","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=18322621319","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://18276866373","Transparency":0,"MeshId":"rbxassetid://18276861801","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.22011,3.48599,0.80767]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://18276866373","Transparency":0,"MeshId":"rbxassetid://18276861801","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.22011,3.48599,0.80767]}},"g":[0,-1.08937,0,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Dew":{"t":"Knife","r":"Rare","nm":"Black","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=473626646","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"rbxassetid://473621267"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"rbxassetid://473621267"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Eternal3":{"t":"Knife","r":"Godly","nm":"Eternal III","img":"rbxassetid://3281170430","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3.15,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.95,0.95,0.95],"MeshId":"rbxassetid://3132923779","TextureId":"rbxassetid://3279683257"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3.15,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.95,0.95,0.95],"MeshId":"rbxassetid://3132923779","TextureId":"rbxassetid://3279683257"}}]},"g":[0.01774,-1.21739,0.07,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Eternal":{"t":"Knife","r":"Godly","nm":"Eternal","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=538706317","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.35,2.9,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.5,0.5,0.5],"MeshId":"rbxassetid://532155954","TextureId":"rbxassetid://532156041"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.35,2.9,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.5,0.5,0.5],"MeshId":"rbxassetid://532155954","TextureId":"rbxassetid://532156041"}},{"c":"Part","n":"EffectCenter","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.35,0.2,0.2]},"r":[-0.00024,-0.5498,-0.00049,1,0,0,0,1,0,0,0,1]}]},"g":[0.05008,-1.27523,0.05,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Laser":{"t":"Gun","r":"Godly","nm":"Laser","img":"rbxassetid://3187422496","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.38,1.34,1.88]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.5,0.5,0.5],"MeshId":"http://www.roblox.com/asset?id=130099641","TextureId":"http://www.roblox.com/asset?id=209727730"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.38,1.34,1.88]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.5,0.5,0.5],"MeshId":"http://www.roblox.com/asset?id=130099641","TextureId":"http://www.roblox.com/asset?id=209727730"}}]},"g":[0,-0.1,0.75,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Gunshot","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.7,"SoundId":"http://www.roblox.com/asset/?id=10209803","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Magma_K_2021":{"t":"Knife","r":"Rare","nm":"Magma 2021","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=7800225996","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0.01,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://7756613022","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"CottonCandy":{"t":"Knife","r":"Legendary","nm":"Cotton Candy","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=435933179","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"https://www.roblox.com/asset/?id=435757349"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"https://www.roblox.com/asset/?id=435757349"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Frostflame_G_2024":{"t":"Gun","r":"Rare","nm":"Frostflame","img":"rbxthumb://type=Asset&w=150&h=150&id=114781759936576","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://76059118984667","Transparency":0,"MeshId":"rbxassetid://6600918074","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",1.83,0.95,0.325]}},"a1":[0,-0.15,-0.05,1e-05,-0.76607,0.64276,0,0.64276,0.76607,-1,0,1e-05],"g":[0.69973,-0.30598,0.00109,0,0,1,0,1,0,-1,0,0]},"Flora":{"t":"Gun","r":"Godly","nm":"Flora","img":"rbxassetid://139276091458016","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.56078,0.13333,0.13333],"TextureID":"rbxassetid://116621225933096","Transparency":0,"MeshId":"rbxassetid://108253816085047","DoubleSided":true,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.58906,1.56705,2.28524]}},"a1":[0,-0.2,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"g":[0.0,-0.3753,0.8667,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"DeathshardChroma":{"t":"Knife","r":"Godly","nm":"Chroma Deathshard","img":"rbxassetid://3187397317","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.38824,0.37255,0.38431],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Concrete"],"CastShadow":true,"Size":["V",0.55,2.39,0.2]},"k":[{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0,0.26849,1],"Face":["E","NormalId","Front"],"ZIndex":1,"Texture":"rbxassetid://3167033529"},"t":["ChromaDecal"]},{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.8,0.8,0.8],"MeshId":"http://www.roblox.com/asset/?id=62275962","TextureId":"rbxassetid://3167029738"}}]},"a1":[0,0,0,-0.0446,-0.00031,-0.999,0.03549,0.99937,-0.00189,0.99837,-0.03553,-0.04456],"ch":true,"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.38824,0.37255,0.38431],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Concrete"],"CastShadow":true,"Size":["V",0.55,2.39,0.2]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.8,0.8,0.8],"MeshId":"http://www.roblox.com/asset/?id=62275962","TextureId":"rbxassetid://3167029738"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0,0.92851,1],"Face":["E","NormalId","Front"],"ZIndex":1,"Texture":"rbxassetid://3167033529"},"t":["ChromaDecal"]}]},"g":[0,-1,0,0,0,-1,0,1,0,1,0,0],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"SawChroma":{"t":"Knife","r":"Godly","nm":"Chroma Saw","img":"rbxassetid://3187398132","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.5,3,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.5,0.5,0.55],"MeshId":"http://www.roblox.com/asset?id=168119698","TextureId":"rbxassetid://3171086347"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0,0.49664,1],"Face":["E","NormalId","Back"],"ZIndex":1,"Texture":"rbxassetid://3171091036"},"t":["ChromaDecal"]}]},"ch":true,"g":[-0.1,-1.1,0.2,1,0,0,0,1,0,0,0,1]},"IceShard":{"t":"Knife","r":"Godly","nm":"Ice Shard","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=1268710824","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,0.7,3]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=188539751","TextureId":"http://www.roblox.com/asset/?id=188539820"}},{"c":"Part","n":"EffectCenter","p":{"Reflectance":0.01,"Color":["C",0.06667,0.06667,0.06667],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","DiamondPlate"],"CastShadow":true,"Size":["V",0.3,0.2,0.3]},"r":[47.11418,-339.40622,370.13068,-0.35405,0.26849,-0.89586,0.92606,-0.0331,-0.37591,-0.13058,-0.96271,-0.23692]}]},"a1":[-0.01,-0.13704,-0.17641,0.99782,-0.06573,-0.00656,0.00088,-0.08616,0.99628,-0.06605,-0.99411,-0.08592],"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,0.7,3]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=188539751","TextureId":"http://www.roblox.com/asset/?id=188539820"}},{"c":"Part","n":"EffectCenter","p":{"Reflectance":0.01,"Color":["C",0.06667,0.06667,0.06667],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","DiamondPlate"],"CastShadow":true,"Size":["V",0.3,0.2,0.3]},"r":[0.05005,0,0.51953,-1e-05,1e-05,-1,1,0,-1e-05,0,-1,-1e-05]}]},"g":[0.0407,0.13312,1.12955,1,0,0,0,0,1,0,-1,0],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Boneblade":{"t":"Knife","r":"Godly","nm":"Boneblade","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=2513505477","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://2514936637","Transparency":0,"MeshId":"rbxassetid://1857106669","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.33759,3.03088,1.19095]},"k":[{"c":"Attachment","n":"RightGripAttachment","p":{"Visible":false,"CFrame":["F",0,-0.88907,0,1,0,0,0,1,0,0,0,1]}}]},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://2514936637","Transparency":0,"MeshId":"rbxassetid://1857106669","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.33759,3.03088,1.19095]},"k":[{"c":"Attachment","n":"RightGripAttachment","p":{"Visible":false,"CFrame":["F",0,-0.88907,0,1,0,0,0,1,0,0,0,1]}}]},"g":[0,-1.06141,-0.04439,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"SwirlyGun":{"t":"Gun","r":"Godly","nm":"Swirly Gun","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=8305002569","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://8293539377","Transparency":0,"MeshId":"rbxassetid://8310911339","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.469,2.539,1.1515]}},"g":[0.0,0.7568,0.2837,1.0,0.0,0.0,0.0,0.0,1.0,0.0,-1.0,0.0]},"GreenMarble":{"t":"Knife","r":"Rare","nm":"Green Marble","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=1133366830","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0.01,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://1782387127","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"RedFire":{"t":"Knife","r":"Legendary","nm":"Red Fire","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=1269256860","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0.01,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://9316301864","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Portal_K_2020":{"t":"Knife","r":"Rare","nm":"Portal","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=5866444722","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","DiamondPlate"],"Reflectance":0.01,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.8],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://957726558","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://5866364902","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Gingerscythe_Godly":{"t":"Knife","r":"Godly","nm":"Gingerscythe","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=15683175970","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.56078,0.13333,0.13333],"TextureID":"rbxassetid://15409017869","Transparency":0,"MeshId":"rbxassetid://15397282571","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.20181,3.48174,0.89139]}},"g":[0.0,-1.2909,-0.0275,1,0,0,0,1,0,0,0,1]},"Heartbreak_G_2026":{"t":"Gun","r":"Rare","nm":"Heartbreak","img":"rbxthumb://type=Asset&w=150&h=150&id=79235438948261","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://102957418708034","Transparency":0,"MeshId":"rbxassetid://6600918074","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",1.83,0.95,0.325]}},"a1":[0,-0.15,-0.05,1e-05,-0.76607,0.64276,0,0.64276,0.76607,-1,0,1e-05],"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://102957418708034","Transparency":0,"MeshId":"rbxassetid://6600918074","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",1.83,0.95,0.325]}},"g":[0.69973,-0.30598,0.00109,0,0,1,0,1,0,-1,0,0],"sounds":[{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Gunshot","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.7,"SoundId":"http://www.roblox.com/asset/?id=10209803","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"GunKill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":5,"SoundId":"rbxassetid://296102734","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Butterflies_G_2025":{"t":"Gun","r":"Rare","nm":"Butterflies","img":"rbxthumb://type=Asset&w=150&h=150&id=135662872427976","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"http://www.roblox.com/asset/?id=124763121225655","Transparency":0,"MeshId":"rbxassetid://6600918074","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",1.83,0.95,0.325]}},"a1":[0,-0.15,-0.05,1e-05,-0.76607,0.64276,0,0.64276,0.76607,-1,0,1e-05],"g":[0.69973,-0.30598,0.00109,0,0,1,0,1,0,-1,0,0]},"Ice]==],
+	[==[flake":{"t":"Knife","r":"Godly","nm":"Iceflake","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=8304818186","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://8231046270","Transparency":0,"MeshId":"rbxassetid://8231045240","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.18449,3.37688,0.82576]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://8231046270","Transparency":0,"MeshId":"rbxassetid://8231045240","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.18449,3.37688,0.82576]}},"g":[0,-1.37884,-0.12828,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"iRevolver":{"t":"Gun","r":"Rare","nm":"iRevolver","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=203809168","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"http://www.roblox.com/asset/?id=160219396"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Constellation_K_2024":{"t":"Knife","r":"Legendary","nm":"Nightstar","img":"rbxthumb://type=Asset&w=150&h=150&id=113979322866878","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://125699146017319"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://125699146017319"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Waves_K":{"t":"Knife","r":"Godly","nm":"Waves","img":"rbxassetid://13933066522","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://13916939964","Transparency":0,"MeshId":"rbxassetid://13916938702","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.30452,3.96204,1.26561]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://13916939964","Transparency":0,"MeshId":"rbxassetid://13916938702","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.30452,3.96204,1.26561]}},"g":[0,-1.18239,-0.03774,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Palms_K_2024":{"t":"Knife","r":"Legendary","nm":"Palms","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=18322137551","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"http://www.roblox.com/asset/?id=18351264716"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"http://www.roblox.com/asset/?id=18351264716"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Beachy":{"t":"Knife","r":"Godly","nm":"Beachy","img":"rbxthumb://type=Asset&w=150&h=150&id=120888453565511","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://128146857850145","Transparency":0,"MeshId":"rbxassetid://88652423673547","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.36936,3.50476,1.25938]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://128146857850145","Transparency":0,"MeshId":"rbxassetid://88652423673547","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.36936,3.50476,1.25938]}},"g":[0,-1,-0.07032,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Spring_K_2024":{"t":"Knife","r":"Rare","nm":"Spring","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=16959775902","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://16830850572"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://16830850572"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Golden_K_2026":{"t":"Knife","r":"Legendary","nm":"Golden","img":"rbxthumb://type=Asset&w=150&h=150&id=117280525154459","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://80477840907503"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://80477840907503"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Cookieblade":{"t":"Knife","r":"Godly","nm":"Cookieblade","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=6121574620","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://6123168583","Transparency":0,"MeshId":"rbxassetid://6123168377","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.29696,3.37534,1.03636]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://6123168583","Transparency":0,"MeshId":"rbxassetid://6123168377","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.29696,3.37534,1.03636]}},"g":[0,-1.35,0,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Zombified_K_2022":{"t":"Knife","r":"Rare","nm":"Zombified","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=11254182560","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://11218741536","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"VampireG2018":{"t":"Gun","r":"Rare","nm":"Vampire","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=2513742751","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"rbxassetid://2513708622"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Rainbow_G":{"t":"Gun","r":"Godly","nm":"Rainbow Gun","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=12966354606","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://12921231088","Transparency":0,"MeshId":"rbxassetid://12921221200","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.42839,1.21989,2.59464]}},"a1":[0,-0.2,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"g":[0.0,-0.3054,0.923,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"HeatChroma":{"t":"Knife","r":"Godly","nm":"Chroma Heat","img":"rbxassetid://3187444849","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.76863,0.15686,0.1098],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,2.9,0.8]},"k":[{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",1,0.42378,0],"Face":["E","NormalId","Back"],"ZIndex":1,"Texture":"rbxassetid://3171194830"},"t":["ChromaDecal"]},{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.3,0.3,0.3],"MeshId":"http://www.roblox.com/asset/?id=105333894","TextureId":"rbxassetid://3171194706"}}]},"ch":true,"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.76863,0.15686,0.1098],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,2.9,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.3,0.3,0.3],"MeshId":"http://www.roblox.com/asset/?id=105333894","TextureId":"rbxassetid://3171194706"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",1,0,0.71231],"Face":["E","NormalId","Back"],"ZIndex":1,"Texture":"rbxassetid://3171194830"},"t":["ChromaDecal"]}]},"g":[0,-1.2,0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Starry_G_2021":{"t":"Gun","r":"Rare","nm":"Starry","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=8304772774","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"rbxassetid://8303507091"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Heartblade":{"t":"Knife","r":"Godly","nm":"Heartblade","img":"http://www.roblox.com/asset/?id=6413214382","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"http://www.roblox.com/asset/?id=6413074818","Transparency":0,"MeshId":"rbxassetid://6404140078","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.27948,3.29,1.14654]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"http://www.roblox.com/asset/?id=6413074818","Transparency":0,"MeshId":"rbxassetid://6404140078","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.27948,3.29,1.14654]}},"g":[0.01774,-1.41739,0.02,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Heart_K_2023":{"t":"Knife","r":"Rare","nm":"Heart","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=12339327069","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://12248435132"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://12248435132"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Rune":{"t":"Knife","r":"Legendary","nm":"Rune","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=3183607894","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"rbxassetid://3183404423"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"rbxassetid://3183404423"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"BaubleKnife":{"t":"Knife","r":"Godly","nm":"Ornament","img":"rbxthumb://type=Asset&w=150&h=150&id=111092946728824","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://135843404105980","Transparency":0,"MeshId":"rbxassetid://116508096109443","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.49288,3.65592,0.83005]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://135843404105980","Transparency":0,"MeshId":"rbxassetid://116508096109443","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.49288,3.65592,0.83005]}},"g":[0,-1.3,0,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Sparkle":{"t":"Gun","r":"Legendary","nm":"Sparkle","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=203869110","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.10588,0.16471,0.20784],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.4,0.8],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.5,1.5,1.5],"TextureId":"http://www.roblox.com/asset/?id=162976205","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Predator":{"t":"Gun","r":"Legendary","nm":"Predator","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=203810176","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.6,1.6,1.6],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"http://www.roblox.com/asset/?id=202773960"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.6,1.6,1.6],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"http://www.roblox.com/asset/?id=202773960"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0],"sounds":[{"n":"Gunshot","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.7,"SoundId":"http://www.roblox.com/asset/?id=10209803","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Hallowgun":{"t":"Gun","r":"Godly","nm":"Hallowgun","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=5877089721","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"http://www.roblox.com/asset/?id=5841868338","Transparency":0,"MeshId":"rbxassetid://5841866437","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",2.04,1.07989,0.37193]}},"a1":[-0.22486,0.04466,0,0,0.99619,-0.08719,0,0.08719,0.99619,1,0,0],"g":[0.4273,-0.3969,0.0,0.0,0.0,1.0,0.0,1.0,0.0,-1.0,0.0,0.0]},"Blizzard":{"t":"Gun","r":"Godly","nm":"Blizzard","img":"rbxthumb://type=Asset&w=150&h=150&id=88928894807422","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://131115493735176","Transparency":0,"MeshId":"rbxassetid://77235373292363","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.43671,1.48883,2.14937]}},"a1":[0,-0.2,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"g":[0.0,-0.3739,0.7216,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"Rainbow_K":{"t":"Knife","r":"Godly","nm":"Rainbow","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=12966184630","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://12921241867","Transparency":0,"MeshId":"rbxassetid://12921240966","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.26142,3.2611,1.00893]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://12921241867","Transparency":0,"MeshId":"rbxassetid://12921240966","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.26142,3.2611,1.00893]}},"g":[0,-1.18239,-0.03774,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Dungeon":{"t":"Knife","r":"Rare","nm":"Dungeon","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4210920512","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://957726558","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://4210409814","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"VampiresEdge":{"t":"Knife","r":"Godly","nm":"Vampire's Edge","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=5873256998","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"http://www.roblox.com/asset/?id=5842343736","Transparency":0,"MeshId":"rbxassetid://5841895234","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.39547,3.35145,1.01441]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"http://www.roblox.com/asset/?id=5842343736","Transparency":0,"MeshId":"rbxassetid://5841895234","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.39547,3.35145,1.01441]}},"g":[0.01774,-1.31739,0.07,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Gingerblade":{"t":"Knife","r":"Godly","nm":"Gingerblade","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=2669336659","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.45716,3.2,0.65714]},"k":[{"c":"Part","n":"VH","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.45716,0.60952,0.45714]},"r":[0.00049,-0.07617,0,1e-05,0,1,0.57353,-0.81919,0,0.81919,0.57353,-1e-05],"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.61,0.61,0.60952],"MeshId":"rbxassetid://2248389833","TextureId":"rbxassetid://2248390749"}}]}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.45716,3.2,0.65714]},"k":[{"c":"Part","n":"VH","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.45716,0.60952,0.45714]},"r":[0.00024,-0.07617,0,1e-05,0,1,0.57353,-0.81919,0,0.81919,0.57353,-1e-05],"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.61,0.61,0.60952],"MeshId":"rbxassetid://2248389833","TextureId":"rbxassetid://2248390749"}}]}]},"g":[0,-1,0.06956,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Energized_G_2025":{"t":"Gun","r":"Legendary","nm":"Energized","img":"rbxthumb://type=Asset&w=150&h=150&id=114403390530326","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://96975375477860","Transparency":0,"MeshId":"rbxassetid://6600918074","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",1.83,0.95,0.325]}},"a1":[0,-0.15,-0.05,1e-05,-0.76607,0.64276,0,0.64276,0.76607,-1,0,1e-05],"g":[0.69973,-0.30598,0.00109,0,0,1,0,1,0,-1,0,0]},"VampireAxe":{"t":"Knife","r":"Ancient","nm":"Vampire's Axe","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=130837676383567","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://73008954478338","Transparency":0,"MeshId":"rbxassetid://92263601594064","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",0.31198,3.62749,1.92278]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://73008954478338","Transparency":0,"MeshId":"rbxassetid://92263601594064","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",0.31198,3.62749,1.92278]}},"g":[0,-0.66254,0.23043,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Phantom2022":{"t":"Knife","r":"Godly","nm":"Phantom","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=11229732037","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://11158776140","Transparency":0,"MeshId":"rbxassetid://11158775938","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.25708,3.44846,1.23263]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://11158776140","Transparency":0,"MeshId":"rbxassetid://11158775938","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.25708,3.44846,1.23263]}},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Scythe":{"t":"Knife","r":"Ancient","nm":"Batwing","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=375690925","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.25,2.9,1.6]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=305826272","TextureId":"rbxassetid://2511673515"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.25,2.9,1.6]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=305826272","TextureId":"rbxassetid://2511673515"}}]},"g":[0,-0.85157,0.3104,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Nightblade":{"t":"Knife","r":"Godly","nm":"Nightblade","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=475478854","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.38824,0.37255,0.38431],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.2,3.1,0.6]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",0.4,0.4,0.4],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.7,0.45,0.5],"MeshId":"http://www.roblox.com/asset/?id=103838505","TextureId":"http://www.roblox.com/asset/?id=103838996"}}]},"a1":[0.00607,0.15099,0.04653,0.99999,0.00282,-0.00272,-0.00305,0.9962,-0.0871,0.00246,0.08711,0.9962],"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.38824,0.37255,0.38431],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.2,3.1,0.6]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",0.4,0.4,0.4],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.7,0.45,0.5],"MeshId":"http://www.roblox.com/asset/?id=103838505","TextureId":"http://www.roblox.com/asset/?id=103838996"}},{"c":"Part","n":"EffectCenter","p":{"Reflectance":0,"Color":["C",0.38824,0.37255,0.38431],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.2,0.2,0.2]},"r":[-6e-05,-0.64996,-0.00098,1,0,0,0,1,0,0,0,1]}]},"g":[0.02344,-1.24887,0.06,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Starry_K_2021":{"t":"Knife","r":"Rare","nm":"Starry","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=8304757707","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://8303534347"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Emerald":{"t":"Knife","r":"Legendary","nm":"Emerald","img":"http://www.roblox.com/asset/?id=198461276","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=173946596"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=173946596"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"SunsetKnife":{"t":"Knife","r":"Godly","nm":"Sunset","img":"rbxthumb://type=Asset&w=150&h=150&id=103526268515240","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.23611,3.866,1.18362]},"k":[{"c":"Decal","n":"Chroma","p":{"Transparency":0.75,"Color3":["C",10.01961,9.10588,0.78431],"Face":["E","NormalId","Left"],"ZIndex":1,"Texture":"rbxassetid://95001575076131"}},{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.07391,0.07391,0.07391],"MeshId":"rbxassetid://137082284051764","TextureId":"rbxassetid://93782017269677"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.23611,3.866,1.18362]},"k":[{"c":"Decal","n":"Chroma","p":{"Transparency":1,"Color3":["C",10.01961,9.10588,0.78431],"Face":["E","NormalId","Left"],"ZIndex":1,"Texture":"rbxassetid://95001575076131"}},{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.07391,0.07391,0.07391],"MeshId":"rbxassetid://137082284051764","TextureId":"rbxassetid://93782017269677"}},{"c":"ParticleEmitter","n":"dot","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,0,0],[1,0,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,0.91765,0,1],[1,0.91765,0,1]],"Drag":5,"ZOffset":1,"TimeScale":0.35,"LightInfluence":0,"FlipbookFramerate":["NR",1,1],"FlipbookStartRandom":false,"Lifetime":["NR",0.7,1],"Speed":["NR",3,3],"Brightness":7.115,"FlipbookLayout":["E","ParticleFlipbookLayout","None"],"Texture":"rbxassetid://1539332776","Enabled":true,"Acceleration":["V",0,0,0],"RotSpeed":["NR",0,0],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","Outward"],"LockedToPart":true,"Rate":2,"Rotation":["NR",0,0],"Transparency":["NS",[0,1,0],[0.0884,1,0],[0.18829,0.74375,0],[0.26292,0.55,0],[0.3341,0.38125,0],[0.48794,0.06875,0],[0.67623,0.075,0],[0.80023,0.2,0],[0.89897,0.41875,0],[0.95752,0.6125,0],[1,0.99375,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":1,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0.1,0],[1,0,0]]}},{"c":"ParticleEmitter","n":"dot","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,0,0],[1,0,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,1,0,0.01569],[1,1,0,0.01569]],"Drag":5,"ZOffset":1,"TimeScale":0.35,"LightInfluence":0,"FlipbookFramerate":["NR",1,1],"FlipbookStartRandom":false,"Lifetime":["NR",0.7,1],"Speed":["NR",3,3],"Brightness":7.115,"FlipbookLayout":["E","ParticleFlipbookLayout","None"],"Texture":"rbxassetid://1539332776","Enabled":true,"Acceleration":["V",0,0,0],"RotSpeed":["NR",0,0],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","Outward"],"LockedToPart":true,"Rate":2,"Rotation":["NR",0,0],"Transparency":["NS",[0,1,0],[0.0884,1,0],[0.18829,0.74375,0],[0.26292,0.55,0],[0.3341,0.38125,0],[0.48794,0.06875,0],[0.67623,0.075,0],[0.80023,0.2,0],[0.89897,0.41875,0],[0.95752,0.6125,0],[1,0.99375,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":1,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0.1,0],[1,0,0]]}},{"c":"ParticleEmitter","n":"dot","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,0,0],[1,0,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,0,0.01569,1],[1,0,0.01569,1]],"Drag":5,"ZOffset":1,"TimeScale":0.35,"LightInfluence":0,"FlipbookFramerate":["NR",1,1],"FlipbookStartRandom":false,"Lifetime":["NR",0.7,1],"Speed":["NR",3,3],"Brightness":7.115,"FlipbookLayout":["E","ParticleFlipbookLayout","None"],"Texture":"rbxassetid://1539332776","Enabled":true,"Acceleration":["V",0,0,0],"RotSpeed":["NR",0,0],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","Outward"],"LockedToPart":true,"Rate":2,"Rotation":["NR",0,0],"Transparency":["NS",[0,1,0],[0.0884,1,0],[0.18829,0.74375,0],[0.26292,0.55,0],[0.3341,0.38125,0],[0.48794,0.06875,0],[0.67623,0.075,0],[0.80023,0.2,0],[0.89897,0.41875,0],[0.95752,0.6125,0],[1,0.99375,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":1,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0.1,0],[1,0,0]]}},{"c":"ParticleEmitter","n":"dot","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,0,0],[1,0,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,0,1,0.93333],[1,0,1,0.93333]],"Drag":5,"ZOffset":1,"TimeScale":0.35,"LightInfluence":0,"FlipbookFramerate":["NR",1,1],"FlipbookStartRandom":false,"Lifetime":["NR",0.7,1],"Speed":["NR",3,3],"Brightness":7.115,"FlipbookLayout":["E","ParticleFlipbookLayout","None"],"Texture":"rbxassetid://1539332776","Enabled":true,"Acceleration":["V",0,0,0],"RotSpeed":["NR",0,0],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","Outward"],"LockedToPart":true,"Rate":2,"Rotation":["NR",0,0],"Transparency":["NS",[0,1,0],[0.0884,1,0],[0.18829,0.74375,0],[0.26292,0.55,0],[0.3341,0.38125,0],[0.48794,0.06875,0],[0.67623,0.075,0],[0.80023,0.2,0],[0.89897,0.41875,0],[0.95752,0.6125,0],[1,0.99375,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":1,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0.1,0],[1,0,0]]}},{"c":"ParticleEmitter","n":"dot","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,0,0],[1,0,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,0.06667,1,0],[1,0.06667,1,0]],"Drag":5,"ZOffset":1,"TimeScale":0.35,"LightInfluence":0,"FlipbookFramerate":["NR",1,1],"FlipbookStartRandom":false,"Lifetime":["NR",0.7,1],"Speed":["NR",3,3],"Brightness":7.115,"FlipbookLayout":["E","ParticleFlipbookLayout","None"],"Texture":"rbxassetid://1539332776","Enabled":true,"Acceleration":["V",0,0,0],"RotSpeed":["NR",0,0],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","Outward"],"LockedToPart":true,"Rate":2,"Rotation":["NR",0,0],"Transparency":["NS",[0,1,0],[0.0884,1,0],[0.18829,0.74375,0],[0.26292,0.55,0],[0.3341,0.38125,0],[0.48794,0.06875,0],[0.67623,0.075,0],[0.80023,0.2,0],[0.89897,0.41875,0],[0.95752,0.6125,0],[1,0.99375,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":1,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0.1,0],[1,0,0]]}},{"c":"ParticleEmitter","n":"dot","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,0,0],[1,0,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,1,0.96863,0],[1,1,0.96863,0]],"Drag":5,"ZOffset":1,"TimeScale":0.35,"LightInfluence":0,"FlipbookFramerate":["NR",1,1],"FlipbookStartRandom":false,"Lifetime":["NR",0.7,1],"Speed":["NR",3,3],"Brightness":7.115,"FlipbookLayout":["E","ParticleFlipbookLayout","None"],"Texture":"rbxassetid://1539332776","Enabled":true,"Acceleration":["V",0,0,0],"RotSpeed":["NR",0,0],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","Outward"],"LockedToPart":true,"Rate":2,"Rotation":["NR",0,0],"Transparency":["NS",[0,1,0],[0.0884,1,0],[0.18829,0.74375,0],[0.26292,0.55,0],[0.3341,0.38125,0],[0.48794,0.06875,0],[0.67623,0.075,0],[0.80023,0.2,0],[0.89897,0.41875,0],[0.95752,0.6125,0],[1,0.99375,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":1,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0.1,0],[1,0,0]]}},{"c":"ParticleEmitter","n":"rainbow","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,1.425,0],[0.08229,-0.225,0],[0.13342,0.0375,0],[0.24564,-0.1875,0],[0.38107,-0.0375,0],[1,0,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,1,1,1],[1,1,1,1]],"Drag":1,"ZOffset":-1,"TimeScale":1,"LightInfluence":0,"FlipbookFramerate":["NR",15,30],"FlipbookStartRandom":false,"Lifetime":["NR",1,2],"Speed":["NR",0.1,0.1],"Brightness":2.97,"FlipbookLayout":["E","ParticleFlipbookLayout","Grid8x8"],"Texture":"rbxassetid://127552675073555","Enabled":true,"Acceleration":["V",0,0,0],"RotSpeed":["NR",-10,10],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","Outward"],"LockedToPart":true,"Rate":7,"Rotation":["NR",-360,360],"Transparency":["NS",[0,1,0],[0.09726,0.74375,0],[0.2254,0.4,0],[0.38778,0.1875,0],[0.62469,0.50625,0],[0.75935,0.73125,0],[0.91022,1,0],[1,1,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":1,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0.5625,0],[1,0.875,0]]}}]},"g":[0,-1.19981,-0.03794,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Robot_K_2024":{"t":"Knife","r":"Rare","nm":"Robot","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=16959778188","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://16833551908"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://16833551908"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Wraith_K_2022":{"t":"Knife","r":"Rare","nm":"Wraith","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=11254118399","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://11215449757","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"DeepSea":{"t":"Knife","r":"Rare","nm":"Deep Sea","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4659634072","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://957726558","TextureId":"http://www.roblox.com/asset/?id=4659571247"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V]==],
+	[==[",1,1,1],"MeshId":"rbxassetid://957726558","TextureId":"http://www.roblox.com/asset/?id=4659571247"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"TreatChroma":{"t":"Gun","r":"Godly","nm":"Chroma Treat","img":"rbxassetid://98449489175264","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.55352,1.57208,2.38384]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.05384,0.05384,0.05384],"MeshId":"rbxassetid://135790480817772","TextureId":"rbxassetid://86649236464456"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0,0.67035,1],"Face":["E","NormalId","Left"],"ZIndex":1,"Texture":"rbxassetid://71260815789113"},"t":["ChromaDecal"]}]},"a1":[0,-0.2,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"ch":true,"g":[0,-0.21768,0.51081,1,0,0,0,1,0,0,0,1]},"SwirlyGunChroma":{"t":"Gun","r":"Godly","nm":"Chroma Swirly Gun","img":"http://www.roblox.com/asset/?id=8311453396","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.469,2.539,1.151]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://8310911339","TextureId":"http://www.roblox.com/asset/?id=8320249073"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",1,0,0.77724],"Face":["E","NormalId","Right"],"ZIndex":2,"Texture":"rbxassetid://8320260092"},"t":["ChromaDecal"]}]},"ch":true,"g":[0.0,0.7568,0.2837,1.0,0.0,0.0,0.0,0.0,1.0,0.0,-1.0,0.0]},"ElderwoodKnife":{"t":"Knife","r":"Godly","nm":"Elderwood Blade","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=11254879631","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://11238176757","Transparency":0,"MeshId":"rbxassetid://11238166013","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.27573,3.53126,1.04102]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://11238176757","Transparency":0,"MeshId":"rbxassetid://11238166013","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.27573,3.53126,1.04102]}},"g":[0,-1.4,0,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"AmericaSword":{"t":"Knife","r":"Godly","nm":"Old Glory","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=446047742","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.25,0.6,3.05]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.6,0.6,0.6],"MeshId":"http://www.roblox.com/asset/?id=262027449","TextureId":"https://www.roblox.com/asset/?id=445805934"}}]},"a1":[0.01773,0.08073,-0.12479,0.99918,0.00772,0.03986,-0.04038,0.08672,0.99541,0.00423,-0.9962,0.08696],"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.25,0.6,3.05]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.6,0.6,0.6],"MeshId":"http://www.roblox.com/asset/?id=262027449","TextureId":"https://www.roblox.com/asset/?id=445805934"}},{"c":"Part","n":"EffectFull","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.25,3,0.65]},"r":[0,0,0,1,0,0,0,0,1,0,-1,0]},{"c":"Part","n":"EffectHalf","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.25,1.8,0.65]},"r":[0,0,0.6001,1,0,0,0,0,1,0,-1,0]},{"c":"Part","n":"EffectCenter","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.25,0.2,0.4]},"r":[-0.00012,0.0752,0.40039,1,0,0,0,0,1,0,-1,0]}]},"g":[0.05482,0.17956,1.24594,1,0,0,0,0,1,0,-1,0],"sounds":[{"n":"Unsheath","p":{"PlaybackSpeed":1.25,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=12222225","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Slash","p":{"PlaybackSpeed":1.69,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=12222216","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Explosion","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=12221984","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Iceblaster":{"t":"Gun","r":"Godly","nm":"Iceblaster","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=6121579464","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://6120563948","Transparency":0,"MeshId":"rbxassetid://6125828567","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.4432,1.92998,1.02381]},"k":[{"c":"Attachment","n":"Up","p":{"Visible":false,"CFrame":["F",0,0,1,1,0,0,0,1,0,0,0,1]}},{"c":"Attachment","n":"Forward","p":{"Visible":false,"CFrame":["F",0,1,0,1,0,0,0,1,0,0,0,1]}}]},"g":[0.0,-0.5974,-0.2765,1.0,0.0,0.0,0.0,0.0,-1.0,0.0,1.0,0.0]},"Nuke_G_2023":{"t":"Gun","r":"Rare","nm":"Nuke","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=12965335931","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","SmoothPlastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.83,1.03],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.5,1.5,1.5],"TextureId":"rbxassetid://12936824008","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"TravelerAxe":{"t":"Knife","r":"Ancient","nm":"Traveler's Axe","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=15070870271","src":"full","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"CastShadow":true,"Color":["C",0.06667,0.06667,0.06667],"DoubleSided":false,"Material":["E","Material","Brick"],"MeshId":"rbxassetid://15057341638","Reflectance":0,"Size":["V",0.60441,3.406,2.18736],"TextureID":"rbxassetid://15057460725","Transparency":0}},"g":[0.0,-1.253,0.2891,1,0,0,0,1,0,0,0,1]},"Spearmint_K_2025":{"t":"Knife","r":"Rare","nm":"Spearmint","img":"rbxthumb://type=Asset&w=150&h=150&id=98506456649552","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://73372556711687"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://73372556711687"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Cane_G_2018":{"t":"Gun","r":"Rare","nm":"Cane 2018","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=2669785546","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"rbxassetid://2669621714"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"SharkChroma":{"t":"Gun","r":"Godly","nm":"Chroma Shark","img":"rbxassetid://3187421856","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.2,1.03,1.83]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.3,0.43,0.4],"MeshId":"http://www.roblox.com/asset/?id=118269783","TextureId":"rbxassetid://3171214838"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",1,0,0.49828],"Face":["E","NormalId","Back"],"ZIndex":1,"Texture":"rbxassetid://3171214969"},"t":["ChromaDecal"]}]},"a1":[0.15,-0.24356,0.23061,1,0,0,0,0,1,0,-1,0],"ch":true,"g":[0.0,-0.4262,0.544,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"Darksword":{"t":"Knife","r":"Godly","nm":"Darksword","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=15080267070","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://15020899218","Transparency":0,"MeshId":"rbxassetid://15020899066","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.1672,3.48,0.8619]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://15020899218","Transparency":0,"MeshId":"rbxassetid://15020899066","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.1672,3.48,0.8619]}},"g":[0,-1.18229,-0.03774,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"GoldenGun":{"t":"Gun","r":"Classic","nm":"Golden","img":"http://www.roblox.com/asset/?id=147835357","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.10588,0.16471,0.20784],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,1.4,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,0],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=25298496","TextureId":"http://www.roblox.com/asset/?id=134632723"}}]},"g":[0,-0.65,-0.3,1,0,0,0,0,-1,0,1,0]},"ZombieBat":{"t":"Knife","r":"Godly","nm":"Bat","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=11229814357","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://11192090515","Transparency":0,"MeshId":"rbxassetid://11182796403","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.78195,3.70306,0.78373]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://11192090515","Transparency":0,"MeshId":"rbxassetid://11182796403","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.78195,3.70306,0.78373]}},"g":[0,-1.35,-0.05,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Aurora_G_2021":{"t":"Gun","r":"Legendary","nm":"Aurora","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=8304766165","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.10588,0.16471,0.20784],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.18,1.35],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.5,1.5,1.5],"TextureId":"rbxassetid://8275033455","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"SwirlyBlade":{"t":"Knife","r":"Godly","nm":"Swirly Blade","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=8304805693","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://8302965681","Transparency":0,"MeshId":"rbxassetid://8302964090","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.46908,3.34704,0.85579]}},"g":[0,-1.37884,-0.12828,1,0,0,0,1,0,0,0,1]},"Fusion":{"t":"Knife","r":"Legendary","nm":"Fusion","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=365569686","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=365566399"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"CandySwirl_K_2019":{"t":"Knife","r":"Rare","nm":"Candy Swirl","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4534860226","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0.01,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://957726558","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://4534829449","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Icewing":{"t":"Knife","r":"Ancient","nm":"Icewing","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=2669997196","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.40003,4.05,1.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.085,0.085,0.085],"MeshId":"rbxassetid://3183449780","TextureId":"rbxassetid://2279588369"}}]},"a1":[0.0031,-0.00952,0.20591,-0.99976,0.01674,0.01386,0.02037,0.9442,0.32875,-0.00759,0.32896,-0.94431],"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.40003,4.05,1.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.085,0.085,0.085],"MeshId":"rbxassetid://3183449780","TextureId":"rbxassetid://2279588369"}}]},"g":[0.09629,-0.65631,0.18096,0.99952,-0.00434,-0.03078,-0.00605,0.94411,-0.32957,0.03049,0.32959,0.94363],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Kraken_K_2024":{"t":"Knife","r":"Rare","nm":"Kraken","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=116059045830205","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"http://www.roblox.com/asset/?id=112657470655629","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Frostflame_K_2024":{"t":"Knife","r":"Rare","nm":"Frostflame","img":"rbxthumb://type=Asset&w=150&h=150&id=104988218477551","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://6600901997","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://121019096457803","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Vampire_G_2022":{"t":"Gun","r":"Legendary","nm":"Vampire","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=11255503583","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"rbxassetid://11228808312"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Aurora_K_2021":{"t":"Knife","r":"Legendary","nm":"Aurora","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=8304750877","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0.01,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://8275036346","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"NikKnife":{"t":"Knife","r":"Ancient","nm":"Nik's Scythe","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=2533350813","src":"full","d":{"c":"Part","n":"KnifeDisplay","p":{"CastShadow":true,"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","DiamondPlate"],"Reflectance":0.01,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.8],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=305826272","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://2533345412","VertexColor":["V",1,1,1]}}]},"g":[0,-0.85157,0.3104,1,0,0,0,1,0,0,0,1]},"Doritos":{"t":"Knife","r":"Rare","nm":"Purple","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=473626740","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"rbxassetid://473621310"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"rbxassetid://473621310"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Icebreaker":{"t":"Knife","r":"Ancient","nm":"Icebreaker","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=6121572723","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://6124173821","Transparency":0,"MeshId":"rbxassetid://6124173614","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.41062,3.07429,1.95539]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://6124173821","Transparency":0,"MeshId":"rbxassetid://6124173614","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.41062,3.07429,1.95539]}},"g":[0,-0.95,0,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Gemstone":{"t":"Knife","r":"Godly","nm":"Gemstone","img":"rbxassetid://3183657748","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3.15,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",25,25,25],"MeshId":"rbxassetid://1626714161","TextureId":"rbxassetid://3183579677"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3.15,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",25,25,25],"MeshId":"rbxassetid://1626714161","TextureId":"rbxassetid://3183579677"}}]},"g":[0.01774,-1.21739,0.07,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Palms_G_2024":{"t":"Gun","r":"Legendary","nm":"Palms","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=18322192817","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"rbxassetid://18321971106"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"rbxassetid://18321971106"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0],"sounds":[{"n":"Gunshot","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.7,"SoundId":"http://www.roblox.com/asset/?id=10209803","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Turkey2023":{"t":"Knife","r":"Godly","nm":"Turkey","img":"rbxassetid://15413162319","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",1.099,2.812,1.072]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.056,0.056,0.056],"MeshId":"rbxassetid://15320557481","TextureId":"rbxassetid://15320558272"}},{"c":"Part","n":"BiteLoad","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0.999,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",1.099,2.812,1.072]},"r":[0,0,0,1,0,0,0,1,0,0,0,1],"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.056,0.056,0.056],"MeshId":"rbxassetid://15414904040","TextureId":"rbxassetid://15414905407"}}]}]}},"Tree_G_2022":{"t":"Gun","r":"Rare","nm":"Tree","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=11834441321","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"rbxassetid://11810684576"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"BlueSeer":{"t":"Knife","r":"Godly","nm":"Blue Seer","img":"rbxassetid://3184139996","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.5,3.1,1]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.7,0.91,1],"MeshId":"http://www.roblox.com/asset?id=156092238","TextureId":"rbxassetid://3184062977"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.5,3.1,1]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.7,0.91,1],"MeshId":"http://www.roblox.com/asset?id=156092238","TextureId":"rbxassetid://3184062977"}}]},"g":[0.061,-1,0.2,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"BaubleChroma":{"t":"Gun","r":"Godly","nm":"Chroma Bauble","img":"rbxthumb://type=Asset&w=150&h=150&id=137938731902685","src":"full","d":{"c":"Part","n":"GunDisplay","p":{"CastShadow":true,"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.48417,1.37511,2.08516],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://107813118898769","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",0.0471,0.0471,0.0471],"TextureId":"rbxassetid://137012201908941","VertexColor":["V",1,1,1]}},{"c":"Decal","n":"Chroma","p":{"Color3":["C",1,0,0],"Face":["E","NormalId","Left"],"Texture":"rbxassetid://129391884956433","Transparency":0,"ZIndex":1}}]},"a1":[0,-0.23862,0.10727,1,0,0,0,0.64276,0.76607,0,-0.76607,0.64276],"ch":true,"g":[0.0,-0.3931,0.787,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"ToxicG":{"t":"Gun","r":"Rare","nm":"Toxic","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=2513742519","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","SmoothPlastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.83,1.03],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.6,1.6,1.6],"TextureId":"rbxassetid://9309270792","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Gingerbread2017":{"t":"Knife","r":"Rare","nm":"Gingerbread","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=1268705527","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0.01,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"http://www.roblox.com/asset/?id=2124721832","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Arctic_G_2022":{"t":"Gun","r":"Legendary","nm":"Arctic","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=11834443783","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"rbxassetid://11810152518"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Eggblade":{"t":"Knife","r":"Godly","nm":"Eggblade","img":"http://www.roblox.com/asset/?id=6607512359","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"http://www.roblox.com/asset/?id=6596824396","Transparency":0,"MeshId":"rbxassetid://6596834762","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.72136,3.43189,0.91195]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"http://www.roblox.com/asset/?id=6596824396","Transparency":0,"MeshId":"rbxassetid://6596834762","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.72136,3.43189,0.91195]}},"g":[0,-1.45,-0.05,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Ghastly_G_2023":{"t":"Gun","r":"Rare","nm":"Ghastly","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=15091342564","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","SmoothPlastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.83,1.03],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.6,1.6,1.6],"TextureId":"rbxassetid://15045716708","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Spectre2022":{"t":"Gun","r":"Godly","nm":"Spectre","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=11229779932","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://11165715120","Transparency":0,"MeshId":"rbxassetid://11165536294","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.33257,0.97614,2.59814]}},"g":[0.0,-0.325,1.0231,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"Sands":{"t":"Gun","r":"Godly","nm":"Sands","img":"rbxthumb://type=Asset&w=150&h=150&id=119213058412452","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://138720590976364","Transparency":0,"MeshId":"rbxassetid://104658283027428","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.40993,1.36632,1.90858]}},"a1":[0,0,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"g":[0.0,-0.3507,0.5542,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"TravelerGunChroma":{"t":"Gun","r":"Godly","nm":"Chroma Traveler's Gun","img":"rbxassetid://15097920149","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.482,1.263,2.455]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.0499,0.0499,0.0499],"MeshId":"rbxassetid://15090814396","TextureId":"rbxassetid://15090814672"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",1,0,0.17736],"Face":["E","NormalId","Right"],"ZIndex":1,"Texture":"rbxassetid://15097884797"},"t":["ChromaDecal"]}]},"ch":true,"g":[0.0,-0.3959,0.8516,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"RaygunChroma":{"t":"Gun","r":"Godly","nm":"Chroma Raygun","img":"rbxthumb://type=Asset&w=150&h=150&id=83259634072260","src":"full","d":{"c":"Part","n":"GunDisplay","p":{"CastShadow":true,"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","Glass"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.69,1.643,2.355],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://115447220952926","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",0.0472,0.0472,0.0472],"TextureId":"rbxassetid://127881437685243","VertexColor":["V",1,1,1]}},{"c":"Decal","n":"Chroma","p":{"Color3":["C",1,0.03922,0],"Face":["E","NormalId","Left"],"Texture":"rbxassetid://73231950532216","Transparency":0,"ZIndex":0}},{"c":"Beam","n":"CustomBeam","p":{"Color":["CS",[0,1,0,0.01569],[0.18339,0.66667,0,0.61176],[0.391,0,0,0.77255],[0.61938,0,1,0.96863],[0.8045,0,0.65098,0.04314],[1,1,0.93333,0]],"CurveSize0":0,"CurveSize1":0,"Enabled":true,"FaceCamera":false,"LightEmission":0.5,"LightInfluence":0,"Segments":10,"Texture":"","TextureLength":1,"TextureMode":["E","TextureMode","Stretch"],"TextureSpeed":1,"Transparency":["NS",[0,0.5,0],[1,0.5,0]],"Width0":0.2,"Width1":0.2,"ZOffset":0}}]},"a1":[0,-0.20004,0.08991,1,0,0,0,0.64276,0.76607,0,-0.76607,0.64276],"ch":true,"g":[0.0,-0.4713,0.6983,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"Pier_K_2026":{"t":"Knife","r":"Rare","nm":"Pier","img":"rbxthumb://type=Asset&w=150&h=150&id=127570773123670","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://133912515119654"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://133912515119654"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Swirl_K_2021":{"t":"Knife","r":"Rare","nm":"Swirl","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=8304757110","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://8294015413","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Gun1":{"t":"Gun","r":"Classic","nm":"Cowboy","img":"http://www.roblox.com/asset/?id=144290769","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.10588,0.16471,0.20784],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,1.4,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"http://www.roblox.com/asset/?id=79401500"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Nightfire":{"t":"Gun","r":"Rare","nm":"Nightfire","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4659626966","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"http://www.roblox.com/asset/?id=4659577665"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"http://www.roblox.com/asset/?id=4659577665"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0],"sounds":[{"n":"Gunshot","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.7,"SoundId":"http://www.roblox.com/asset/?id=10209803","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Deathshard":{"t":"Knife","r":"Godly","nm":"Deathshard","img":"rbxassetid://3175017717","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.38824,0.37255,0.38431],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Concrete"],"CastShadow":true,"Size":["V",0.55,2.39,0.2]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.75,0.75,0.75],"MeshId":"http://www.roblox.com/asset/?id=62275962","TextureId":"http://www.roblox.com/asset/?id=192567360"}}]},"a1":[0,0,0,-0.0446,-0.00031,-0.999,0.03549,0.99937,-0.00189,0.99837,-0.03553,-0.04456],"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.38824,0.37255,0.38431],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Concrete"],"CastShadow":true,"Size":["V",0.55,2.39,0.2]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.75,0.75,0.75],"MeshId":"http://www.roblox.com/asset/?id=62275962","TextureId":"http://www.roblox.com/asset/?id=192567360"}}]},"g":[0,-1,0,0,0,-1,0,1,0,1,0,0],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Galaxy":{"t":"Knife","r":"Rare","nm":"Galaxy","img":"http://www.roblox.com/asset/?id=192480941","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=192367012"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=192367012"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Wraith_G_2022":{"t":"Gun","r":"Rare","nm":"Wraith","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=11255504462","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","SmoothPlastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.83,1.03],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.6,1.6,1.6],"TextureId":"rbxassetid://11226858696","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"SwirlyAxe":{"t":"Knife","r":"Ancient","nm":"Swirly Axe","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=8304801000","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://8293464070","Transparency":0,"MeshId":"rbxassetid://8293463844","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.51346,2.89648,2.66]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://8293464070","Transparency":0,"MeshId":"rbxassetid://8293463844","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.51346,2.89648,2.66]}},"g":[0,-1.37884,-0.12828,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"TreeGun2023":{"t":"Gun","r":"Godly","nm":"Evergun","img":"rbxassetid://15694357721","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://15408849730","Transparency":0,"MeshId":"rbxassetid://15408863676","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.83339,1.38372,2.5195]},"k":[{"c":"MeshPart","n":"Lights","p":{"Reflectance":0,"Color":["C",0.97255,0.85098,0.42745],"TextureID":"","Transparency":0,"MeshId":"rbxassetid://15408864622","DoubleSided":false,"Material":["E","Material","Neon"],"CastShadow":true,"Size":["V",0.72726,0.83294,1.26788]},"r":[-0.08701,0.19974,-0.21384,1,0,0,0,1,0,0,0,1]},{"c":"MeshPart","n":"Lights","p":{"Reflectance":0,"Color":["C",0.97255,0.85098,0.42745],"TextureID":"","Transparency":0,"MeshId":"rbxassetid://15408864712","DoubleSided":false,"Material":["E","Material","Neon"],"CastShadow":true,"Size":["V",0.64613,0.7764,1.10341]},"r":[-0.04951,0.2034,-0.14188,1,0,0,0,1,0,0,0,1]},{"c":"MeshPart","n":"Lights","p":{"Reflectance":0,"Color":["C",0.97255,0.85098,0.42745],"TextureID":"","Transparency":0,"MeshId":"rbxassetid://15408864833","DoubleSided":false,"Material":["E","Material","Neon"],"CastShadow":true,"Size":["V",0.05203,0.09871,0.06772]},"r":[0.06575,0.09778,-0.87988,1,0,0,0,1,0,0,0,1]},{"c":"MeshPart","n":"Lights","p":{"Reflectance":0,"Color":["C",0.97255,0.85098,0.42745],"TextureID":"","Transparency":0,"MeshId":"rbxassetid://15408864925","DoubleSided":false,"Material":["E","Material","Neon"],"CastShadow":true,"Size":["V",0.5964,0.87543,1.30518]},"r":[0.09642,0.15665,-0.32724,1,0,0,0,1,0,0,0,1]},{"c":"MeshPart","n":"Lights","p":{"Reflectance":0,"Color":["C",0.97255,0.85098,0.42745],"TextureID":"","Transparency":0,"MeshId":"rbxassetid://15408864995","DoubleSided":false,"Material":["E","Mate]==],
+	[==[rial","Neon"],"CastShadow":true,"Size":["V",0.6152,0.84724,0.67052]},"r":[-0.02026,0.17053,0.03227,1,0,0,0,1,0,0,0,1]}]},"a1":[0,-0.2,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"g":[0.0,-0.4202,0.6904,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"Ocean_G":{"t":"Gun","r":"Godly","nm":"Ocean","img":"rbxassetid://13933165014","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://13928590054","Transparency":0,"MeshId":"rbxassetid://13928587755","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.39777,1.67154,2.44574]}},"a1":[0,-0.2,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"g":[0.0,-0.4125,0.708,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"LugerChroma":{"t":"Gun","r":"Godly","nm":"Chroma Luger","img":"rbxassetid://3187399258","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0,0.56078,0.61176],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.51,1.18,1.35]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.8,1.8,1.8],"MeshId":"http://www.roblox.com/asset/?id=95356090","TextureId":""}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0.37357,1,0],"Face":["E","NormalId","Back"],"ZIndex":1,"Texture":"rbxassetid://3171206966"},"t":["ChromaDecal"]}]},"a1":[0.15,0.03835,0.33321,1,0,0,0,0,1,0,-1,0],"ch":true,"g":[0,-0.206,0.5,1,0,0,0,1,0,0,0,1]},"BeachyChroma":{"t":"Knife","r":"Godly","nm":"Chroma Beachy","img":"rbxassetid://111734394956319","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.71876,2.04139,3.09548]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.06992,0.06992,0.06992],"MeshId":"rbxassetid://88652423673547","TextureId":"rbxassetid://128146857850145"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0,1,0.94007],"Face":["E","NormalId","Left"],"ZIndex":1,"Texture":"rbxassetid://73559105239250"},"t":["ChromaDecal"]}]},"a1":[0,-0.35426,0.15926,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"ch":true,"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.71876,2.04139,3.09548]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.06992,0.06992,0.06992],"MeshId":"rbxassetid://88652423673547","TextureId":"rbxassetid://128146857850145"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0,1,0.25265],"Face":["E","NormalId","Left"],"ZIndex":1,"Texture":"rbxassetid://73559105239250"},"t":["ChromaDecal"]}]},"g":[0,-1,-0.07,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Gingermint_KChroma":{"t":"Knife","r":"Godly","nm":"Chroma Cookiecane","img":"rbxassetid://11979596437","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.27,3.46315,1.02]},"k":[{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0.02515,0.99992,0],"Face":["E","NormalId","Right"],"ZIndex":1,"Texture":"rbxassetid://11873574995"},"t":["ChromaDecal"]},{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.06865,0.06865,0.06865],"MeshId":"rbxassetid://11837984324","TextureId":"rbxassetid://11837984504"}}]},"ch":true,"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.27,3.46315,1.02]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.06865,0.06865,0.06865],"MeshId":"rbxassetid://11837984324","TextureId":"rbxassetid://11837984504"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0.63741,0.99805,0],"Face":["E","NormalId","Right"],"ZIndex":1,"Texture":"rbxassetid://11873574995"},"t":["ChromaDecal"]}]},"g":[0,-1.4,0,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Pumpking":{"t":"Knife","r":"Godly","nm":"Pumpking","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=1133082421","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.38824,0.37255,0.38431],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Concrete"],"CastShadow":true,"Size":["V",0.46,3.24,0.64]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.45,0.45,0.45],"MeshId":"http://www.roblox.com/asset/?id=94840342","TextureId":"rbxassetid://1133078553"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.38824,0.37255,0.38431],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Concrete"],"CastShadow":true,"Size":["V",0.46,3.24,0.64]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.45,0.45,0.45],"MeshId":"http://www.roblox.com/asset/?id=94840342","TextureId":"rbxassetid://1133078553"}}]},"g":[0,-1.48171,0.04485,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Hallowscythe":{"t":"Knife","r":"Ancient","nm":"Hallowscythe","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=5877016863","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"http://www.roblox.com/asset/?id=5841879647","Transparency":0,"MeshId":"rbxassetid://5841877975","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.39243,3.54155,2.9425]}},"a1":[0.00824,0.05459,0.62406,-0.99868,0.04691,0.02085,0.04573,0.99751,-0.05374,-0.02332,-0.05271,-0.99834],"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"http://www.roblox.com/asset/?id=5841879647","Transparency":0,"MeshId":"rbxassetid://5841877975","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.39243,3.54155,2.9425]}},"g":[0.07979,-0.89571,0.67657,1,0,0,0,0.99988,0.01519,0,-0.01519,0.99988],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"SunsetGunChroma":{"t":"Gun","r":"Godly","nm":"Chroma Sunrise","img":"rbxthumb://type=Asset&w=150&h=150&id=124766755976937","src":"full","d":{"c":"Part","n":"GunDisplay","p":{"CastShadow":true,"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.48417,1.37511,2.08516],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://109742397574153","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",0.0471,0.0471,0.0471],"TextureId":"rbxassetid://71731808219690","VertexColor":["V",1,1,1]}},{"c":"Decal","n":"Chroma","p":{"Color3":["C",1,0.03922,0],"Face":["E","NormalId","Left"],"Texture":"rbxassetid://87234234470516","Transparency":0,"ZIndex":1}},{"c":"Decal","n":"Glow","p":{"Color3":["C",10.01961,9.10588,0.78431],"Face":["E","NormalId","Left"],"Texture":"rbxassetid://122480499480858","Transparency":1,"ZIndex":2}}]},"a1":[0,-0.19998,0.08992,1,0,0,0,0.64276,0.76607,0,-0.76607,0.64276],"ch":true,"g":[0,-0.3124,0.59895,1,0,0,0,1,0,0,0,1]},"Rainbow":{"t":"Knife","r":"Rare","nm":"Rainbow","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=159747377","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=157019835"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=157019835"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"SnakebiteK":{"t":"Knife","r":"Rare","nm":"Snakebite","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4210939388","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://957726558","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://4210409981","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"PopArt_G_2025":{"t":"Gun","r":"Rare","nm":"Pop Art","img":"rbxthumb://type=Asset&w=150&h=150&id=90526048501163","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://91632676208966","Transparency":0,"MeshId":"rbxassetid://6600918074","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",1.83,0.95,0.325]}},"a1":[0,-0.15,-0.05,1e-05,-0.76607,0.64276,0,0.64276,0.76607,-1,0,1e-05],"g":[0.69973,-0.30598,0.00109,0,0,1,0,1,0,-1,0,0]},"WraithKnife":{"t":"Knife","r":"Godly","nm":"Spirit","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=107190526940939","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://131787177447081","Transparency":0,"MeshId":"rbxassetid://112444333460928","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",0.22556,3.56844,0.95248]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://131787177447081","Transparency":0,"MeshId":"rbxassetid://112444333460928","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",0.22556,3.56844,0.95248]}},"g":[0,-1.09678,0.01281,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Flames":{"t":"Knife","r":"Godly","nm":"Flames","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=585873746","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.25,0.7,2.85]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.6,0.8,0.73],"MeshId":"http://www.roblox.com/asset/?id=238314098","TextureId":"http://www.roblox.com/asset/?id=238314124"}}]},"a1":[0.00653,0.0893,-0.12035,1,0.00227,-0.00214,0.00189,0.10443,0.99453,0.00248,-0.99453,0.10442]},"Beach_K_2023":{"t":"Knife","r":"Legendary","nm":"Beach","img":"rbxassetid://13944136198","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.595],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://6600901997","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://13894391232","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"SilentNight_K_2020":{"t":"Knife","r":"Rare","nm":"Silent Night","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=6121851313","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0.01,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://957726558","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://6121850778","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Gingercookie_K_2025":{"t":"Knife","r":"Rare","nm":"Gingercookie","img":"rbxthumb://type=Asset&w=150&h=150&id=111408683823094","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://77551638357810"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://77551638357810"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Floral_G_2024":{"t":"Gun","r":"Rare","nm":"Floral","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=18323751219","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"rbxassetid://18323742549"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Gingerscope":{"t":"Gun","r":"Ancient","nm":"Gingerscope","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=15666596216","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.56078,0.13333,0.13333],"TextureID":"rbxassetid://15409041564","Transparency":0,"MeshId":"rbxassetid://15374602183","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.2697,1.25815,4.20871]},"k":[{"c":"Beam","n":"CustomBeam","p":{"FaceCamera":false,"Color":["CS",[0,1,1,1],[1,1,1,1]],"ZOffset":0,"LightInfluence":0,"Width0":1,"Width1":1,"Brightness":1.555,"TextureMode":["E","TextureMode","Wrap"],"Texture":"rbxassetid://15374653796","Enabled":true,"TextureSpeed":0,"Transparency":["NS",[0,0,0],[1,0,0]],"TextureLength":1.5,"LightEmission":1,"CurveSize1":0,"Segments":10,"CurveSize0":0}},{"c":"MeshPart","n":"Scope","p":{"Reflectance":1,"Color":["C",0.50588,0.7098,0.8],"TextureID":"","Transparency":0.35,"MeshId":"rbxassetid://15374679651","DoubleSided":false,"Material":["E","Material","Glass"],"CastShadow":true,"Size":["V",0.18712,0.18712,1.41355]},"r":[-1e-05,0.48312,0.20728,1,0,0,0,1,0,0,0,1]}]},"a1":[0.1299,0,0.075,1,0,0,0,0.70713,0.70708,0,-0.70708,0.70713],"sounds":[{"n":"Gunshot","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://15666290706","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}],"g":[0,-0.4,0.9,1,0,0,0,1,0,0,0,1],"hold":"rbxassetid://15666234025"},"IceHammer_Ancient":{"t":"Knife","r":"Ancient","nm":"Icecrusher","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=11855274019","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://11850483027","Transparency":0,"MeshId":"rbxassetid://11848711686","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",1.02518,3.68085,2.41007]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://11850483027","Transparency":0,"MeshId":"rbxassetid://11848711686","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",1.02518,3.68085,2.41007]}},"g":[0,-0.90001,0.05,-1,0,0,0,1,0,0,0,-1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"ElderwoodKnifeChroma":{"t":"Knife","r":"Godly","nm":"Chroma Elderwood Blade","img":"http://www.roblox.com/asset/?id=11255021976","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.276,3.531,1.041]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.07,0.07,0.07],"MeshId":"rbxassetid://11238166013","TextureId":"http://www.roblox.com/asset/?id=11254938322"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0,1,0.17476],"Face":["E","NormalId","Right"],"ZIndex":1,"Texture":"rbxassetid://11254962088"},"t":["ChromaDecal"]}]},"ch":true,"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.276,3.531,1.041]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.07,0.07,0.07],"MeshId":"rbxassetid://11238166013","TextureId":"http://www.roblox.com/asset/?id=11254938322"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",1,0.25228,0],"Face":["E","NormalId","Right"],"ZIndex":1,"Texture":"rbxassetid://11254962088"},"t":["ChromaDecal"]}]},"g":[0,-1.4,0,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Jack":{"t":"Knife","r":"Rare","nm":"Jack","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=315099010","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0.2,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"ParticleEmitter","n":"ParticleEmitter","p":{"WindAffectsDrag":false,"ShapeStyle":["E","ParticleEmitterShapeStyle","Volume"],"Squash":["NS",[0,0,0],[1,0,0]],"FlipbookMode":["E","ParticleFlipbookMode","Loop"],"Color":["CS",[0,1,1,1],[1,0.19608,0.19608,0.19608]],"Drag":0,"ZOffset":0,"TimeScale":1,"LightInfluence":0,"FlipbookFramerate":["NR",1,1],"FlipbookStartRandom":false,"Lifetime":["NR",2,3],"Speed":["NR",1,1],"Brightness":1,"FlipbookLayout":["E","ParticleFlipbookLayout","None"],"Texture":"https://www.roblox.com/asset/?id=415983101","Enabled":true,"Acceleration":["V",0,0,0],"RotSpeed":["NR",0,0],"ShapePartial":1,"ShapeInOut":["E","ParticleEmitterShapeInOut","Outward"],"LockedToPart":false,"Rate":4,"Rotation":["NR",-30,10],"Transparency":["NS",[0,0.5,0],[0.29925,0.5,0],[1,1,0]],"Orientation":["E","ParticleOrientation","FacingCamera"],"VelocityInheritance":0,"LightEmission":0,"EmissionDirection":["E","NormalId","Top"],"Shape":["E","ParticleEmitterShape","Box"],"Size":["NS",[0,0.2,0],[1,0.3,0]]}},{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=315094945"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Amerilaser":{"t":"Gun","r":"Godly","nm":"Amerilaser","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=446050753","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.6,1,1.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.7,0.7,0.7],"MeshId":"http://www.roblox.com/asset/?id=116657254","TextureId":"https://www.roblox.com/asset/?id=445884341"}}]},"a1":[0.1,-0.27028,0.24383,1,0,0,0,0.20789,0.97815,0,-0.97815,0.20789],"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.6,1,1.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.7,0.7,0.7],"MeshId":"http://www.roblox.com/asset/?id=116657254","TextureId":"https://www.roblox.com/asset/?id=445884341"}}]},"g":[0.05482,-0.36626,0.81506,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Shoot","p":{"PlaybackSpeed":0.5,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=106018135","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Charge","p":{"PlaybackSpeed":0.65,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/Asset?ID=93186995","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Gunshot","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.7,"SoundId":"http://www.roblox.com/asset/?id=10209803","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Bauble":{"t":"Gun","r":"Godly","nm":"Bauble","img":"rbxthumb://type=Asset&w=150&h=150&id=84481559639371","src":"full","d":{"c":"Part","n":"GunDisplay","p":{"CastShadow":true,"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.48417,1.37511,2.08516],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"rbxassetid://107813118898769","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",0.0471,0.0471,0.0471],"TextureId":"rbxassetid://137012201908941","VertexColor":["V",1,1,1]}}]},"a1":[0,-0.23862,0.10727,1,0,0,0,0.64276,0.76607,0,-0.76607,0.64276],"g":[0.0,-0.3931,0.787,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"Constellation_G_2024":{"t":"Gun","r":"Legendary","nm":"Nightsky","img":"rbxthumb://type=Asset&w=150&h=150&id=94311965719769","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://140562006976774","Transparency":0,"MeshId":"rbxassetid://6600918074","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",1.83,0.95,0.325]}},"a1":[0,-0.15,-0.05,1e-05,-0.76607,0.64276,0,0.64276,0.76607,-1,0,1e-05],"g":[0.69973,-0.30598,0.00109,0,0,1,0,1,0,-1,0,0]},"Latte_G_2023":{"t":"Gun","r":"Legendary","nm":"Latte","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=15413116029","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"rbxassetid://15320206276"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"ChromaLightbringer":{"t":"Gun","r":"Godly","nm":"Chroma Lightbringer","img":"http://www.roblox.com/asset/?id=4751507078","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.398,1.62,1.964]},"k":[{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0.56955,1,0],"Face":["E","NormalId","Right"],"ZIndex":1,"Texture":"rbxassetid://4751498862"},"t":["ChromaDecal"]},{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.039,0.039,0.039],"MeshId":"rbxassetid://4730813852","TextureId":"http://www.roblox.com/asset/?id=4728487789"}}]},"a1":[0,-0.1866,0.12321,1,0,0,0,0.17362,0.98481,0,-0.98481,0.17362],"ch":true,"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.398,1.62,1.964]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.039,0.039,0.039],"MeshId":"rbxassetid://4730813852","TextureId":"http://www.roblox.com/asset/?id=4728487789"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0,1,0.36711],"Face":["E","NormalId","Right"],"ZIndex":1,"Texture":"rbxassetid://4751498862"},"t":["ChromaDecal"]}]},"g":[0,-0.606,0.7,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Gunshot","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.7,"SoundId":"http://www.roblox.com/asset/?id=10209803","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Cane_K_2018":{"t":"Knife","r":"Rare","nm":"Cane 2018","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=2669638508","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0.01,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://2684776996","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Gingerscythe_Ancient":{"t":"Knife","r":"Ancient","nm":"Gingerscythe","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=15683188776","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.56078,0.13333,0.13333],"TextureID":"rbxassetid://15409195246","Transparency":0,"MeshId":"rbxassetid://15395668244","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.19321,2.93763,3.18871]}},"g":[0.0,-1.0188,1.0018,1,0,0,0,1,0,0,0,1]},"ElderwoodScythe":{"t":"Knife","r":"Ancient","nm":"Elderwood Scythe","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4468593654","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"http://www.roblox.com/asset/?id=4210044808","Transparency":0,"MeshId":"rbxassetid://4217523241","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.28809,3.82182,2.61529]}},"a1":[0.10158,0.15964,0.15611,0.999,-0.02982,-0.03345,0.04003,0.92926,0.36726,0.02013,-0.36823,0.92952],"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"http://www.roblox.com/asset/?id=4210044808","Transparency":0,"MeshId":"rbxassetid://4217523241","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.28809,3.82182,2.61529]}},"g":[0.07979,-0.91899,0.57786,1,0,0,0,0.99476,0.10224,0,-0.10224,0.99476],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Neon_G_2023":{"t":"Gun","r":"Rare","nm":"Neon 2023","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=15635560825","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"rbxassetid://15382654157"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Frostbite":{"t":"Knife","r":"Godly","nm":"Frostbite","img":"http://www.roblox.com/asset/?id=4528373246","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://4528435630","Transparency":0,"MeshId":"rbxassetid://4528435571","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.22191,3.00969,0.79501]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://4528435630","Transparency":0,"MeshId":"rbxassetid://4528435571","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.22191,3.00969,0.79501]}},"g":[0.0059,-1.12466,0.2,0.99996,-0.00656,-0.00656,0.00656,0.99998,-2e-05,0.00656,-2e-05,0.99998],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"TidesChroma":{"t":"Knife","r":"Godly","nm":"Chroma Tides","img":"rbxassetid://3187398906","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.45,0.7,3.05]},"k":[{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0.68446,0,1],"Face":["E","NormalId","Back"],"ZIndex":1,"Texture":"rbxassetid://3171161741"},"t":["ChromaDecal"]},{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.7,0.9,0.7],"MeshId":"http://www.roblox.com/asset/?id=238314382","TextureId":"rbxassetid://3171168641"}}]},"a1":[-0.0034,0.12727,-0.21515,0.99799,-0.06327,-0.00357,0.00363,0.00083,0.99999,-0.06326,-0.998,0.00106],"ch":true,"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.45,0.7,3.05]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.7,0.9,0.7],"MeshId":"http://www.roblox.com/asset/?id=238314382","TextureId":"rbxassetid://3171168641"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",1,0.07493,0],"Face":["E","NormalId","Back"],"ZIndex":1,"Texture":"rbxassetid://3171161741"},"t":["ChromaDecal"]},{"c":"Part","n":"EffectHalf","p":{"Reflectance":0,"Color":["C",1,0,0],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.45,1.9,0.65]},"r":[-0.00024,0,0.6001,1,0,0,0,0,1,0,-1,0]},{"c":"Part","n":"EffectCenter","p":{"Reflectance":0,"Color":["C",1,0,0],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.45,0.3,0.25]},"r":[0,0,0.49902,1,0,0,0,0,1,0,-1,0]},{"c":"Part","n":"EffectFull","p":{"Reflectance":0,"Color":["C",1,0,0],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.45,3,0.65]},"r":[-0.00012,0,-0.05078,1,0,0,0,0,1,0,-1,0]}]},"g":[-0.00129,-0.02078,1.27181,1,0,0,0,0,1,0,-1,0],"sounds":[{"n":"Slash","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=96667910","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Unsheath","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.5,"SoundId":"http://www.roblox.com/asset/?id=12222225","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Prismatic":{"t":"Knife","r":"Godly","nm":"Prismatic","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=5360359935","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"http://www.roblox.com/asset/?id=5355747943","Transparency":0,"MeshId":"rbxassetid://5355753728","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.21988,3.2733,0.96409]}},"g":[0.0,-1.1866,0.0,1,0,0,0,1,0,0,0,1]},"Galactic":{"t":"Gun","r":"Rare","nm":"Galactic","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=173913533","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"http://www.roblox.com/asset/?id=173912996"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Xmas":{"t":"Knife","r":"Godly","nm":"Xmas","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=332077449","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,0.8,3]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.6,0.6,0.6],"MeshId":"http://www.roblox.com/asset/?id=187852667","TextureId":"http://www.roblox.com/asset/?id=187852629"}}]},"a1":[0,0,0,0.99799,-0.06327,-0.00357,0.00363,0.00083,0.99999,-0.06326,-0.998,0.00106],"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,0.8,3]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.6,0.6,0.6],"MeshId":"http://www.roblox.com/asset/?id=187852667","TextureId":"http://www.roblox.com/asset/?id=187852629"}},{"c":"Part","n":"EffectFull","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,2.8,1]},"r":[0,0,0,1,-4e-05,-1e-05,1e-05,-5e-05,1,-4e-05,-1,-5e-05]},{"c":"Part","n":"EffectHalf","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,1.6,1]},"r":[-0.00049,0,0.59961,1,-4e-05,-1e-05,1e-05,-5e-05,1,-4e-05,-1,-5e-05]},{"c":"Part","n":"EffectCenter","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,0.2,0.2]},"r":[0,-0.02002,0.5,1,-4e-05,-1e-05,1e-05,-5e-05,1,-4e-05,-1,-5e-05]}]},"g":[0,0,1.37163,1,0,0,0,0,1,0,-1,0],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Spectral_G_2021":{"t":"Gun","r":"Legendary","nm":"Spectral","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=7800255531","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","SmoothPlastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.83,1.03],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.6,1.6,1.6],"TextureId":"rbxassetid://7757802804","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Disint":{"t":"Gun","r":"Classic","nm":"Laser","img":"http://www.roblox.com/asset/?id=54798135","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.10588,0.16471,0.20784],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,1.4,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=18265627","TextureId":"http://www.roblox.com/asset/?id=18265614"}}]},"g":[0.0,-0.9253,-0.2761,1.0,0.0,0.0,0.0,0.0,-1.0,0.0,1.0,0.0]},"Hologram_K_2025":{"t":"Knife","r":"Rare","nm":"Hologram","img":"rbxthumb://type=Asset&w=150&h=150&id=77773918675860","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://139678078674313"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Waves_K_2024":{"t":"Knife","r":"Rare","nm":"Waves","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=18322178053","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://18321898887"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://18321898887"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"XenoGun":{"t":"Gun","r":"Godly","nm":"Xenoshot","img":"rbxthumb://type=Asset&w=150&h=150&id=96859273002742","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.56078,0.13333,0.13333],"TextureID":"rbxassetid://103568875118220","Transparency":0,"MeshId":"rbxassetid://96867436912658","DoubleSided":true,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.28155,1.31834,2.66752]}},"a1":[0,-0.2,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.56078,0.13333,0.13333],"TextureID":"rbxassetid://103568875118220","Transparency":0,"MeshId":"rbxassetid://96867436912658","DoubleSided":true,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.28155,1.31834,2.66752]}},"g":[0,-0.0124,0.76688,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Gunshot","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.7,"SoundId":"http://www.roblox.com/asset/?id=10209803","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Gingerbread_G_2022":{"t":"Gun","r":"Rare","nm":"Gingerbread","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=11834442414","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","SmoothPlastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.83,1.03],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.6,1.6,1.6],"TextureId":"rbxassetid://11810420546","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"IceDragon":{"t":"Knife","r":"Godly","nm":"Ice Dragon","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=585846454","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0.4,"Color":["C",0.38824,0.37255,0.38431],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.35,0.72,2.98]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.5,0.5,0.5],"MeshId":"http://www.roblox.com/asset/?id=165708869","TextureId":"http://www.roblox.com/asset/?id=165708903"}},{"c":"Part","n":"EffectCenter","p":{"Reflectance":0.01,"Color":["C",0.06667,0.06667,0.06667],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","DiamondPlate"],"CastShadow":true,"Size":["V",0.3,0.2,0.3]},"r":[19.22045,411.45404,295.51874,0.45645,-0.36467,0.81158,-0.88432,-0.28657,0.36859,0.09816,-0.88594,-0.45329]}]},"a1":[-0.00896,-0.12684,-0.15437,-0.99993,-0.00781,0.00911,-0.00781,-0.15308,-0.98818,0.00911,-0.98818,0.15301]},"Traveler_G_2023":{"t":"Gun","r":"Legendary","nm":"Traveler","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=15091344462","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","SmoothPlastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.83,1.03],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.6,1.6,1.6],"TextureId":"rbxassetid://15070590716","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Minty":{"t":"Gun","r":"Godly","nm":"Minty","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4528291487","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"rbxassetid://4528424475","Transparency":0,"MeshId":"rbxassetid://4528424409","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.33348,1.35042,1.88001]}},"a1":[-0.05,-0.07255,0.23924,-1,0,0,0,0,-1,0,-1,0],"g":[0.0,-0.5864,0.6392,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"FlowerwoodKnife":{"t":"Knife","r":"Godly","nm":"Flowerwood","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=16963860501","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.56078,0.13333,0.13333],"TextureID":"rbxassetid://16895441338","Transparency":0,"MeshId":"rbxassetid://16883629972","DoubleSided":true,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.44447,3.95816,1.07334]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.56078,0.13333,0.13333],"TextureID":"rbxassetid://16895441338","Transparency":0,"MeshId":"rbxassetid://16883629972","DoubleSided":true,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.44447,3.95816,1.07334]}},"g":[0,-1.30001,0,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.]==],
+	[==[com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Vampire_K_2022":{"t":"Knife","r":"Legendary","nm":"Vampire","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=11254125546","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://11215450234"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Chromatic_G_2023":{"t":"Gun","r":"Legendary","nm":"Chromatic","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=12965339774","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"rbxassetid://12937562728"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Abstract":{"t":"Knife","r":"Rare","nm":"Abstract","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=365569428","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=365566385"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=365566385"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Spitfire":{"t":"Gun","r":"Rare","nm":"Spitfire","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=159971321","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"http://www.roblox.com/asset/?id=159883934"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Cupid_K_2026":{"t":"Knife","r":"Legendary","nm":"Cupid","img":"rbxthumb://type=Asset&w=150&h=150&id=123955324398353","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://91124699102770"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://91124699102770"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Bunnies_K_2025":{"t":"Knife","r":"Legendary","nm":"Bunnies","img":"rbxthumb://type=Asset&w=150&h=150&id=90549252812333","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://104875261384354"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://104875261384354"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"BonebladeChroma":{"t":"Knife","r":"Godly","nm":"Chroma Boneblade","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=2513597845","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.73,0.73,0.73],"MeshId":"rbxassetid://1857106669","TextureId":"rbxassetid://2513576265"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0.35873,0,1],"Face":["E","NormalId","Front"],"ZIndex":1,"Texture":"rbxassetid://2513578115"},"t":["ChromaDecal"]}]},"ch":true,"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.73,0.73,0.73],"MeshId":"rbxassetid://1857106669","TextureId":"rbxassetid://2513576265"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0.89964,0,1],"Face":["E","NormalId","Front"],"ZIndex":1,"Texture":"rbxassetid://2513578115"},"t":["ChromaDecal"]}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Imbued":{"t":"Gun","r":"Rare","nm":"Imbued","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=162668312","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"http://www.roblox.com/asset/?id=156263287"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Nebula":{"t":"Knife","r":"Godly","nm":"Nebula","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=6598123521","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"http://www.roblox.com/asset/?id=6256756879","Transparency":0,"MeshId":"rbxassetid://6596839942","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.31685,3.4062,1.15913]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.06667,0.06667,0.06667],"TextureID":"http://www.roblox.com/asset/?id=6256756879","Transparency":0,"MeshId":"rbxassetid://6596839942","DoubleSided":false,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.31685,3.4062,1.15913]}},"g":[0,-1.55,0,-1,0,0,0,1,0,0,0,-1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Spectral_K_2021":{"t":"Knife","r":"Legendary","nm":"Spectral","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=7800226793","src":"old","d":{"c":"Part","n":"KnifeDisplay","p":{"Color":["C",0.06667,0.06667,0.06667],"Material":["E","Material","DiamondPlate"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.4,3,0.7],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=121944778","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1,1,1],"TextureId":"rbxassetid://7756613337","VertexColor":["V",1,1,1]}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Energized_K_2025":{"t":"Knife","r":"Legendary","nm":"Energized","img":"rbxthumb://type=Asset&w=150&h=150&id=86258299490709","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://104379655242590"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Icepiercer":{"t":"Gun","r":"Ancient","nm":"Icepiercer","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=11874071041","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://11869075814","Transparency":0,"MeshId":"rbxassetid://11868991644","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",2.46939,0.75263,2.73835]},"k":[{"c":"Beam","n":"CustomBeam","p":{"FaceCamera":false,"Color":["CS",[0,0,0.89804,1],[1,0,0.89804,1]],"ZOffset":0,"LightInfluence":0,"Width0":0.2,"Width1":0.2,"Brightness":1,"TextureMode":["E","TextureMode","Stretch"],"Texture":"","Enabled":true,"TextureSpeed":1,"Transparency":["NS",[0,0.5,0],[1,0.5,0]],"TextureLength":1,"LightEmission":0.5,"CurveSize1":0,"Segments":10,"CurveSize0":0}}]},"a1":[0.1299,0,0.075,2e-05,-0.5,-0.86603,1,-4e-05,5e-05,-6e-05,-0.86603,0.5],"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://11869075814","Transparency":0,"MeshId":"rbxassetid://11868991644","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",2.46939,0.75263,2.73835]},"k":[{"c":"Beam","n":"CustomBeam","p":{"FaceCamera":false,"Color":["CS",[0,0,0.89804,1],[1,0,0.89804,1]],"ZOffset":0,"LightInfluence":0,"Width0":0.2,"Width1":0.2,"Brightness":1,"TextureMode":["E","TextureMode","Stretch"],"Texture":"","Enabled":true,"TextureSpeed":1,"Transparency":["NS",[0,0.5,0],[1,0.5,0]],"TextureLength":1,"LightEmission":0.5,"CurveSize1":0,"Segments":10,"CurveSize0":0}}]},"g":[0,-0.53359,0.30557,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"AltSound","p":{"PlaybackSpeed":1.4,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://7808472682","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Gunshot","p":{"PlaybackSpeed":1.4,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://7808472682","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"WintersEdge":{"t":"Knife","r":"Godly","nm":"Winter's Edge","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=1268708987","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0.4,"Color":["C",0.01569,0.68627,0.92549],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.66,3,0.38]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.45,0.45,0.45],"MeshId":"http://www.roblox.com/asset/?id=93108071","TextureId":"http://www.roblox.com/asset/?id=93112631"}}]},"a1":[-0.05109,0.08596,-0.00051,-0.03483,-0.00184,-0.99939,0.03474,0.99939,-0.00305,0.99879,-0.03482,-0.03474]},"Aurora_K_2019":{"t":"Knife","r":"Rare","nm":"Aurora","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4534860689","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://957726558","TextureId":"http://www.roblox.com/asset/?id=4534823003"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Elite":{"t":"Knife","r":"Legendary","nm":"Elite","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=241095344","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=241077941"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=241077941"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Skulls":{"t":"Knife","r":"Legendary","nm":"Skulls","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4210915060","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://957726558","TextureId":"http://www.roblox.com/asset/?id=4210409968"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1]},"Overseer":{"t":"Gun","r":"Legendary","nm":"Overseer","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=175668680","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"http://www.roblox.com/asset/?id=162262248"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Candleflame_G_2024":{"t":"Gun","r":"Rare","nm":"Candleflame","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=90595111293037","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"rbxassetid://115359559909377"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"ChromaDarkbringer":{"t":"Gun","r":"Godly","nm":"Chroma Darkbringer","img":"http://www.roblox.com/asset/?id=4751507011","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.398,1.62,1.964]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.039,0.039,0.039],"MeshId":"rbxassetid://4730813852","TextureId":"http://www.roblox.com/asset/?id=4728494788"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0,1,0.97721],"Face":["E","NormalId","Right"],"ZIndex":1,"Texture":"rbxassetid://4751498862"},"t":["ChromaDecal"]}]},"a1":[0,-0.1866,0.12321,1,0,0,0,0.17362,0.98481,0,-0.98481,0.17362],"ch":true,"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.398,1.62,1.964]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.039,0.039,0.039],"MeshId":"rbxassetid://4730813852","TextureId":"http://www.roblox.com/asset/?id=4728494788"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0.64158,0,1],"Face":["E","NormalId","Right"],"ZIndex":1,"Texture":"rbxassetid://4751498862"},"t":["ChromaDecal"]}]},"g":[0,-0.606,0.7,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Gunshot","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.7,"SoundId":"http://www.roblox.com/asset/?id=10209803","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Sharky_K_2024":{"t":"Knife","r":"Rare","nm":"Sharky","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=18322179563","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://18321899067"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"rbxassetid://6600901997","TextureId":"rbxassetid://18321899067"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Icicles_G_2018":{"t":"Gun","r":"Rare","nm":"Icicles","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=2669786044","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"rbxassetid://2669622214"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Xeno_G_2025":{"t":"Gun","r":"Rare","nm":"Xeno","img":"rbxthumb://type=Asset&w=150&h=150&id=139755862211442","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://88277879999522","Transparency":0,"MeshId":"rbxassetid://6600918074","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",1.83,0.95,0.325]}},"a1":[0,-0.15,-0.05,1e-05,-0.76607,0.64276,0,0.64276,0.76607,-1,0,1e-05],"g":[0.69973,-0.30598,0.00109,0,0,1,0,1,0,-1,0,0]},"Slasher":{"t":"Knife","r":"Godly","nm":"Slasher","img":"rbxassetid://3187398274","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.45,0.45,0.45],"MeshId":"http://www.roblox.com/asset/?id=283709822","TextureId":"http://www.roblox.com/asset/?id=313894904"}}]},"g":[0,-1.1,0,1,0,0,0,1,0,0,0,1]},"PredatorKnife":{"t":"Knife","r":"Legendary","nm":"Predator","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=235372015","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=199611278"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.7]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1,1,1],"MeshId":"http://www.roblox.com/asset/?id=121944778","TextureId":"http://www.roblox.com/asset/?id=199611278"}}]},"g":[0,-1,-0.1,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Hallow":{"t":"Knife","r":"Godly","nm":"Hallow's Edge","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=531878205","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.55,0.55,0.555],"MeshId":"http://www.roblox.com/asset?id=179155055","TextureId":"http://www.roblox.com/asset?id=179155105"}}]},"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.4,3,0.8]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.55,0.55,0.555],"MeshId":"http://www.roblox.com/asset?id=179155055","TextureId":"http://www.roblox.com/asset?id=179155105"}}]},"g":[0.01774,-1.21739,0.07,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"SandsChroma":{"t":"Gun","r":"Godly","nm":"Chroma Sands","img":"rbxassetid://87010945460323","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.38987,1.1073,1.67906]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.03793,0.03793,0.03793],"MeshId":"rbxassetid://104658283027428","TextureId":"rbxassetid://138720590976364"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0,0.37511,1],"Face":["E","NormalId","Left"],"ZIndex":1,"Texture":"rbxassetid://92831262223446"},"t":["ChromaDecal"]}]},"a1":[0,-0.19216,0.08638,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"ch":true,"g":[0.0,-0.3485,0.5506,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"GingerbladeChroma":{"t":"Knife","r":"Godly","nm":"Chroma Gingerblade","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=2672351679","src":"live","d":{"c":"Part","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.45716,3.2,0.65714]},"k":[{"c":"Part","n":"VH","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.45716,0.60952,0.45714]},"r":[0,-0.07666,0,-1e-05,0,1,0.57353,-0.81919,0,0.81919,0.57353,1e-05],"k":[{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",1,0,0.00024],"Face":["E","NormalId","Front"],"ZIndex":1,"Texture":"rbxassetid://2672332700"},"t":["ChromaDecal"]},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",1,0,0.00028],"Face":["E","NormalId","Front"],"ZIndex":1,"Texture":"rbxassetid://2672332704"},"t":["ChromaDecal"]},{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.61,0.61,0.60952],"MeshId":"rbxassetid://2248389833","TextureId":"rbxassetid://2672327402"}}]}]},"ch":true,"h":{"c":"Part","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":1,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.45716,3.2,0.65714]},"k":[{"c":"Part","n":"VH","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.45716,0.60952,0.45714]},"r":[0.00049,-0.07617,-0.00098,-1e-05,0,1,0.57353,-0.81919,0,0.81919,0.57353,1e-05],"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",0.61,0.61,0.60952],"MeshId":"rbxassetid://2248389833","TextureId":"rbxassetid://2672327402"}},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0,0.64407,1],"Face":["E","NormalId","Front"],"ZIndex":1,"Texture":"rbxassetid://2672332704"},"t":["ChromaDecal"]},{"c":"Decal","n":"Chroma","p":{"Transparency":0,"Color3":["C",0,0.64407,1],"Face":["E","NormalId","Front"],"ZIndex":1,"Texture":"rbxassetid://2672332700"},"t":["ChromaDecal"]}]}]},"g":[0,-1,0.06956,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Sunset_G_2023":{"t":"Gun","r":"Rare","nm":"Sun","img":"rbxassetid://13944156090","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.63922,0.63529,0.64706],"Material":["E","Material","SmoothPlastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.83,0.8755],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.5,1.5,1.5],"TextureId":"rbxassetid://13896017136","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Monster":{"t":"Gun","r":"Rare","nm":"Monster","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=4210941474","src":"old","d":{"c":"Part","n":"GunDisplay","p":{"Color":["C",0.10588,0.16471,0.20784],"Material":["E","Material","Plastic"],"Reflectance":0,"Shape":["E","PartType","Block"],"Size":["V",0.2,1.18,1.35],"Transparency":0},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"MeshId":"http://www.roblox.com/asset/?id=79401392","MeshType":["E","MeshType","FileMesh"],"Offset":["V",0,0,0],"Scale":["V",1.5,1.5,1.5],"TextureId":"rbxassetid://4210409812","VertexColor":["V",1,1,1]}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Snowstorm":{"t":"Knife","r":"Godly","nm":"Snowstorm","img":"rbxthumb://type=Asset&w=150&h=150&id=70973050894155","src":"live","d":{"c":"MeshPart","n":"KnifeDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://84853425379784","Transparency":0,"MeshId":"rbxassetid://86944837615327","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",0.26,3.852,0.958]}},"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://84853425379784","Transparency":0,"MeshId":"rbxassetid://86944837615327","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",0.26,3.852,0.958]}},"g":[0,-1.24664,-0.20897,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Kill","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"http://www.roblox.com/asset/?id=142247768","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"FlowerwoodGun":{"t":"Gun","r":"Godly","nm":"Flowerwood Gun","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=16963894455","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://16895448237","Transparency":0,"MeshId":"rbxassetid://16895099893","DoubleSided":true,"Material":["E","Material","Brick"],"CastShadow":true,"Size":["V",0.66524,1.54,2.59449]}},"a1":[0,-0.2,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"g":[0.0,-0.4272,0.8322,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]},"Treat":{"t":"Gun","r":"Godly","nm":"Treat","img":"rbxthumb://type=Asset&w=150&h=150&id=131626924640663","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://108067764674565","Transparency":0,"MeshId":"rbxassetid://135790480817772","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.44853,1.34443,1.89949]}},"a1":[0,-0.2,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"h":{"c":"MeshPart","n":"Handle","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://108067764674565","Transparency":0,"MeshId":"rbxassetid://135790480817772","DoubleSided":false,"Material":["E","Material","Plastic"],"CastShadow":true,"Size":["V",0.44853,1.34443,1.89949]}},"g":[0,-0.21768,0.51081,1,0,0,0,1,0,0,0,1],"sounds":[{"n":"Gunshot","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":0.7,"SoundId":"http://www.roblox.com/asset/?id=10209803","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}},{"n":"Reload","p":{"PlaybackSpeed":1,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://4753414199","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}]},"Ghosts_G_2020":{"t":"Gun","r":"Rare","nm":"Ghosts","img":"http://www.roblox.com/Thumbs/Asset.ashx?format=png&width=250&height=250&assetId=5866465099","src":"live","d":{"c":"Part","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"Transparency":0,"Shape":["E","PartType","Block"],"Material":["E","Material","SmoothPlastic"],"CastShadow":true,"Size":["V",0.2,1.83,1.03]},"k":[{"c":"SpecialMesh","n":"Mesh","p":{"Offset":["V",0,0,0],"VertexColor":["V",1,1,1],"MeshType":["E","MeshType","FileMesh"],"Scale":["V",1.5,1.5,1.5],"MeshId":"http://www.roblox.com/asset/?id=79401392","TextureId":"http://www.roblox.com/asset/?id=5866372208"}}]},"g":[0,-0.7,-0.3,1,0,0,0,0,-1,0,1,0]},"Raygun":{"t":"Gun","r":"Godly","nm":"Raygun","img":"rbxthumb://type=Asset&w=150&h=150&id=139431943195380","src":"live","d":{"c":"MeshPart","n":"GunDisplay","p":{"Reflectance":0,"Color":["C",0.63922,0.63529,0.64706],"TextureID":"rbxassetid://127881437685243","Transparency":0,"MeshId":"rbxassetid://115447220952926","DoubleSided":false,"Material":["E","Material","Slate"],"CastShadow":true,"Size":["V",0.69024,1.64298,2.35538]},"k":[{"c":"Beam","n":"CustomBeam","p":{"FaceCamera":false,"Color":["CS",[0,0,1,0],[1,0,1,0]],"ZOffset":0,"LightInfluence":0,"Width0":0.2,"Width1":0.2,"Brightness":1,"TextureMode":["E","TextureMode","Stretch"],"Texture":"","Enabled":true,"TextureSpeed":1,"Transparency":["NS",[0,0.5,0],[1,0.5,0]],"TextureLength":1,"LightEmission":0.5,"CurveSize1":0,"Segments":10,"CurveSize0":0}}]},"a1":[0,-0.2,0.08991,1,0,0,0,0.64276,0.76606,0,-0.76606,0.64276],"sounds":[{"n":"Gunshot","p":{"PlaybackSpeed":1.4,"PlayOnRemove":false,"RollOffMaxDistance":10000,"Volume":1,"SoundId":"rbxassetid://127697544541654","Looped":false,"RollOffMode":["E","RollOffMode","Inverse"],"RollOffMinDistance":10}}],"g":[0.0,-0.4704,0.6969,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0]}}]==],
+}
+
+-- Decoded the first time it is asked for, then kept. Hallowgun's stored grip is wrong in the data; the original skin changer patches it at load time.
+local cached
+return function()
+	if cached then return cached end
+	local database = game:GetService("HttpService"):JSONDecode(table.concat(parts))
+	parts = nil
+	if database.Hallowgun then
+		database.Hallowgun.g = { -0.66, -0.24, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0 }
+	end
+	cached = database
+	return database
+end
+
+end)()
 modules.SkinChanger=(function()
 -- Local weapon skins for your own knife and gun, adapted from the supplied skin-changer source.
 -- Kept: the eight built-in custom skins (loaded from their Roblox assets), the belt/hip display, the held tool, thrown knives, and the
@@ -5469,9 +5673,127 @@ local CUSTOM_SKINS={
 }
 SkinChanger.SKINS=CUSTOM_SKINS
 
-local SkinModel={}
-function SkinModel.frame(environment,values)
-	return environment.CFrame.new(table.unpack(values,1,12))
+local SkinModel = {}
+
+function SkinModel.decode(environment, value)
+	if type(value) ~= "table" then return value end
+	local kind = value[1]
+	if kind == "V" then return environment.Vector3.new(value[2], value[3], value[4]) end
+	if kind == "C" then return environment.Color3.new(value[2], value[3], value[4]) end
+	if kind == "F" then return environment.CFrame.new(table.unpack(value, 2, 13)) end
+	if kind == "NR" then return environment.NumberRange.new(value[2], value[3]) end
+	if kind == "E" then
+		local ok, item = pcall(function() return environment.Enum[value[2]][value[3]] end)
+		return ok and item or nil
+	end
+	if kind == "CS" then
+		local points = {}
+		for index = 2, #value do
+			local point = value[index]
+			table.insert(points, environment.ColorSequenceKeypoint.new(point[1], environment.Color3.new(point[2], point[3], point[4])))
+		end
+		local ok, sequence = pcall(environment.ColorSequence.new, points)
+		return ok and sequence or nil
+	end
+	if kind == "NS" then
+		local points = {}
+		for index = 2, #value do
+			local point = value[index]
+			table.insert(points, environment.NumberSequenceKeypoint.new(point[1], point[2], point[3] or 0))
+		end
+		local ok, sequence = pcall(environment.NumberSequence.new, points)
+		return ok and sequence or nil
+	end
+	return nil
+end
+
+function SkinModel.frame(environment, values)
+	return environment.CFrame.new(table.unpack(values, 1, 12))
+end
+
+function SkinModel.mesh(state, meshId)
+	if state.meshes[meshId] then return state.meshes[meshId]:Clone() end
+	while state.loading[meshId] do state.context.environment.task.wait() end
+	if state.meshes[meshId] then return state.meshes[meshId]:Clone() end
+
+	state.loading[meshId] = true
+	local environment = state.context.environment
+	local ok, result = pcall(function()
+		return state.context.insertService:CreateMeshPartAsync(meshId, environment.Enum.CollisionFidelity.Box, environment.Enum.RenderFidelity.Automatic)
+	end)
+	state.loading[meshId] = nil
+	if not ok or not result then return nil end
+	state.meshes[meshId] = result
+	return result:Clone()
+end
+
+function SkinModel.node(state, data, root, references, unresolved, options)
+	if options and options.skip and options.skip(data) then return nil end
+	local context, environment = state.context, state.context.environment
+	local object
+	if data.c == "MeshPart" then
+		object = SkinModel.mesh(state, data.p.MeshId or "")
+		if not object then object = environment.Instance.new("Part"); object.Transparency = 1 end
+	end
+	if not object then
+		local ok, created = pcall(environment.Instance.new, data.c)
+		if not ok or not created then return nil end
+		object = created
+	end
+	object.Name = data.n
+	for property, value in data.p or {} do
+		if property == "MeshId" and data.c == "MeshPart" then continue end
+		if type(value) == "table" and value[1] == "R" then
+			table.insert(unresolved, {object, property, value[2]})
+			continue
+		end
+		local decoded = SkinModel.decode(environment, value)
+		if decoded ~= nil then pcall(function() object[property] = decoded end) end
+	end
+	if data.i then references[data.i] = object end
+	if object:IsA("BasePart") then
+		object.Anchored, object.CanCollide, object.CanQuery, object.CanTouch, object.Massless = false, false, false, false, true
+		pcall(function() object.AudioCanCollide = false end)
+		if root and data.r then
+			local weld = environment.Instance.new("Weld")
+			weld.Name, weld.Part0, weld.Part1, weld.C0, weld.Parent = "PW", root, object, SkinModel.frame(environment, data.r), object
+		end
+	end
+	for key, value in data.a or {} do pcall(object.SetAttribute, object, key, SkinModel.decode(environment, value)) end
+	for _, tag in data.t or {} do pcall(context.collection.AddTag, context.collection, object, tag) end
+	local parentRoot = root or object
+	for _, child in data.k or {} do
+		local built = SkinModel.node(state, child, parentRoot, references, unresolved, options)
+		if built then built.Parent = object end
+	end
+	return object
+end
+
+function SkinModel.build(state, data, options)
+	local references, unresolved = {}, {}
+	local root = SkinModel.node(state, data, nil, references, unresolved, options)
+	if not root then return nil end
+	for _, reference in unresolved do
+		local target = references[reference[3]]
+		if target then pcall(function() reference[1][reference[2]] = target end) end
+	end
+	return root
+end
+
+function SkinModel.hasChroma(data)
+	for _, tag in data.t or {} do
+		if tag == "ChromaPart" or tag == "ChromaDecal" or tag == "ChromaFire" then return true end
+	end
+	for _, child in data.k or {} do if SkinModel.hasChroma(child) then return true end end
+	return false
+end
+
+function SkinModel.applyChroma(state, skin, model)
+	if not skin.ch or SkinModel.hasChroma(skin.d) then return end
+	for _, object in model:GetDescendants() do
+		if object:IsA("Decal") and object.Name:lower():find("chroma") then pcall(state.context.collection.AddTag, state.context.collection, object, "ChromaDecal") end
+		if object:IsA("Fire") then pcall(state.context.collection.AddTag, state.context.collection, object, "ChromaFire") end
+	end
 end
 
 local CustomSkin={}
@@ -5500,15 +5822,17 @@ function CustomSkin.register(state,database,sync)
 	end
 	if type(sync.Rarities)=="table" and not sync.Rarities.Custom then sync.Rarities.Custom={Name="Custom",Hex="#2ef2ff",Sort=60,Color={r=46,g=242,b=255}} end
 	if type(sync.Rarity)=="table" and not sync.Rarity.Custom then sync.Rarity.Custom=environment.Color3.fromRGB(46,242,255) end
-	state.skin={context=state.context,templates={},loading={},ITEMS=items,byKey=byKey}
+	state.skin={context=state.context,templates={},loading={},failedAt={},owner=state,ITEMS=items,byKey=byKey}
 	return added
 end
 
 function CustomSkin.template(state,asset)
-	if state.templates[asset]~=nil then return state.templates[asset] or nil end
 	local environment=state.context.environment
+	-- A failed load is remembered for 30 seconds only, so a transient failure heals itself and a missing asset is not retried every frame.
+	if state.templates[asset] then return state.templates[asset] end
+	if state.failedAt[asset] and environment.os.clock()-state.failedAt[asset]<30 then return nil end
 	while state.loading[asset] do environment.task.wait() end
-	if state.templates[asset]~=nil then return state.templates[asset] or nil end
+	if state.templates[asset] then return state.templates[asset] end
 	state.loading[asset]=true
 	local result
 	local ok,objects=pcall(function() return environment.game:GetObjects("rbxassetid://"..asset) end)
@@ -5524,7 +5848,12 @@ function CustomSkin.template(state,asset)
 			if root:IsA("LuaSourceContainer") then root:Destroy() else root.Parent=result end
 		end
 	end
-	state.templates[asset],state.loading[asset]=result or false,nil
+	state.loading[asset]=nil
+	if result then state.templates[asset]=result; state.failedAt[asset]=nil
+	else
+		state.failedAt[asset]=environment.os.clock()
+		if state.owner.onMissing then pcall(state.owner.onMissing,asset) end
+	end
 	return result
 end
 
@@ -5892,6 +6221,73 @@ function WeaponSkins.disconnect(entry)
 	end
 end
 
+local SKIN_SOUND_PROPERTIES = {"SoundId", "Volume", "PlaybackSpeed", "RollOffMaxDistance", "RollOffMinDistance", "RollOffMode", "Looped"}
+
+function WeaponSkins.sound(state, entry, sound, spec)
+	if not sound:IsA("Sound") or entry.sounds[sound] then return end
+	if entry.visual and sound:IsDescendantOf(entry.visual) then return end
+	entry.sounds[sound] = true
+	local values = {}
+	for _, property in SKIN_SOUND_PROPERTIES do
+		if spec.p[property] == nil then continue end
+		local value = SkinModel.decode(state.context.environment, spec.p[property])
+		values[property] = value
+		table.insert(entry.restore, {sound, property, sound[property]})
+		pcall(function() sound[property] = value end)
+	end
+	if values.SoundId then
+		table.insert(entry.connections, state.context.connect(sound:GetPropertyChangedSignal("SoundId"), function()
+			if sound.SoundId == values.SoundId then return end
+			for property, value in values do pcall(function() sound[property] = value end) end
+		end))
+	end
+	for _, effect in spec.fx or {} do
+		local ok, object = pcall(state.context.environment.Instance.new, effect.c)
+		if not ok or not object then continue end
+		for property, value in effect.p or {} do
+			pcall(function() object[property] = SkinModel.decode(state.context.environment, value) end)
+		end
+		object.Name, object.Parent = "SkinFx", sound
+		table.insert(entry.restore, {object, "Parent", nil})
+	end
+end
+
+function WeaponSkins.applySounds(state, entry, tool, skin)
+	local specs = {}
+	for _, spec in skin.sounds or {} do specs[spec.n] = spec end
+	if not next(specs) then return end
+	entry.sounds = {}
+	local function apply(object)
+		local spec = specs[object.Name]
+		if spec then WeaponSkins.sound(state, entry, object, spec) end
+	end
+	for _, object in tool:GetDescendants() do apply(object) end
+	table.insert(entry.connections, state.context.connect(tool.DescendantAdded, apply))
+end
+
+function WeaponSkins.findBeam(node)
+	if not node then return nil end
+	if node.c == "Beam" and node.n == "CustomBeam" then return node end
+	for _, child in node.k or {} do
+		local beam = WeaponSkins.findBeam(child)
+		if beam then return beam end
+	end
+	return nil
+end
+
+function WeaponSkins.applyBeam(state, entry, handle, skin)
+	local previous = handle:FindFirstChild("CustomBeam")
+	if previous then
+		table.insert(entry.restore, {previous, "Name", previous.Name})
+		previous.Name = "CustomBeamOff"
+	end
+	local data = WeaponSkins.findBeam(skin.h or skin.d) or WeaponSkins.findBeam(skin.d)
+	if not data then return end
+	local beam = SkinModel.build(state.model, data)
+	if not beam then return end
+	beam.Name, beam.Parent, entry.beam = "CustomBeam", handle, beam
+end
+
 function WeaponSkins.updateBackpack(state,oldImage,newImage,name)
 	local playerGui=state.context.player:FindFirstChild("PlayerGui")
 	local backpack=playerGui and playerGui:FindFirstChild("BackpackUI")
@@ -6099,14 +6495,22 @@ function WeaponSkins.applyTool(state,tool)
 	if state.profile.Weapons.Equipped[kind]~=equipped then return end
 	local entry={name=equipped,handle=handle,connections={},restore={}}
 	state.tools[tool]=entry
-	local visual=skin.cx and CustomSkin.build(state.skin,skin)
+	WeaponSkins.applySounds(state,entry,tool,skin)
+	local data=skin.h or skin.d
+	local visual
+	if skin.cx then visual=CustomSkin.build(state.skin,skin) end
+	if not skin.cx and data then
+		visual=SkinModel.build(state.model,data,{skip=function(node) return node.c=="Beam" and node.n=="CustomBeam" or node.c=="Sound" end})
+	end
 	if state.tools[tool]~=entry then if visual then visual:Destroy() end; return end
 	if not visual then
+		if kind=="Gun" then WeaponSkins.applyBeam(state,entry,handle,skin) end
 		WeaponSkins.applyDetails(state,entry,tool); WeaponSkins.applyHold(state,entry,tool,skin)
 		WeaponSkins.watchTool(state,entry,tool)
 		return
 	end
 
+	SkinModel.applyChroma(state.model,skin,visual)
 	WeaponSkins.copyEffects(state,handle,visual,state.realName[kind])
 	visual.Name="VH"
 	local offset=environment.CFrame.identity
@@ -6162,6 +6566,7 @@ function WeaponSkins.applyTool(state,tool)
 		if child.Name~="Handle" then return end
 		environment.task.defer(function() if state.tools[tool]==entry then WeaponSkins.hideLinked(state,entry,child) end end)
 	end))
+	if kind=="Gun" then WeaponSkins.applyBeam(state,entry,handle,skin) end
 	WeaponSkins.applyDetails(state,entry,tool); WeaponSkins.applyHold(state,entry,tool,skin)
 	WeaponSkins.watchTool(state,entry,tool)
 end
@@ -6264,10 +6669,15 @@ function WeaponSkins.applyDisplay(state,kind)
 	local rigid=WeaponSkins.waitMount(state,kind,display,token)
 	if not rigid or not WeaponSkins.claimDisplay(state,kind,display) then return end
 
-	local visual=skin.cx and CustomSkin.build(state.skin,skin)
+	local visual
+	if skin.cx then visual=CustomSkin.build(state.skin,skin) end
+	if not skin.cx and skin.d then
+		visual=SkinModel.build(state.model,skin.d,{skip=function(node) return node.c=="Beam" and node.n=="CustomBeam" end})
+	end
 	if not visual then return end
 	if token~=state.displayTokens[kind] or not state.enabled or not display.Parent or context.player.Character~=character
 		or state.profile.Weapons.Equipped[kind]~=equipped then visual:Destroy(); return end
+	SkinModel.applyChroma(state.model,skin,visual)
 	WeaponSkins.copyEffects(state,display,visual,state.realName[kind])
 	visual.Name="CustomSkin"..kind
 	visual:SetAttribute("SkinOwner",state.owner)
@@ -6665,6 +7075,10 @@ function WeaponSkins.load(state)
 	local fullInventory=remotes:WaitForChild("Extras"):WaitForChild("GetFullInventory")
 	if not state.alive or not context.isAlive() then return end
 
+	for key,entry in context.skinDb() do
+		local listed=sync.Weapons[key]
+		if type(entry)=="table" and listed and(entry.t=="Knife" or entry.t=="Gun")and entry.d then database[key]=entry end
+	end
 	state.addedKeys=CustomSkin.register(state,database,sync)
 	state.sync=sync
 	state.DB,state.weapons,state.profile,state.equipService,state.inventoryChanged=database,sync.Weapons,profile,equip,inventory
@@ -6710,7 +7124,7 @@ function WeaponSkins.install(context)
 		return connection
 	end
 	local state={context=context,DB={},realName={},displays={},displayTokens={},tools={},conns=connections,repairing={},
-		enabled=true,alive=true,ready=false,knifeBelt=false}
+		enabled=true,alive=true,ready=false,knifeBelt=false,model={context=context,meshes={},loading={}}}
 	state.owner=context.http:GenerateGUID(false)
 	state.birth=context.workspace:GetServerTimeNow()
 	context.connect(context.runService.RenderStepped,function()
@@ -6729,9 +7143,10 @@ function WeaponSkins.install(context)
 		for _,connection in state.conns do pcall(function() connection:Disconnect() end) end
 		WeaponSkins.setEnabled(state,false)
 		if state.stopInventory then pcall(state.stopInventory) end
+		for _,mesh in state.model.meshes do pcall(function() mesh:Destroy() end) end
 		if state.sync and state.addedKeys then for _,key in state.addedKeys do state.sync.Weapons[key]=nil end end
 		if state.skin then
-			for _,template in state.skin.templates do if template then pcall(function() template:Destroy() end) end end
+			for _,template in state.skin.templates do pcall(function() template:Destroy() end) end
 		end
 	end
 	globals.__skinChangerWeapons=state
@@ -6743,20 +7158,69 @@ function WeaponSkins.install(context)
 end
 
 -- The hub side: three menu choices (on/off, knife, gun) and a belt switch drive the state above.
-function SkinChanger.new(h)
+local ENVIRONMENT={
+	getgenv=getgenv,task=task,os=os,game=game,Instance=Instance,Vector3=Vector3,Vector2=Vector2,Color3=Color3,CFrame=CFrame,UDim2=UDim2,
+	Enum=Enum,NumberRange=NumberRange,NumberSequence=NumberSequence,NumberSequenceKeypoint=NumberSequenceKeypoint,ColorSequence=ColorSequence,
+	ColorSequenceKeypoint=ColorSequenceKeypoint,typeof=typeof,require=require,
+}
+
+-- A model of one skin for a preview. Parts are placed from their weld offsets by hand, because nothing simulates physics in a ViewportFrame.
+-- `cache` is a table {} kept by the caller so each asset is only fetched once. Returns the model, or nil and the reason.
+function SkinChanger.preview(cache,entry)
+	cache.context=cache.context or{environment=ENVIRONMENT,collection=game:GetService('CollectionService'),insertService=game:GetService('InsertService')}
+	cache.templates=cache.templates or{};cache.loading=cache.loading or{};cache.failedAt=cache.failedAt or{};cache.owner=cache.owner or{}
+	cache.model=cache.model or{context=cache.context,meshes={},loading={}}
+	local ok,root
+	if entry.cx then ok,root=pcall(CustomSkin.build,cache,{cx=entry.cx,t=entry.t})
+	else ok,root=pcall(SkinModel.build,cache.model,entry.raw.d,{skip=function(node)return node.c=='Beam'and node.n=='CustomBeam'end})end
+	if not ok then return nil,tostring(root)end
+	if not root then return nil,'the game returns no model for this asset'end
+	if not root:IsA('BasePart')then return nil,'unexpected model shape'end
+	root.Anchored=true;root.CFrame=CFrame.new()
+	for _,weld in ipairs(root:GetDescendants())do
+		if weld:IsA('Weld')and weld.Part0==root and weld.Part1 then weld.Part1.Anchored=true;weld.Part1.CFrame=root.CFrame*weld.C0;weld:Destroy()end
+	end
+	local model=Instance.new('Model');root.Parent=model;model.PrimaryPart=root
+	return model
+end
+
+local RARITY_RANK={Custom=0,Ancient=1,Unique=2,Godly=3,Classic=4,Legendary=5,Rare=6}
+
+function SkinChanger.new(h,skinDb)
 	local self={}
-	local environment={
-		getgenv=getgenv,task=task,os=os,game=game,Instance=Instance,Vector3=Vector3,Vector2=Vector2,Color3=Color3,CFrame=CFrame,UDim2=UDim2,
-		Enum=Enum,NumberRange=NumberRange,NumberSequence=NumberSequence,NumberSequenceKeypoint=NumberSequenceKeypoint,ColorSequence=ColorSequence,
-		ColorSequenceKeypoint=ColorSequenceKeypoint,typeof=typeof,require=require,
-	}
+	local environment=ENVIRONMENT
+	-- Every skin the menu can offer: the custom eight, plus each database skin the game itself lists (a weapon the game does not list cannot be equipped).
+	local list,byKey,byName={}, {}, {}
+	do
+		local ok,sync=pcall(function()return environment.require(h.ReplicatedStorage.Database.Sync)end)
+		local listed=ok and type(sync)=='table'and sync.Weapons or nil
+		for key,e in skinDb()do
+			if type(e)=='table'and e.d and(e.t=='Knife'or e.t=='Gun')and(not listed or listed[key])then
+				list[#list+1]={key=key,nm=e.nm or key,t=e.t,rarity=e.r or'Rare',chroma=e.ch==true,img=e.img,raw=e}
+			end
+		end
+		for _,spec in ipairs(CUSTOM_SKINS)do list[#list+1]={key=spec.key,nm=spec.nm,t=spec.t,rarity='Custom',img='rbxthumb://type=Asset&w=150&h=150&id='..spec.asset,cx=spec}end
+		table.sort(list,function(a,b)
+			local ra,rb=(RARITY_RANK[a.rarity]or 9)+(a.chroma and .5 or 0),(RARITY_RANK[b.rarity]or 9)+(b.chroma and .5 or 0)
+			if ra~=rb then return ra<rb end
+			if a.t~=b.t then return a.t<b.t end
+			return a.nm:lower()<b.nm:lower()
+		end)
+		for _,e in ipairs(list)do byKey[e.key]=e;byName[e.t..'|'..e.nm:lower()]=e end
+	end
+	self.entries,self.byKey=list,byKey
+	local applyRarities -- defined below; start() needs it
+	local addedRarities={} -- rarity names this run put into the game's table, taken out again by stop()
 	local SLOTS={Knife='SkinKnife',Gun='SkinGun'}
+	-- A menu value is 'Real', a skin key, or a display name (older saved configs hold names).
 	local function skinKey(kind,label)
-		for _,spec in ipairs(CUSTOM_SKINS)do if spec.t==kind and spec.nm==label then return spec.key end end
+		local e=byKey[label]or byName[kind..'|'..tostring(label):lower()]
+		return e and e.t==kind and e.key or nil
 	end
 	local function use(kind,label)
 		local state=self.state;if not state or not state.ready then return end
 		local key=skinKey(kind,label)
+		if label~='Real'and label~=''and not key then h:notify(tostring(label)..' is not a '..kind..' skin')end
 		if key then if state.equipped(kind)~=key then state.equip(key)end
 		elseif state.equipped(kind)~=state.realName[kind] then state.resetSlot(kind)end
 	end
@@ -6765,13 +7229,20 @@ function SkinChanger.new(h)
 		local state=WeaponSkins.install({
 			environment=environment,connect=function(signal,callback)return signal:Connect(callback)end,
 			player=h.me,players=h.Players,workspace=h.world,runService=h.RunService,collection=game:GetService('CollectionService'),
-			http=h.HttpService,insertService=game:GetService('InsertService'),storage=h.ReplicatedStorage,isAlive=function()return not h.dead end,
+			http=h.HttpService,insertService=game:GetService('InsertService'),storage=h.ReplicatedStorage,isAlive=function()return not h.dead end,skinDb=skinDb,
 		})
 		self.state=state
+		-- Checked on the live client: GetObjects returns nothing for Enma and Dragon Lore (3 retries each), so say so instead of showing nothing.
+		state.onMissing=function(asset)
+			for _,spec in ipairs(CUSTOM_SKINS)do
+				if spec.asset==asset then h:fail('Skins',spec.nm..' cannot be shown: the game returns no model for its asset')end
+			end
+		end
 		task.spawn(function()
 			for _=1,300 do if state.ready or self.state~=state or h.dead then break end;task.wait(.1)end
 			if self.state~=state then return end
 			if not state.ready then h:fail('Skins',state.lastError or'the game modules did not load');return end
+			applyRarities()
 			state.setKnifeBelt(h.values.SkinBelt)
 			for kind,setting in pairs(SLOTS)do use(kind,h.values[setting])end
 		end)
@@ -6780,7 +7251,24 @@ function SkinChanger.new(h)
 		local state=self.state;if not state then return end
 		self.state=nil
 		if state.ready then state.resetSlot('Knife');state.resetSlot('Gun')end
+		if state.sync and type(state.sync.Rarities)=='table'then for _,name in ipairs(addedRarities)do state.sync.Rarities[name]=nil end end
+		addedRarities={}
 		state.destroy()
+	end
+	-- Custom rarities: written into the game's own rarity and weapon tables while the changer runs, so a held tool reports them.
+	local function hex(c)return string.format('#%02x%02x%02x',math.floor(c.R*255+.5),math.floor(c.G*255+.5),math.floor(c.B*255+.5))end
+	function self.setRarity(key,name,color)
+		local state=self.state;if not state or not state.ready or not state.sync then return end
+		local item=state.sync.Weapons[key];if not item then return end
+		item.Rarity=name
+		if type(state.sync.Rarities)=='table'and not state.sync.Rarities[name]then
+			state.sync.Rarities[name]={Name=name,Hex=hex(color),Sort=60,Color={r=math.floor(color.R*255+.5),g=math.floor(color.G*255+.5),b=math.floor(color.B*255+.5)}}
+			addedRarities[#addedRarities+1]=name
+		end
+	end
+	applyRarities=function()
+		if not self.rarityProvider then return end
+		for _,spec in ipairs(CUSTOM_SKINS)do local name,color=self.rarityProvider(spec.key);if name then self.setRarity(spec.key,name,color)end end
 	end
 	h.setters.SkinChanger=function(on)if on then start()else stop()end;return true end
 	h.setters.SkinKnife=function(label)use('Knife',label);return true end
@@ -6794,8 +7282,610 @@ end
 return SkinChanger
 
 end)()
+modules.EspStyle=(function()
+-- Per-role, per-element ESP style overrides, the pure layout that places every element from one screen box, and local preset files.
+-- Nothing here touches the game: layout() and validate() are plain functions of their arguments, so the preview panel and the real ESP
+-- run the same code and a layout can be tested without a client.
+local Style={}
+
+Style.ROLES={'Innocent','Sheriff','Murderer','Hero','No Role','Local'}
+Style.ELEMENTS={'box','name','role','distance','weapon','health','healthBar','skeleton','tracer','arrow','chams'}
+Style.TEXT={'name','role','distance','weapon','health'}
+Style.SLOTS={'Above','Below','Left','Right','Anchor'}
+Style.ANCHORS={'TopLeft','TopCenter','TopRight','Left','Center','Right','BottomLeft','BottomCenter','BottomRight'}
+Style.BOX_STYLES={'Corners','Full','Rounded','Gradient'}
+Style.FONTS={'UI','System','Plex','Monospace'}
+-- Stack order and slot of each text element when nothing is set: role against the box, name above it, distance and weapon below.
+Style.DEFAULT_LAYOUT={role={slot='Above',order=1},name={slot='Above',order=2},distance={slot='Below',order=1},weapon={slot='Below',order=2},health={slot='Left',order=1}}
+
+-- name -> {type, min, max} (numbers), or a set of allowed strings
+local C,B,N,S='color','bool','num','str'
+Style.PROPS={
+ show={B},color={C},color2={C},transparency={N,0,1},outline={B},outlineColor={C},outlineTransparency={N,0,1},thickness={N,.5,8},outlineThickness={N,1,10},
+ fill={B},fillTransparency={N,0,1},boxStyle={S,Style.BOX_STYLES},segments={N,2,12},cornerLength={N,.05,.5},
+ font={N,0,3},size={N,8,32},shadow={B},shadowColor={C},shadowTransparency={N,0,1},shadowOffset={N,0,6},
+ bg={B},bgColor={C},bgTransparency={N,0,1},bgPad={N,0,12},
+ slot={S,Style.SLOTS},order={N,1,9},anchor={S,Style.ANCHORS},dx={N,-400,400},dy={N,-400,400},
+}
+
+local function validProp(name,value)
+ local spec=Style.PROPS[name];if not spec then return false,'unknown setting '..tostring(name)end
+ local kind=spec[1]
+ if kind==C then
+  if type(value)=='table'then
+   for i=1,3 do if type(value[i])~='number'or value[i]<0 or value[i]>255 then return false,name..' has a bad color'end end;return true
+  end
+  return typeof(value)=='Color3'
+ end
+ if kind==B then return type(value)=='boolean'or false,name..' must be on or off'end
+ if kind==N then return(type(value)=='number'and value==value and value>=spec[2]and value<=spec[3])or false,name..' must be between '..spec[2]..' and '..spec[3]end
+ if kind==S then return(type(value)=='string'and table.find(spec[2],value)~=nil)or false,name..' must be one of '..table.concat(spec[2],', ')end
+ return false,'unknown type'
+end
+
+-- Pure. A saved preset is {version=1,kind='esp',roles={[role]={[element]={[prop]=value}}}}. Rejects the whole file at the first problem
+-- instead of applying a half-config, and says which part was wrong.
+function Style.validate(data)
+ if type(data)~='table'then return false,'not a table'end
+ if data.version~=1 then return false,'unsupported version '..tostring(data.version)end
+ if data.kind~='esp'then return false,'this is not an ESP preset (kind '..tostring(data.kind)..')'end
+ if type(data.roles)~='table'then return false,'roles are missing'end
+ for role,elements in pairs(data.roles)do
+  if not table.find(Style.ROLES,role)then return false,'unknown role '..tostring(role)end
+  if type(elements)~='table'then return false,role..' is not a table'end
+  for element,props in pairs(elements)do
+   if not table.find(Style.ELEMENTS,element)then return false,'unknown element '..tostring(element)..' in '..role end
+   if type(props)~='table'then return false,role..'.'..element..' is not a table'end
+   for name,value in pairs(props)do
+    local ok,why=validProp(name,value)
+    if not ok then return false,role..'.'..element..': '..tostring(why or name..' is out of range')end
+   end
+  end
+ end
+ return true
+end
+
+local function toColor(v)if typeof(v)=='Color3'then return v end;return Color3.fromRGB(v[1],v[2],v[3])end
+local function fromColor(c)return {math.floor(c.R*255+.5),math.floor(c.G*255+.5),math.floor(c.B*255+.5)}end
+
+local FOLDER,PRESETS,CURRENT='MM2Hub','MM2Hub/esp_presets','MM2Hub/esp_style.json'
+
+function Style.new(h)
+ local self={data={},listeners={}}
+ local function ensure(role,element)
+  local r=self.data[role];if not r then r={};self.data[role]=r end
+  local e=r[element];if not e then e={};r[element]=e end;return e
+ end
+ -- Hero shares the Sheriff look unless it has its own.
+ function self:get(role,element,name)
+  local r=self.data[role];local e=r and r[element];local v=e and e[name]
+  if v==nil and role=='Hero'then return self:get('Sheriff',element,name)end
+  return v
+ end
+ function self:set(role,element,name,value)
+  local ok,why=validProp(name,value);if not ok then return false,why end
+  if typeof(value)=='table'then value=toColor(value)end
+  for _,r in ipairs(role=='All'and Style.ROLES or{role})do ensure(r,element)[name]=value end
+  self:changed();return true
+ end
+ function self:clear(role,element,name)
+  for _,r in ipairs(role=='All'and Style.ROLES or{role})do
+   local rr=self.data[r];local e=rr and rr[element]
+   if e then if name then e[name]=nil else rr[element]=nil end end
+  end
+  self:changed()
+ end
+ function self:clearRole(role)for _,r in ipairs(role=='All'and Style.ROLES or{role})do self.data[r]=nil end;self:changed()end
+ function self:serialize()
+  local roles={}
+  for role,elements in pairs(self.data)do
+   for element,props in pairs(elements)do
+    for name,value in pairs(props)do
+     roles[role]=roles[role]or{};roles[role][element]=roles[role][element]or{}
+     roles[role][element][name]=typeof(value)=='Color3'and fromColor(value)or value
+    end
+   end
+  end
+  return {version=1,kind='esp',roles=roles}
+ end
+ function self:apply(data)
+  local ok,why=Style.validate(data);if not ok then return false,why end
+  local fresh={}
+  for role,elements in pairs(data.roles)do
+   fresh[role]={}
+   for element,props in pairs(elements)do
+    fresh[role][element]={}
+    for name,value in pairs(props)do fresh[role][element][name]=Style.PROPS[name][1]==C and toColor(value)or value end
+   end
+  end
+  self.data=fresh;self:changed();return true
+ end
+ function self:changed()
+  self.dirty=true
+  if not self.saveQueued then
+   self.saveQueued=true
+   task.delay(1,function()self.saveQueued=false;if not h.dead then self:saveCurrent()end end)
+  end
+  for _,fn in ipairs(self.listeners)do pcall(fn)end
+ end
+ local function ensureFolder(path)
+  if makefolder and isfolder and not isfolder(path)then pcall(makefolder,path)end
+ end
+ function self:saveCurrent()
+  if not writefile then return end
+  ensureFolder(FOLDER)
+  pcall(writefile,CURRENT,h.HttpService:JSONEncode(self:serialize()))
+ end
+ local function path(name)return PRESETS..'/'..name:gsub('[^%w%s_%-]',''):gsub('^%s+',''):gsub('%s+$','')..'.json'end
+ function self:savePreset(name)
+  if not writefile or not name or name:gsub('[^%w]','')==''then return false,'Type a preset name first'end
+  ensureFolder(FOLDER);ensureFolder(PRESETS)
+  local ok,err=pcall(writefile,path(name),h.HttpService:JSONEncode(self:serialize()))
+  return ok,ok and'Saved '..name or tostring(err)
+ end
+ function self:loadPreset(name)
+  if not readfile or not isfile then return false,'This executor has no file access'end
+  local file=path(name or'');if not isfile(file)then return false,'No preset called '..tostring(name)end
+  local ok,body=pcall(readfile,file);if not ok then return false,tostring(body)end
+  local parsed,data=pcall(h.HttpService.JSONDecode,h.HttpService,body);if not parsed then return false,'That file is not valid JSON'end
+  local applied,why=self:apply(data);return applied,applied and'Loaded '..name or'Preset rejected: '..tostring(why)
+ end
+ function self:deletePreset(name)
+  local file=path(name or'');if delfile and isfile and isfile(file)then pcall(delfile,file);return true,'Deleted '..name end
+  return false,'No preset called '..tostring(name)
+ end
+ function self:listPresets()
+  local out={}
+  if listfiles and isfolder and isfolder(PRESETS)then
+   local ok,files=pcall(listfiles,PRESETS)
+   if ok then for _,f in ipairs(files)do local n=tostring(f):match('([^/\\]+)%.json$');if n then out[#out+1]=n end end end
+  end
+  table.sort(out);return out
+ end
+ -- Last session's style comes back on its own.
+ if readfile and isfile and isfile(CURRENT)then
+  local ok,body=pcall(readfile,CURRENT)
+  if ok then local parsed,data=pcall(h.HttpService.JSONDecode,h.HttpService,body);if parsed then self:apply(data);self.dirty=false end end
+ end
+ return self
+end
+
+-- Pure. Where each point of a box is, as fractions of its size.
+local ANCHOR={TopLeft={0,0},TopCenter={.5,0},TopRight={1,0},Left={0,.5},Center={.5,.5},Right={1,.5},BottomLeft={0,1},BottomCenter={.5,1},BottomRight={1,1}}
+Style.ANCHOR_FRACTION=ANCHOR
+-- The point of the element that touches the anchor: the far side from it, so an element anchored to a side lies outside the box. A center
+-- axis stays centered.
+function Style.OPPOSITE(fr)
+ return fr[1]==.5 and .5 or 1-fr[1],fr[2]==.5 and .5 or 1-fr[2]
+end
+
+-- Pure. box={x,y,w,h}; items=array of {id,w,h,slot,order,anchor,dx,dy}; opts={gapAbove,gapBelow,gapSide}.
+-- Returns {[id]={x,y,w,h}} (top-left rects). Stacks hold their items next to the box: Above grows upward, Below and Left/Right grow
+-- downward; an item that is not in the list takes no room, so the stack closes up. An item with slot 'Anchor' sits on the box's anchor
+-- point plus (dx,dy), with the element's opposite edge on that spot (so 'Right' lies outside the box), so dragging an element in the preview only changes anchor and offset.
+function Style.layout(box,items,opts)
+ opts=opts or{};local out={}
+ local stacks={Above={},Below={},Left={},Right={}}
+ for _,item in ipairs(items)do
+  local fr=item.slot=='Anchor'and ANCHOR[item.anchor or'TopCenter']
+  if fr then
+   local ox,oy=Style.OPPOSITE(fr)
+   out[item.id]={x=box.x+box.w*fr[1]+(item.dx or 0)-item.w*ox,y=box.y+box.h*fr[2]+(item.dy or 0)-item.h*oy,w=item.w,h=item.h}
+  else local stack=stacks[item.slot]or stacks.Above;stack[#stack+1]=item end
+ end
+ for _,stack in pairs(stacks)do table.sort(stack,function(a,b)if(a.order or 5)~=(b.order or 5)then return(a.order or 5)<(b.order or 5)end;return a.id<b.id end)end
+ local gapA,gapB,gapS=opts.gapAbove or 2,opts.gapBelow or 2,opts.gapSide or 3
+ local cursor=box.y-gapA
+ for _,item in ipairs(stacks.Above)do
+  cursor-=item.h;out[item.id]={x=box.x+box.w/2-item.w/2,y=cursor,w=item.w,h=item.h};cursor-=gapA
+ end
+ cursor=box.y+box.h+gapB
+ for _,item in ipairs(stacks.Below)do
+  out[item.id]={x=box.x+box.w/2-item.w/2,y=cursor,w=item.w,h=item.h};cursor+=item.h+gapB
+ end
+ cursor=box.y
+ for _,item in ipairs(stacks.Left)do
+  out[item.id]={x=box.x-gapS-item.w-(opts.leftInset or 0),y=cursor,w=item.w,h=item.h};cursor+=item.h+gapS
+ end
+ cursor=box.y
+ for _,item in ipairs(stacks.Right)do
+  out[item.id]={x=box.x+box.w+gapS+(opts.rightInset or 0),y=cursor,w=item.w,h=item.h};cursor+=item.h+gapS
+ end
+ return out
+end
+
+-- Pure. The anchor of the box that is closest to the center of a rect, and the (dx,dy) that makes layout() put the rect exactly there.
+-- Dragging an element in the preview calls this, so what is saved is what layout() reproduces.
+function Style.anchorFor(box,rect)
+ local best,bestD,bdx,bdy
+ for name,fr in pairs(ANCHOR)do
+  local ox,oy=Style.OPPOSITE(fr)
+  local dx=rect.x-(box.x+box.w*fr[1]-rect.w*ox);local dy=rect.y-(box.y+box.h*fr[2]-rect.h*oy)
+  local d=dx*dx+dy*dy
+  if not bestD or d<bestD then best,bestD,bdx,bdy=name,d,dx,dy end
+ end
+ return best,bdx,bdy
+end
+
+-- Pure. Pushes overlapping rects (arrays of {x,y,w,h}) apart downward, in the order given (nearest target first, so far ones move).
+function Style.separate(rects)
+ for i=2,#rects do
+  local r=rects[i]
+  for j=1,i-1 do
+   local o=rects[j]
+   if r.x<o.x+o.w and o.x<r.x+r.w and r.y<o.y+o.h and o.y<r.y+r.h then r.y=o.y+o.h+1 end
+  end
+ end
+ return rects
+end
+
+Style.toColor,Style.fromColor=toColor,fromColor
+return Style
+
+end)()
+modules.Chams=(function()
+-- Player chams. Two renderers:
+--  * Flat (no material, no gradient, no visible/hidden colors): a Highlight on the target.
+--  * Overlay (a material, a gradient, an animated texture, or visible/hidden colors): copies of the target's body parts are drawn in a
+--    screen-sized ViewportFrame, so they show through walls with the chosen material. Each part is called visible or hidden by a raycast
+--    that ignores the target's own avatar, so hair, clothes and held items never count as walls.
+-- What this cannot do: Highlight outlines are the engine's own and cannot be anti-aliased, Roblox has no wireframe or fresnel shading, a
+-- ViewportFrame has its own simple lighting (not the map's), and the rim switch is a second outline-only Highlight, not a real rim light.
+local Chams={}
+Chams.MATERIALS={'None','ForceField','Neon','Glass','Metal','Plastic','Texture'}
+Chams.COLOR_MODES={'Role','Solid','Gradient','Rainbow'}
+Chams.ANIMATIONS={'None','Pulse','Breathing'}
+Chams.DIRECTIONS={'Up','Down'}
+-- The settings a cham preset carries.
+Chams.KEYS={'Chams','ChamsThrough','ChamAlpha','ChamOutline','ChamMaterial','ChamColorMode','ChamSolid','ChamGradA','ChamGradB','ChamGradC','ChamGradStops',
+ 'ChamAnim','ChamAnimSpeed','ChamAnimDirection','ChamRainbowSpeed','ChamRainbowSat','ChamRainbowVal','ChamRim','ChamRimColor','ChamTexture','ChamVisCheck','ChamVisColor','ChamHiddenColor',
+ 'ArmChams','ArmChamColor','GunChams','GunChamColor','KnifeChams','KnifeChamColor','LocalChamMaterial','LocalChamTransparency'}
+local PRESETS,FOLDER='MM2Hub/cham_presets','MM2Hub'
+local FACES={Enum.NormalId.Top,Enum.NormalId.Bottom,Enum.NormalId.Front,Enum.NormalId.Back,Enum.NormalId.Left,Enum.NormalId.Right}
+local MAX_TEXTURED=6
+local VISIBILITY_RATE=1/12 -- seconds between visibility rays per target
+
+-- Pure. Samples a list of colors at 0..1.
+function Chams.gradient(stops,f)
+ local n=#stops;if n==1 then return stops[1]end
+ f=math.clamp(f,0,1)*(n-1);local i=math.min(math.floor(f)+1,n-1)
+ return stops[i]:Lerp(stops[i+1],f-(i-1))
+end
+-- Pure. 0..1 shape of the animation at a phase in radians. Pulse is a sine; breathing is the same wave pushed through a clamp so it
+-- rests at both ends instead of moving all the time.
+function Chams.wave(kind,phase)
+ local s=math.sin(phase)
+ if kind=='Breathing'then s=math.clamp(s*1.6,-1,1);return .5+.5*s*(3-2*math.abs(s))/1 end
+ return .5+.5*s
+end
+-- Pure. Which renderer a set of settings needs.
+function Chams.usesOverlay(values)
+ return values.ChamVisCheck==true or(values.ChamMaterial~=nil and values.ChamMaterial~='None')or values.ChamColorMode=='Gradient'
+end
+
+function Chams.new(h,style)
+ local self={states={}}
+ local CoreGui=game:GetService('CoreGui')
+ local originals=setmetatable({},{__mode='k'}) -- part -> {Material,Color}, for your own arms and tools
+ local function place(instance)
+  pcall(function()instance.Parent=CoreGui end)
+  if instance.Parent~=CoreGui then pcall(function()instance.Parent=h.me:FindFirstChildOfClass('PlayerGui')end)end
+  return instance.Parent~=nil
+ end
+ local function P(role,name,default)local v=style:get(role,'chams',name);if v==nil then return default end;return v end
+ local function customAsset(path)
+  if type(path)~='string'or path==''then return nil end
+  if path:find('^rbxassetid://')or path:find('^rbxasset://')then return path end
+  local make=getcustomasset or getsynasset
+  if not make or not isfile or not isfile(path)then return nil end
+  local ok,asset=pcall(make,path);return ok and asset or nil
+ end
+ local function save(part)
+  if not originals[part]then originals[part]={Material=part.Material,Color=part.Color}end
+ end
+ local function restoreParts(list)
+  for _,part in ipairs(list or{})do
+   local o=originals[part]
+   if o and part.Parent then pcall(function()part.Material=o.Material;part.Color=o.Color end)end
+   originals[part]=nil
+  end
+ end
+
+ -- ===== overlay =====
+ local overlay -- {gui,view,camera}
+ local function ensureOverlay()
+  if overlay and overlay.gui.Parent then return overlay end
+  local gui=Instance.new('ScreenGui');gui.Name='MM2HubChamsView';gui.IgnoreGuiInset=true;gui.ResetOnSpawn=false;gui.DisplayOrder=800000;gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
+  if not place(gui)then gui:Destroy();return nil end
+  local view=Instance.new('ViewportFrame');view.Size=UDim2.fromScale(1,1);view.BackgroundTransparency=1;view.BorderSizePixel=0;view.Active=false;view.Parent=gui
+  local camera=Instance.new('Camera');camera.Parent=view;view.CurrentCamera=camera
+  overlay={gui=gui,view=view,camera=camera}
+  return overlay
+ end
+ local function dropOverlay()
+  if overlay then pcall(function()overlay.gui:Destroy()end);overlay=nil end
+ end
+ -- Body copies are made from the real parts with everything that would override the chosen look removed: textures, clothing, decals.
+ local function strip(copy)
+  for _,child in ipairs(copy:GetChildren())do
+   if child:IsA('DataModelMesh')then if child:IsA('SpecialMesh')then child.TextureId=''end else child:Destroy()end
+  end
+  if copy:IsA('MeshPart')then copy.TextureID=''end
+  copy.Anchored=true;copy.CanCollide=false;copy.CanQuery=false;copy.CanTouch=false;copy.CastShadow=false;copy.Massless=true;copy.Reflectance=0
+ end
+ local function sources(char)
+  local list={}
+  for _,part in ipairs(char:GetChildren())do
+   if part:IsA('BasePart')and part.Name~='HumanoidRootPart'then list[#list+1]=part
+   elseif part:IsA('Accessory')then local handle=part:FindFirstChild('Handle');if handle and handle:IsA('BasePart')then list[#list+1]=handle end end
+  end
+  return list
+ end
+ local function dropModel(st)
+  if st.model then pcall(function()st.model:Destroy()end);st.model=nil end
+  st.pairs,st.modelChar=nil,nil;st.textures=nil
+ end
+ local function ensureModel(st,t,now)
+  local o=ensureOverlay();if not o then return false end
+  if st.model and st.model.Parent and st.modelChar==t.char and now<(st.modelCheck or 0)then return true end
+  st.modelCheck=now+1
+  local list=sources(t.char)
+  if st.model and st.model.Parent and st.modelChar==t.char and st.modelCount==#list then return true end
+  dropModel(st)
+  local model=Instance.new('Model');model.Name=t.player.Name;local pairsList={}
+  for _,real in ipairs(list)do
+   local ok,copy=pcall(real.Clone,real)
+   if ok and copy then strip(copy);copy.CFrame=real.CFrame;copy.Parent=model;pairsList[#pairsList+1]={real=real,copy=copy,visible=true}end
+  end
+  model.Parent=o.view
+  st.model,st.pairs,st.modelChar,st.modelCount=model,pairsList,t.char,#list
+  return true
+ end
+ local rayParams=RaycastParams.new();rayParams.FilterType=Enum.RaycastFilterType.Exclude;rayParams.RespectCanCollide=true;rayParams.IgnoreWater=true
+ -- A part is visible when nothing but the target's own avatar and yours lies between the camera and it.
+ local function updateVisibility(st,t,camera,now)
+  if now<(st.visAt or 0)then return end;st.visAt=now+VISIBILITY_RATE
+  rayParams.FilterDescendantsInstances={t.char,h.me.Character}
+  local from=camera.CFrame.Position
+  for _,pair in ipairs(st.pairs)do
+   if pair.real.Parent then pair.visible=h.world:Raycast(from,pair.real.Position-from,rayParams)==nil end
+  end
+ end
+ local function dropTextures(st)
+  for _,tex in ipairs(st.textures or{})do pcall(function()tex:Destroy()end)end
+  st.textures=nil
+ end
+
+ local function release(st)
+  dropModel(st)
+  if st.highlight then pcall(function()st.highlight:Destroy()end);st.highlight=nil end
+  if st.rim then pcall(function()st.rim:Destroy()end);st.rim=nil end
+ end
+ function self:track(player,t)
+  local st=self.states[player]
+  if not st then st={player=player,offset=(#player.Name*37%100)/100,cache={}};self.states[player]=st end
+  st.t=t
+ end
+ function self:untrack(player)
+  local st=self.states[player];if not st then return end
+  release(st);self.states[player]=nil
+ end
+ function self:count()
+  local n=0;for _,st in pairs(self.states)do if st.highlight and st.highlight.Enabled then n+=1 end;if st.rim and st.rim.Enabled then n+=1 end end
+  return n+(self.localHighlights or 0)
+ end
+ function self:clear()
+  for player in pairs(self.states)do self:untrack(player)end
+  dropOverlay()
+ end
+
+ local function stops(v)
+  local list={v.ChamGradA,v.ChamGradB}
+  if v.ChamGradStops>=3 then list[3]=v.ChamGradC end
+  return list
+ end
+ local function setProp(st,instance,name,value)
+  local key=tostring(instance)..name;if st.cache[key]~=value then st.cache[key]=value;instance[name]=value end
+ end
+
+ -- Local arms, gun and knife. Parts of the held tool are found again every quarter second and whenever the character gets a child, so a
+ -- tool that is re-created on equip is picked up again.
+ local localPainted={}
+ function self:releaseLocal()
+  restoreParts(localPainted);localPainted={};self.localHighlights=0
+ end
+ local nextLocal=0
+ local function paintLocal(now)
+  local v=h.values
+  if not(v.ArmChams or v.GunChams or v.KnifeChams)then if #localPainted>0 then self:releaseLocal()end;return end
+  if now<nextLocal then return end;nextLocal=now+.25
+  local char=h.me.Character;if not char then return end
+  local enum=v.LocalChamMaterial~='None'and Enum.Material[v.LocalChamMaterial]or nil
+  local seen={}
+  local function paint(part,color)
+   if not part:IsA('BasePart')then return end
+   seen[part]=true;save(part);if enum and part.Material~=enum then part.Material=enum end;if part.Color~=color then part.Color=color end
+  end
+  for _,child in ipairs(char:GetChildren())do
+   if v.ArmChams and(child.Name:find('Arm')or child.Name:find('Hand'))then paint(child,v.ArmChamColor)end
+   if child:IsA('Tool')then
+    local gun=child.Name=='Gun'or child:HasTag('Weapon_Gun');local knife=child.Name=='Knife'or child:HasTag('Weapon_Knife')
+    local color=gun and v.GunChams and v.GunChamColor or knife and v.KnifeChams and v.KnifeChamColor or nil
+    if color then for _,part in ipairs(child:GetDescendants())do paint(part,color)end end
+   end
+  end
+  local keep={}
+  for _,part in ipairs(localPainted)do if seen[part]then keep[#keep+1]=part else restoreParts({part})end end
+  for part in pairs(seen)do if not table.find(keep,part)then keep[#keep+1]=part end end
+  localPainted=keep
+ end
+ h.scope:connect(h.me.CharacterAdded,function(char)
+  self:releaseLocal();nextLocal=0
+  h.scope:connect(char.ChildAdded,function()nextLocal=0 end)
+ end)
+ if h.me.Character then h.scope:connect(h.me.Character.ChildAdded,function()nextLocal=0 end)end
+
+ function self:step(now,dt)
+  local v=h.values
+  local useOverlay=Chams.usesOverlay(v)
+  local flat=Enum.Material.SmoothPlastic
+  local materialName=v.ChamMaterial
+  local enum=materialName~='None'and materialName~='Texture'and Enum.Material[materialName]or flat
+  -- textures are heavy (six per body part), so only the nearest few targets get them
+  if materialName=='Texture'then
+   local order={};for _,st in pairs(self.states)do st.nearest=false;if st.t then order[#order+1]=st end end
+   table.sort(order,function(a,b)return a.t.range<b.t.range end)
+   for i=1,math.min(MAX_TEXTURED,#order)do order[i].nearest=true end
+  end
+  local speed=v.ChamAnimSpeed;local phase=now*speed*2*math.pi
+  local used,overlayUsed=0,false
+  local camera=h.world.CurrentCamera
+  for player,st in pairs(self.states)do
+   local t=st.t
+   if not t or not t.char.Parent then self:untrack(player)
+   else
+    local role=t.styleRole
+    local show=P(role,'show',true)
+    if not show then
+     if st.highlight then st.highlight.Enabled=false end;if st.rim then st.rim.Enabled=false end;dropModel(st)
+    else
+     local base=P(role,'color',t.color)
+     local mode=v.ChamColorMode
+     if mode=='Solid'then base=v.ChamSolid
+     elseif mode=='Rainbow'then base=Color3.fromHSV((now*v.ChamRainbowSpeed*.1+st.offset)%1,v.ChamRainbowSat/100,v.ChamRainbowVal/100)
+     elseif mode=='Gradient'then base=Chams.gradient(stops(v),.5)end
+     if t.dim and not v.ChamVisCheck then base=base:Lerp(Color3.fromRGB(120,125,140),.4)end
+     local fillTransparency=P(role,'fillTransparency',1-v.ChamAlpha/100)
+     if v.ChamAnim~='None'then fillTransparency=math.clamp(fillTransparency+(1-Chams.wave(v.ChamAnim,phase+st.offset*math.pi*2))*.5*(1-fillTransparency),0,1)end
+     if useOverlay and camera and ensureModel(st,t,now)then
+      overlayUsed=true
+      if st.highlight then st.highlight:Destroy();st.highlight=nil end
+      updateVisibility(st,t,camera,now)
+      local list=stops(v);local minY,maxY=math.huge,-math.huge
+      if mode=='Gradient'then for _,pair in ipairs(st.pairs)do local y=pair.real.Position.Y;if y<minY then minY=y end;if y>maxY then maxY=y end end end
+      local span=math.max(.01,maxY-minY)
+      local scroll=v.ChamAnim~='None'and(v.ChamAnimDirection=='Down'and-1 or 1)*phase/(2*math.pi)*.5 or 0
+      for _,pair in ipairs(st.pairs)do
+       local real,copy=pair.real,pair.copy
+       if real.Parent then
+        local color=base
+        if v.ChamVisCheck then color=pair.visible and v.ChamVisColor or v.ChamHiddenColor
+        elseif mode=='Gradient'then color=Chams.gradient(list,((real.Position.Y-minY)/span+scroll)%1)end
+        copy.CFrame=real.CFrame;copy.Size=real.Size
+        if copy.Color~=color then copy.Color=color end
+        if copy.Material~=enum then copy.Material=enum end
+        local transparency=real.Transparency>=.95 and 1 or fillTransparency
+        if copy.Transparency~=transparency then copy.Transparency=transparency end
+       end
+      end
+      -- an animated texture on every face of the copies of the nearest few targets
+      if materialName=='Texture'then
+       local asset=customAsset(v.ChamTexture)
+       if asset and not st.textures and st.nearest then
+        st.textures={}
+        for _,pair in ipairs(st.pairs)do for _,face in ipairs(FACES)do
+         local tex=Instance.new('Texture');tex.Texture=asset;tex.Face=face;tex.StudsPerTileU=2;tex.StudsPerTileV=2;tex.Parent=pair.copy;st.textures[#st.textures+1]=tex
+        end end
+       end
+       if st.textures and not st.nearest then dropTextures(st)end
+       if st.textures then
+        local offset=phase/(2*math.pi)*2*(v.ChamAnimDirection=='Down'and-1 or 1)
+        for _,tex in ipairs(st.textures)do if tex.Parent then tex.OffsetStudsV=offset end end
+       end
+      elseif st.textures then dropTextures(st)end
+     else
+      -- flat renderer: a Highlight on the real character
+      if st.model then dropModel(st)end
+      local outlineOn=P(role,'outline',v.ChamOutline)
+      if not st.highlight or not st.highlight.Parent then
+       st.highlight=Instance.new('Highlight');st.highlight.Name='MM2HubHighlight';st.cache={}
+       if not place(st.highlight)then st.highlight:Destroy();st.highlight=nil end
+      end
+      local hl=st.highlight
+      if hl then
+       hl.Adornee=t.char
+       setProp(st,hl,'Enabled',used<30)
+       setProp(st,hl,'FillColor',base);setProp(st,hl,'OutlineColor',P(role,'outlineColor',base))
+       setProp(st,hl,'FillTransparency',fillTransparency);setProp(st,hl,'OutlineTransparency',outlineOn and P(role,'outlineTransparency',.1)or 1)
+       setProp(st,hl,'DepthMode',v.ChamsThrough and Enum.HighlightDepthMode.AlwaysOnTop or Enum.HighlightDepthMode.Occluded)
+       used+=1
+      end
+     end
+     -- rim (approximate): a second Highlight with no fill, only an outline in the rim color
+     if v.ChamRim then
+      if not st.rim or not st.rim.Parent then st.rim=Instance.new('Highlight');st.rim.Name='MM2HubRim';place(st.rim)end
+      local rim=st.rim;rim.Adornee=t.char;rim.Enabled=used<31;rim.FillTransparency=1;rim.OutlineColor=v.ChamRimColor;rim.OutlineTransparency=0;rim.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
+      used+=1
+     elseif st.rim then st.rim:Destroy();st.rim=nil end
+    end
+   end
+  end
+  -- the overlay camera follows yours (after any screen stretch, which is applied before this runs)
+  if overlayUsed and overlay and camera then
+   overlay.camera.CFrame=camera.CFrame;overlay.camera.FieldOfView=camera.FieldOfView;overlay.camera.CameraType=Enum.CameraType.Scriptable
+   -- flat materials get flat light so a color stays the color; real materials get ordinary light
+   local flatLook=materialName=='None'or materialName=='Plastic'
+   overlay.view.Ambient=flatLook and Color3.new(1,1,1)or Color3.fromRGB(170,170,170)
+   overlay.view.LightColor=flatLook and Color3.new(0,0,0)or Color3.fromRGB(170,170,170)
+   overlay.view.LightDirection=Vector3.new(-1,-1,-1)
+  elseif not overlayUsed and overlay then
+   dropOverlay()
+  end
+ end
+ -- Your own arms, gun and knife do not depend on the player ESP being on.
+ h.scope:connect(h.RunService.Heartbeat,function()
+  local ok,err=pcall(paintLocal,os.clock());if not ok then h:fail('Local chams',tostring(err))end
+ end)
+
+ -- Presets: the cham settings as a local JSON file; a file with a wrong shape is refused with the reason.
+ local function toData(value)
+  if typeof(value)=='Color3'then return{math.floor(value.R*255+.5),math.floor(value.G*255+.5),math.floor(value.B*255+.5)}end;return value
+ end
+ function self:savePreset(name)
+  name=tostring(name or''):gsub('[^%w%s_%-]','')
+  if not writefile or name:gsub('%s','')==''then return false,'Type a preset name first'end
+  if makefolder and isfolder then if not isfolder(FOLDER)then pcall(makefolder,FOLDER)end;if not isfolder(PRESETS)then pcall(makefolder,PRESETS)end end
+  local values={};for _,key in ipairs(Chams.KEYS)do values[key]=toData(h.values[key])end
+  local ok,err=pcall(writefile,PRESETS..'/'..name..'.json',h.HttpService:JSONEncode({version=1,kind='chams',values=values}))
+  return ok,ok and'Saved '..name or tostring(err)
+ end
+ function self:listPresets()
+  local out={}
+  if listfiles and isfolder and isfolder(PRESETS)then
+   local ok,files=pcall(listfiles,PRESETS)
+   if ok then for _,f in ipairs(files)do local n=tostring(f):match('([^/\\]+)%.json$');if n then out[#out+1]=n end end end
+  end
+  table.sort(out);return out
+ end
+ function self:loadPreset(name)
+  local file=PRESETS..'/'..tostring(name)..'.json'
+  if not readfile or not isfile or not isfile(file)then return false,'No preset called '..tostring(name)end
+  local ok,body=pcall(readfile,file);if not ok then return false,tostring(body)end
+  local parsed,data=pcall(h.HttpService.JSONDecode,h.HttpService,body);if not parsed then return false,'That file is not valid JSON'end
+  if type(data)~='table'or data.version~=1 or data.kind~='chams'or type(data.values)~='table'then return false,'Not a cham preset'end
+  local staged={}
+  for key,raw in pairs(data.values)do
+   local row=h.catalog.byKey[key]
+   if not row or not table.find(Chams.KEYS,key)then return false,'Unknown setting '..tostring(key)end
+   local value=raw;if row.kind=='color'then
+    if type(raw)~='table'or type(raw[1])~='number'or type(raw[2])~='number'or type(raw[3])~='number'then return false,key..' has a bad color'end
+    value=Color3.fromRGB(raw[1],raw[2],raw[3])
+   end
+   if not h.catalog.valid(key,value)then return false,key..' has a value outside its range'end
+   staged[key]=value
+  end
+  for key,value in pairs(staged)do h:set(key,value)end
+  return true,'Loaded '..name
+ end
+ function self:destroy()self:clear();self:releaseLocal()end
+ return self
+end
+return Chams
+
+end)()
 modules.ESP=(function()
--- One render scheduler, pooled drawings, cached rig links, and throttled visibility rays.
+-- One render pass per frame: every target is projected once into a screen box, the layout places every element from that box, and the
+-- drawing slots are written far to near (Drawing objects have no ZIndex, so creation order is draw order and slot N always sits above slot N-1).
 local ESP={}
 ESP.MAX_HIGHLIGHTS=31
 
@@ -6814,8 +7904,13 @@ local R6={{'Head','Torso'},{'Torso','Left Arm'},{'Torso','Right Arm'},{'Torso','
 local R15={{'Head','UpperTorso'},{'UpperTorso','LowerTorso'},{'UpperTorso','LeftUpperArm'},{'LeftUpperArm','LeftLowerArm'},{'LeftLowerArm','LeftHand'},
  {'UpperTorso','RightUpperArm'},{'RightUpperArm','RightLowerArm'},{'RightLowerArm','RightHand'},{'LowerTorso','LeftUpperLeg'},{'LeftUpperLeg','LeftLowerLeg'},
  {'LeftLowerLeg','LeftFoot'},{'LowerTorso','RightUpperLeg'},{'RightUpperLeg','RightLowerLeg'},{'RightLowerLeg','RightFoot'}}
-function ESP.new(h)
- local self={h=h,pool={},objectAt=0,frames=0,rays=0}
+local MAX_BONES=14
+local DIM=Color3.fromRGB(120,125,140)
+
+function ESP.new(h,Style,Chams)
+ local self={h=h,slots={},targets={},frames=0,rays=0,objectAt=0}
+ self.StyleModule=Style;self.style=Style.new(h);self.chams=Chams.new(h,self.style)
+ local style,chams=self.style,self.chams
  local scope=h.scope
  local gui=scope:own(Instance.new('ScreenGui'));gui.Name='MM2HubESP';gui.IgnoreGuiInset=true;gui.ResetOnSpawn=false;gui.DisplayOrder=900000;gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling;gui.Parent=h.me:WaitForChild('PlayerGui')
  local CoreGui=game:GetService('CoreGui')
@@ -6824,8 +7919,6 @@ function ESP.new(h)
   if instance.Parent~=CoreGui then pcall(function()instance.Parent=fallback or h.me:FindFirstChildOfClass('PlayerGui')end)end
   return instance.Parent~=nil
  end
- -- Everything on screen for a player is a Drawing object in the same style as the menu: black outlined boxes, a health bar on the left,
- -- Plex text with a black outline, thin skeleton lines and filled arrows. Objects are created once per player and reused.
  local DrawingLib=type(getgenv)=='function'and getgenv().Drawing or nil
  local drawn={}
  local function drawing(kind,props)
@@ -6835,33 +7928,35 @@ function ESP.new(h)
   drawn[#drawn+1]=object;return object
  end
  local BLACK,WHITE,RED,GREEN=Color3.new(0,0,0),Color3.new(1,1,1),Color3.fromRGB(255,0,0),Color3.fromRGB(0,255,0)
- local function text(centered)return drawing('Text',{Size=13,Center=centered~=false,Outline=true,OutlineColor=BLACK,Font=2,Color=WHITE,Visible=false})end
- local function build(player,char)
-  local row={character=char,links={},bones={},all={},on={},mark={},frame=0,visibleAt=0,partsAt=0,visible=true,cornerBack={},corner={}}
+ local function text()return drawing('Text',{Size=13,Center=false,Outline=false,OutlineColor=BLACK,Font=2,Color=WHITE,Visible=false})end
+
+ -- A slot is one target's worth of drawings. Creation order inside it is back to front: fill, box outlines, box, bone outlines, bones,
+ -- health bar, then for each text a background, a shadow and the text itself, then the tracer and the arrow.
+ local function newSlot()
+  local row={all={},on={},mark={},frame=0,cornerBack={},corner={},boneBack={},bones={},bg={},shadow={},label={},links={}}
   local function mk(object)row.all[#row.all+1]=object;return object end
+  row.mk=mk
   row.fill=mk(drawing('Square',{Filled=true,Thickness=0,Visible=false}))
   row.outer=mk(drawing('Square',{Filled=false,Thickness=1,Color=BLACK,Visible=false}))
   row.box=mk(drawing('Square',{Filled=false,Thickness=1,Visible=false}))
   row.inner=mk(drawing('Square',{Filled=false,Thickness=1,Color=BLACK,Visible=false}))
-  for i=1,8 do
-   row.cornerBack[i]=mk(drawing('Line',{Thickness=3,Color=BLACK,Visible=false}));row.corner[i]=mk(drawing('Line',{Thickness=1,Visible=false}))
-  end
+  for i=1,8 do row.cornerBack[i]=mk(drawing('Line',{Thickness=3,Color=BLACK,Visible=false}));row.corner[i]=mk(drawing('Line',{Thickness=1,Visible=false}))end
+  for i=1,MAX_BONES do row.boneBack[i]=mk(drawing('Line',{Thickness=3,Color=BLACK,Visible=false}))end
+  for i=1,MAX_BONES do row.bones[i]=mk(drawing('Line',{Thickness=1,Visible=false}))end
   row.barBack=mk(drawing('Square',{Filled=true,Thickness=0,Color=BLACK,Visible=false}))
   row.bar=mk(drawing('Square',{Filled=true,Thickness=0,Visible=false}))
-  row.name,row.dist,row.tool,row.hp=mk(text()),mk(text()),mk(text()),mk(text());row.flag=mk(text(false))
+  for _,e in ipairs(Style.TEXT)do
+   row.bg[e]=mk(drawing('Square',{Filled=true,Thickness=0,Visible=false}))
+   row.shadow[e]=mk(text());row.label[e]=mk(text())
+  end
+  row.traceBack=mk(drawing('Line',{Thickness=3,Color=BLACK,Visible=false}))
   row.trace=mk(drawing('Line',{Thickness=1,Visible=false}))
   row.arrowBack=mk(drawing('Triangle',{Filled=false,Thickness=2,Color=BLACK,Visible=false}))
   row.arrow=mk(drawing('Triangle',{Filled=true,Thickness=1,Visible=false}))
-  for _,pair in ipairs(char:FindFirstChild('UpperTorso')and R15 or R6)do
-   local a,b=char:FindFirstChild(pair[1]),char:FindFirstChild(pair[2])
-   if a and b then row.links[#row.links+1]={a,b}end
-  end
-  -- Every dark backing line is made before any colored bone, so no backing can cover a neighbouring bone.
-  row.boneBack={}
-  for i=1,#row.links do row.boneBack[i]=mk(drawing('Line',{Thickness=3,Color=BLACK,Visible=false}))end
-  for i=1,#row.links do row.bones[i]=mk(drawing('Line',{Thickness=1,Visible=false}))end
-  row.highlight=Instance.new('Highlight');row.highlight.Name='MM2HubHighlight';row.highlight.Adornee=char;row.highlight.Enabled=false;place(row.highlight,gui)
-  self.pool[player]=row;return row
+  return row
+ end
+ local function slotFor(rank)
+  local slot=self.slots[rank];if not slot then slot=newSlot();self.slots[rank]=slot end;return slot
  end
  -- A frame marks what it uses; finish() hides the rest. Visible is only written when it changes.
  local function begin(row)row.frame+=1 end
@@ -6873,145 +7968,284 @@ function ESP.new(h)
  local function finish(row)
   for _,object in ipairs(row.all)do if row.on[object]and row.mark[object]~=row.frame then row.on[object]=false;object.Visible=false end end
  end
- local function remove(player)
-  local r=self.pool[player];if not r then return end
-  r.highlight:Destroy()
-  for _,object in ipairs(r.all)do pcall(function()object:Remove()end)end
-  self.pool[player]=nil
+ -- Lines that only some box styles need are made the first time a style asks for them.
+ local function lineSet(row,key,count)
+  local front,back=row[key],row[key..'Back']
+  if not front then front,back={},{};row[key],row[key..'Back']=front,back end
+  for i=#front+1,count do back[i]=row.mk(drawing('Line',{Thickness=3,Color=BLACK,Visible=false}));front[i]=row.mk(drawing('Line',{Thickness=1,Visible=false}))end
+  return front,back
  end
- scope:connect(h.Players.PlayerRemoving,remove)
+ local function forget(player)
+  self.targets[player]=nil;chams:untrack(player)
+ end
+ scope:connect(h.Players.PlayerRemoving,forget)
  local function color(role)
   local v=h.values;return role=='Murderer'and v.MurdererColor or role=='Sheriff'and v.SheriffColor or role=='Hero'and v.HeroColor or role=='Innocent'and v.InnocentColor or v.UnknownColor
  end
  local ray=RaycastParams.new();ray.FilterType=Enum.RaycastFilterType.Exclude;ray.RespectCanCollide=true
 
- -- The box is built from the body parts themselves: each part's center is projected and padded by its own projected radius. At the same instant
- -- this stays within a few percent of projecting every part corner (measured at 1.7% in height, 8% narrow before the 5% pad), where a box measured in the root's space came out 7% to 22% too wide.
- local function bodyParts(char,root)
+ -- The box is built from the body parts themselves: each part's center is projected and padded by its own projected radius.
+ -- Hats, tools and other accessories are left out unless the setting asks for them.
+ local function bodyParts(char,root,accessories)
   local list={}
   for _,part in ipairs(char:GetChildren())do
-   if part:IsA('BasePart')and part~=root then list[#list+1]={part=part,radius=math.max(part.Size.X,part.Size.Y,part.Size.Z)/2*1.05}end
+   if part:IsA('BasePart')and part~=root then list[#list+1]={part=part,radius=math.max(part.Size.X,part.Size.Y,part.Size.Z)/2*1.05}
+   elseif accessories and part:IsA('Accessory')then
+    local handle=part:FindFirstChild('Handle');if handle and handle:IsA('BasePart')then list[#list+1]={part=handle,radius=math.max(handle.Size.X,handle.Size.Y,handle.Size.Z)/2*1.05}end
+   end
   end
   return list
  end
- function self:draw(player,camera,now)
-  if not DrawingLib then h:fail('ESP','This executor has no Drawing API');return end
-  local v=h.values;local char,root,hum=h:avatar(player);local role,alive=h:role(player)
-  local row=self.pool[player]
-  if row and row.character~=char then remove(player);row=nil end
-  local range=root and(root.Position-camera.CFrame.Position).Magnitude or math.huge
-  if not char or not alive or not v.ESP or range>v.ESPRange or not v['Show'..tostring(role):gsub(' ','')]then
-   if row then begin(row);finish(row);row.highlight.Enabled=false end;return
+ local function linksFor(char,hum)
+  local list={}
+  local r15=hum and hum.RigType==Enum.HumanoidRigType.R15 or(not hum and char:FindFirstChild('UpperTorso')~=nil)
+  for _,pair in ipairs(r15 and R15 or R6)do
+   local a,b=char:FindFirstChild(pair[1]),char:FindFirstChild(pair[2])
+   if a and b then list[#list+1]={a,b}end
   end
-  row=row or build(player,char);begin(row)
-  local c=color(role)
-  if v.Visibility and now>=row.visibleAt then
-   row.visibleAt=now+.2;ray.FilterDescendantsInstances={h.me.Character}
+  return list
+ end
+
+ -- Eligibility and the one projection per target. Returns 'box' with t.x,t.y,t.w,t.h, 'arrow' for an off-screen target, or nil.
+ function self:gather(player,camera,now)
+  local v=h.values;local char,root,hum=h:avatar(player);local role,alive=h:role(player)
+  local own=player==h.me
+  if not char or not alive or not root or(not own and not v['Show'..tostring(role):gsub(' ','')])then chams:untrack(player);return nil end
+  local range=(root.Position-camera.CFrame.Position).Magnitude
+  if range>v.ESPRange then chams:untrack(player);return nil end
+  local entry=self.targets[player];if not entry then entry={alpha=0};self.targets[player]=entry end
+  if v.Visibility and now>=(entry.visibleAt or 0)then
+   entry.visibleAt=now+.2;ray.FilterDescendantsInstances={h.me.Character}
    local target=char:FindFirstChild('Head')or root
    local hit=h.world:Raycast(camera.CFrame.Position,target.Position-camera.CFrame.Position,ray);self.rays+=1
-   row.visible=not hit or hit.Instance:IsDescendantOf(char)
-  elseif not v.Visibility then row.visible=true end
-  if v.Visibility and not v.DimHidden and not row.visible then finish(row);row.highlight.Enabled=false;return end
-  local dim=not row.visible and v.DimHidden
-  if dim then c=c:Lerp(Color3.fromRGB(120,125,140),.4)end
-  local opacity=dim and .45 or 1
-  row.highlight.Enabled=v.Chams
-  row.highlight.FillColor=c;row.highlight.OutlineColor=c
-  row.highlight.FillTransparency=1-v.ChamAlpha/100
-  row.highlight.OutlineTransparency=v.ChamOutline and .1 or 1
-  row.highlight.DepthMode=v.ChamsThrough and Enum.HighlightDepthMode.AlwaysOnTop or Enum.HighlightDepthMode.Occluded
+   entry.visible=not hit or hit.Instance:IsDescendantOf(char)
+  elseif not v.Visibility then entry.visible=true end
+  if entry.visible==nil then entry.visible=true end
+  if v.Visibility and not v.DimHidden and not entry.visible then chams:untrack(player);return nil end
+  local dim=not entry.visible and v.DimHidden
+  local c=color(role);if dim then c=c:Lerp(DIM,.4)end
+  local t={player=player,char=char,root=root,hum=hum,role=role,styleRole=own and'Local'or tostring(role),color=c,opacity=dim and .45 or 1,range=range,dim=dim}
+  if v.Chams then chams:track(player,t)else chams:untrack(player)end
   local p,onscreen=camera:WorldToViewportPoint(root.Position)
-  if not onscreen or p.Z<=0 then
-   if v.Offscreen then
-    local view=camera.ViewportSize;local middle=Vector2.new(view.X/2,view.Y/2);local delta=Vector2.new(p.X,p.Y)-middle;if p.Z<=0 then delta=-delta end
-    if delta.Magnitude>.01 then
-     local u=delta.Unit;local center=middle+u*math.max(40,math.min(view.X,view.Y)/2-50);local side=Vector2.new(-u.Y,u.X)
-     local tip,left,right=center+u*13,center-u*7+side*10,center-u*7-side*10
-     for _,object in ipairs({row.arrowBack,row.arrow})do
-      use(row,object);object.PointA=tip;object.PointB=left;object.PointC=right;object.Transparency=opacity
-     end
-     row.arrow.Color=c
-    end
-   end
-   finish(row);return
+  if not onscreen or p.Z<=0 then t.p=p;return'arrow',t end
+  if not entry.parts or now>=(entry.partsAt or 0)or entry.partsAccessories~=v.BoxAccessories then
+   entry.partsAt=now+1;entry.partsAccessories=v.BoxAccessories;entry.parts=bodyParts(char,root,v.BoxAccessories)
   end
-  -- A bounding box around the visible body parts, tracked every frame so it follows crouching, jumping and tilting.
-  if not row.parts or now>=row.partsAt then row.partsAt=now+1;row.parts=bodyParts(char,root)end
   local scale=camera.ViewportSize.Y/(2*math.tan(math.rad(camera.FieldOfView)/2))
   -- Screen Stretch widens the picture sideways (see Optimizer), so a body part's width grows with it while its height does not.
   local sideways=v.Stretch>0 and 1+v.Stretch/200 or 1
   local minX,minY,maxX,maxY=math.huge,math.huge,-math.huge,-math.huge
-  for _,entry in ipairs(row.parts)do
-   local part=entry.part
-   if part.Parent then
-    local projected=camera:WorldToViewportPoint(part.Position)
+  for _,part in ipairs(entry.parts)do
+   if part.part.Parent then
+    local projected=camera:WorldToViewportPoint(part.part.Position)
     if projected.Z>.1 then
-     local radius=entry.radius*scale/projected.Z;local across=radius*sideways
+     local radius=part.radius*scale/projected.Z;local across=radius*sideways
      if projected.X-across<minX then minX=projected.X-across end;if projected.X+across>maxX then maxX=projected.X+across end
      if projected.Y-radius<minY then minY=projected.Y-radius end;if projected.Y+radius>maxY then maxY=projected.Y+radius end
     end
    end
   end
-  if minX==math.huge then finish(row);return end
-  local x,y=math.floor(minX),math.floor(minY);local w,hh=math.floor(maxX-minX),math.floor(maxY-minY)
-  if hh<=0 or w<=0 then finish(row);return end
-  local outline=v.Outline
-  if v.BoxFill then
-   local fill=use(row,row.fill);fill.Position=Vector2.new(x,y);fill.Size=Vector2.new(w,hh);fill.Color=c;fill.Transparency=v.FillAlpha/100*opacity
-  end
-  if v.Boxes and v.BoxStyle=='Full'then
-   if outline then
-    local outer,inner=use(row,row.outer),use(row,row.inner)
-    outer.Position=Vector2.new(x-1,y-1);outer.Size=Vector2.new(w+2,hh+2);outer.Transparency=opacity
-    inner.Position=Vector2.new(x+1,y+1);inner.Size=Vector2.new(w-2,hh-2);inner.Transparency=opacity
+  if minX==math.huge then return nil end
+  t.x,t.y=math.floor(minX),math.floor(minY);t.w,t.h=math.floor(maxX-minX),math.floor(maxY-minY)
+  if t.w<=0 or t.h<=0 then return nil end
+  return'box',t
+ end
+
+ local FONT_BY_INDEX={[0]=0,[1]=1,[2]=2,[3]=3}
+ -- Writes one target into one slot. Every value comes from the style (override first, then the menu's global setting).
+ function self:write(row,entry,camera,fade,collect)
+  begin(row)
+  local t,v=entry.t,h.values;local role=t.styleRole;local c=t.color;local op=t.opacity
+  local function P(element,name,default)local value=style:get(role,element,name);if value==nil then return default end;return value end
+  local function on(element,default)return P(element,'show',default)end
+  -- Drawing transparency is inverted (1 is opaque): the one place a style transparency is flipped.
+  local function A(element,name,default)return(1-P(element,name or'transparency',default or 0))*fade*op end
+  local view=camera.ViewportSize
+  if entry.status=='arrow'then
+   if on('arrow',v.Offscreen)then
+    local p=t.p;local middle=Vector2.new(view.X/2,view.Y/2);local delta=Vector2.new(p.X,p.Y)-middle;if p.Z<=0 then delta=-delta end
+    if delta.Magnitude>.01 then
+     local u=delta.Unit;local center=middle+u*math.max(40,math.min(view.X,view.Y)/2-50);local side=Vector2.new(-u.Y,u.X)
+     local tip,left,right=center+u*13,center-u*7+side*10,center-u*7-side*10
+     local back,front=use(row,row.arrowBack),use(row,row.arrow)
+     if P('arrow','outline',true)then for _,o in ipairs({back})do o.PointA=tip;o.PointB=left;o.PointC=right;o.Color=P('arrow','outlineColor',BLACK);o.Transparency=(1-P('arrow','outlineTransparency',0))*fade*op end else row.mark[back]=nil end
+     front.PointA=tip;front.PointB=left;front.PointC=right;front.Color=P('arrow','color',c);front.Transparency=A('arrow')
+    end
    end
-   local box=use(row,row.box);box.Position=Vector2.new(x,y);box.Size=Vector2.new(w,hh);box.Color=c;box.Thickness=v.BoxThickness;box.Transparency=opacity
-  elseif v.Boxes then
-   local xx,yy=w*v.CornerLength/100,hh*v.CornerLength/100
-   local segments={{x,y,x+xx,y},{x,y,x,y+yy},{x+w,y,x+w-xx,y},{x+w,y,x+w,y+yy},{x,y+hh,x+xx,y+hh},{x,y+hh,x,y+hh-yy},{x+w,y+hh,x+w-xx,y+hh},{x+w,y+hh,x+w,y+hh-yy}}
-   for i,seg in ipairs(segments)do
-    if outline then local back=use(row,row.cornerBack[i]);back.From=Vector2.new(seg[1],seg[2]);back.To=Vector2.new(seg[3],seg[4]);back.Thickness=v.BoxThickness+2;back.Transparency=opacity end
-    local line=use(row,row.corner[i]);line.From=Vector2.new(seg[1],seg[2]);line.To=Vector2.new(seg[3],seg[4]);line.Color=c;line.Thickness=v.BoxThickness;line.Transparency=opacity
+   finish(row);return
+  end
+  local x,y,w,hh=t.x,t.y,t.w,t.h
+  -- box
+  if on('box',v.Boxes)then
+   local bc=P('box','color',c);local outline=P('box','outline',v.Outline);local oc=P('box','outlineColor',BLACK)
+   local th=P('box','thickness',v.BoxThickness);local oth=P('box','outlineThickness',th+2)
+   local a=A('box');local oa=(1-P('box','outlineTransparency',0))*fade*op
+   if P('box','fill',v.BoxFill)then
+    local f=use(row,row.fill);f.Position=Vector2.new(x,y);f.Size=Vector2.new(w,hh);f.Color=bc;f.Transparency=(1-P('box','fillTransparency',1-v.FillAlpha/100))*fade*op
+   end
+   local kind=P('box','boxStyle',v.BoxStyle)
+   if kind=='Full'then
+    if outline then
+     local outer,inner=use(row,row.outer),use(row,row.inner)
+     outer.Position=Vector2.new(x-1,y-1);outer.Size=Vector2.new(w+2,hh+2);outer.Color=oc;outer.Transparency=oa
+     inner.Position=Vector2.new(x+1,y+1);inner.Size=Vector2.new(w-2,hh-2);inner.Color=oc;inner.Transparency=oa
+    end
+    local box=use(row,row.box);box.Position=Vector2.new(x,y);box.Size=Vector2.new(w,hh);box.Color=bc;box.Thickness=th;box.Transparency=a
+   else
+    -- every other style is a list of line segments; corner boxes are the first eight
+    local segments={}
+    if kind=='Corners'then
+     -- a fraction of the smaller side, 0.5 at most, so opposite corners meet and never overlap
+     local fraction=math.clamp(P('box','cornerLength',v.CornerLength/100),.05,.5);local len=math.min(w,hh)*fraction
+     segments={{x,y,x+len,y},{x,y,x,y+len},{x+w,y,x+w-len,y},{x+w,y,x+w,y+len},{x,y+hh,x+len,y+hh},{x,y+hh,x,y+hh-len},{x+w,y+hh,x+w-len,y+hh},{x+w,y+hh,x+w,y+hh-len}}
+    elseif kind=='Rounded'then
+     local r=math.max(2,math.min(8,w/3,hh/3))
+     local function arc(cx,cy,a0)
+      local pts={}
+      for i=0,3 do local ang=math.rad(a0+i*30);pts[#pts+1]={cx+math.cos(ang)*r,cy+math.sin(ang)*r}end
+      for i=1,3 do segments[#segments+1]={pts[i][1],pts[i][2],pts[i+1][1],pts[i+1][2]}end
+     end
+     segments[#segments+1]={x+r,y,x+w-r,y};segments[#segments+1]={x+w,y+r,x+w,y+hh-r};segments[#segments+1]={x+w-r,y+hh,x+r,y+hh};segments[#segments+1]={x,y+hh-r,x,y+r}
+     arc(x+r,y+r,180);arc(x+w-r,y+r,270);arc(x+w-r,y+hh-r,0);arc(x+r,y+hh-r,90)
+    else -- Gradient: N pieces per side, each its own color, so the cost is four lines per piece
+     local pieces=math.floor(P('box','segments',4))
+     local corners={{x,y},{x+w,y},{x+w,y+hh},{x,y+hh}}
+     for side=1,4 do
+      local a0,b0=corners[side],corners[side%4+1]
+      for i=0,pieces-1 do
+       local f0,f1=i/pieces,(i+1)/pieces
+       segments[#segments+1]={a0[1]+(b0[1]-a0[1])*f0,a0[2]+(b0[2]-a0[2])*f0,a0[1]+(b0[1]-a0[1])*f1,a0[2]+(b0[2]-a0[2])*f1}
+      end
+     end
+    end
+    local front,back
+    if kind=='Corners'then front,back=row.corner,row.cornerBack else front,back=lineSet(row,kind=='Rounded'and'round'or'grad',#segments)end
+    local c2=P('box','color2',bc:Lerp(WHITE,.6))
+    for i,seg in ipairs(segments)do
+     if outline then local b=use(row,back[i]);b.From=Vector2.new(seg[1],seg[2]);b.To=Vector2.new(seg[3],seg[4]);b.Color=oc;b.Thickness=oth;b.Transparency=oa end
+     local line=use(row,front[i]);line.From=Vector2.new(seg[1],seg[2]);line.To=Vector2.new(seg[3],seg[4])
+     line.Color=kind=='Gradient'and bc:Lerp(c2,(i-1)/math.max(1,#segments-1))or bc;line.Thickness=th;line.Transparency=a
+    end
    end
   end
-  local size=v.TextSize+2
-  local function put(object,value,px,py,tint)
-   use(row,object);object.Text=value;object.Size=size;object.Position=Vector2.new(px,py);object.Color=tint or WHITE;object.Outline=outline;object.Transparency=opacity
-  end
-  if v.Names then
-   put(row.name,v.NameMode=='Username'and player.Name or v.NameMode=='Both'and(player.DisplayName..' (@'..player.Name..')')or player.DisplayName,x+w/2,y-size-3)
-  end
-  -- The role tag sits against the box's right edge, level with its top edge, so it reads as part of the box.
-  if v.RoleText then put(row.flag,tostring(role),x+w+(outline and 3 or 2),y,c)end
-  local below=y+hh+2
-  if v.Distance then put(row.dist,math.floor(range)..'st',x+w/2,below);below+=size end
-  if v.Weapons then local tool=char:FindFirstChildOfClass('Tool');put(row.tool,tool and tool.Name or'none',x+w/2,below)end
-  if v.Health or v.HealthNumber then
-   local ratio=math.clamp(hum.Health/math.max(1,hum.MaxHealth),0,1);local fillHeight=math.max(1,math.floor(hh*ratio));local top=y+hh-fillHeight
-   if v.Health then
-    if outline then local back=use(row,row.barBack);back.Position=Vector2.new(x-8,y-1);back.Size=Vector2.new(5,hh+2);back.Transparency=opacity end
-    local bar=use(row,row.bar);bar.Position=Vector2.new(x-7,top);bar.Size=Vector2.new(3,fillHeight);bar.Color=RED:Lerp(GREEN,ratio);bar.Transparency=opacity
-   end
-   if v.HealthNumber then
-    local object=use(row,row.hp);object.Text=tostring(math.ceil(hum.Health));object.Size=math.max(8,size-3);object.Position=Vector2.new(x-(v.Health and 18 or 10),top-6)
-    object.Color=WHITE;object.Outline=outline;object.Transparency=opacity
-   end
-  end
-  if v.Skeleton then
-   for i,pair in ipairs(row.links)do if pair[1].Parent and pair[2].Parent then
-    local a,va=camera:WorldToViewportPoint(pair[1].Position);local b,vb=camera:WorldToViewportPoint(pair[2].Position)
+  -- skeleton
+  if on('skeleton',v.Skeleton)then
+   if row.owner~=t.player or row.char~=t.char then row.owner,row.char=t.player,t.char;row.links=linksFor(t.char,t.hum)end
+   local th=P('skeleton','thickness',v.BoneWidth);local outline=P('skeleton','outline',v.Outline)
+   local sc=P('skeleton','color',c);local oc=P('skeleton','outlineColor',BLACK)
+   local oth=P('skeleton','outlineThickness',th+2);local a=A('skeleton');local oa=(1-P('skeleton','outlineTransparency',0))*fade*op
+   for i,pair in ipairs(row.links)do if i<=MAX_BONES and pair[1].Parent and pair[2].Parent then
+    local pa,va=camera:WorldToViewportPoint(pair[1].Position);local pb,vb=camera:WorldToViewportPoint(pair[2].Position)
     if va and vb then
-     if outline then local back=use(row,row.boneBack[i]);back.From=Vector2.new(a.X,a.Y);back.To=Vector2.new(b.X,b.Y);back.Thickness=v.BoneWidth+2;back.Transparency=opacity end
-     local bone=use(row,row.bones[i]);bone.From=Vector2.new(a.X,a.Y);bone.To=Vector2.new(b.X,b.Y);bone.Color=c;bone.Thickness=v.BoneWidth;bone.Transparency=opacity
+     if outline then local back=use(row,row.boneBack[i]);back.From=Vector2.new(pa.X,pa.Y);back.To=Vector2.new(pb.X,pb.Y);back.Color=oc;back.Thickness=oth;back.Transparency=oa end
+     local bone=use(row,row.bones[i]);bone.From=Vector2.new(pa.X,pa.Y);bone.To=Vector2.new(pb.X,pb.Y);bone.Color=sc;bone.Thickness=th;bone.Transparency=a
     end
    end end
   end
-  if v.Tracers then
-   local view=camera.ViewportSize;local from=Vector2.new(view.X/2,v.TracerFrom=='Top'and 0 or v.TracerFrom=='Center'and view.Y/2 or view.Y)
-   local trace=use(row,row.trace);trace.From=from;trace.To=Vector2.new(x+w/2,y+hh);trace.Color=c;trace.Thickness=v.LineWidth;trace.Transparency=opacity
+  -- health bar, on the left or right edge
+  local hum=t.hum;local ratio=hum and math.clamp(hum.Health/math.max(1,hum.MaxHealth),0,1)or 1
+  local barSide,barWidth=P('healthBar','slot','Left'),math.floor(P('healthBar','thickness',3))
+  local leftInset,rightInset=0,0
+  if on('healthBar',v.Health)then
+   local fillHeight=math.max(1,math.floor(hh*ratio));local top=y+hh-fillHeight
+   local bx=barSide=='Right'and x+w+4 or x-4-barWidth
+   if barSide=='Right'then rightInset=barWidth+5 else leftInset=barWidth+5 end
+   local outline=P('healthBar','outline',v.Outline);local fa=A('healthBar')
+   if outline then local back=use(row,row.barBack);back.Position=Vector2.new(bx-1,y-1);back.Size=Vector2.new(barWidth+2,hh+2);back.Color=P('healthBar','outlineColor',BLACK);back.Transparency=(1-P('healthBar','outlineTransparency',0))*fade*op end
+   local bar=use(row,row.bar);bar.Position=Vector2.new(bx,top);bar.Size=Vector2.new(barWidth,fillHeight);bar.Color=P('healthBar','color',RED:Lerp(GREEN,ratio));bar.Transparency=fa
+  end
+  -- text elements: set the strings first so their real sizes are known, then place them all from the box in one call
+  local baseSize=v.TextSize+2
+  local items,info={}, {}
+  local tool=t.char:FindFirstChildOfClass('Tool')
+  local values={
+   name=function()return v.NameMode=='Username'and t.player.Name or v.NameMode=='Both'and(t.player.DisplayName..' (@'..t.player.Name..')')or t.player.DisplayName end,
+   role=function()return tostring(t.role)end,
+   distance=function()return math.floor(t.range)..'st'end,
+   weapon=function()return tool and tool.Name or'none'end,
+   health=function()return tostring(math.ceil(hum and hum.Health or 0))end,
+  }
+  local enabledDefault={name=v.Names,role=v.RoleText,distance=v.Distance,weapon=v.Weapons,health=v.HealthNumber}
+  for _,e in ipairs(Style.TEXT)do
+   if on(e,enabledDefault[e])then
+    local label=use(row,row.label[e])
+    local size=P(e,'size',baseSize)
+    if v.TextScaled then size=math.clamp(size*math.clamp(40/math.max(t.range,1),.5,1.5),v.TextMin,v.TextMax)end
+    label.Text=values[e]();label.Size=size;label.Font=FONT_BY_INDEX[math.floor(P(e,'font',2))]or 2
+    label.Outline=P(e,'outline',v.Outline);label.OutlineColor=P(e,'outlineColor',BLACK)
+    local bounds=label.TextBounds
+    local tw,th=bounds and bounds.X or #label.Text*size*.5,bounds and bounds.Y or size
+    local default=Style.DEFAULT_LAYOUT[e]
+    items[#items+1]={id=e,w=tw,h=th,slot=P(e,'slot',default.slot),order=P(e,'order',default.order),anchor=P(e,'anchor','TopCenter'),dx=P(e,'dx',0),dy=P(e,'dy',0)}
+    info[e]={label=label}
+   end
+  end
+  local rects=Style.layout({x=x,y=y,w=w,h=hh},items,{gapAbove=v.EspGapAbove,gapBelow=v.EspGapBelow,gapSide=v.EspGapSide,leftInset=leftInset,rightInset=rightInset})
+  for _,e in ipairs(Style.TEXT)do
+   local rect,i=rects[e],info[e]
+   if rect and i then
+    local label=i.label;local ta=A(e);local tc=P(e,'color',e=='role'and c or WHITE)
+    label.Color=tc;label.Position=Vector2.new(rect.x,rect.y);label.Transparency=ta
+    local sh,bgo=use(row,row.shadow[e]),use(row,row.bg[e])
+    if P(e,'shadow',false)then
+     local d=P(e,'shadowOffset',1);sh.Text=label.Text;sh.Size=label.Size;sh.Font=label.Font;sh.Outline=false
+     sh.Color=P(e,'shadowColor',BLACK);sh.Position=Vector2.new(rect.x+d,rect.y+d);sh.Transparency=(1-P(e,'shadowTransparency',.3))*fade*op
+    else row.mark[sh]=nil end
+    if P(e,'bg',false)then
+     local pad=P(e,'bgPad',3);bgo.Position=Vector2.new(rect.x-pad,rect.y-pad);bgo.Size=Vector2.new(rect.w+pad*2,rect.h+pad*2)
+     bgo.Color=P(e,'bgColor',BLACK);bgo.Transparency=(1-P(e,'bgTransparency',.5))*fade*op
+    else row.mark[bgo]=nil end
+    if collect and(e=='name'or e=='role')then collect[#collect+1]={rect=rect,objects={label,sh,bgo}}end
+   end
+  end
+  if on('tracer',v.Tracers)then
+   local from=Vector2.new(view.X/2,v.TracerFrom=='Top'and 0 or v.TracerFrom=='Center'and view.Y/2 or view.Y)
+   local to=Vector2.new(x+w/2,y+hh);local th=P('tracer','thickness',v.LineWidth)
+   if P('tracer','outline',v.Outline)then local b=use(row,row.traceBack);b.From=from;b.To=to;b.Color=P('tracer','outlineColor',BLACK);b.Thickness=P('tracer','outlineThickness',th+2);b.Transparency=(1-P('tracer','outlineTransparency',0))*fade*op end
+   local trace=use(row,row.trace);trace.From=from;trace.To=to;trace.Color=P('tracer','color',c);trace.Thickness=th;trace.Transparency=A('tracer')
   end
   finish(row)
  end
+
+ local lastFrame=os.clock()
+ function self:frame(camera,now)
+  local v=h.values;local dt=math.min(now-lastFrame,.1);lastFrame=now
+  local speed=v.EspFade/100;local list={}
+  for _,player in ipairs(h.roster)do
+   if player~=h.me or v.EspSelf then
+    local status,t=self:gather(player,camera,now)
+    local entry=self.targets[player];if not entry then entry={alpha=0};self.targets[player]=entry end
+    if status then entry.t,entry.status=t,status end
+    local target=status and 1 or 0
+    if speed<=0 then entry.alpha=target else entry.alpha+=(target-entry.alpha)*(1-(1-speed)^(dt*60))end
+    if target==0 and entry.alpha<.02 then entry.alpha=0;entry.t=nil end
+    if entry.t and entry.alpha>0 then list[#list+1]=entry end
+   end
+  end
+  -- far to near: the nearest target gets the last slot, so its drawings end up on top
+  table.sort(list,function(a,b)return a.t.range>b.t.range end)
+  local collect=v.EspSeparate and{}or nil
+  for rank,entry in ipairs(list)do self:write(slotFor(rank),entry,camera,entry.alpha,collect)end
+  for rank=#list+1,#self.slots do local slot=self.slots[rank];begin(slot);finish(slot)end
+  if collect and #collect>1 then
+   -- nearest first, so the far one gives way
+   local rects,before={}, {}
+   for i=#collect,1,-1 do local item=collect[i];rects[#rects+1]=item.rect;before[#before+1]=item.rect.y end
+   Style.separate(rects)
+   for i=#collect,1,-1 do
+    local item=collect[i];local delta=item.rect.y-before[#collect-i+1]
+    if delta~=0 then for _,object in ipairs(item.objects)do object.Position=object.Position+Vector2.new(0,delta)end end
+   end
+  end
+  chams:step(now,dt)
+ end
+ function self:hideAll()
+  for _,slot in ipairs(self.slots)do begin(slot);finish(slot)end
+  for _,entry in pairs(self.targets)do entry.alpha=0;entry.t=nil end
+  chams:clear()
+ end
+
+
  -- Dropped gun and coin overlays. Highlights and billboards sit in CoreGui (PlayerGui as fallback). Roblox draws at most 31
  -- Highlights at once, shared with the player chams, so the coin pool only gets what chams and the gun leave free.
  -- Screen-space Drawing markers do not depend on any of that and are always on top.
@@ -7099,7 +8333,7 @@ function ESP.new(h)
   self.coinList=list
   local style=v.CoinESPStyle;local useHighlights=style~='Marker'
   local used=gunHighlight and 1 or 0
-  for _,row in pairs(self.pool)do if row.highlight.Enabled then used+=1 end end
+  used+=self.chams:count()
   local budget=useHighlights and math.max(0,ESP.MAX_HIGHLIGHTS-used)or 0
   local fill=1-v.CoinESPFill/100;local outline=1-v.CoinESPOutline/100
   local depth=v.CoinESPWalls and Enum.HighlightDepthMode.AlwaysOnTop or Enum.HighlightDepthMode.Occluded
@@ -7152,19 +8386,19 @@ function ESP.new(h)
  scope:connect(h.RunService.PreRender,function()
   local ok,err=pcall(self.drawMarkers,self);if not ok then h:fail('ESP markers',err)end
  end)
- scope:connect(h.RunService.PreRender,function()
+scope:connect(h.RunService.PreRender,function()
   local camera=h.world.CurrentCamera;if not camera then return end
   if not h.values.ESP then
-   if self.drawing then self.drawing=false;for _,row in pairs(self.pool)do begin(row);finish(row);row.highlight.Enabled=false end end
+   if self.drawing then self.drawing=false;self:hideAll()end
    return
   end
   self.drawing=true
   local now=os.clock();self.frames+=1
-  for _,player in ipairs(h.roster)do if player~=h.me then self:draw(player,camera,now)end end
+  local ok,err=pcall(self.frame,self,camera,now);if not ok then h:fail('ESP',tostring(err))end
   if h.profile then h:prof('ESP draw',now)end
  end)
  h.cleanups[#h.cleanups+1]=function()
-  for player in pairs(self.pool)do remove(player)end
+  self.chams:destroy()
   clearGun();for i,hl in pairs(pool)do pcall(function()hl:Destroy()end);pool[i]=nil end
   for _,object in ipairs(drawn)do pcall(function()object:Remove()end)end;drawn={}
  end
@@ -7173,18 +8407,2330 @@ end
 return ESP
 
 end)()
+modules.StyleEditor=(function()
+-- Connects the 'Edit' controls of the Style tab to the per-role style store. Choosing a role and an element loads that element's current values
+-- into the controls (without writing them back); changing a control writes one override for the chosen role and element.
+local StyleEditor={}
+
+local FONTS={'UI','System','Plex','Monospace'}
+-- control key -> style property, with how the control's number maps to the stored one
+local MAP={
+ StyleShow={'show'},StyleColor={'color'},StyleColor2={'color2'},StyleTransparency={'transparency',100},StyleOutline={'outline'},StyleOutlineColor={'outlineColor'},
+ StyleOutlineTransparency={'outlineTransparency',100},StyleThickness={'thickness'},StyleOutlineThickness={'outlineThickness'},StyleFill={'fill'},
+ StyleFillTransparency={'fillTransparency',100},StyleBoxStyle={'boxStyle'},StyleCornerLength={'cornerLength',100},StyleSegments={'segments'},StyleFont={'font',nil,true},
+ StyleSize={'size'},StyleShadow={'shadow'},StyleShadowColor={'shadowColor'},StyleShadowOffset={'shadowOffset'},StyleShadowTransparency={'shadowTransparency',100},
+ StyleBg={'bg'},StyleBgColor={'bgColor'},StyleBgTransparency={'bgTransparency',100},StyleBgPad={'bgPad'},StyleSlot={'slot'},StyleOrder={'order'},
+ StyleAnchor={'anchor'},StyleDX={'dx'},StyleDY={'dy'},
+}
+StyleEditor.MAP=MAP
+
+function StyleEditor.new(h,esp)
+ local self={}
+ local style,chams=esp.style,esp.chams
+ local Style=esp.StyleModule
+ local loading=false
+ local function role()local r=h.values.StyleRole;return r=='All Roles'and'All'or r end
+ local function viewRole()local r=role();return r=='All'and'Innocent'or r end
+ local function toStored(key,value)
+  local m=MAP[key];if m[3]then return(table.find(FONTS,value)or 3)-1 end
+  if m[2]then return value/m[2]end;return value
+ end
+ local function toControl(key,stored)
+  local m=MAP[key];if m[3]then return FONTS[math.floor(stored)+1]or'Plex'end
+  if m[2]then return math.floor(stored*m[2]+.5)end;return stored
+ end
+ -- What an element looks like when nothing is overridden: the same fallbacks the ESP uses.
+ local function default(element,prop)
+  local v=h.values;local r=viewRole()
+  local roleColor=r=='Murderer'and v.MurdererColor or r=='Sheriff'and v.SheriffColor or r=='Hero'and v.HeroColor or r=='Innocent'and v.InnocentColor or v.UnknownColor
+  local thickness=element=='box'and v.BoxThickness or element=='skeleton'and v.BoneWidth or element=='tracer'and v.LineWidth or element=='healthBar'and 3 or 1
+  local layout=({role={'Above',1},name={'Above',2},distance={'Below',1},weapon={'Below',2},health={'Left',1}})[element]
+  local shown=({box=v.Boxes,name=v.Names,role=v.RoleText,distance=v.Distance,weapon=v.Weapons,health=v.HealthNumber,healthBar=v.Health,skeleton=v.Skeleton,tracer=v.Tracers,arrow=v.Offscreen,chams=v.Chams})[element]
+  local table_={show=shown,color=element=='role'and roleColor or(element=='name'or element=='distance'or element=='weapon'or element=='health')and Color3.new(1,1,1)or roleColor,
+   color2=roleColor:Lerp(Color3.new(1,1,1),.6),transparency=0,outline=v.Outline,outlineColor=Color3.new(0,0,0),outlineTransparency=0,thickness=thickness,outlineThickness=thickness+2,
+   fill=v.BoxFill,fillTransparency=element=='chams'and 1-v.ChamAlpha/100 or 1-v.FillAlpha/100,boxStyle=v.BoxStyle,cornerLength=v.CornerLength/100,segments=4,font=2,size=v.TextSize+2,
+   shadow=false,shadowColor=Color3.new(0,0,0),shadowOffset=1,shadowTransparency=.3,bg=false,bgColor=Color3.new(0,0,0),bgTransparency=.5,bgPad=3,
+   slot=layout and layout[1]or'Above',order=layout and layout[2]or 1,anchor='TopCenter',dx=0,dy=0}
+  return table_[prop]
+ end
+ function self:loadSelection()
+  loading=true
+  local element,r=h.values.StyleElement,viewRole()
+  for key,m in pairs(MAP)do
+   local stored=style:get(r,element,m[1]);if stored==nil then stored=default(element,m[1])end
+   if stored~=nil then
+    local value=toControl(key,stored)
+    local row=h.catalog.byKey[key]
+    if row.kind=='slider'then value=math.clamp(value,row.min,row.max)end
+    pcall(h.set,h,key,value)
+   end
+  end
+  loading=false
+ end
+ for key,m in pairs(MAP)do
+  h.setters[key]=function(value)
+   if loading then return true end
+   local ok,why=style:set(role(),h.values.StyleElement,m[1],toStored(key,value));if not ok then return false,why end
+   return true
+  end
+ end
+ for _,key in ipairs({'StyleRole','StyleElement'})do
+  h.setters[key]=function()if not loading then task.defer(function()if not h.dead then self:loadSelection()end end)end;return true end
+ end
+ style.listeners[#style.listeners+1]=function()if not loading then task.defer(function()if not h.dead then self:loadSelection()end end)end end
+
+ -- presets
+ local function refresh(rowKey,list)
+  local row=h.catalog.byKey[rowKey];local values={'None'};for _,n in ipairs(list)do values[#values+1]=n end
+  row.values=values;if not table.find(values,h.values[rowKey])then h.values[rowKey]='None'end
+ end
+ function self:refreshPresets()refresh('PresetList',style:listPresets());refresh('ChamPresetList',chams:listPresets())end
+ local function report(ok,message)h:notify(message or(ok and'Done'or'Failed'))end
+ function self:savePreset()report(style:savePreset(h.values.PresetName));self:refreshPresets()end
+ function self:loadPreset()local n=h.values.PresetList;if n=='None'then h:notify('Pick a preset first');return end;report(style:loadPreset(n))end
+ function self:deletePreset()local n=h.values.PresetList;if n=='None'then h:notify('Pick a preset first');return end;report(style:deletePreset(n));self:refreshPresets()end
+ function self:saveChamPreset()report(chams:savePreset(h.values.ChamPresetName));self:refreshPresets()end
+ function self:loadChamPreset()local n=h.values.ChamPresetList;if n=='None'then h:notify('Pick a preset first');return end;report(chams:loadPreset(n))end
+ function self:resetElement()style:clear(role(),h.values.StyleElement);h:notify('Reset '..h.values.StyleElement)end
+ function self:resetRole()style:clearRole(role());h:notify('Reset '..h.values.StyleRole)end
+ self:refreshPresets();task.defer(function()if not h.dead then self:loadSelection()end end)
+ return self
+end
+return StyleEditor
+
+end)()
+modules.Visuals=(function()
+--[[
+	Visual Suite  --  Roblox / Murder Mystery 2
+	=============================================================================
+
+	Fifteen features in one file, driven by one CONFIG table, with no dependency
+	on any menu library. Load it, call Visuals.init(), change CONFIG, done.
+
+	    local Visuals = loadstring(readfile("visuals.luau"))()
+	    Visuals.init()
+	    Visuals.look("Cinematic")       -- lighting preset
+	    Visuals.sky("Blood Sky")        -- skybox
+	    Visuals.weather("Snow", 60)     -- weather
+	    Visuals.photo(true)             -- photo mode
+	    Visuals.unload()
+
+	Every feature is independent. Turning one off never touches another, and
+	unload() restores everything it changed.
+
+	WHAT CAME FROM WHERE
+	-----------------------------------------------------------------------
+	The 22 skyboxes (with their real face asset ids) and the 22 lighting looks
+	are ported data -- hundreds of hand-tuned values that would be pointless to
+	invent. Everything else here is written from scratch, because the source had
+	no killfeed, killstreak, damage numbers, viewmodel editor, round animations,
+	victory screen, photo mode or freecam at all, and its crosshair was a mouse
+	cursor picker rather than a game crosshair.
+
+	TWO HONEST NOTES ABOUT MM2
+	-----------------------------------------------------------------------
+	* Damage numbers: MM2 kills in one hit, so there is no damage to display in
+	  normal play. This hooks Humanoid.HealthChanged and shows whatever change
+	  occurs, which is correct but will rarely fire in a normal round.
+	* Killstreaks: MM2 has no streak system. This counts kills locally, client
+	  side, and announces them. It is a cosmetic overlay, not a game mechanic.
+
+	Everything here is client side and cosmetic. None of it is sent to the
+	server and none of it changes what other players see.
+]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local SoundService = game:GetService("SoundService")
+local Workspace = game:GetService("Workspace")
+
+local LP = Players.LocalPlayer
+local Camera = Workspace.CurrentCamera
+local color = Color3.new
+
+-- =========================================================================
+-- CONFIG -- the whole surface area. Change these at runtime; most apply live.
+-- =========================================================================
+local CONFIG = {
+	world = {
+		on = false,
+		look = "Cinematic",     -- name from LOOKS below
+		strength = 1,           -- 0..1 blend of the look's intensity
+		timeOn = false, time = 14,
+		fogOn = true, fogStart = 70, fogEnd = 650,
+		shadows = true, shadowSoftness = 0.2,
+		-- each look names a sky that was tuned with it; false keeps your own
+		applyLookSky = true,
+	},
+	sky = { on = false, name = "Blood Sky", celestial = true, stars = 3000 },
+	weather = {
+		on = false,
+		kind = "Snow",          -- Snow Rain Leaves Blossom Embers Ash Mist Pollen Fireflies
+		amount = 55, wind = 4, speed = 40,
+		tint = color(1, 1, 1),
+	},
+	textures = {
+		on = false,
+		material = "Plastic",   -- applied to every unanchored-safe BasePart
+		recolor = false, tint = color(0.8, 0.85, 1), blend = 0.35,
+	},
+	crosshair = {
+		on = false, shape = "Cross",  -- Dot Cross Circle T Gap Chevron
+		size = 10, gap = 4, thickness = 2,
+		colour = color(0.2, 1, 0.55), outline = true, dot = true,
+		dynamic = true,         -- expands while moving
+	},
+	sounds = {
+		hitOn = false, hitId = "rbxassetid://6732690176", hitVolume = 0.6, hitPitch = 1,
+		killOn = false, killId = "rbxassetid://9120658649", killVolume = 0.8, killPitch = 1,
+		-- a local file works too: sounds.killFile = "mysound.mp3" next to the script
+		hitFile = nil, killFile = nil,
+	},
+	killfeed = {
+		on = false, max = 5, life = 5,
+		x = 1, y = 0.12,        -- scale position, 1 = right edge
+		size = 14, spacing = 22,
+		showIcons = true, fadeOut = true,
+		murdererColour = color(1, 0.35, 0.35),
+		sheriffColour = color(0.35, 0.6, 1),
+		innocentColour = color(0.6, 0.95, 0.55),
+	},
+	killstreak = {
+		on = false,
+		announce = true, sound = true,
+		tiers = { [2] = "DOUBLE", [3] = "TRIPLE", [4] = "RAMPAGE", [5] = "UNSTOPPABLE", [7] = "GODLIKE" },
+		holdFor = 1.8,
+	},
+	damage = {
+		on = false, life = 0.9, rise = 3, spread = 1.5,
+		size = 20, critSize = 28, critAt = 50,
+		colour = color(1, 0.92, 0.4), critColour = color(1, 0.45, 0.3),
+	},
+	viewmodel = {
+		on = false,
+		x = 0, y = 0, z = 0,
+		pitch = 0, yaw = 0, roll = 0,
+		fov = 70, scale = 1,
+		sway = 0.08, bob = 0.04,
+	},
+	camera = {
+		on = false,
+		shakeOnKill = true, shakeAmount = 0.6,
+		fovPunch = true, punchAmount = 4,
+		smoothing = 0,          -- 0 = off, up to ~0.9 for heavy smoothing
+	},
+	rounds = {
+		on = false,
+		startAnim = "Sweep",    -- Sweep Fade Zoom Shatter None
+		endAnim = "Fade",
+		duration = 1.4,
+		showRoleCard = true,
+	},
+	victory = {
+		on = false,
+		style = "Banner",       -- Banner Burst Minimal
+		duration = 3.5,
+		confetti = true,
+	},
+	cinematic = {
+		on = false,
+		bars = true, barSize = 0.12,
+		hideUi = true, hideNames = true,
+		fov = 55, smoothing = 0.82,
+		grain = true, grainAmount = 0.06,
+	},
+	photo = {
+		on = false,
+		speed = 60, fastSpeed = 160, sensitivity = 0.3,
+		filter = "None",        -- None Noir Warm Cold Vivid Dream Horror
+		dof = true, focus = 40, blur = 0,
+		hideCharacter = false, hideUi = true,
+		key = Enum.KeyCode.P,
+	},
+}
+
+-- =========================================================================
+-- DATA -- ported. 22 skyboxes with their real face asset ids, and 22
+-- lighting looks. These values are hand-tuned; they are the one part of
+-- this file worth keeping verbatim.
+-- =========================================================================
+local SKIES = {
+	{name = "Realistic Sky", key = "realsky", faces = {18603249071, 18603241716, 18603244510, 18603245276, 18603246382, 18603261859}, celestial = true, stars = 5000},
+	{name = "Cloudy Day", key = "cloudyday", faces = {679786546, 680029379, 679786832, 679786679, 679786411, 679787023}, celestial = true, stars = 3000},
+	{name = "Mountain Valley", key = "valley", faces = {324014980, 324015477, 324014995, 324014679, 324015013, 324015409}, celestial = true, stars = 3000},
+	{name = "Mirror Clouds", key = "mirror", faces = {150335574, 150335585, 150335628, 150335620, 150335610, 150335642}, celestial = true, stars = 1334},
+	{name = "Dark Storm", key = "darkstorm", faces = {5098786959, 5098787359, 5098787913, 5098788567, 5098789278, 5098789770}, celestial = true, stars = 0},
+	{name = "Rain Sky", key = "rainsky", faces = {4495864450, 4495864887, 4495865458, 4495866035, 4495866584, 4495867486}, celestial = true, stars = 3000},
+	{name = "Anime Sky", key = "animesky", faces = {15983968922, 15983966825, 15983965025, 15983967420, 15983966246, 15983964246}, celestial = true, stars = 3000},
+	{name = "Anime Ocean", key = "animeocean", faces = {18351376859, 18351374919, 18351376800, 18351376469, 18351376457, 18351377189}, celestial = true, stars = 3000},
+	{name = "Heavenly Clouds", key = "heavensky", faces = {81858382098344, 138472117789684, 95687237979398, 84924000207295, 99961685452126, 104038404823203}, celestial = false, stars = 5000},
+	{name = "Rainbow Clouds", key = "rainbow", faces = {16573631102, 16573631950, 16573632795, 16573633258, 16573633908, 16573634370}, celestial = true, stars = 3000},
+	{name = "Violet Dream", key = "violet", faces = {570557514, 570557775, 570557559, 570557620, 570557672, 570557727}, celestial = false, stars = 3000},
+	{name = "Cartoon Sky", key = "cartoon", faces = {5333954202, 5333944933, 5333954202, 5333954202, 5333954202, 5333943668}, celestial = true, stars = 3000},
+	{name = "Pastel Sky", key = "pastel", faces = {566605702, 566605472, 566605507, 566605542, 566605588, 566605643}, celestial = false, stars = 3000},
+	{name = "Pink Sky", key = "pinksky", faces = {271042516, 271077243, 271042556, 271042310, 271042467, 271077958}, celestial = false, stars = 1334},
+	{name = "Minecraft Sky", key = "mcsky", faces = {599982473, 599982473, 599982473, 599982473, 599982473, 599982473}, celestial = true, stars = 3000},
+	{name = "Blood Sky", key = "blood", faces = {108929045660200, 78646480540009, 90546017435179, 109838453114563, 94190734796082, 126944775797063}, celestial = false, stars = 3000},
+	{name = "Moonlit Night", key = "moonlit", faces = {6285719338, 6285721078, 6285722964, 6285724682, 6285726335, 6285730635}, celestial = false, stars = 3000},
+	{name = "Starry Night", key = "starry", faces = {154185004, 154184960, 154185021, 154184943, 154184972, 154185031}, celestial = false, stars = 0},
+	{name = "Space Sky", key = "spacesky", faces = {16262356578, 16262358026, 16262360469, 16262362003, 16262363873, 16262366016}, celestial = false, stars = 3000},
+	{name = "Earth Orbit", key = "orbit", faces = {166509999, 166510057, 166510116, 166510092, 166510131, 166510114}, celestial = true, stars = 0},
+	{name = "Pink Nebula", key = "nebula", faces = {13581437029, 13581439832, 13581447312, 13581443463, 13581452875, 13581450222}, celestial = true, stars = 3000},
+	{name = "Rainbow Galaxy", key = "galaxy", faces = {3192404459, 3192404459, 3192404459, 3192404459, 3192404459, 3192404459}, celestial = false, stars = 3000},
+	{name = "Clear Blue", key = "clear", faces = {591058823, 591059876, 591058104, 591057861, 591057625, 591059642}, celestial = true, stars = 3000},
+	{name = "Realistic Day", key = "realday", faces = {144933338, 144931530, 144933262, 144933244, 144933299, 144931564}, celestial = true, stars = 1500},
+	{name = "Cumulus", key = "cumulus", faces = {225469345, 225469349, 225469359, 225469364, 225469372, 225469380}, celestial = false, stars = 0},
+	{name = "Golden Clouds", key = "golden", faces = {252760981, 252763035, 252761439, 252760980, 252760986, 252762652}, celestial = true, stars = 3000},
+	{name = "Golden Haze", key = "haze", faces = {600830446, 600831635, 600832720, 600886090, 600833862, 600835177}, celestial = true, stars = 3000},
+	{name = "Sunset", key = "sunset", faces = {169210090, 169210108, 169210121, 169210133, 169210143, 169210149}, celestial = true, stars = 1000},
+	{name = "Fiery Sunset", key = "fiery", faces = {458016711, 458016826, 458016532, 458016655, 458016782, 458016792}, celestial = true, stars = 3000},
+	{name = "Amber Dusk", key = "amber", faces = {541743453, 541743443, 541743446, 541743436, 541743435, 541743441}, celestial = true, stars = 3000},
+	{name = "Classic Dusk", key = "dusk", faces = {15502525195, 15502522797, 15502524520, 15502522129, 15502523711, 15502526102}, celestial = false, stars = 0},
+	{name = "Rose Dusk", key = "rose", faces = {323494035, 323494368, 323494130, 323494252, 323494067, 323493360}, celestial = false, stars = 0},
+	{name = "Mountain Sunset", key = "canyon", faces = {248158002, 248157859, 248158032, 248157792, 248157954, 248158064}, celestial = false, stars = 0},
+	{name = "Overcast", key = "overcast", faces = {15063412549, 15063341496, 15063442046, 15063367382, 15063435355, 15063353447}, celestial = true, stars = 3000},
+	{name = "Storm", key = "storm", faces = {3030637176, 3030631606, 3030636397, 3030637524, 3030637746, 3030631241}, celestial = false, stars = 0},
+	{name = "Foggy Sea", key = "fog", faces = {15876597103, 15876592775, 15876640231, 15876638420, 15876595486, 15876639348}, celestial = false, stars = 0},
+	{name = "Whiteout", key = "whiteout", faces = {16653221738, 16653222701, 16653224051, 16653225849, 16653227200, 16653228333}, celestial = false, stars = 0},
+	{name = "Night Mountains", key = "mountains", faces = {12064107, 12064152, 12064121, 12063984, 12064115, 12064131}, celestial = false, stars = 0},
+	{name = "Aurora Fjord", key = "aurora1", faces = {1189339378, 1189340601, 1189339741, 1189339550, 1189339155, 1189340203}, celestial = false, stars = 0},
+	{name = "Aurora Lake", key = "aurora2", faces = {340908398, 340908450, 340908468, 340908504, 340908530, 340908586}, celestial = false, stars = 0},
+	{name = "Aurora Teal", key = "aurora3", faces = {16207153240, 16207154905, 16207157300, 16207158867, 16207160340, 16207163444}, celestial = false, stars = 0},
+	{name = "City Night", key = "city", faces = {9758787043, 9758786250, 9758784754, 9758785370, 9758783070, 9758783885}, celestial = false, stars = 0},
+	{name = "Neon Dusk", key = "neon", faces = {5084575798, 5084575916, 5103949679, 5103948542, 5103948784, 5084576400}, celestial = true, stars = 3000},
+}
+
+local LOOKS = {
+	{name = "Natural", sky = "realday", v = {ambientScale = 0.7, ambientTint = color(0.96,1,1.06), brightScale = 1.12, contrast = 0.13, saturation = 0.1, tint = color(1,0.9804,0.9569), fogColour = color(0.5882,0.6667,0.7529), fogStart = 140, fogEnd = 1100, fogOn = true, bloomOn = true, bloomIntensity = 0.2, bloomSize = 22, bloomThreshold = 1.4, raysOn = true, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.18, sky = "realday"}},
+	{name = "Cinematic", sky = "haze", v = {ambientScale = 0.52, ambientTint = color(0.86,0.98,1.16), brightScale = 1.15, contrast = 0.22, saturation = 0.04, tint = color(1,0.9412,0.8706), fogColour = color(0.2039,0.2902,0.3451), fogStart = 70, fogEnd = 650, fogOn = true, bloomOn = true, bloomIntensity = 0.28, bloomSize = 24, bloomThreshold = 1.3, raysOn = true, raysIntensity = 0.07, raysSpread = 0.7, shadowSoftness = 0.14, time = 15.6, timeOn = true, vignette = 24, vignetteOn = true, sky = "haze"}},
+	{name = "Golden Hour", sky = "golden", v = {ambientScale = 0.6, ambientTint = color(1.12,0.96,0.82), brightScale = 1.12, contrast = 0.16, saturation = 0.14, tint = color(1,0.9098,0.8), fogColour = color(0.5882,0.3765,0.251), fogStart = 60, fogEnd = 600, fogOn = true, bloomOn = true, bloomIntensity = 0.32, bloomSize = 26, bloomThreshold = 1.2, raysOn = true, raysIntensity = 0.12, raysSpread = 0.85, shadowSoftness = 0.15, time = 17, timeOn = true, vignette = 18, vignetteOn = true, sky = "golden"}},
+	{name = "Dusk", sky = "dusk", v = {ambientScale = 0.48, ambientTint = color(1.1,0.86,1.08), brightScale = 1.05, contrast = 0.18, saturation = 0.12, tint = color(1,0.8706,0.8392), fogColour = color(0.251,0.1569,0.2902), fogStart = 40, fogEnd = 480, fogOn = true, bloomOn = true, bloomIntensity = 0.38, bloomSize = 28, bloomThreshold = 1.15, raysOn = true, raysIntensity = 0.09, raysSpread = 0.8, shadowSoftness = 0.18, time = 18.2, timeOn = true, vignette = 24, vignetteOn = true, sky = "dusk"}},
+	{name = "Night", sky = "mountains", v = {ambientScale = 0.6, ambientTint = color(0.74,0.88,1.3), brightScale = 1.05, contrast = 0.18, saturation = -0.04, tint = color(0.8471,0.8941,1), fogColour = color(0.0863,0.1176,0.2039), fogStart = 45, fogEnd = 420, fogOn = true, bloomOn = true, bloomIntensity = 0.5, bloomSize = 28, bloomThreshold = 1.05, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.25, exposure = 0.16, exposureOn = true, time = 0.4, timeOn = true, vignette = 28, vignetteOn = true, stars = 5000, celestial = true, sky = "mountains"}},
+	{name = "Moonlight", sky = "aurora1", v = {ambientScale = 0.62, ambientTint = color(0.8,0.92,1.25), brightScale = 1.2, contrast = 0.15, saturation = -0.02, tint = color(0.8784,0.9098,1), fogColour = color(0.1569,0.2118,0.3373), fogStart = 80, fogEnd = 700, fogOn = true, bloomOn = true, bloomIntensity = 0.45, bloomSize = 28, bloomThreshold = 1.1, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.22, exposure = 0.12, exposureOn = true, time = 23, timeOn = true, vignette = 22, vignetteOn = true, stars = 5000, celestial = true, sky = "aurora1"}},
+	{name = "Dark Fog", sky = "fog", v = {ambientScale = 0.56, ambientTint = color(0.8,0.9,1.15), brightScale = 1, contrast = 0.2, saturation = -0.15, tint = color(0.8627,0.8863,0.9333), fogColour = color(0.1333,0.1569,0.2118), fogStart = 10, fogEnd = 230, fogOn = true, bloomOn = true, bloomIntensity = 0.6, bloomSize = 30, bloomThreshold = 1, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.35, exposure = 0.05, exposureOn = true, time = 2, timeOn = true, vignette = 34, vignetteOn = true, stars = 2000, celestial = true, sky = "fog"}},
+	{name = "Blood Moon", sky = "fiery", v = {ambientScale = 0.5, ambientTint = color(1.35,0.6,0.6), brightScale = 1.1, contrast = 0.24, saturation = 0.08, tint = color(1,0.8078,0.7843), fogColour = color(0.1804,0.0314,0.0471), fogStart = 30, fogEnd = 330, fogOn = true, bloomOn = true, bloomIntensity = 0.55, bloomSize = 30, bloomThreshold = 1.05, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.25, exposure = 0.1, exposureOn = true, time = 0, timeOn = true, vignette = 34, vignetteOn = true, stars = 2500, celestial = true, sky = "fiery"}},
+	{name = "Horror", sky = "storm", v = {ambientScale = 0.48, ambientTint = color(0.8,0.95,0.82), brightScale = 1, contrast = 0.28, saturation = -0.4, tint = color(0.8392,0.8863,0.8078), fogColour = color(0.0863,0.1098,0.0863), fogStart = 8, fogEnd = 190, fogOn = true, bloomOn = true, bloomIntensity = 0.4, bloomSize = 24, bloomThreshold = 1.1, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.3, exposure = 0.08, exposureOn = true, time = 1, timeOn = true, vignette = 46, vignetteOn = true, stars = 0, celestial = true, sky = "storm"}},
+	{name = "Vivid", sky = "cumulus", v = {ambientScale = 0.72, ambientTint = color(1,1,1), brightScale = 1.1, contrast = 0.16, saturation = 0.32, tint = color(1,0.9882,0.9804), fogColour = color(0.549,0.6863,0.8431), fogStart = 160, fogEnd = 1200, fogOn = true, bloomOn = true, bloomIntensity = 0.24, bloomSize = 20, bloomThreshold = 1.35, raysOn = true, raysIntensity = 0.05, raysSpread = 0.65, shadowSoftness = 0.14, sky = "cumulus"}},
+	{name = "Overcast", sky = "overcast", v = {ambientScale = 0.66, ambientTint = color(0.94,0.98,1.06), brightScale = 0.95, contrast = 0.1, saturation = -0.18, tint = color(0.9098,0.9333,0.9647), fogColour = color(0.4627,0.4941,0.5412), fogStart = 25, fogEnd = 360, fogOn = true, bloomOn = true, bloomIntensity = 0.1, bloomSize = 22, bloomThreshold = 1.5, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.55, vignette = 14, vignetteOn = true, sky = "overcast"}},
+	{name = "Noir", sky = "overcast", v = {ambientScale = 0.5, ambientTint = color(1,1,1), brightScale = 1.1, contrast = 0.36, saturation = -1, tint = color(0.9412,0.9412,0.9647), fogColour = color(0.0941,0.0941,0.1098), fogStart = 30, fogEnd = 320, fogOn = true, bloomOn = true, bloomIntensity = 0.25, bloomSize = 22, bloomThreshold = 1.3, raysOn = true, raysIntensity = 0.05, raysSpread = 0.65, shadowSoftness = 0.12, vignette = 40, vignetteOn = true, sky = "overcast"}},
+	{name = "Neon", sky = "neon", v = {ambientScale = 0.55, ambientTint = color(1.1,0.82,1.25), brightScale = 1.25, contrast = 0.2, saturation = 0.26, tint = color(0.9647,0.902,1), fogColour = color(0.1569,0.0549,0.2275), fogStart = 30, fogEnd = 320, fogOn = true, bloomOn = true, bloomIntensity = 0.7, bloomSize = 34, bloomThreshold = 1, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.22, exposure = 0.15, exposureOn = true, time = 21, timeOn = true, vignette = 22, vignetteOn = true, stars = 3000, celestial = true, sky = "neon"}},
+	{name = "Competitive", sky = "clear", v = {ambientScale = 0.92, ambientTint = color(1,1,1), brightScale = 1.04, contrast = 0.15, saturation = 0.1, tint = color(0.9804,0.9882,1), bloomOn = true, bloomIntensity = 0.1, bloomSize = 16, bloomThreshold = 1.8, raysOn = true, raysIntensity = 0.02, raysSpread = 0.5, shadowSoftness = 0.05, sky = "clear"}},
+	{name = "Ultra Realism", sky = "realday", v = {ambientScale = 0.68, ambientTint = color(0.97,1,1.05), brightScale = 1.14, contrast = 0.15, saturation = 0.1, tint = color(1,0.9804,0.9569), fogColour = color(0.5882,0.6745,0.7765), fogStart = 160, fogEnd = 1300, fogOn = true, bloomOn = true, bloomIntensity = 0.22, bloomSize = 22, bloomThreshold = 1.35, raysOn = true, raysIntensity = 0.05, raysSpread = 0.65, shadowSoftness = 0.1, time = 14.2, timeOn = true, sky = "realday"}},
+	{name = "Golden Valley", sky = "golden", v = {ambientScale = 0.6, ambientTint = color(1.12,0.96,0.82), brightScale = 1.12, contrast = 0.17, saturation = 0.16, tint = color(1,0.9098,0.8), fogColour = color(0.5882,0.3843,0.2588), fogStart = 70, fogEnd = 650, fogOn = true, bloomOn = true, bloomIntensity = 0.34, bloomSize = 26, bloomThreshold = 1.2, raysOn = true, raysIntensity = 0.15, raysSpread = 0.85, shadowSoftness = 0.14, time = 17.2, timeOn = true, vignette = 18, vignetteOn = true, sky = "golden"}},
+	{name = "Rainy Night", sky = "storm", v = {ambientScale = 0.8, ambientTint = color(0.78,0.9,1.25), brightScale = 1.15, contrast = 0.2, saturation = 0.02, tint = color(0.8392,0.8863,1), fogColour = color(0.1804,0.2275,0.3294), fogStart = 50, fogEnd = 560, fogOn = true, bloomOn = true, bloomIntensity = 0.6, bloomSize = 30, bloomThreshold = 1, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.22, exposure = 0.34, exposureOn = true, time = 23.5, timeOn = true, vignette = 26, vignetteOn = true, stars = 1500, celestial = true, sky = "storm"}},
+	{name = "Neon City", sky = "neon", v = {ambientScale = 0.8, ambientTint = color(1.1,0.82,1.25), brightScale = 1.3, contrast = 0.2, saturation = 0.28, tint = color(0.9647,0.902,1), fogColour = color(0.251,0.102,0.3529), fogStart = 40, fogEnd = 500, fogOn = true, bloomOn = true, bloomIntensity = 0.8, bloomSize = 34, bloomThreshold = 0.95, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.2, exposure = 0.32, exposureOn = true, time = 21, timeOn = true, vignette = 22, vignetteOn = true, stars = 3000, celestial = true, sky = "neon"}},
+	{name = "Frostbite", sky = "aurora1", v = {ambientScale = 0.84, ambientTint = color(0.86,0.95,1.22), brightScale = 1.25, contrast = 0.16, saturation = -0.12, tint = color(0.8824,0.9216,1), fogColour = color(0.3765,0.4392,0.5647), fogStart = 80, fogEnd = 700, fogOn = true, bloomOn = true, bloomIntensity = 0.42, bloomSize = 28, bloomThreshold = 1.1, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.22, exposure = 0.3, exposureOn = true, time = 22.5, timeOn = true, vignette = 22, vignetteOn = true, stars = 4000, celestial = true, sky = "aurora1"}},
+	{name = "Cinematic Film", sky = "haze", v = {ambientScale = 0.52, ambientTint = color(0.86,0.98,1.16), brightScale = 1.15, contrast = 0.23, saturation = 0.04, tint = color(1,0.9412,0.8706), fogColour = color(0.2039,0.2902,0.3451), fogStart = 70, fogEnd = 650, fogOn = true, bloomOn = true, bloomIntensity = 0.28, bloomSize = 24, bloomThreshold = 1.3, raysOn = true, raysIntensity = 0.08, raysSpread = 0.7, shadowSoftness = 0.14, time = 15.6, timeOn = true, vignette = 30, vignetteOn = true, sky = "haze"}},
+	{name = "Blood Moon", sky = "fiery", v = {ambientScale = 0.7, ambientTint = color(1.35,0.6,0.6), brightScale = 1.15, contrast = 0.24, saturation = 0.08, tint = color(1,0.8078,0.7843), fogColour = color(0.1804,0.0314,0.0471), fogStart = 30, fogEnd = 340, fogOn = true, bloomOn = true, bloomIntensity = 0.55, bloomSize = 30, bloomThreshold = 1.05, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.25, exposure = 0.26, exposureOn = true, time = 0, timeOn = true, vignette = 34, vignetteOn = true, stars = 2500, celestial = true, sky = "fiery"}},
+	{name = "Silent Fog", sky = "fog", v = {ambientScale = 0.74, ambientTint = color(0.82,0.9,1.12), brightScale = 1.05, contrast = 0.22, saturation = -0.2, tint = color(0.8627,0.8863,0.9333), fogColour = color(0.2039,0.2353,0.298), fogStart = 14, fogEnd = 300, fogOn = true, bloomOn = true, bloomIntensity = 0.6, bloomSize = 30, bloomThreshold = 1, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.35, exposure = 0.22, exposureOn = true, time = 2, timeOn = true, vignette = 36, vignetteOn = true, stars = 1500, celestial = true, sky = "fog"}},
+}
+
+local function findSky(name)
+	for _, s in SKIES do if s.name == name or s.key == name then return s end end
+	return nil
+end
+local function findLook(name)
+	for _, l in LOOKS do if l.name == name then return l end end
+	return nil
+end
+
+-- =========================================================================
+-- UTIL -- every Instance this file creates goes through here, so unload()
+-- can take all of it back out and nothing leaks between reloads.
+-- =========================================================================
+local Util = {}
+Util.made = {}
+Util.conns = {}
+Util.saved = {}
+
+function Util.new(class, props, parent)
+	local object = Instance.new(class)
+	for k, v in pairs(props or {}) do object[k] = v end
+	if parent then object.Parent = parent end
+	table.insert(Util.made, object)
+	return object
+end
+
+function Util.connect(signal, fn)
+	local c = signal:Connect(fn)
+	table.insert(Util.conns, c)
+	return c
+end
+
+-- Remember a property once, so restore() puts back the ORIGINAL value rather
+-- than whatever a later preset happened to leave behind.
+function Util.save(object, prop)
+	local key = tostring(object) .. "." .. prop
+	if Util.saved[key] == nil then
+		Util.saved[key] = { o = object, p = prop, v = object[prop] }
+	end
+end
+
+function Util.set(object, prop, value)
+	Util.save(object, prop)
+	pcall(function() object[prop] = value end)
+end
+
+function Util.restore()
+	for _, s in pairs(Util.saved) do pcall(function() s.o[s.p] = s.v end) end
+	Util.saved = {}
+end
+
+-- Puts back, and forgets, only what was saved for one object (used when a single feature is switched off).
+function Util.restoreOf(object)
+	for key, s in pairs(Util.saved) do
+		if s.o == object then pcall(function() s.o[s.p] = s.v end); Util.saved[key] = nil end
+	end
+end
+
+function Util.clear()
+	for _, c in Util.conns do pcall(function() c:Disconnect() end) end
+	for _, o in Util.made do pcall(function() o:Destroy() end) end
+	Util.conns, Util.made = {}, {}
+end
+
+function Util.gui(name)
+	local parent = (gethui and gethui()) or game:GetService("CoreGui")
+	return Util.new("ScreenGui", {
+		Name = name, ResetOnSpawn = false, IgnoreGuiInset = true,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 9999,
+	}, parent)
+end
+
+function Util.lerp(a, b, t) return a + (b - a) * t end
+
+-- Frame-rate independent easing. Without the exponent a "smoothing" value
+-- means something different at 30fps and 240fps.
+function Util.ease(current, target, smoothing, dt)
+	if smoothing <= 0 then return target end
+	local step = 1 - (1 - math.min(smoothing, 0.999)) ^ math.max(dt * 60, 0.001)
+	return current + (target - current) * step
+end
+
+function Util.sound(id, volume, pitch, parent)
+	local s = Instance.new("Sound")
+	s.SoundId, s.Volume, s.PlaybackSpeed = id, volume or 1, pitch or 1
+	s.Parent = parent or SoundService
+	s:Play()
+	game:GetService("Debris"):AddItem(s, 6)
+	return s
+end
+
+-- =========================================================================
+-- 1 + 2 + 4 + 11  WORLD: lighting, fog, shadows, time of day, camera effects
+-- One apply() builds every post-processing effect from the active look. The
+-- effects are created once and reused, so changing preset does not churn
+-- Instances every frame.
+-- =========================================================================
+-- declared up front: World.apply() calls Sky.apply(), and Sky is defined below
+local Sky
+
+local World = {}
+World.fx = {}
+
+function World.effect(name, class)
+	local e = World.fx[name]
+	if e and e.Parent then return e end
+	e = Util.new(class, { Name = "VS_" .. name, Enabled = false }, Lighting)
+	World.fx[name] = e
+	return e
+end
+
+function World.apply()
+	local c = CONFIG.world
+	if not c.on then return World.off() end
+	local look = findLook(c.look)
+	if not look then return end
+	local v, s = look.v, math.clamp(c.strength, 0, 1)
+
+	-- base lighting
+	if v.ambientTint then
+		local a = v.ambientTint
+		local scale = (v.ambientScale or 0.7) * s
+		Util.set(Lighting, "Ambient", color(a.R * scale * 0.5, a.G * scale * 0.5, a.B * scale * 0.5))
+		Util.set(Lighting, "OutdoorAmbient", color(a.R * scale, a.G * scale, a.B * scale))
+	end
+	Util.set(Lighting, "Brightness", Util.lerp(1, v.brightScale or 1, s) * 2)
+	Util.set(Lighting, "ExposureCompensation", (v.exposureOn and v.exposure or 0) * s)
+	Util.set(Lighting, "GlobalShadows", c.shadows)
+	Util.set(Lighting, "ShadowSoftness", c.shadowSoftness or v.shadowSoftness or 0.2)
+
+	-- fog. The look carries a fog colour; the config owns the distances so a
+	-- user slider is not stomped every time the preset reapplies.
+	if c.fogOn and v.fogColour then
+		Util.set(Lighting, "FogColor", v.fogColour)
+		Util.set(Lighting, "FogStart", c.fogStart or v.fogStart or 70)
+		Util.set(Lighting, "FogEnd", c.fogEnd or v.fogEnd or 650)
+	else
+		Util.set(Lighting, "FogEnd", 100000)
+	end
+
+	-- time of day
+	if c.timeOn then
+		Util.set(Lighting, "ClockTime", c.time)
+	elseif v.timeOn and v.time then
+		Util.set(Lighting, "ClockTime", v.time)
+	end
+
+	-- colour grade
+	local grade = World.effect("Grade", "ColorCorrectionEffect")
+	grade.Enabled = true
+	grade.Brightness = (v.brightScale and (v.brightScale - 1) or 0) * s * 0.4
+	grade.Contrast = (v.contrast or 0) * s
+	grade.Saturation = (v.saturation or 0) * s
+	grade.TintColor = v.tint or color(1, 1, 1)
+
+	local bloom = World.effect("Bloom", "BloomEffect")
+	bloom.Enabled = v.bloomOn == true
+	bloom.Intensity = (v.bloomIntensity or 0) * s
+	bloom.Size = v.bloomSize or 24
+	bloom.Threshold = v.bloomThreshold or 1.2
+
+	local rays = World.effect("Rays", "SunRaysEffect")
+	rays.Enabled = v.raysOn == true
+	rays.Intensity = (v.raysIntensity or 0) * s
+	rays.Spread = v.raysSpread or 0.65
+
+	-- vignette, drawn as a GUI because Roblox has no vignette effect
+	World.vignette((v.vignetteOn and (v.vignette or 0) or 0) * s)
+
+	-- each look was tuned against a particular sky; follow it unless told not to
+	if c.applyLookSky and look.sky then
+		CONFIG.sky.name = look.sky
+		CONFIG.sky.on = true
+		Sky.apply()
+	end
+end
+
+function World.vignette(amount)
+	if amount <= 0 then
+		if World.vig then World.vig.Visible = false end
+		return
+	end
+	if not World.vig or not World.vig.Parent then
+		local gui = Util.gui("VS_Vignette")
+		local frame = Util.new("Frame", {
+			Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 1,
+		}, gui)
+		-- four edge gradients beat one stretched image: no asset, scales cleanly
+		for _, side in { "Top", "Bottom", "Left", "Right" } do
+			local vertical = side == "Top" or side == "Bottom"
+			local bar = Util.new("Frame", {
+				Name = side, BorderSizePixel = 0, BackgroundColor3 = color(0, 0, 0),
+				Size = vertical and UDim2.fromScale(1, 0.4) or UDim2.fromScale(0.4, 1),
+				Position = (side == "Bottom" and UDim2.fromScale(0, 0.6))
+					or (side == "Right" and UDim2.fromScale(0.6, 0))
+					or UDim2.fromScale(0, 0),
+			}, frame)
+			local rot = (side == "Top" and 90) or (side == "Bottom" and 270)
+				or (side == "Left" and 0) or 180
+			Util.new("UIGradient", {
+				Rotation = rot,
+				Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 0),
+					NumberSequenceKeypoint.new(1, 1),
+				}),
+			}, bar)
+		end
+		World.vig = frame
+	end
+	World.vig.Visible = true
+	for _, bar in World.vig:GetChildren() do
+		if bar:IsA("Frame") then bar.BackgroundTransparency = 1 - math.clamp(amount / 100, 0, 0.9) end
+	end
+end
+
+function World.off()
+	for _, e in pairs(World.fx) do pcall(function() e.Enabled = false end) end
+	Util.restoreOf(Lighting)
+	if World.vig then World.vig.Visible = false end
+end
+
+-- =========================================================================
+-- 1  SKY
+-- =========================================================================
+Sky = {}
+
+function Sky.apply()
+	local c = CONFIG.sky
+	if not c.on then return Sky.off() end
+	local spec = findSky(c.name)
+	if not spec then return end
+
+	-- hide the map's own sky rather than destroying it, so unload() is clean
+	for _, child in Lighting:GetChildren() do
+		if child:IsA("Sky") and child.Name ~= "VS_Sky" then Util.set(child, "Parent", nil) end
+	end
+	local sky = Sky.object
+	if not sky or not sky.Parent then
+		sky = Util.new("Sky", { Name = "VS_Sky" }, Lighting)
+		Sky.object = sky
+	end
+	local faces = { "SkyboxBk", "SkyboxDn", "SkyboxFt", "SkyboxLf", "SkyboxRt", "SkyboxUp" }
+	for i, prop in faces do
+		sky[prop] = "rbxassetid://" .. tostring(spec.faces[i])
+	end
+	sky.StarCount = c.stars or spec.stars or 3000
+	sky.CelestialBodiesShown = c.celestial and spec.celestial ~= false
+end
+
+function Sky.off()
+	if Sky.object then Sky.object.Parent = nil end
+	for _, child in pairs(Util.saved) do
+		if child.o and child.o:IsA("Sky") and child.p == "Parent" then
+			pcall(function() child.o.Parent = Lighting end)
+		end
+	end
+end
+
+-- =========================================================================
+-- 3  WEATHER
+-- One ParticleEmitter on a part welded to the camera. Emitting around the
+-- camera rather than over the map means the cost is constant whatever the
+-- map size, and the effect is always where the player is looking.
+-- =========================================================================
+local Weather = {}
+
+Weather.KINDS = {
+	-- tex = a texture drawn by tools/make_weather_textures.py; texture = what to use if custom files cannot be loaded
+	Snow      = { texture = "rbxassetid://241594419", size = 0.35, speed = 14, drag = 2, rot = 40, transparency = 0.1, light = 0.2 },
+	Rain      = { tex = "streak", texture = "rbxasset://textures/particles/smoke_main.dds", size = 2.2, speed = 90, drag = 0, rot = 0, transparency = 0.45, upright = true },
+	Leaves    = { tex = "leaf", texture = "rbxasset://textures/particles/smoke_main.dds", size = 0.6, speed = 10, drag = 1.6, rot = 220, transparency = 0.05, tint = color(0.85, 0.5, 0.2) },
+	Blossom   = { tex = "petal", texture = "rbxasset://textures/particles/smoke_main.dds", size = 0.45, speed = 8, drag = 1.8, rot = 180, transparency = 0.05, tint = color(1, 0.7, 0.85) },
+	Embers    = { tex = "dot", texture = "rbxasset://textures/particles/sparkles_main.dds", size = 0.35, speed = -6, drag = 1, rot = 60, transparency = 0.2, light = 1, tint = color(1, 0.5, 0.15) },
+	Ash       = { texture = "rbxassetid://241594419", size = 0.3, speed = 5, drag = 2.4, rot = 90, transparency = 0.35, tint = color(0.4, 0.4, 0.42) },
+	Mist      = { texture = "rbxassetid://241594419", size = 14, speed = 1.5, drag = 3, rot = 8, transparency = 0.85, tint = color(0.8, 0.85, 0.9) },
+	Pollen    = { tex = "dot", texture = "rbxassetid://241594419", size = 0.2, speed = -1.5, drag = 1.2, rot = 30, transparency = 0.2, light = 0.6, tint = color(1, 0.95, 0.6) },
+	Fireflies = { tex = "dot", texture = "rbxassetid://241594419", size = 0.3, speed = -1, drag = 1.4, rot = 20, transparency = 0, light = 2, tint = color(0.7, 1, 0.4) },
+}
+
+Weather.TEXTURES = {
+	dot = "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAGRUlEQVR42u1bYW/bOAylZDnNBgzFHW7//x9eMfSua2tJvA+TB5Z5pOTYPWBrAgi2E8f2eyKfKIom+uCf8H/fkJnde4YQ+LchQIANG+/HcvuepIR3Ai0BI/ChA1yT8HP/aDLCOwBfrxkVCaNWoIGvx1V+fxQR4WDgXpOEsDgmATAowNxre4kIB/h3BED1PrIIq/dRj0syNDF1j06EA3o9gm0UgCOwBnRvZPosiKiiMdheZQ1hB/hogF6PJ0FAvJKAKggoCnQFx5tJSFeAt4BHAdwiJQy6AANwqz4UdZ0qCK3MXLeQkK4Ej0BL8BM4JxiuQIbp656uDXwU1lAAEbSFhLQRfDBAy+/Q99HRAnJ83wIvxbSoazERxVES0kbwEwCPmvxN/k8PiQSGQklAEWYf23dREFGM65RREtIGtUegY7tGUr8lYBGxowNW7xdxrWwMsQGQUYgoMLM7RKaBUSIaFqBbUlvPHTwCNPhJ9HZsJKxbFmD1SBKVVW0jgJk9n5egk9pPgBRNwggBUuiy8d8A/J/EENygcAwh1GEC1FgfgOJrwKhZ1hCV+ZKK+CQBRYlfvmIkiW14DMgVkmP6wQE/GUTM4BgJpAbAQPwKMP1R0LoFNc+wCQBhrgVeAlz3Z0AEIsEjQINfQCBlTZ9dEpAVJKf3RzRgEsB1QxYxgbkCgVh/Nfc8IJ4EwuJJHUdhCTYBYGor1T84yo8IOAECEnADAuafDbex4gY0L5gA+AsrSI7vBxDeSiuQ4KUbnNR2FufMYDQgoP5Lu94Cxnt5/tz2EwC+7rOYS1xowYgIjgjhrHRAWsFJkZBAr+reR+AZ5AckYAk8isjRnYCljvlbEx8UB8zKCtZ2B7RhUjqgfX8xdEJrBer5Yjx3RW6QHAEkh4zJiAk0CXeKjBm4AQHzR35vxQnyWYojmpIEKILaz7xMjzcRQm5wpyxhJWa9fyaiVyJ6UUMlOeGxbsXJQWjwP3WgJ4KhQ0I0RoUJEHAiojMRfWntU/udWq9/J6LH1hD4LO6RjejSS8BALUhGemwkw+uRgETxTER/ENGfRHRPRJ8bKdR6/6mRkojoAQRFMxgiR5IuCHh4Q4BarholoqcLOkL80sD/1Yi4VwR8ExaxBkFWTLAV/AW2VQiTkyQNztzAS4Mjqzg1Au4b+K/NItbPWZCxusO/QhCt6XTsPFsPl5mZicbSVrhSK+6aeX9uJJzBPc/CNT61/1zj29Z+9IAescIUnJmkjg+sz0mF0F5K/ZBlvaMI+GU/RxHAnYWNNbp7bc36rL8v7T8VLIXp+70LAdUB5s29q5HSfmnC9tTU/hnc87n99tTOfQHX4c6iqffMQykxHkg2VOfYSmm9tgBHBj9oGHxo28f2nbxGBRZRO8/Ww/WDgBACM/PWLAtauNDAsxjKHgXhCxH9AwKhb0T0dzt3Ea6giSiGdXiW8QYbmgxtSS9Vp7ezms/L2P6h/f69Ewo/CwIWcc3sWMVIPcEF1jSYYLR8G4FPYlaHEh+59bY1GVpBvwhBXNQ9PBJGtYIsC2CQbur1uk5iRgM8OgdNhxc1IiyAiDJgDVXVGPCoBchcmgV+Ur3i5f1Rvq+XEEGWIF0hb9AFAsdvCWhC6Pk5WqXNIu4fyeLkwZQYsgRNQgFEFOe5YV1RGihUYIeAaOTuUQIzN9HLg0nRAsx/ASSUgeHSDJzSAHANWPf+olZuUAKzCHEcTYvLtig9yIqoDIZhVmU1XRG03CACEoICvRhWhEaJrQsjWfW6FsQMrIDFtnpldckx/ypKT2QlRlEzPRpc5s47lsY8IkonUGJLACEBygoqKEXpJRzYyN3vWRxdDIsoRoAEtWDL6jADS7BI6K3zH7E8ng1tyBuFcKw+QFiBdgNUlGSJp1yxOaJAogASihETXJi/VSaTnLr92qpEqrN2YE0/q1qm2lMi07OGrgZY1SEjNUKsChGLUZMT1MMntYBRdhZJFRFLFGAdmiy9YkxXESCmyQyqsFjU4rBYidUukA8qkyudOQgigXeVyQkSqipSpI6ARSOI2lsoWYGvW+CPKZQEJFTw0JOadExqmfrIUlkemAAdWyqrSLAeOHbA7y2Wrgq8Nf3dVCz94cvlby9M3F6Zub00dXttjm4vTtLt1Vn6qC9Pf/jPf28HlPWHxahJAAAAAElFTkSuQmCC",
+	streak = "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABnklEQVR42u2b247DIAxEx06y6v7/r25321ygD3FUy2Jf4yoDElKgkQgHz+BKAJAXyRi01ioABqsAsAHYRKSe/S1jEngFcAPwbe0/q1vGh2SsvtrqT1YHAGq/UUTAIYEvaz+y5JgJYHQARkYAPgKGDoAIgDgJTEECAqAyRcDEKgFtSECZAKCxC4DRBCdWE9QGAM2A0LfBLoEOIK1EAGAzQXUAlM0E0UiF6fKAGAGUJjj2XYD473BLAnSZ4MAsAXXjK2MiFCVAuQ0OzNtgl0CIgC4BNgDiAAirBJRRAhJkEPuoJKDMEpDMlU85IBEOQEiorXcuLYG48l0Cl5fAJ5YOIHHs+s8zhQccEy7ZEE6NgHAStIbaeufSu4CfOJUE/KqXRh9NHlDwPhtcGE0wAqhsAKoDUNkAwCa/umc6CWwAFgegMnrAwuwBtBFwGN4K4Gl9K1seUGzSswNQ2CTQigAwRcCC/aYY7LmwecCC/bLUAYDOA2YAv9ae2SLgAHAPAGgiYDMD/LH2MysdppdA1uXpEfvd4RveN0cfIrKil3PLCyWDhTW/hywIAAAAAElFTkSuQmCC",
+	leaf = "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAGEElEQVR42u2bS2xUZRTHf+fOUDqUWirlIQ8Rggr4wCCIEuIrIkaCiSt8JEY3mrh1aWLiUhcmLtxr4sKEEBITNxQSEx+REI1gFElUBBQULC1SaEs783fBucnnzUx7Zzp3ZjrlJjcz0/mm9zv/8z+v7zsf3Liae0myGyDMVhAkFSTNbyYIUZM1/jjwkqQuM1MzQMg3Q3gXdj2wB9gCmKSPzGw4/r6tbV1Sn6S3JJ2SNCbpJ0mvSepqW58gyfyeI+l5SUckjUi65K/HJL0iqbMtQQi0v1nSXkmXJV2UdEHSgINwRNIeSXMaBULUYLtfDOwGHgI6gPPAPqAfuArcDbwO7JAUtUUUCDSfBx4BngJ6gSKQA8aAEUDABLDJQdjWiMjQEJTdq68DdgF3uvAloOD3ODDq8ykB24FXJd2TNQhRg6jfDTzhgs1xbePCd7jwMQDy8LwTeFnSyixBaFQitAl4EljqNDcX1IJcZDwmjDNkPvAs8JykBVmBEDVA+0tc+xsTQ0pAJ3CTgzIYMMD8b0s9WXpaUkcWkSHK0u7dkz/gzi92fFYGiHJzMWfFOuAFYGsWGWKUca6/Ang0cHz/G+bP7/XPgw6GlRn3ILBH0pp6m0KUofZzwGaP+d0VhDNgrr8fC5xj+H0cLXYCuyV11xOEKEPtL3evv7YC9cv+vBye7g+WAc8A21qaAYHt3+cMmB/YeTntLvTQeMlDYa7Cvy65I90NrK4XC6KMtL/Ynd/aCsKXm0OpAgNCsOa5Q31MUmc9QIgyyPhwz70J6ElB/1LgECcbF0eFVcAO4K6WMoEg5+92+t8+FV4ueMHzgbgmmGpOOeB+4OF6OMQsosCtbqt9KbVf8Egw6gDYFKZQ9ARpO7ChZRgQOL87/J47iSBJzx9nf2kjReSl85bpridGdXZ+C9z+l6cUviasnQVLPMqsbqUweIvbfk+Vsb9asORV5Hpgg6RcrWlyVEf6G7ASuM0nl5b++aBErobGJWfaBs8laiqUojrSv9Md4JIqBCm5rwgrQksBXpwXdDvjlrWCCXS7RnpSJD+VUuBrVYAXs2cFsLLW/YR6ArDAtV+ogc6hZqsd3+cMqGk5vd4ALEwseWV9xWawCOhqtgnc5PTPNRAAuQ/p9Tqh8QAECVCX079RlwX7m/M88jSNAZHb4NwabX+y9YA0WWGeGjd6ozpqIz9JLZ9Wmx1VghCGTM2Y/oDE88eAfx3A3hoTojHPI5oGQMknUKxB8xNe51uVWlSwRjDslWRTARjxklY1gGDTMJ0RYIDrm6s0JRX2DGy41klM0/cMAeeAK832AUOey09UqVEL6K8amHcOOGNm44lluYYDMAhcqDKfj5zCYx5Gq0mj49/+CpxpWjWYYMCfbgpRCm0qsOFRzyEKKQspecg9D/zoLKBpmaC/vQycdBZYlXOwKZbFy11F4ARw1MxGmloN+sMngN+A36v0A6UEEGnL4H+Aw8DPrbQkdho47onNVGYQp7EDHst73A8UU4JwDPjKzIam01sY1XlDZAD43oGIMlgPkJfbZ4FDwNGW2hgxsyLwg4OQZpNDHgFIUUjFTnMM+ALoN7PL0+0sjTLYFjsNfA2cmmJtIHZ8g/65N4XZ5B3g/cCJerTVRhm0xVwDvvF7JIVQUcIZTkb9P4C9wOdmVqLVtseD5fGTwEEPU7lJnj2aqAQrdYjkfNx+YF89m6qz6hApup0eAC5WMAULmiNxDVeKFOPAZ8CHZna2nh3lWTVImJldAD4Fviyj2TALvObhrzNhBgpA6gc+MLPj9W6nz7JHyDxMfeKOK59gQZzLj7j2Cwmh4yLpEPCemX2XxVmCfMYtskVJ/VzfMOnj+tZZWCwpqAHCijBWzAHgXTM7PCMPUgRNE4v8gMQZSVckDSXa5Qf985CkYT9D8LGkjTP+7EAAwnJJ70j6OwHCcCD8VUnnJb0vaU3bHJwIQFjhIPzlwg75fcmPzvwi6Q1JN/v4CNrvxMhiSW9KOu2nRK7460FJu/xcQXsJXwaEgqQXJX3rB6felrRqVhykDIWTdK+krcmDVTALjsomBZ2Vx2clRW1p6zPp+g/UWqp6PZrMvwAAAABJRU5ErkJggg==",
+	petal = "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAE8ElEQVR42u2bz2tcVRTHP/dl8sO0EwlNMjFN04aqaYokpqUt1rSBWgUpXWXlSsGN/5DgRtCVILizC3cKigUpRd3ZQFqFFLVtaBqCnaT5upjvwGOaNJm8X5kwBwba3PfuOfec7/nx7rkX2tSmNrWpTW3KlSSF3fwtDwp5LzyEIP+7I8ZfIYRnjc8cSKtLmpB0cYvxi5Im8kZDKU/LS+oH3gU+kvQD8MCPDABzwBeS/gkhLB8YJMQs3y1pXtJ3klb1PK16bF5Sd15IKOWoizPAdeAsIGC5YbzTY9eBJeDnlneBGPRPAO8Dl4GXgI0teG967DLwp6T7IYS7WbtClMPiy8AV4CpQ8eLDNhlpw89cBa5IKnuO0HIKsBIiw/o9YBJ4tkPqDX5m0u+c9Ry0lAJisD0OvAOcB7rs+zu+7mfP+93jWaIgyhD6vcCs09uLoP8iV5gDZiX1ZqWELOH1hhcw6QDXLG363TnPtf9dIGb9QVv/AtDrxTRjveB3ej3HrKTBLFCQqgIsYAcwA7wNjO0i8O0UEMc814ykjrRTYpTBF94o8BYw7VyfRGB5jmnPOZp2hRilDP1OW/+Cg9izhF+cdRRUPOeMpM40XSHtIDgGnHPwihJaP46CyHOeM4/94wIN1p9yzT/QRNrbbVoc8NxTaaIgTQSMWsCJjNJr5LnP1GPBvkCALVECTjtYDaTg+9vFggHzOC2plEZGiFKK/EOG/2tAR0q+v1Us6DCPKfNMnBGiFKwfgJNGQGUPRU+zxVHFvE6m8akcpWD9MnDKluneY9nbTHncbV6nzDsRCtIIViPA68DRjKC/lSscNc+RwmKA4R8B48CrQF+G8G90gz7zHJcUJXGDKCH8+4ATwLEUyt5my+Nj5t2XxA2SusCQNz0Gc1p8XAmD5j2UuwvEIDfsoqRsofJoaATzKpv3cINM2Sogvs9v5hVvYW3miIBN86wAw0n6CElc4JDhdyTvHmMMCUcsw6Ei0mDZAvRRHPVZhnIRCjgMvAz05BwA44GwxzIcLkIBvWbcVaACuixDb24KiEXbblugVMBZgxBr7fVYlj1lgihhX7EUS0tFICDE5Nh/rbFWoCQK2PBPBaZBxeQg10II+M+/jRgk84R/3Qh1OXIvhFaBFeBpgQh4ahlWi3CBFeChmRelgFXLsFKEAh4D9y1AUfTQMjwuog5YA+4BfwHVAuqAqnnfsyz51QGxzchF4A/gEdntBm+3O/zIvBeTNEmS7gcsAb8BCwV8Di+Y91Ku+wENKKgCt4FfqB16zBoFdes/MM/bIYRqIbvCMdjdBb4HbqXYD9ypT3jLPBMfoyul0BrblHST2vbUK8CbGSmivhn6O/AtcNO8Q2EHJesoCCGsSrrhb/MytS3raorfGvUtsAXga+CGeSbuDIUMzgZ9AHxMrXFRTcinvrguR/zPga9CCP+mdYI0ZHQy9BrwCbUDDQDr5hWaWLionR/GAe8zW/5JmsdnQ4YXIqaBD4F5ai2sDdfu2kYZio112z2XgG+AL0MIv7bEhYp4UJLUJemSpE8l3ZG07qPx65LWJD3xb61h7I7fuSSpK8trNSGP6zH+/zi1426z1Pr7I0C/h5djRdWPwE8hhMXt5mqZO0O2WPCdIDX8vZ9aYwPgb2B5i2eee7dlL025k1xf0OZen2npW2Nb+HKIp7sDeVusTfuc/geVAJvVgZPz1AAAAABJRU5ErkJggg==",
+}
+
+-- Writes each drawn texture to disk once and loads it as an asset. Returns nil when the
+-- executor cannot (no file functions, or the decode fails), so the caller falls back.
+Weather.assets = {}
+function Weather.texture(kind)
+	if not kind.tex then return kind.texture end
+	local cached = Weather.assets[kind.tex]
+	if cached == nil then
+		cached = false
+		local decode = (crypt and crypt.base64decode) or base64decode or base64_decode
+		local data = Weather.TEXTURES[kind.tex]
+		if decode and data and writefile and getcustomasset then
+			pcall(function()
+				if isfolder and makefolder and not isfolder("MM2Hub") then makefolder("MM2Hub") end
+				local path = "MM2Hub/weather_" .. kind.tex .. ".png"
+				writefile(path, decode(data))
+				cached = getcustomasset(path)
+			end)
+		end
+		Weather.assets[kind.tex] = cached
+	end
+	return cached or kind.texture
+end
+
+function Weather.apply()
+	local c = CONFIG.weather
+	if not c.on then return Weather.off() end
+	local kind = Weather.KINDS[c.kind]
+	if not kind then return end
+
+	if not Weather.part or not Weather.part.Parent then
+		Weather.part = Util.new("Part", {
+			Name = "VS_Weather", Anchored = true, CanCollide = false, CanQuery = false,
+			CanTouch = false, Transparency = 1, Size = Vector3.new(1, 1, 1),
+			CastShadow = false,
+		}, Workspace)
+		Weather.emitter = Util.new("ParticleEmitter", { Name = "VS_Fall" }, Weather.part)
+		-- follow the camera, one connection for the life of the feature
+		Util.connect(RunService.RenderStepped, function()
+			if Weather.part and Weather.part.Parent and CONFIG.weather.on then
+				Weather.part.CFrame = CFrame.new(Camera.CFrame.Position + Vector3.new(0, 28, 0))
+			end
+		end)
+	end
+
+	local e = Weather.emitter
+	local tint = kind.tint or color(1, 1, 1)
+	local blend = c.tint or color(1, 1, 1)
+	e.Texture = Weather.texture(kind)
+	e.Orientation = kind.upright and Enum.ParticleOrientation.FacingCameraWorldUp or Enum.ParticleOrientation.FacingCamera
+	e.Color = ColorSequence.new(color(tint.R * blend.R, tint.G * blend.G, tint.B * blend.B))
+	e.Rate = math.clamp(c.amount, 0, 100) * 4
+	e.Lifetime = NumberRange.new(3, 6)
+	e.Speed = NumberRange.new(math.abs(kind.speed) * 0.8, math.abs(kind.speed) * 1.2)
+	e.SpreadAngle = Vector2.new(18, 18)
+	e.Drag = kind.drag
+	e.Rotation = NumberRange.new(0, 360)
+	e.RotSpeed = NumberRange.new(-kind.rot, kind.rot)
+	e.Size = NumberSequence.new(kind.size)
+	e.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.15, kind.transparency),
+		NumberSequenceKeypoint.new(0.85, kind.transparency),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	e.LightEmission = kind.light or 0
+	e.LightInfluence = kind.light and 0 or 1
+	e.EmissionDirection = Enum.NormalId.Bottom
+	e.Acceleration = Vector3.new(c.wind, kind.speed < 0 and 2 or -kind.speed, c.wind * 0.4)
+	e.VelocitySpread = 25
+	-- a wide box so particles fall across the whole view, not from one point
+	e.Shape = Enum.ParticleEmitterShape.Box
+	e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	e.Size = NumberSequence.new(kind.size)
+	Weather.part.Size = Vector3.new(120, 1, 120)
+	e.Enabled = true
+end
+
+function Weather.off()
+	if Weather.emitter then Weather.emitter.Enabled = false end
+end
+
+-- =========================================================================
+-- 4  WORLD TEXTURES AND COLOURS
+-- Walks the map once and remembers every part it touches, so it can be put
+-- back exactly. Skips anything inside a character or a tool, since recolouring
+-- players is ESP's job and recolouring your knife fights the skin changer.
+-- =========================================================================
+local Textures = {}
+Textures.touched = {}
+
+local function isGameGeometry(part)
+	if not part:IsA("BasePart") then return false end
+	local model = part:FindFirstAncestorOfClass("Model")
+	while model do
+		if model:FindFirstChildOfClass("Humanoid") then return false end
+		model = model:FindFirstAncestorOfClass("Model")
+	end
+	if part:FindFirstAncestorWhichIsA("Tool") then return false end
+	if part:FindFirstAncestorWhichIsA("Accessory") then return false end
+	return true
+end
+
+function Textures.apply()
+	local c = CONFIG.textures
+	if not c.on then return Textures.off() end
+	local material = Enum.Material[c.material] or Enum.Material.Plastic
+	for _, part in Workspace:GetDescendants() do
+		if isGameGeometry(part) and not Textures.touched[part] then
+			Textures.touched[part] = { material = part.Material, colour = part.Color }
+			part.Material = material
+			if c.recolor then
+				local o, t, b = part.Color, c.tint, math.clamp(c.blend, 0, 1)
+				part.Color = color(
+					Util.lerp(o.R, t.R, b),
+					Util.lerp(o.G, t.G, b),
+					Util.lerp(o.B, t.B, b)
+				)
+			end
+		end
+	end
+end
+
+function Textures.off()
+	for part, saved in pairs(Textures.touched) do
+		if part and part.Parent then
+			pcall(function() part.Material, part.Color = saved.material, saved.colour end)
+		end
+	end
+	Textures.touched = {}
+end
+
+-- =========================================================================
+-- 5  CROSSHAIR, with live preview
+-- Built from Frames rather than the Drawing API so it works without an
+-- executor and can be parented into a preview box at any size.
+-- =========================================================================
+local Crosshair = {}
+
+function Crosshair.build(parent, scale)
+	scale = scale or 1
+	local holder = Util.new("Frame", {
+		Name = "VS_Cross", Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+	}, parent)
+	local arms = {}
+	-- 4 arms + centre dot + their outlines, created once and only resized later
+	for i = 1, 5 do
+		local outline = Util.new("Frame", {
+			Name = "O" .. i, BorderSizePixel = 0, BackgroundColor3 = color(0, 0, 0),
+			AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 2,
+		}, holder)
+		local arm = Util.new("Frame", {
+			Name = "A" .. i, BorderSizePixel = 0,
+			AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 3,
+		}, holder)
+		arms[i] = { arm = arm, outline = outline }
+	end
+	return { holder = holder, arms = arms, scale = scale }
+end
+
+function Crosshair.draw(widget, spread)
+	local c = CONFIG.crosshair
+	if not widget then return end
+	local k = widget.scale
+	local size, gap, thick = c.size * k, (c.gap + (spread or 0)) * k, c.thickness * k
+	-- up, down, left, right, dot
+	local layout = {
+		{ w = thick, h = size, x = 0, y = -(gap + size / 2) },
+		{ w = thick, h = size, x = 0, y = (gap + size / 2) },
+		{ w = size, h = thick, x = -(gap + size / 2), y = 0 },
+		{ w = size, h = thick, x = (gap + size / 2), y = 0 },
+		{ w = thick, h = thick, x = 0, y = 0 },
+	}
+	-- shape variants reuse the same five frames; unused ones are hidden
+	local show = { true, true, true, true, c.dot }
+	if c.shape == "Dot" then show = { false, false, false, false, true } end
+	if c.shape == "T" then show = { false, true, true, true, c.dot } end
+	if c.shape == "Chevron" then show = { false, true, true, true, false } end
+	if c.shape == "Circle" then show = { true, true, true, true, c.dot } end
+
+	for i, part in widget.arms do
+		local l = layout[i]
+		part.arm.Visible = show[i] == true
+		part.outline.Visible = show[i] == true and c.outline
+		part.arm.BackgroundColor3 = c.colour
+		part.arm.Size = UDim2.fromOffset(l.w, l.h)
+		part.arm.Position = UDim2.new(0.5, l.x, 0.5, l.y)
+		part.outline.Size = UDim2.fromOffset(l.w + 2 * k, l.h + 2 * k)
+		part.outline.Position = part.arm.Position
+		if c.shape == "Circle" then
+			local r = part.arm:FindFirstChildOfClass("UICorner") or Util.new("UICorner", {}, part.arm)
+			r.CornerRadius = UDim.new(1, 0)
+		end
+	end
+end
+
+function Crosshair.apply()
+	local c = CONFIG.crosshair
+	if not c.on then
+		if Crosshair.widget then Crosshair.widget.holder.Visible = false end
+		return
+	end
+	if not Crosshair.widget or not Crosshair.widget.holder.Parent then
+		local gui = Util.gui("VS_Crosshair")
+		Crosshair.widget = Crosshair.build(gui, 1)
+		Util.connect(RunService.RenderStepped, function(dt)
+			if not CONFIG.crosshair.on then return end
+			local spread = 0
+			if CONFIG.crosshair.dynamic then
+				local char = LP.Character
+				local root = char and char:FindFirstChild("HumanoidRootPart")
+				if root then
+					spread = math.clamp(root.AssemblyLinearVelocity.Magnitude * 0.25, 0, 14)
+				end
+			end
+			-- use the dt the signal hands us; waiting on RenderStepped inside a
+			-- RenderStepped handler would yield the connection every frame
+			Crosshair.spread = Util.ease(Crosshair.spread or 0, spread, 0.25, dt)
+			Crosshair.draw(Crosshair.widget, Crosshair.spread)
+		end)
+	end
+	Crosshair.widget.holder.Visible = true
+	Crosshair.draw(Crosshair.widget, Crosshair.spread or 0)
+end
+
+-- A live preview for a settings panel: parent it into any frame and it mirrors
+-- the real crosshair as you change the config.
+function Crosshair.preview(parent, scale)
+	local widget = Crosshair.build(parent, scale or 1)
+	Util.connect(RunService.Heartbeat, function()
+		if widget.holder.Parent then Crosshair.draw(widget, 0) end
+	end)
+	return widget
+end
+
+-- =========================================================================
+-- 6  HIT AND KILL SOUNDS, with your own files
+-- Accepts a Roblox id or a local file. getcustomasset turns a file in the
+-- executor's workspace folder into a playable asset, which is what "upload
+-- your own" means on this platform.
+-- =========================================================================
+local Sounds = {}
+
+function Sounds.resolve(id, file)
+	if file and type(file) == "string" and #file > 0 then
+		local getAsset = getcustomasset or getsynasset
+		if getAsset and isfile and isfile(file) then
+			local ok, asset = pcall(getAsset, file)
+			if ok and asset then return asset end
+		end
+	end
+	return id
+end
+
+function Sounds.hit()
+	local c = CONFIG.sounds
+	if not c.hitOn then return end
+	Util.sound(Sounds.resolve(c.hitId, c.hitFile), c.hitVolume, c.hitPitch)
+end
+
+function Sounds.kill()
+	local c = CONFIG.sounds
+	if not c.killOn then return end
+	Util.sound(Sounds.resolve(c.killId, c.killFile), c.killVolume, c.killPitch)
+end
+
+-- =========================================================================
+-- 7  KILLFEED
+-- Pooled rows. Rows are reused rather than created per kill, so a busy round
+-- does not allocate, and a stale row can never outlive its tween.
+-- =========================================================================
+local Killfeed = {}
+Killfeed.rows = {}
+
+function Killfeed.ensure()
+	if Killfeed.gui and Killfeed.gui.Parent then return end
+	local gui = Util.gui("VS_Killfeed")
+	Killfeed.gui = gui
+	Killfeed.holder = Util.new("Frame", {
+		Name = "Feed", BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromScale(CONFIG.killfeed.x, CONFIG.killfeed.y),
+		Size = UDim2.fromOffset(340, 200),
+	}, gui)
+end
+
+function Killfeed.row(index)
+	local c = CONFIG.killfeed
+	local row = Killfeed.rows[index]
+	if row and row.frame.Parent then return row end
+	local frame = Util.new("Frame", {
+		Name = "Row" .. index, BackgroundColor3 = color(0, 0, 0),
+		BackgroundTransparency = 0.45, BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(330, c.spacing),
+		Visible = false,
+	}, Killfeed.holder)
+	Util.new("UICorner", { CornerRadius = UDim.new(0, 4) }, frame)
+	local text = Util.new("TextLabel", {
+		BackgroundTransparency = 1, Size = UDim2.new(1, -12, 1, 0),
+		Position = UDim2.fromOffset(6, 0), Font = Enum.Font.GothamMedium,
+		TextSize = c.size, TextXAlignment = Enum.TextXAlignment.Right,
+		RichText = true, TextColor3 = color(1, 1, 1),
+	}, frame)
+	row = { frame = frame, text = text, until_ = 0 }
+	Killfeed.rows[index] = row
+	return row
+end
+
+local function roleColour(role)
+	local c = CONFIG.killfeed
+	role = tostring(role):lower()
+	if role == "murderer" then return c.murdererColour end
+	if role == "sheriff" or role == "hero" then return c.sheriffColour end
+	return c.innocentColour
+end
+
+local function hex(colour)
+	return string.format("#%02X%02X%02X", colour.R * 255, colour.G * 255, colour.B * 255)
+end
+
+-- killer / victim are names; killerRole / victimRole tint them.
+function Killfeed.push(killer, victim, killerRole, victimRole, weapon)
+	local c = CONFIG.killfeed
+	if not c.on then return end
+	Killfeed.ensure()
+
+	-- shift everything down one slot, oldest falls off the end
+	for i = math.min(#Killfeed.rows + 1, c.max), 2, -1 do
+		local from, to = Killfeed.rows[i - 1], Killfeed.row(i)
+		if from and from.frame.Visible then
+			to.text.Text = from.text.Text
+			to.until_ = from.until_
+			to.frame.Visible = true
+		end
+	end
+
+	local row = Killfeed.row(1)
+	local icon = c.showIcons and (weapon == "Gun" and " [gun] " or " [knife] ") or "  "
+	row.text.Text = string.format('<font color="%s">%s</font>%s<font color="%s">%s</font>',
+		hex(roleColour(killerRole)), tostring(killer), icon,
+		hex(roleColour(victimRole)), tostring(victim))
+	row.until_ = os.clock() + c.life
+	row.frame.Visible = true
+
+	for i, r in Killfeed.rows do
+		r.frame.Position = UDim2.fromOffset(330, (i - 1) * (c.spacing + 4))
+	end
+end
+
+function Killfeed.step()
+	local c = CONFIG.killfeed
+	local now = os.clock()
+	for _, row in Killfeed.rows do
+		if row.frame.Visible then
+			local left = row.until_ - now
+			if left <= 0 then
+				row.frame.Visible = false
+			elseif c.fadeOut and left < 0.6 then
+				local a = left / 0.6
+				row.frame.BackgroundTransparency = 1 - (0.55 * a)
+				row.text.TextTransparency = 1 - a
+			else
+				row.frame.BackgroundTransparency = 0.45
+				row.text.TextTransparency = 0
+			end
+		end
+	end
+end
+
+-- =========================================================================
+-- 8  KILLSTREAK
+-- =========================================================================
+local Killstreak = {}
+Killstreak.count = 0
+
+function Killstreak.ensure()
+	if Killstreak.label and Killstreak.label.Parent then return end
+	local gui = Util.gui("VS_Streak")
+	Killstreak.label = Util.new("TextLabel", {
+		BackgroundTransparency = 1, Size = UDim2.fromScale(1, 0.12),
+		Position = UDim2.fromScale(0, 0.18), Font = Enum.Font.GothamBlack,
+		TextScaled = true, TextColor3 = color(1, 0.85, 0.3),
+		TextStrokeTransparency = 0, TextTransparency = 1, Text = "",
+	}, gui)
+end
+
+function Killstreak.add()
+	local c = CONFIG.killstreak
+	if not c.on then return end
+	Killstreak.count += 1
+	local word = c.tiers[Killstreak.count]
+	-- past the top tier, keep showing the highest one named
+	if not word then
+		local best
+		for n, w in pairs(c.tiers) do
+			if Killstreak.count > n and (not best or n > best) then best, word = n, w end
+		end
+	end
+	if not word or not c.announce then return end
+
+	Killstreak.ensure()
+	local label = Killstreak.label
+	label.Text = word .. (Killstreak.count > 2 and ("  x" .. Killstreak.count) or "")
+	label.TextTransparency = 0
+	if c.sound then Sounds.kill() end
+
+	local token = (Killstreak.token or 0) + 1
+	Killstreak.token = token
+	task.delay(c.holdFor, function()
+		if Killstreak.token ~= token then return end
+		TweenService:Create(label, TweenInfo.new(0.45), { TextTransparency = 1 }):Play()
+	end)
+end
+
+function Killstreak.reset() Killstreak.count = 0 end
+
+-- =========================================================================
+-- 9  FLOATING DAMAGE NUMBERS
+-- =========================================================================
+local Damage = {}
+
+function Damage.show(worldPosition, amount)
+	local c = CONFIG.damage
+	if not c.on then return end
+	local crit = amount >= c.critAt
+	local part = Util.new("Part", {
+		Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false,
+		Transparency = 1, Size = Vector3.new(0.1, 0.1, 0.1),
+		CFrame = CFrame.new(worldPosition + Vector3.new(
+			(math.random() - 0.5) * c.spread, 0, (math.random() - 0.5) * c.spread)),
+	}, Workspace)
+	local billboard = Util.new("BillboardGui", {
+		Size = UDim2.fromOffset(120, 50), AlwaysOnTop = true,
+		LightInfluence = 0,
+	}, part)
+	local label = Util.new("TextLabel", {
+		BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1),
+		Font = Enum.Font.GothamBlack, TextSize = crit and c.critSize or c.size,
+		TextColor3 = crit and c.critColour or c.colour,
+		TextStrokeTransparency = 0.2,
+		Text = (crit and "-" or "-") .. tostring(math.floor(amount + 0.5)),
+	}, billboard)
+
+	TweenService:Create(part, TweenInfo.new(c.life, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ CFrame = part.CFrame + Vector3.new(0, c.rise, 0) }):Play()
+	TweenService:Create(label, TweenInfo.new(c.life, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+		{ TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+	game:GetService("Debris"):AddItem(part, c.life + 0.1)
+end
+
+-- =========================================================================
+-- 10  VIEWMODEL EDITOR
+-- Offsets the held tool relative to the camera. It edits the tool's Grip,
+-- which is the only client-authoritative handle on where a tool sits, and
+-- restores the original Grip on unload.
+-- =========================================================================
+local Viewmodel = {}
+Viewmodel.grips = {}
+
+function Viewmodel.heldTool()
+	local char = LP.Character
+	return char and char:FindFirstChildOfClass("Tool") or nil
+end
+
+function Viewmodel.apply()
+	local c = CONFIG.viewmodel
+	if not c.on then return Viewmodel.off() end
+	local tool = Viewmodel.heldTool()
+	if not tool then return end
+
+	if Viewmodel.grips[tool] == nil then Viewmodel.grips[tool] = tool.Grip end
+	local base = Viewmodel.grips[tool]
+	local sway, bob = 0, 0
+	if c.sway > 0 or c.bob > 0 then
+		local char = LP.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		local speed = root and root.AssemblyLinearVelocity.Magnitude or 0
+		local t = os.clock()
+		sway = math.sin(t * 6) * c.sway * math.min(speed / 16, 1)
+		bob = math.abs(math.cos(t * 6)) * c.bob * math.min(speed / 16, 1)
+	end
+
+	tool.Grip = base
+		* CFrame.new(c.x + sway, c.y + bob, c.z)
+		* CFrame.Angles(math.rad(c.pitch), math.rad(c.yaw), math.rad(c.roll))
+	if c.scale ~= 1 then
+		local handle = tool:FindFirstChild("Handle")
+		if handle and not Viewmodel.scaled then
+			Viewmodel.scaled = { part = handle, size = handle.Size }
+			handle.Size = handle.Size * c.scale
+		end
+	end
+	if c.fov and c.fov > 0 then Util.set(Camera, "FieldOfView", c.fov) end
+end
+
+function Viewmodel.off()
+	for tool, grip in pairs(Viewmodel.grips) do
+		if tool and tool.Parent then pcall(function() tool.Grip = grip end) end
+	end
+	Viewmodel.grips = {}
+	if Viewmodel.scaled and Viewmodel.scaled.part then
+		pcall(function() Viewmodel.scaled.part.Size = Viewmodel.scaled.size end)
+		Viewmodel.scaled = nil
+	end
+end
+
+-- =========================================================================
+-- 11  CAMERA EFFECTS -- shake and FOV punch, driven by kill/hit events
+-- =========================================================================
+local CameraFx = {}
+CameraFx.shake = 0
+CameraFx.punch = 0
+
+function CameraFx.kick(amount)
+	local c = CONFIG.camera
+	if not c.on then return end
+	if c.shakeOnKill then CameraFx.shake = math.min(CameraFx.shake + (amount or c.shakeAmount), 3) end
+	if c.fovPunch then CameraFx.punch = c.punchAmount end
+end
+
+function CameraFx.step(dt)
+	local c = CONFIG.camera
+	if not c.on then return end
+	if CameraFx.shake > 0.001 then
+		local s = CameraFx.shake
+		Camera.CFrame = Camera.CFrame * CFrame.Angles(
+			math.rad((math.random() - 0.5) * s),
+			math.rad((math.random() - 0.5) * s),
+			math.rad((math.random() - 0.5) * s * 0.5))
+		CameraFx.shake = Util.ease(CameraFx.shake, 0, 0.18, dt)
+	end
+	if CameraFx.punch > 0.01 then
+		Camera.FieldOfView += CameraFx.punch
+		CameraFx.punch = Util.ease(CameraFx.punch, 0, 0.22, dt)
+	end
+end
+
+-- =========================================================================
+-- 12  ROUND START AND END ANIMATIONS
+-- =========================================================================
+local Rounds = {}
+
+function Rounds.play(kind, text, subtitle)
+	local c = CONFIG.rounds
+	if not c.on then return end
+	local style = kind == "start" and c.startAnim or c.endAnim
+	if style == "None" then return end
+
+	local gui = Util.gui("VS_Round")
+	local cover = Util.new("Frame", {
+		BackgroundColor3 = color(0, 0, 0), BorderSizePixel = 0,
+		Size = UDim2.fromScale(1, 1), BackgroundTransparency = style == "Fade" and 0 or 1,
+	}, gui)
+	local title = Util.new("TextLabel", {
+		BackgroundTransparency = 1, Size = UDim2.fromScale(1, 0.14),
+		Position = UDim2.fromScale(0, 0.4), Font = Enum.Font.GothamBlack,
+		TextScaled = true, TextColor3 = color(1, 1, 1), Text = text or "",
+		TextStrokeTransparency = 0.4,
+	}, gui)
+	local sub = subtitle and Util.new("TextLabel", {
+		BackgroundTransparency = 1, Size = UDim2.fromScale(1, 0.06),
+		Position = UDim2.fromScale(0, 0.55), Font = Enum.Font.GothamMedium,
+		TextScaled = true, TextColor3 = color(0.8, 0.85, 0.95), Text = subtitle,
+	}, gui) or nil
+
+	local half = TweenInfo.new(c.duration / 2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+	if style == "Sweep" then
+		cover.Size = UDim2.fromScale(0, 1)
+		cover.BackgroundTransparency = 0.15
+		TweenService:Create(cover, half, { Size = UDim2.fromScale(1, 1) }):Play()
+		task.delay(c.duration / 2, function()
+			TweenService:Create(cover, half, { Position = UDim2.fromScale(1, 0) }):Play()
+		end)
+	elseif style == "Zoom" then
+		title.TextTransparency = 1
+		title.Size = UDim2.fromScale(2, 0.3)
+		TweenService:Create(title, half, { Size = UDim2.fromScale(1, 0.14), TextTransparency = 0 }):Play()
+	elseif style == "Shatter" then
+		-- cheap shatter: a grid of panels flying apart, no assets needed
+		cover.BackgroundTransparency = 1
+		for i = 1, 24 do
+			local shard = Util.new("Frame", {
+				BackgroundColor3 = color(0.05, 0.06, 0.09), BorderSizePixel = 0,
+				Size = UDim2.fromScale(1 / 6, 1 / 4),
+				Position = UDim2.fromScale(((i - 1) % 6) / 6, math.floor((i - 1) / 6) / 4),
+			}, cover)
+			TweenService:Create(shard, TweenInfo.new(c.duration, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+				Position = shard.Position + UDim2.fromScale((math.random() - 0.5) * 1.6, (math.random() - 0.5) * 1.6),
+				Rotation = (math.random() - 0.5) * 120,
+				BackgroundTransparency = 1,
+			}):Play()
+		end
+	else -- Fade
+		TweenService:Create(cover, TweenInfo.new(c.duration), { BackgroundTransparency = 1 }):Play()
+	end
+
+	task.delay(c.duration * 0.7, function()
+		for _, l in { title, sub } do
+			if l then TweenService:Create(l, TweenInfo.new(0.4), { TextTransparency = 1 }):Play() end
+		end
+	end)
+	task.delay(c.duration + 0.6, function() pcall(function() gui:Destroy() end) end)
+end
+
+-- =========================================================================
+-- 13  VICTORY SCREEN
+-- =========================================================================
+local Victory = {}
+
+function Victory.show(titleText, subtitleText, tint)
+	local c = CONFIG.victory
+	if not c.on then return end
+	tint = tint or color(1, 0.82, 0.3)
+
+	local gui = Util.gui("VS_Victory")
+	local back = Util.new("Frame", {
+		BackgroundColor3 = color(0, 0, 0), BackgroundTransparency = 1,
+		BorderSizePixel = 0, Size = UDim2.fromScale(1, 1),
+	}, gui)
+	TweenService:Create(back, TweenInfo.new(0.4), { BackgroundTransparency = 0.45 }):Play()
+
+	local banner = Util.new("Frame", {
+		BackgroundColor3 = color(0.05, 0.06, 0.09), BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45),
+		Size = UDim2.fromScale(c.style == "Minimal" and 0.4 or 0, 0.18),
+	}, gui)
+	Util.new("UICorner", { CornerRadius = UDim.new(0, 8) }, banner)
+	Util.new("UIStroke", { Color = tint, Thickness = 2, Transparency = 0.2 }, banner)
+
+	local title = Util.new("TextLabel", {
+		BackgroundTransparency = 1, Size = UDim2.fromScale(1, 0.6),
+		Font = Enum.Font.GothamBlack, TextScaled = true, TextColor3 = tint,
+		Text = titleText or "VICTORY", TextTransparency = 1,
+	}, banner)
+	local sub = Util.new("TextLabel", {
+		BackgroundTransparency = 1, Size = UDim2.fromScale(1, 0.34),
+		Position = UDim2.fromScale(0, 0.62), Font = Enum.Font.GothamMedium,
+		TextScaled = true, TextColor3 = color(0.85, 0.9, 1),
+		Text = subtitleText or "", TextTransparency = 1,
+	}, banner)
+
+	local grow = TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	TweenService:Create(banner, grow, { Size = UDim2.fromScale(0.52, 0.18) }):Play()
+	TweenService:Create(title, TweenInfo.new(0.5), { TextTransparency = 0 }):Play()
+	TweenService:Create(sub, TweenInfo.new(0.7), { TextTransparency = 0 }):Play()
+
+	if c.confetti and c.style ~= "Minimal" then
+		for i = 1, 60 do
+			local bit = Util.new("Frame", {
+				BackgroundColor3 = Color3.fromHSV(math.random(), 0.8, 1), BorderSizePixel = 0,
+				Size = UDim2.fromOffset(math.random(4, 9), math.random(8, 16)),
+				Position = UDim2.fromScale(math.random(), -0.1),
+				Rotation = math.random(0, 360),
+			}, gui)
+			TweenService:Create(bit, TweenInfo.new(c.duration * (0.6 + math.random() * 0.6),
+				Enum.EasingStyle.Linear), {
+				Position = UDim2.fromScale(bit.Position.X.Scale + (math.random() - 0.5) * 0.3, 1.1),
+				Rotation = bit.Rotation + math.random(-360, 360),
+				BackgroundTransparency = 1,
+			}):Play()
+		end
+	end
+
+	task.delay(c.duration, function()
+		TweenService:Create(back, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
+		TweenService:Create(banner, TweenInfo.new(0.4), { Size = UDim2.fromScale(0, 0.18) }):Play()
+		task.wait(0.6)
+		pcall(function() gui:Destroy() end)
+	end)
+end
+
+-- =========================================================================
+-- 14  CINEMATIC MODE
+-- =========================================================================
+local Cinematic = {}
+
+function Cinematic.apply()
+	local c = CONFIG.cinematic
+	if not c.on then return Cinematic.off() end
+
+	if not Cinematic.gui or not Cinematic.gui.Parent then
+		local gui = Util.gui("VS_Cinematic")
+		Cinematic.gui = gui
+		Cinematic.top = Util.new("Frame", {
+			BackgroundColor3 = color(0, 0, 0), BorderSizePixel = 0,
+			Size = UDim2.fromScale(1, 0), Position = UDim2.fromScale(0, 0),
+		}, gui)
+		Cinematic.bottom = Util.new("Frame", {
+			BackgroundColor3 = color(0, 0, 0), BorderSizePixel = 0,
+			AnchorPoint = Vector2.new(0, 1),
+			Size = UDim2.fromScale(1, 0), Position = UDim2.fromScale(0, 1),
+		}, gui)
+		Cinematic.grain = Util.new("Frame", {
+			BackgroundColor3 = color(0.5, 0.5, 0.5), BorderSizePixel = 0,
+			Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
+		}, gui)
+	end
+
+	local bar = c.bars and c.barSize or 0
+	local info = TweenInfo.new(0.5, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+	TweenService:Create(Cinematic.top, info, { Size = UDim2.fromScale(1, bar) }):Play()
+	TweenService:Create(Cinematic.bottom, info, { Size = UDim2.fromScale(1, bar) }):Play()
+	Cinematic.grain.BackgroundTransparency = c.grain and (1 - c.grainAmount) or 1
+
+	if c.hideUi then Cinematic.setCoreUi(false) end
+	if c.fov and c.fov > 0 then Util.set(Camera, "FieldOfView", c.fov) end
+end
+
+function Cinematic.setCoreUi(enabled)
+	local StarterGui = game:GetService("StarterGui")
+	for _, which in { "PlayerList", "Chat", "Health", "Backpack" } do
+		pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType[which], enabled) end)
+	end
+end
+
+function Cinematic.step(dt)
+	local c = CONFIG.cinematic
+	if not c.on then return end
+	if c.grain and Cinematic.grain then
+		-- flicker the grain so it reads as film rather than a flat grey veil
+		Cinematic.grain.BackgroundTransparency = 1 - (c.grainAmount * (0.6 + math.random() * 0.4))
+	end
+	if c.smoothing > 0 then
+		Cinematic.last = Cinematic.last or Camera.CFrame
+		Cinematic.last = Cinematic.last:Lerp(Camera.CFrame,
+			1 - (1 - math.min(c.smoothing, 0.99)) ^ math.max(dt * 60, 0.001))
+		Camera.CFrame = Cinematic.last
+	else
+		Cinematic.last = nil
+	end
+end
+
+function Cinematic.off()
+	if Cinematic.gui then
+		local info = TweenInfo.new(0.35)
+		if Cinematic.top then TweenService:Create(Cinematic.top, info, { Size = UDim2.fromScale(1, 0) }):Play() end
+		if Cinematic.bottom then TweenService:Create(Cinematic.bottom, info, { Size = UDim2.fromScale(1, 0) }):Play() end
+		if Cinematic.grain then Cinematic.grain.BackgroundTransparency = 1 end
+	end
+	Cinematic.last = nil
+	Cinematic.setCoreUi(true)
+end
+
+-- =========================================================================
+-- 15  PHOTO MODE -- freecam with filters
+-- Takes the camera to Scriptable and flies it on WASD/QE. Restores the
+-- camera type, subject and FOV on exit, which is what makes it safe to
+-- toggle mid-round.
+-- =========================================================================
+local Photo = {}
+Photo.move = Vector3.zero
+Photo.look = Vector2.zero
+Photo.fast = false
+
+Photo.FILTERS = {
+	None   = nil,
+	Noir   = { Saturation = -1, Contrast = 0.35, Brightness = 0, TintColor = color(1, 1, 1) },
+	Warm   = { Saturation = 0.15, Contrast = 0.12, Brightness = 0.03, TintColor = color(1, 0.92, 0.82) },
+	Cold   = { Saturation = -0.1, Contrast = 0.16, Brightness = 0, TintColor = color(0.82, 0.9, 1) },
+	Vivid  = { Saturation = 0.45, Contrast = 0.2, Brightness = 0.02, TintColor = color(1, 1, 1) },
+	Dream  = { Saturation = 0.25, Contrast = -0.1, Brightness = 0.08, TintColor = color(1, 0.94, 1) },
+	Horror = { Saturation = -0.55, Contrast = 0.4, Brightness = -0.06, TintColor = color(0.82, 1, 0.85) },
+}
+
+function Photo.set(on)
+	local c = CONFIG.photo
+	c.on = on and true or false
+
+	if c.on then
+		Photo.savedType = Camera.CameraType
+		Photo.savedSubject = Camera.CameraSubject
+		Photo.savedFov = Camera.FieldOfView
+		Camera.CameraType = Enum.CameraType.Scriptable
+		Photo.cf = Camera.CFrame
+		if c.hideUi then Cinematic.setCoreUi(false) end
+		if c.hideCharacter then Photo.setCharacter(false) end
+		Photo.filter()
+		Photo.dof()
+	else
+		if Photo.savedType then
+			Camera.CameraType = Photo.savedType
+			Camera.CameraSubject = Photo.savedSubject
+			Camera.FieldOfView = Photo.savedFov
+		end
+		if Photo.grade then Photo.grade.Enabled = false end
+		if Photo.dofFx then Photo.dofFx.Enabled = false end
+		Cinematic.setCoreUi(true)
+		Photo.setCharacter(true)
+		Photo.move, Photo.look = Vector3.zero, Vector2.zero
+	end
+end
+
+function Photo.setCharacter(visible)
+	local char = LP.Character
+	if not char then return end
+	for _, part in char:GetDescendants() do
+		if part:IsA("BasePart") or part:IsA("Decal") then
+			if visible then
+				if Photo.hidden and Photo.hidden[part] then
+					pcall(function() part.Transparency = Photo.hidden[part] end)
+				end
+			else
+				Photo.hidden = Photo.hidden or {}
+				if Photo.hidden[part] == nil then Photo.hidden[part] = part.Transparency end
+				pcall(function() part.Transparency = 1 end)
+			end
+		end
+	end
+	if visible then Photo.hidden = nil end
+end
+
+function Photo.filter()
+	local c = CONFIG.photo
+	local spec = Photo.FILTERS[c.filter]
+	if not Photo.grade or not Photo.grade.Parent then
+		Photo.grade = Util.new("ColorCorrectionEffect", { Name = "VS_PhotoGrade" }, Lighting)
+	end
+	if not spec then Photo.grade.Enabled = false return end
+	Photo.grade.Enabled = true
+	for k, v in pairs(spec) do Photo.grade[k] = v end
+end
+
+function Photo.dof()
+	local c = CONFIG.photo
+	if not Photo.dofFx or not Photo.dofFx.Parent then
+		Photo.dofFx = Util.new("DepthOfFieldEffect", { Name = "VS_PhotoDof" }, Lighting)
+	end
+	Photo.dofFx.Enabled = c.dof == true
+	Photo.dofFx.FocusDistance = c.focus
+	Photo.dofFx.InFocusRadius = 20
+	Photo.dofFx.FarIntensity = math.clamp(c.blur, 0, 1)
+	Photo.dofFx.NearIntensity = 0
+end
+
+function Photo.step(dt)
+	local c = CONFIG.photo
+	if not c.on or Camera.CameraType ~= Enum.CameraType.Scriptable then return end
+	local speed = (Photo.fast and c.fastSpeed or c.speed) * dt
+	local cf = Photo.cf or Camera.CFrame
+	-- yaw around world up, pitch around local right: no roll drift over time
+	local yaw = CFrame.Angles(0, -Photo.look.X * c.sensitivity * dt, 0)
+	local pitch = CFrame.Angles(-Photo.look.Y * c.sensitivity * dt, 0, 0)
+	cf = CFrame.new(cf.Position) * yaw * (cf - cf.Position) * pitch
+	cf = cf * CFrame.new(Photo.move * speed)
+	Photo.cf = cf
+	Camera.CFrame = cf
+	Photo.look = Vector2.zero
+end
+
+function Photo.bindInput()
+	local keys = {
+		[Enum.KeyCode.W] = Vector3.new(0, 0, -1), [Enum.KeyCode.S] = Vector3.new(0, 0, 1),
+		[Enum.KeyCode.A] = Vector3.new(-1, 0, 0), [Enum.KeyCode.D] = Vector3.new(1, 0, 0),
+		[Enum.KeyCode.E] = Vector3.new(0, 1, 0), [Enum.KeyCode.Q] = Vector3.new(0, -1, 0),
+	}
+	Util.connect(UserInputService.InputBegan, function(input, typing)
+		if typing then return end
+		if input.KeyCode == CONFIG.photo.key then return Photo.set(not CONFIG.photo.on) end
+		if not CONFIG.photo.on then return end
+		if keys[input.KeyCode] then Photo.move += keys[input.KeyCode] end
+		if input.KeyCode == Enum.KeyCode.LeftShift then Photo.fast = true end
+	end)
+	Util.connect(UserInputService.InputEnded, function(input)
+		if keys[input.KeyCode] then Photo.move -= keys[input.KeyCode] end
+		if input.KeyCode == Enum.KeyCode.LeftShift then Photo.fast = false end
+	end)
+	Util.connect(UserInputService.InputChanged, function(input)
+		if not CONFIG.photo.on then return end
+		if input.UserInputType == Enum.UserInputType.MouseMovement then
+			Photo.look += Vector2.new(input.Delta.X, input.Delta.Y)
+		elseif input.UserInputType == Enum.UserInputType.MouseWheel then
+			CONFIG.photo.focus = math.max(1, CONFIG.photo.focus + input.Position.Z * 5)
+			Photo.dof()
+		end
+	end)
+end
+
+-- =========================================================================
+-- EVENTS -- what drives the killfeed, streaks, damage numbers and camera kick
+--
+-- There is no reliable client-side "who killed whom" in MM2, so this watches
+-- Humanoid.Died on every character and attributes the kill to the nearest
+-- player holding a weapon at the moment of death. That is a heuristic. It is
+-- right most of the time and wrong for long-range gun kills across a map.
+-- Visuals.onKill() is exposed so you can feed it real data if you have a
+-- better source, and the heuristic can be turned off with CONFIG.events.auto.
+-- =========================================================================
+local Events = {}
+CONFIG.events = { auto = true, radius = 60 }
+
+function Events.roleOf(player)
+	-- no role source of our own; let the host supply one if it has it
+	if Events.roleProvider then
+		local ok, role = pcall(Events.roleProvider, player)
+		if ok and role then return role end
+	end
+	return "Innocent"
+end
+
+function Events.guessKiller(victimChar)
+	local root = victimChar:FindFirstChild("HumanoidRootPart")
+	if not root then return nil, nil end
+	local best, bestDist, weapon
+	for _, player in Players:GetPlayers() do
+		if player ~= Players:GetPlayerFromCharacter(victimChar) then
+			local char = player.Character
+			local tool = char and char:FindFirstChildOfClass("Tool")
+			local theirRoot = char and char:FindFirstChild("HumanoidRootPart")
+			if tool and theirRoot then
+				local d = (theirRoot.Position - root.Position).Magnitude
+				if d <= CONFIG.events.radius and (not bestDist or d < bestDist) then
+					best, bestDist, weapon = player, d, tool.Name
+				end
+			end
+		end
+	end
+	return best, weapon
+end
+
+function Events.watch(player)
+	local function onChar(char)
+		local humanoid = char:WaitForChild("Humanoid", 5)
+		if not humanoid then return end
+
+		Util.connect(humanoid.Died, function()
+			if not CONFIG.events.auto then return end
+			local killer, weapon = Events.guessKiller(char)
+			Killfeed.push(
+				killer and killer.Name or "?", player.Name,
+				killer and Events.roleOf(killer) or "Innocent", Events.roleOf(player), weapon)
+			if killer == LP then
+				Killstreak.add()
+				Sounds.kill()
+				CameraFx.kick()
+			end
+			if player == LP then Killstreak.reset() end
+		end)
+
+		Util.connect(humanoid.HealthChanged, function(health)
+			local previous = Events.health and Events.health[humanoid]
+			Events.health = Events.health or {}
+			Events.health[humanoid] = health
+			if previous and health < previous then
+				local amount = previous - health
+				if CONFIG.damage.on then
+					local root = char:FindFirstChild("HumanoidRootPart")
+					if root then Damage.show(root.Position + Vector3.new(0, 2.5, 0), amount) end
+				end
+				if player ~= LP then Sounds.hit() end
+			end
+		end)
+	end
+	if player.Character then task.spawn(onChar, player.Character) end
+	Util.connect(player.CharacterAdded, onChar)
+end
+
+function Events.install()
+	for _, player in Players:GetPlayers() do Events.watch(player) end
+	Util.connect(Players.PlayerAdded, Events.watch)
+end
+
+-- =========================================================================
+-- PUBLIC API
+-- =========================================================================
+local Visuals = {}
+Visuals.CONFIG = CONFIG
+Visuals.SKIES = SKIES
+Visuals.LOOKS = LOOKS
+Visuals.alive = false
+
+function Visuals.applyAll()
+	World.apply(); Sky.apply(); Weather.apply(); Textures.apply()
+	Crosshair.apply(); Cinematic.apply()
+end
+
+function Visuals.init()
+	if Visuals.alive then return Visuals end
+	Visuals.alive = true
+	-- anything an earlier copy of this suite left behind (it names everything VS_) would otherwise sit on top of ours
+	for _, child in Lighting:GetChildren() do
+		if child.Name:sub(1, 3) == "VS_" then pcall(function() child:Destroy() end) end
+	end
+
+	Events.install()
+	Photo.bindInput()
+	Visuals.applyAll()
+
+	Util.connect(RunService.RenderStepped, function(dt)
+		if not Visuals.alive then return end
+		-- order matters: viewmodel and photo set the camera, effects nudge it
+		if CONFIG.viewmodel.on then Viewmodel.apply() end
+		Photo.step(dt)
+		Cinematic.step(dt)
+		CameraFx.step(dt)
+		Killfeed.step()
+	end)
+	return Visuals
+end
+
+-- convenience setters; each applies immediately
+function Visuals.look(name) CONFIG.world.look = name; CONFIG.world.on = true; World.apply() end
+function Visuals.sky(name) CONFIG.sky.name = name; CONFIG.sky.on = true; Sky.apply() end
+function Visuals.weather(kind, amount)
+	CONFIG.weather.kind = kind or CONFIG.weather.kind
+	CONFIG.weather.amount = amount or CONFIG.weather.amount
+	CONFIG.weather.on = true
+	Weather.apply()
+end
+function Visuals.photoMode(on) Photo.set(on) end
+function Visuals.cinematic(on) CONFIG.cinematic.on = on and true or false; Cinematic.apply() end
+function Visuals.filter(name) CONFIG.photo.filter = name; Photo.filter() end
+
+-- feed real events in if you have a better source than the heuristic
+function Visuals.onKill(killer, victim, killerRole, victimRole, weapon)
+	Killfeed.push(killer, victim, killerRole, victimRole, weapon)
+	if killer == LP.Name then Killstreak.add(); Sounds.kill(); CameraFx.kick() end
+end
+function Visuals.onDamage(worldPosition, amount) Damage.show(worldPosition, amount) end
+function Visuals.onRoundStart(text, sub) Rounds.play("start", text or "ROUND START", sub) end
+function Visuals.onRoundEnd(text, sub) Rounds.play("end", text or "ROUND OVER", sub) end
+function Visuals.onVictory(text, sub, tint) Victory.show(text, sub, tint) end
+function Visuals.setRoleProvider(fn) Events.roleProvider = fn end
+function Visuals.crosshairPreview(parent, scale) return Crosshair.preview(parent, scale) end
+
+function Visuals.unload()
+	Visuals.alive = false
+	Photo.set(false)
+	Cinematic.off()
+	Textures.off()
+	Viewmodel.off()
+	World.off()
+	Sky.off()
+	Weather.off()
+	Util.restore()     -- every Util.set, back to its first-seen value
+	Util.clear()       -- every Instance and connection this file made
+	Killfeed.rows, Killstreak.count = {}, 0
+end
+
+-- replace an older copy cleanly if the script is run twice
+do
+	local globals = (getgenv and getgenv()) or _G
+	if globals.__VisualSuite and globals.__VisualSuite.unload then
+		pcall(globals.__VisualSuite.unload)
+	end
+	globals.__VisualSuite = Visuals
+end
+
+return Visuals
+
+end)()
+modules.World=(function()
+-- Menu bridge for the visual suite (src/Visuals.luau) and the round signal other features use.
+-- Each control writes one field of the suite's CONFIG, then asks the suite to apply it. The suite starts when the first control is switched on
+-- and takes back everything it changed when the hub unloads.
+local World={}
+
+local pct=function(v)return v/100 end
+local same=function(v)return v end
+-- control key -> {section, field, conversion}
+local MAP={
+ WorldOn={'world','on'},WorldLook={'world','look'},WorldStrength={'world','strength',pct},WorldTimeOn={'world','timeOn'},WorldTime={'world','time'},
+ WorldFogOn={'world','fogOn'},WorldFogStart={'world','fogStart'},WorldFogEnd={'world','fogEnd'},WorldShadows={'world','shadows'},WorldShadowSoft={'world','shadowSoftness',pct},
+ SkyOn={'sky','on'},SkyName={'sky','name'},SkyCelestial={'sky','celestial'},SkyStars={'sky','stars'},
+ WeatherOn={'weather','on'},WeatherKind={'weather','kind'},WeatherAmount={'weather','amount'},WeatherWind={'weather','wind'},WeatherSpeed={'weather','speed'},WeatherTint={'weather','tint'},
+ TexOn={'textures','on'},TexMaterial={'textures','material'},TexRecolor={'textures','recolor'},TexTint={'textures','tint'},TexBlend={'textures','blend',pct},
+ CrossOn={'crosshair','on'},CrossShape={'crosshair','shape'},CrossSize={'crosshair','size'},CrossGap={'crosshair','gap'},CrossThickness={'crosshair','thickness'},
+ CrossColor={'crosshair','colour'},CrossOutline={'crosshair','outline'},CrossDot={'crosshair','dot'},CrossDynamic={'crosshair','dynamic'},
+ HitSoundOn={'sounds','hitOn'},HitSoundVol={'sounds','hitVolume',pct},KillSoundOn={'sounds','killOn'},KillSoundVol={'sounds','killVolume',pct},
+ KillfeedOn={'killfeed','on'},KillstreakOn={'killstreak','on'},DamageOn={'damage','on'},CamFxOn={'camera','on'},
+ RoundsOn={'rounds','on'},RoundStartAnim={'rounds','startAnim'},RoundEndAnim={'rounds','endAnim'},VictoryOn={'victory','on'},VictoryStyle={'victory','style'},
+ VmOn={'viewmodel','on'},VmX={'viewmodel','x'},VmY={'viewmodel','y'},VmZ={'viewmodel','z'},VmFov={'viewmodel','fov'},
+ CinOn={'cinematic','on'},CinBars={'cinematic','bars'},CinGrain={'cinematic','grain'},
+}
+local APPLIED={world=true,sky=true,weather=true,textures=true,crosshair=true}
+
+function World.new(h,Visuals)
+ local self={listeners={}}
+ local started=false
+ -- A look follows its own sky only when asked to; otherwise it would override the Custom Sky controls every time anything is applied.
+ Visuals.CONFIG.world.applyLookSky=h.values.WorldLookSky==true
+ local function start()
+  if started then return end;started=true
+  Visuals.setRoleProvider(function(player)local role=h:role(player);return role end)
+  Visuals.init()
+ end
+ for key,m in pairs(MAP)do
+  h.setters[key]=function(value)
+   local section=Visuals.CONFIG[m[1]]
+   if not section then return false,'The visual suite has no section '..m[1]end
+   start()
+   section[m[2]]=(m[3]or same)(value)
+   if m[1]=='cinematic'and m[2]=='on'then Visuals.cinematic(value)
+   elseif APPLIED[m[1]]then Visuals.applyAll()end
+   return true
+  end
+ end
+ h.setters.WorldLookSky=function(value)
+  Visuals.CONFIG.world.applyLookSky=value==true
+  if started then Visuals.applyAll()end
+  return true
+ end
+ h.setters.PhotoOn=function(value)start();Visuals.photoMode(value);return true end
+ h.setters.PhotoFilter=function(value)start();Visuals.CONFIG.photo.filter=value;Visuals.filter(value);return true end
+
+ -- Round signal. A round is on while the map exists and you hold a real role; listeners get ('start', role) and ('end').
+ local active=false;local nextAt=0;local wasAlive=false
+ function self:onRound(fn)self.listeners[#self.listeners+1]=fn end
+ function self:step(now)
+  if now<nextAt then return end;nextAt=now+.5
+  local role,alive=h:role(h.me);local map=h:map()
+  local live=map~=nil and(role=='Innocent'or role=='Sheriff'or role=='Murderer'or role=='Hero')
+  if live then wasAlive=alive==true end
+  if live and not active then
+   active=true
+   if started and h.values.RoundsOn then Visuals.onRoundStart('ROUND START','You are '..tostring(role))end
+   for _,fn in ipairs(self.listeners)do pcall(fn,'start',role)end
+  elseif not live and active then
+   active=false
+   if started and h.values.RoundsOn then Visuals.onRoundEnd('ROUND OVER')end
+   if started and h.values.VictoryOn and wasAlive then Visuals.onVictory('VICTORY','You made it to the end')end
+   for _,fn in ipairs(self.listeners)do pcall(fn,'end',nil,wasAlive)end
+  end
+ end
+ h.cleanups[#h.cleanups+1]=function()if started then pcall(Visuals.unload)end end
+ return self
+end
+return World
+
+end)()
+modules.SkinExtras=(function()
+-- Everything around the skin changer that is not a skin: a searchable skin list with favourites, skins per role, a random skin each round,
+-- a knife trail, a weapon charm, replaced weapon sounds, and replaced walk/idle/emote/inspect animations.
+-- All of it is done on this client. Roblox normally replicates animations the owner plays, so other players may see the animations; that has not been checked here.
+local SkinExtras={}
+local FOLDER,FAVS,LOADOUTS,TAGS='MM2Hub','MM2Hub/skin_favourites.json','MM2Hub/skin_loadouts.json','MM2Hub/skin_tags.json'
+-- Standard Roblox emote animations; each one was loaded on this client and had a length before being listed.
+local POSES={Wave=507770239,Point=507770453,Cheer=507770677,Laugh=507770818,Dance=507771019,['Dance 2']=507776043,['Dance 3']=507777268,Salute=3333474484}
+SkinExtras.POSES=POSES
+local DEFAULT_RARITIES={{'Custom',{46,242,255}},{'Ancient',{220,60,60}},{'Godly',{255,200,60}},{'Unique',{80,200,120}},{'Legendary',{255,140,0}},{'Rare',{80,140,255}},{'Classic',{190,150,255}}}
+
+function SkinExtras.new(h,skins,world,SKINS)
+ local self={h=h,favs={},loadouts={},originals={},version=0,rarities={},tags={}}
+ local loading=false
+ local function readJson(path)
+  if not(readfile and isfile and isfile(path))then return nil end
+  local ok,body=pcall(readfile,path);if not ok then return nil end
+  local parsed,data=pcall(h.HttpService.JSONDecode,h.HttpService,body);return parsed and data or nil
+ end
+ local function writeJson(path,data)
+  if not writefile then return end
+  if makefolder and isfolder and not isfolder(FOLDER)then pcall(makefolder,FOLDER)end
+  pcall(writefile,path,h.HttpService:JSONEncode(data))
+ end
+ local favs=readJson(FAVS);if type(favs)=='table'then for _,k in ipairs(favs)do if type(k)=='string'then self.favs[k]=true end end end
+ local lo=readJson(LOADOUTS);if type(lo)=='table'then self.loadouts=lo end
+ local function bump()self.version+=1 end
+ local function saveFavs()local list={};for k in pairs(self.favs)do list[#list+1]=k end;table.sort(list);writeJson(FAVS,list)end
+
+
+ -- rarities and nametags: cosmetic labels on the skins, kept in a local file
+ for _,r in ipairs(DEFAULT_RARITIES)do self.rarities[#self.rarities+1]={name=r[1],color=Color3.fromRGB(r[2][1],r[2][2],r[2][3])}end
+ local saved=readJson(TAGS)
+ if type(saved)=='table'then
+  for _,r in ipairs(type(saved.rarities)=='table'and saved.rarities or{})do
+   if type(r)=='table'and type(r.name)=='string'and type(r.color)=='table'and #r.color==3 then
+    local exists=false;for _,e in ipairs(self.rarities)do if e.name==r.name then exists=true end end
+    if not exists then self.rarities[#self.rarities+1]={name=r.name,color=Color3.fromRGB(r.color[1],r.color[2],r.color[3])}end
+   end
+  end
+  if type(saved.tags)=='table'then self.tags=saved.tags end
+ end
+ local function saveTags()
+  local out={rarities={},tags=self.tags}
+  for i=#DEFAULT_RARITIES+1,#self.rarities do local r=self.rarities[i];out.rarities[#out.rarities+1]={name=r.name,color={math.floor(r.color.R*255+.5),math.floor(r.color.G*255+.5),math.floor(r.color.B*255+.5)}}end
+  writeJson(TAGS,out)
+ end
+ local function rarityRow()
+  local values={};for _,r in ipairs(self.rarities)do values[#values+1]=r.name end;h.catalog.byKey.SkinRarity.values=values
+ end
+ rarityRow()
+ function self:rarityColor(name)for _,r in ipairs(self.rarities)do if r.name==name then return r.color end end;return self.rarities[1].color end
+ -- rarity name, its color and the nametag for a skin spec
+ function self:info(spec)
+  local t=self.tags[spec.key]or{};local name=t.rarity or spec.rarity or'Custom'
+  return name,self:rarityColor(name),t.tag or''
+ end
+ function self:specOfKey(key)for _,s in ipairs(SKINS)do if s.key==key then return s end end end
+ h.skins.rarityProvider=function(key)local spec=self:specOfKey(key);if not spec then return nil end;local name,color=self:info(spec);return name,color end
+ function self:applyTag()
+  local spec=self:specOf(h.values.SkinPick);if not spec then h:notify('Pick a skin first');return end
+  self.tags[spec.key]={rarity=h.values.SkinRarity,tag=h.values.SkinTag};saveTags();bump()
+  local name,color=self:info(spec);h.skins.setRarity(spec.key,name,color)
+  h:notify(spec.nm..': '..name..(h.values.SkinTag~=''and' | '..h.values.SkinTag or''))
+ end
+ function self:addRarity()
+  local name=h.values.NewRarityName:gsub('^%s+',''):gsub('%s+$','')
+  if name==''then h:notify('Type a rarity name first');return end
+  for _,r in ipairs(self.rarities)do if r.name:lower()==name:lower()then h:notify(name..' already exists');return end end
+  self.rarities[#self.rarities+1]={name=name,color=h.values.NewRarityColor};rarityRow();saveTags();bump();h:notify('Added rarity '..name)
+ end
+
+ -- browse
+ local MAX_LIST=80
+ -- the one filter the list and the inventory panel share
+ function self:matches(s,query)
+  local v=h.values
+  if v.SkinInvType~='All'and s.t~=v.SkinInvType then return false end
+  if v.SkinRarityFilter~='Any'and(self:info(s))~=v.SkinRarityFilter then return false end
+  if v.SkinFavOnly and not self.favs[s.key]then return false end
+  query=query or v.SkinSearch:lower():gsub('^%s+',''):gsub('%s+$','')
+  return query==''or s.nm:lower():find(query,1,true)~=nil or s.key:lower():find(query,1,true)~=nil
+ end
+ local function labelOf(spec)return(self.favs[spec.key]and'* 'or'')..spec.nm..' ('..spec.t..')'end
+ local function specOf(label)
+  for _,s in ipairs(SKINS)do if labelOf(s)==label then return s end end
+ end
+ function self:rebuildList()
+  local query=h.values.SkinSearch:lower():gsub('^%s+',''):gsub('%s+$','')
+  local values={'None'};local matches=0
+  for pass=1,2 do -- favourites first
+   for _,s in ipairs(SKINS)do
+    if(self.favs[s.key]==true)==(pass==1)and self:matches(s,query)then
+     matches+=1;if matches<=MAX_LIST then values[#values+1]=labelOf(s)end
+    end
+   end
+  end
+  if matches>MAX_LIST then values[#values+1]='... '..(matches-MAX_LIST)..' more, narrow the search'end
+  local row=h.catalog.byKey.SkinPick;row.values=values
+  if not table.find(values,h.values.SkinPick)then h.values.SkinPick='None'end
+ end
+ local searchToken=0
+ h.setters.SkinSearch=function()searchToken+=1;local mine=searchToken;task.delay(.3,function()if mine==searchToken and not h.dead then self:rebuildList()end end);return true end
+ for _,key in ipairs({'SkinFavOnly','SkinInvType','SkinRarityFilter'})do h.setters[key]=function()task.defer(function()if not h.dead then self:rebuildList()end end);return true end end
+ function self:specOf(label)return specOf(label)end
+ function self:labelOf(spec)return labelOf(spec)end
+ h.setters.SkinPick=function(label)
+  local spec=specOf(label);if not spec then return true end
+  local rarity,_,tag=self:info(spec);task.defer(function()if not h.dead then pcall(h.set,h,'SkinRarity',rarity);pcall(h.set,h,'SkinTag',tag)end end)
+  task.defer(function()if not h.dead then h:set(spec.t=='Knife'and'SkinKnife'or'SkinGun',spec.key)end end);return true
+ end
+ function self:toggleFavourite()
+  local spec=specOf(h.values.SkinPick);if not spec then h:notify('Pick a skin first');return end
+  self.favs[spec.key]=not self.favs[spec.key]or nil;saveFavs();bump();self:rebuildList()
+  h:set('SkinPick',labelOf(spec));h:notify((self.favs[spec.key]and'Favourited 'or'Removed ')..spec.nm)
+ end
+
+ -- skins per role
+ local function currentLoadout()local role=h.values.LoadoutRole;self.loadouts[role]=self.loadouts[role]or{};return self.loadouts[role]end
+ local function loadLoadout()
+  loading=true;local l=currentLoadout()
+  pcall(h.set,h,'LoadoutKnife',l.Knife or'Real');pcall(h.set,h,'LoadoutGun',l.Gun or'Real');loading=false
+ end
+ function self:saveLoadout()
+  local l=currentLoadout();l.Knife,l.Gun=h.values.SkinKnife,h.values.SkinGun;writeJson(LOADOUTS,self.loadouts);loadLoadout()
+  h:notify('Saved your current skins for '..h.values.LoadoutRole)
+ end
+ h.setters.LoadoutRole=function()task.defer(function()if not h.dead then loadLoadout()end end);return true end
+ h.setters.LoadoutKnife=function(v)if not loading then currentLoadout().Knife=v;writeJson(LOADOUTS,self.loadouts)end;return true end
+ h.setters.LoadoutGun=function(v)if not loading then currentLoadout().Gun=v;writeJson(LOADOUTS,self.loadouts)end;return true end
+ local function pick(kind)
+  local pool={};for _,s in ipairs(SKINS)do if s.t==kind and(h.values.SkinRarityFilter=='Any'or(self:info(s))==h.values.SkinRarityFilter)then pool[#pool+1]=s.key end end;return pool[math.random(math.max(1,#pool))]or'Real'
+ end
+ world:onRound(function(kind,role)
+  if kind~='start'then return end
+  if h.values.SkinRandom then h:set('SkinKnife',pick('Knife'));h:set('SkinGun',pick('Gun'))
+  elseif h.values.SkinLoadouts then
+   local l=self.loadouts[role];if l then h:set('SkinKnife',l.Knife or'Real');h:set('SkinGun',l.Gun or'Real')end
+  end
+ end)
+
+ -- effects on the tools in your hands and backpack
+ local function tools()
+  local out={};local char=h.me.Character;local pack=h.me:FindFirstChildOfClass('Backpack')
+  for _,box in ipairs({char,pack})do if box then for _,t in ipairs(box:GetChildren())do if t:IsA('Tool')then out[#out+1]=t end end end end
+  return out
+ end
+ local function kindOf(tool)
+  if tool.Name=='Knife'or tool:HasTag('Weapon_Knife')then return'Knife'end
+  if tool.Name=='Gun'or tool:HasTag('Weapon_Gun')then return'Gun'end
+ end
+ local function assetOf(text)
+  text=tostring(text or''):gsub('^%s+',''):gsub('%s+$','')
+  if text==''then return nil end
+  if text:match('^%d+$')then return'rbxassetid://'..text end
+  if text:find('^rbxassetid://')or text:find('^rbxasset://')then return text end
+  local make=getcustomasset or getsynasset
+  if make and isfile and isfile(text)then local ok,asset=pcall(make,text);if ok then return asset end end
+  return nil
+ end
+ local function removeNamed(handle,name)local o=handle:FindFirstChild(name);if o then o:Destroy()end end
+ local function effects()
+  local v=h.values
+  for _,tool in ipairs(tools())do
+   local handle=tool:FindFirstChild('Handle');local kind=kindOf(tool)
+   if handle and handle:IsA('BasePart')then
+    -- trail between two attachments along the handle's longest side
+    if v.TrailOn and kind=='Knife'then
+     local trail=handle:FindFirstChild('MM2HubTrail')
+     if not trail then
+      local size=handle.Size;local axis=size.X>=size.Y and size.X>=size.Z and Vector3.xAxis or size.Y>=size.Z and Vector3.yAxis or Vector3.zAxis
+      local half=math.max(size.X,size.Y,size.Z)/2
+      local a0,a1=Instance.new('Attachment'),Instance.new('Attachment');a0.Name,a1.Name='MM2HubT0','MM2HubT1';a0.Position=axis*-half;a1.Position=axis*half;a0.Parent,a1.Parent=handle,handle
+      trail=Instance.new('Trail');trail.Name='MM2HubTrail';trail.Attachment0,trail.Attachment1=a0,a1;trail.LightEmission=1;trail.Parent=handle
+     end
+     trail.Color=ColorSequence.new(v.TrailColor);trail.Lifetime=v.TrailLife/10;trail.WidthScale=NumberSequence.new(v.TrailWidth/5,0)
+     trail.Transparency=NumberSequence.new(0,1);trail.Enabled=true
+    elseif handle:FindFirstChild('MM2HubTrail')then removeNamed(handle,'MM2HubTrail');removeNamed(handle,'MM2HubT0');removeNamed(handle,'MM2HubT1')end
+    -- a small part welded to the handle
+    local charm=handle:FindFirstChild('MM2HubCharm')
+    if v.CharmOn and kind then
+     if charm and charm.ClassName~=(v.CharmShape=='Ball'and'Part'or'Part')then charm:Destroy();charm=nil end
+     if not charm then
+      charm=Instance.new('Part');charm.Name='MM2HubCharm';charm.Size=Vector3.new(.4,.4,.4);charm.CanCollide=false;charm.CanQuery=false;charm.CanTouch=false;charm.Massless=true
+      local weld=Instance.new('Weld');weld.Part0=handle;weld.Part1=charm;weld.Parent=charm;charm.Parent=handle
+     end
+     charm.Shape=v.CharmShape=='Ball'and Enum.PartType.Ball or v.CharmShape=='Cylinder'and Enum.PartType.Cylinder or Enum.PartType.Block
+     charm.Color=v.CharmColor;local weld=charm:FindFirstChildOfClass('Weld');if weld then weld.C0=CFrame.new(v.CharmX,v.CharmY,v.CharmZ)end
+    elseif charm then charm:Destroy()end
+   end
+   -- weapon sounds
+   for _,sound in ipairs(tool:GetDescendants())do if sound:IsA('Sound')then
+    local o=self.originals[sound]
+    local asset=v.WeaponSoundOn and assetOf(v.WeaponSoundId)
+    if asset then
+     if not o then o={SoundId=sound.SoundId,Volume=sound.Volume};self.originals[sound]=o end
+     if sound.SoundId~=asset then sound.SoundId=asset end;sound.Volume=v.WeaponSoundVol/100
+    elseif o then pcall(function()sound.SoundId=o.SoundId;sound.Volume=o.Volume end);self.originals[sound]=nil end
+   end end
+  end
+  -- animation pack: the character's own Animate script holds the ids
+  local char=h.me.Character;local animate=char and char:FindFirstChild('Animate')
+  if animate then
+   local slots={{'idle','Animation1',v.AnimIdle},{'walk','WalkAnim',v.AnimWalk},{'run','RunAnim',v.AnimRun}}
+   for _,s in ipairs(slots)do
+    local folder=animate:FindFirstChild(s[1]);local anim=folder and folder:FindFirstChild(s[2])
+    if anim and anim:IsA('Animation')then
+     local asset=v.AnimPackOn and assetOf(s[3]);local o=self.originals[anim]
+     if asset then if not o then o={AnimationId=anim.AnimationId};self.originals[anim]=o end;if anim.AnimationId~=asset then anim.AnimationId=asset end
+     elseif o then anim.AnimationId=o.AnimationId;self.originals[anim]=nil end
+    end
+   end
+  end
+ end
+ local nextEffects=0
+ function self:step(now)
+  if now<nextEffects then return end;nextEffects=now+.5
+  local ok,err=pcall(effects);if not ok then h:fail('Skin effects',tostring(err))end
+ end
+
+ -- emote and inspect: load an animation on the local character and play it; playing it again stops it
+ local playing={}
+ local function play(id,label)
+  local asset=assetOf(id);if not asset then h:notify('Type an animation id for '..label..' first');return end
+  local char=h.me.Character;local hum=char and char:FindFirstChildOfClass('Humanoid');local animator=hum and hum:FindFirstChildOfClass('Animator')
+  if not animator then h:notify('No character to animate');return end
+  if playing[label]then pcall(function()playing[label]:Stop()end);playing[label]=nil;return end
+  local anim=Instance.new('Animation');anim.AnimationId=asset
+  local ok,track=pcall(animator.LoadAnimation,animator,anim);if not ok then h:notify(label..': '..tostring(track));return end
+  playing[label]=track;track.Stopped:Connect(function()if playing[label]==track then playing[label]=nil end end);track:Play()
+ end
+ function self:emote()play(h.values.EmoteId,'Emote')end
+ function self:inspect()play(h.values.InspectId,'Inspect')end
+ h.setters.InspectNow=function(on)if on then task.defer(function()self:inspect();h:set('InspectNow',false)end)end;return true end
+
+ -- victory pose: a standard emote played when a round ends and you were still alive
+ local poseTrack
+ function self:pose()
+  local id=POSES[h.values.VictoryPose];if not id then return end
+  local char=h.me.Character;local hum=char and char:FindFirstChildOfClass('Humanoid');local animator=hum and hum:FindFirstChildOfClass('Animator')
+  if not animator then h:notify('No character to pose');return end
+  if poseTrack then pcall(function()poseTrack:Stop()end)end
+  local anim=Instance.new('Animation');anim.AnimationId='rbxassetid://'..id
+  local ok,track=pcall(animator.LoadAnimation,animator,anim);if not ok then h:notify('Pose: '..tostring(track));return end
+  poseTrack=track;track.Priority=Enum.AnimationPriority.Action;track.Looped=true;track:Play()
+  task.delay(h.values.VictoryPoseTime,function()if poseTrack==track then pcall(function()track:Stop()end);poseTrack=nil end end)
+ end
+ world:onRound(function(kind,_,alive)if kind=='end'and alive and h.values.VictoryPoseOn then task.delay(.6,function()if not h.dead then self:pose()end end)end end)
+
+ -- pets: only reported, never faked. A pet is looked for as a child of the character or a model named after you in workspace.
+ h.setters.PetOn=function(on)
+  if not on then return true end
+  local found=false
+  local char=h.me.Character
+  if char then for _,c in ipairs(char:GetChildren())do if c.Name:lower():find('pet')then found=true end end end
+  if not found then for _,c in ipairs(h.world:GetChildren())do if c:IsA('Model')and c.Name:lower():find('pet')and c.Name:find(h.me.Name)then found=true end end end
+  if not found then h:notify('No pet found on this client, so there is nothing to re-skin');return false,'No pet found'end
+  h:notify('A pet was found, but no pet skin path exists yet');return false,'Pet skins are not implemented'
+ end
+
+ h.cleanups[#h.cleanups+1]=function()
+  for _,tool in ipairs(tools())do
+   local handle=tool:FindFirstChild('Handle')
+   if handle then removeNamed(handle,'MM2HubTrail');removeNamed(handle,'MM2Hub'..'T0');removeNamed(handle,'MM2HubT1');removeNamed(handle,'MM2HubCharm')end
+  end
+  for obj,o in pairs(self.originals)do pcall(function()for k,v in pairs(o)do obj[k]=v end end)end
+  for _,track in pairs(playing)do pcall(function()track:Stop()end)end
+  if poseTrack then pcall(function()poseTrack:Stop()end)end
+ end
+ self:rebuildList();loadLoadout()
+ return self
+end
+return SkinExtras
+
+end)()
+modules.EspPreview=(function()
+-- A floating panel with a rotatable 3D copy of your character and a mock ESP drawn from the same Style.layout the real ESP uses.
+-- Drag an element and drop it: it is saved as an anchor and an offset for the role and element being edited. Drag the model to turn it.
+local EspPreview={}
+local FONT_ENUM={[0]=Enum.Font.SourceSans,[1]=Enum.Font.Arial,[2]=Enum.Font.Code,[3]=Enum.Font.RobotoMono}
+
+function EspPreview.new(h,esp,Style)
+ local self={open=false}
+ local style=esp.style
+ local TextService=game:GetService('TextService');local UIS=h.UserInputService
+ local gui,viewport,camera,model,boxFrame
+ local yaw,pitch,dragging=.5,.1,false
+ local BOX={x=95,y=70,w=110,h=200}
+ local labels={}
+ local function destroy()
+  if gui then gui:Destroy();gui=nil end;labels={};self.open=false
+ end
+ local function rigFor()
+  local char=h.me.Character
+  if char then
+   char.Archivable=true;local ok,copy=pcall(function()return char:Clone()end)
+   if ok and copy then
+    for _,d in ipairs(copy:GetDescendants())do if d:IsA('BaseScript')or d:IsA('Sound')then d:Destroy()end end
+    local hum=copy:FindFirstChildOfClass('Humanoid');if hum then hum.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None end
+    return copy
+   end
+  end
+  -- plain stand-in when there is no character to copy
+  local m=Instance.new('Model');local function part(n,s,p)local x=Instance.new('Part');x.Name=n;x.Size=s;x.Position=p;x.Anchored=true;x.Parent=m;return x end
+  part('Torso',Vector3.new(2,2,1),Vector3.new(0,3,0));part('Head',Vector3.new(1.2,1.2,1.2),Vector3.new(0,4.6,0))
+  part('Left Arm',Vector3.new(1,2,1),Vector3.new(-1.5,3,0));part('Right Arm',Vector3.new(1,2,1),Vector3.new(1.5,3,0))
+  part('Left Leg',Vector3.new(1,2,1),Vector3.new(-.5,1,0));part('Right Leg',Vector3.new(1,2,1),Vector3.new(.5,1,0))
+  m.PrimaryPart=m:FindFirstChild('Torso');return m
+ end
+ local function orbit()
+  if not camera or not model then return end
+  local cf,size=model:GetBoundingBox();local center=cf.Position
+  camera.CFrame=CFrame.new(center)*CFrame.Angles(0,yaw,0)*CFrame.Angles(pitch,0,0)*CFrame.new(0,0,math.max(size.X,size.Y,size.Z)*1.6+2)
+  camera.CFrame=CFrame.lookAt(camera.CFrame.Position,center)
+ end
+ local function render()
+  if not gui then return end
+  local v=h.values;local role=v.StyleRole=='All Roles'and'Innocent'or v.StyleRole
+  local function P(element,name,default)local value=style:get(role,element,name);if value==nil then return default end;return value end
+  local function on(element,default)return P(element,'show',default)end
+  local texts={name='PlayerName',role=role=='Local'and'Innocent'or role,distance='42st',weapon='Knife',health='100'}
+  local shown={name=v.Names,role=v.RoleText,distance=v.Distance,weapon=v.Weapons,health=v.HealthNumber}
+  local defaults=Style.DEFAULT_LAYOUT
+  local items,bigs={}, {}
+  for _,e in ipairs(Style.TEXT)do
+   if on(e,shown[e])then
+    local size=P(e,'size',v.TextSize+2);local font=FONT_ENUM[math.floor(P(e,'font',2))]or Enum.Font.Code
+    local bounds=TextService:GetTextSize(texts[e],size,font,Vector2.new(1000,1000))
+    items[#items+1]={id=e,w=bounds.X,h=bounds.Y,slot=P(e,'slot',defaults[e].slot),order=P(e,'order',defaults[e].order),anchor=P(e,'anchor','TopCenter'),dx=P(e,'dx',0),dy=P(e,'dy',0)}
+    bigs[e]={size=size,font=font}
+   end
+  end
+  local barOn=on('healthBar',v.Health);local barSide=P('healthBar','slot','Left')
+  local rects=Style.layout(BOX,items,{gapAbove=v.EspGapAbove,gapBelow=v.EspGapBelow,gapSide=v.EspGapSide,leftInset=barOn and barSide~='Right'and 8 or 0,rightInset=barOn and barSide=='Right'and 8 or 0})
+  local c=P('box','color',role=='Murderer'and v.MurdererColor or role=='Sheriff'and v.SheriffColor or v.InnocentColor)
+  boxFrame.Visible=on('box',v.Boxes);boxFrame.BackgroundColor3=c;boxFrame.BackgroundTransparency=P('box','fill',v.BoxFill)and P('box','fillTransparency',1-v.FillAlpha/100)or 1
+  boxFrame.Position=UDim2.fromOffset(BOX.x,BOX.y);boxFrame.Size=UDim2.fromOffset(BOX.w,BOX.h)
+  local stroke=boxFrame:FindFirstChildOfClass('UIStroke');stroke.Color=c;stroke.Thickness=P('box','thickness',v.BoxThickness)
+  for e,label in pairs(labels)do label.Visible=false end
+  for _,e in ipairs(Style.TEXT)do
+   local rect=rects[e];local label=labels[e]
+   if rect and label then
+    label.Visible=true;label.Text=texts[e];label.TextSize=bigs[e].size;label.Font=bigs[e].font
+    label.TextColor3=P(e,'color',e=='role'and c or Color3.new(1,1,1));label.TextTransparency=P(e,'transparency',0)
+    label.Position=UDim2.fromOffset(rect.x,rect.y);label.Size=UDim2.fromOffset(rect.w,rect.h)
+    label.BackgroundTransparency=P(e,'bg',false)and P(e,'bgTransparency',.5)or 1;label.BackgroundColor3=P(e,'bgColor',Color3.new(0,0,0))
+    label:SetAttribute('rx',rect.x);label:SetAttribute('ry',rect.y)
+   end
+  end
+ end
+ local function build()
+  gui=Instance.new('ScreenGui');gui.Name='MM2HubPreview';gui.ResetOnSpawn=false;gui.DisplayOrder=900001;gui.IgnoreGuiInset=true
+  pcall(function()gui.Parent=game:GetService('CoreGui')end);if not gui.Parent then gui.Parent=h.me:FindFirstChildOfClass('PlayerGui')end
+  local frame=Instance.new('Frame');frame.Size=UDim2.fromOffset(300,340);frame.Position=UDim2.new(1,-330,.5,-170);frame.BackgroundColor3=Color3.fromRGB(24,24,30);frame.BorderSizePixel=0;frame.Parent=gui
+  local title=Instance.new('TextButton');title.Size=UDim2.new(1,-30,0,24);title.BackgroundColor3=Color3.fromRGB(40,40,52);title.BorderSizePixel=0;title.Text='ESP preview (drag text to move it)';title.TextColor3=Color3.new(1,1,1);title.TextSize=12;title.Font=Enum.Font.Code;title.AutoButtonColor=false;title.Parent=frame
+  local close=Instance.new('TextButton');close.Size=UDim2.fromOffset(30,24);close.Position=UDim2.new(1,-30,0,0);close.BackgroundColor3=Color3.fromRGB(110,40,50);close.BorderSizePixel=0;close.Text='X';close.TextColor3=Color3.new(1,1,1);close.Parent=frame
+  close.MouseButton1Click:Connect(destroy)
+  viewport=Instance.new('ViewportFrame');viewport.Size=UDim2.new(1,0,1,-24);viewport.Position=UDim2.fromOffset(0,24);viewport.BackgroundColor3=Color3.fromRGB(32,34,44);viewport.BorderSizePixel=0;viewport.Parent=frame
+  camera=Instance.new('Camera');camera.FieldOfView=50;camera.Parent=viewport;viewport.CurrentCamera=camera
+  model=rigFor();model.Parent=viewport;orbit()
+  boxFrame=Instance.new('Frame');boxFrame.BorderSizePixel=0;boxFrame.Parent=viewport
+  local stroke=Instance.new('UIStroke');stroke.Parent=boxFrame
+  for _,e in ipairs(Style.TEXT)do
+   local label=Instance.new('TextLabel');label.Name=e;label.BackgroundTransparency=1;label.BorderSizePixel=0;label.Visible=false;label.Parent=viewport;labels[e]=label
+   label.InputBegan:Connect(function(input)
+    if input.UserInputType~=Enum.UserInputType.MouseButton1 and input.UserInputType~=Enum.UserInputType.Touch then return end
+    local startMouse=UIS:GetMouseLocation();local startX,startY=label.Position.X.Offset,label.Position.Y.Offset;local moved=false
+    local move,release
+    move=UIS.InputChanged:Connect(function(i)
+     if i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch then
+      local m=UIS:GetMouseLocation();moved=true;label.Position=UDim2.fromOffset(startX+m.X-startMouse.X,startY+m.Y-startMouse.Y)
+     end
+    end)
+    release=UIS.InputEnded:Connect(function(i)
+     if i.UserInputType~=Enum.UserInputType.MouseButton1 and i.UserInputType~=Enum.UserInputType.Touch then return end
+     move:Disconnect();release:Disconnect()
+     if moved then
+      local rect={x=label.Position.X.Offset,y=label.Position.Y.Offset,w=label.Size.X.Offset,h=label.Size.Y.Offset}
+      local anchor,dx,dy=Style.anchorFor(BOX,rect)
+      local role=h.values.StyleRole=='All Roles'and'All'or h.values.StyleRole
+      style:set(role,e,'slot','Anchor');style:set(role,e,'anchor',anchor);style:set(role,e,'dx',math.clamp(math.floor(dx+.5),-400,400));style:set(role,e,'dy',math.clamp(math.floor(dy+.5),-400,400))
+     end
+    end)
+   end)
+  end
+  -- turn the model by dragging on the empty part of the viewport
+  viewport.InputBegan:Connect(function(input)if input.UserInputType==Enum.UserInputType.MouseButton1 then dragging=true end end)
+  UIS.InputEnded:Connect(function(input)if input.UserInputType==Enum.UserInputType.MouseButton1 then dragging=false end end)
+  UIS.InputChanged:Connect(function(input)
+   if dragging and input.UserInputType==Enum.UserInputType.MouseMovement then yaw-=input.Delta.X*.01;pitch=math.clamp(pitch+input.Delta.Y*.01,-1.2,1.2);orbit()end
+  end)
+  local drag,origin,start
+  title.InputBegan:Connect(function(input)if input.UserInputType==Enum.UserInputType.MouseButton1 then drag=true;start=UIS:GetMouseLocation();origin=frame.Position end end)
+  UIS.InputEnded:Connect(function(input)if input.UserInputType==Enum.UserInputType.MouseButton1 then drag=false end end)
+  UIS.InputChanged:Connect(function(input)
+   if drag and input.UserInputType==Enum.UserInputType.MouseMovement then local m=UIS:GetMouseLocation();frame.Position=UDim2.new(origin.X.Scale,origin.X.Offset+m.X-start.X,origin.Y.Scale,origin.Y.Offset+m.Y-start.Y)end
+  end)
+  self.open=true;render()
+ end
+ function self:toggle()if gui then destroy()else build()end end
+ style.listeners[#style.listeners+1]=function()if gui then pcall(render)end end
+ local lastKey=''
+ function self:step(now)
+  if not gui then return end
+  if now<(self.nextAt or 0)then return end;self.nextAt=now+.3
+  local key=h.values.StyleRole..'|'..h.values.StyleElement..'|'..h.values.TextSize..'|'..tostring(h.values.Names)..tostring(h.values.RoleText)..tostring(h.values.Distance)..tostring(h.values.Weapons)
+  if key~=lastKey then lastKey=key;pcall(render)end
+ end
+ h.cleanups[#h.cleanups+1]=destroy
+ return self
+end
+return EspPreview
+
+end)()
+modules.SkinPreview=(function()
+-- A floating panel that shows one skin in 3D and turns it slowly; drag on the model to turn it by hand. The model is built from the skin's own
+-- Roblox asset, so a skin whose asset the game will not return (Enma, Dragon Lore) shows a message instead of a model.
+local SkinPreview={}
+
+function SkinPreview.new(h,extras,SkinChanger,SKINS)
+ local self={open=false}
+ local UIS=h.UserInputService
+ local gui,view,camera,title,subtitle,status,model,shownKey
+ local cache={}
+ local yaw,pitch,dragging,building=.6,.15,false,0
+ local function currentSpec()
+  local spec=extras:specOf(h.values.SkinPick)
+  if spec then return spec end
+  for _,kind in ipairs({'SkinGun','SkinKnife'})do
+   for _,s in ipairs(SKINS)do if s.key==h.values[kind]or(s.t==(kind=='SkinGun'and'Gun'or'Knife')and s.nm==h.values[kind])then return s end end
+  end
+  return SKINS[1]
+ end
+ local function orbit()
+  if not camera or not model then return end
+  local cf,size=model:GetBoundingBox();local center=cf.Position
+  local distance=math.max(size.X,size.Y,size.Z)*1.35+.5
+  local rot=CFrame.Angles(0,yaw,0)*CFrame.Angles(pitch,0,0)
+  camera.CFrame=CFrame.lookAt(center+rot:VectorToWorldSpace(Vector3.new(0,0,distance)),center)
+ end
+ local function destroy()
+  building+=1
+  if gui then gui:Destroy();gui=nil end;model=nil;shownKey=nil;self.open=false
+ end
+ local function show(spec)
+  shownKey=spec.key;building+=1;local mine=building
+  if model then model:Destroy();model=nil end
+  local name,color,tag=extras:info(spec)
+  title.Text=spec.nm;subtitle.Text=name..'  |  '..spec.t..(tag~=''and('  |  '..tag)or'');subtitle.TextColor3=color
+  status.Text='Loading the model...';status.Visible=true
+  task.spawn(function()
+   local built,why=SkinChanger.preview(cache,spec)
+   if mine~=building or not gui then if built then built:Destroy()end;return end
+   if not built then status.Text='No model: '..tostring(why);return end
+   status.Visible=false;model=built;model.Parent=view;orbit()
+  end)
+ end
+ local function build()
+  gui=Instance.new('ScreenGui');gui.Name='MM2HubSkinPreview';gui.ResetOnSpawn=false;gui.DisplayOrder=900002;gui.IgnoreGuiInset=true
+  pcall(function()gui.Parent=game:GetService('CoreGui')end);if not gui.Parent then gui.Parent=h.me:FindFirstChildOfClass('PlayerGui')end
+  local frame=Instance.new('Frame');frame.Size=UDim2.fromOffset(320,400);frame.Position=UDim2.new(0,30,.5,-200);frame.BackgroundColor3=Color3.fromRGB(24,24,30);frame.BorderSizePixel=0;frame.Parent=gui
+  local bar=Instance.new('TextButton');bar.Size=UDim2.new(1,-30,0,24);bar.BackgroundColor3=Color3.fromRGB(40,40,52);bar.BorderSizePixel=0;bar.Text='Skin preview (drag the model to turn it)';bar.TextColor3=Color3.new(1,1,1);bar.TextSize=12;bar.Font=Enum.Font.Code;bar.AutoButtonColor=false;bar.Parent=frame
+  local close=Instance.new('TextButton');close.Size=UDim2.fromOffset(30,24);close.Position=UDim2.new(1,-30,0,0);close.BackgroundColor3=Color3.fromRGB(110,40,50);close.BorderSizePixel=0;close.Text='X';close.TextColor3=Color3.new(1,1,1);close.Parent=frame
+  close.MouseButton1Click:Connect(destroy)
+  title=Instance.new('TextLabel');title.Size=UDim2.new(1,0,0,22);title.Position=UDim2.fromOffset(0,26);title.BackgroundTransparency=1;title.TextColor3=Color3.new(1,1,1);title.TextSize=16;title.Font=Enum.Font.GothamBold;title.Parent=frame
+  subtitle=Instance.new('TextLabel');subtitle.Size=UDim2.new(1,0,0,18);subtitle.Position=UDim2.fromOffset(0,48);subtitle.BackgroundTransparency=1;subtitle.TextSize=12;subtitle.Font=Enum.Font.Code;subtitle.Parent=frame
+  view=Instance.new('ViewportFrame');view.Size=UDim2.new(1,-16,1,-112);view.Position=UDim2.fromOffset(8,70);view.BackgroundColor3=Color3.fromRGB(32,34,44);view.BorderSizePixel=0;view.Ambient=Color3.fromRGB(150,150,150);view.LightColor=Color3.fromRGB(190,190,190);view.Parent=frame
+  camera=Instance.new('Camera');camera.FieldOfView=45;camera.Parent=view;view.CurrentCamera=camera
+  status=Instance.new('TextLabel');status.Size=UDim2.fromScale(1,1);status.BackgroundTransparency=1;status.TextColor3=Color3.fromRGB(200,200,210);status.TextSize=13;status.Font=Enum.Font.Code;status.TextWrapped=true;status.Parent=view
+  local function button(text,x,callback)
+   local b=Instance.new('TextButton');b.Size=UDim2.fromOffset(94,26);b.Position=UDim2.new(0,8+x,1,-34);b.BackgroundColor3=Color3.fromRGB(54,54,72);b.BorderSizePixel=0;b.Text=text;b.TextColor3=Color3.new(1,1,1);b.TextSize=13;b.Font=Enum.Font.Code;b.Parent=frame
+   b.MouseButton1Click:Connect(callback)
+  end
+  local function cycle(step)
+   local spec=currentSpec();local index=table.find(SKINS,spec)or 1
+   local nextSpec=SKINS[(index-1+step)%#SKINS+1];h:set('SkinPick',extras:labelOf(nextSpec))
+  end
+  button('< Prev',0,function()cycle(-1)end);button('Equip',104,function()local s=currentSpec();h:set(s.t=='Knife'and'SkinKnife'or'SkinGun',s.key)end);button('Next >',208,function()cycle(1)end)
+  view.InputBegan:Connect(function(input)if input.UserInputType==Enum.UserInputType.MouseButton1 then dragging=true end end)
+  UIS.InputEnded:Connect(function(input)if input.UserInputType==Enum.UserInputType.MouseButton1 then dragging=false end end)
+  UIS.InputChanged:Connect(function(input)
+   if dragging and input.UserInputType==Enum.UserInputType.MouseMovement then yaw-=input.Delta.X*.012;pitch=math.clamp(pitch+input.Delta.Y*.01,-1.2,1.2);orbit()end
+  end)
+  local drag,origin,start
+  bar.InputBegan:Connect(function(input)if input.UserInputType==Enum.UserInputType.MouseButton1 then drag=true;start=UIS:GetMouseLocation();origin=frame.Position end end)
+  UIS.InputEnded:Connect(function(input)if input.UserInputType==Enum.UserInputType.MouseButton1 then drag=false end end)
+  UIS.InputChanged:Connect(function(input)
+   if drag and input.UserInputType==Enum.UserInputType.MouseMovement then local m=UIS:GetMouseLocation();frame.Position=UDim2.new(origin.X.Scale,origin.X.Offset+m.X-start.X,origin.Y.Scale,origin.Y.Offset+m.Y-start.Y)end
+  end)
+  self.open=true;show(currentSpec())
+ end
+ function self:toggle()if gui then destroy()else build()end end
+ local lastVersion=-1
+ function self:step(now)
+  if not gui then return end
+  local spec=currentSpec()
+  if spec.key~=shownKey or extras.version~=lastVersion then lastVersion=extras.version;show(spec)end
+  if model and not dragging then yaw+=.012;orbit()end
+ end
+ h.cleanups[#h.cleanups+1]=destroy
+ return self
+end
+return SkinPreview
+
+end)()
+modules.SkinInventory=(function()
+-- A panel of cards, one per skin: picture, name, a rarity tag in its color and the nametag. Left click equips (or puts the real weapon back),
+-- right click favourites. It is its own panel: the game's own inventory page is not touched.
+local SkinInventory={}
+local MAX_CARDS=120 -- more cards than this make the panel slow; the search and filters narrow the list
+
+function SkinInventory.new(h,extras,SKINS)
+ local self={open=false}
+ local gui,scroll,lastKey
+ local function destroy()if gui then gui:Destroy();gui=nil end;lastKey=nil;self.open=false end
+ local function equippedName(spec)local v=h.values[spec.t=='Knife'and'SkinKnife'or'SkinGun'];return v==spec.key or v==spec.nm end
+ local function rebuild()
+  if not scroll then return end
+  for _,child in ipairs(scroll:GetChildren())do if child:IsA('Frame')then child:Destroy()end end
+  local order=0
+  for pass=1,2 do -- favourites first
+   for _,spec in ipairs(SKINS)do
+    local fav=extras.favs[spec.key]==true
+    if fav==(pass==1)and order<MAX_CARDS and extras:matches(spec)then
+     order+=1
+     local rarity,color,tag=extras:info(spec)
+     local card=Instance.new('Frame');card.LayoutOrder=order;card.BackgroundColor3=Color3.fromRGB(34,36,46);card.BorderSizePixel=0;card.Parent=scroll
+     local stroke=Instance.new('UIStroke');stroke.Color=equippedName(spec)and Color3.fromRGB(90,230,130)or color;stroke.Thickness=equippedName(spec)and 3 or 1;stroke.Parent=card
+     local image=Instance.new('ImageLabel');image.Size=UDim2.new(1,-16,0,78);image.Position=UDim2.fromOffset(8,6);image.BackgroundColor3=Color3.fromRGB(24,24,30);image.BorderSizePixel=0;image.Image=spec.img or'';image.Parent=card
+     local function label(text,y,size,tint,font)
+      local l=Instance.new('TextLabel');l.Size=UDim2.new(1,-8,0,size+2);l.Position=UDim2.fromOffset(4,y);l.BackgroundTransparency=1;l.Text=text;l.TextSize=size;l.TextColor3=tint;l.Font=font or Enum.Font.Code;l.TextTruncate=Enum.TextTruncate.AtEnd;l.Parent=card;return l
+     end
+     label((fav and'* 'or'')..spec.nm,88,13,Color3.new(1,1,1),Enum.Font.GothamBold)
+     label(rarity..'  '..spec.t,104,11,color)
+     label(tag,119,11,Color3.fromRGB(190,190,200))
+     local button=Instance.new('TextButton');button.Size=UDim2.fromScale(1,1);button.BackgroundTransparency=1;button.Text='';button.ZIndex=5;button.Parent=card
+     button.MouseButton1Click:Connect(function()
+      local slot=spec.t=='Knife'and'SkinKnife'or'SkinGun'
+      h:set(slot,equippedName(spec)and'Real'or spec.key)
+     end)
+     button.MouseButton2Click:Connect(function()h:set('SkinPick',extras:labelOf(spec));extras:toggleFavourite()end)
+    end
+   end
+  end
+ end
+ local function build()
+  gui=Instance.new('ScreenGui');gui.Name='MM2HubSkinInventory';gui.ResetOnSpawn=false;gui.DisplayOrder=900002;gui.IgnoreGuiInset=true
+  pcall(function()gui.Parent=game:GetService('CoreGui')end);if not gui.Parent then gui.Parent=h.me:FindFirstChildOfClass('PlayerGui')end
+  local frame=Instance.new('Frame');frame.Size=UDim2.fromOffset(460,420);frame.Position=UDim2.new(.5,-230,.5,-210);frame.BackgroundColor3=Color3.fromRGB(24,24,30);frame.BorderSizePixel=0;frame.Parent=gui
+  local bar=Instance.new('TextButton');bar.Size=UDim2.new(1,-30,0,24);bar.BackgroundColor3=Color3.fromRGB(40,40,52);bar.BorderSizePixel=0;bar.Text='Skin inventory (left click equips, right click favourites)';bar.TextColor3=Color3.new(1,1,1);bar.TextSize=12;bar.Font=Enum.Font.Code;bar.AutoButtonColor=false;bar.Parent=frame
+  local close=Instance.new('TextButton');close.Size=UDim2.fromOffset(30,24);close.Position=UDim2.new(1,-30,0,0);close.BackgroundColor3=Color3.fromRGB(110,40,50);close.BorderSizePixel=0;close.Text='X';close.TextColor3=Color3.new(1,1,1);close.Parent=frame
+  close.MouseButton1Click:Connect(destroy)
+  scroll=Instance.new('ScrollingFrame');scroll.Size=UDim2.new(1,-16,1,-34);scroll.Position=UDim2.fromOffset(8,28);scroll.BackgroundTransparency=1;scroll.BorderSizePixel=0;scroll.ScrollBarThickness=6;scroll.AutomaticCanvasSize=Enum.AutomaticSize.Y;scroll.CanvasSize=UDim2.new();scroll.Parent=frame
+  local grid=Instance.new('UIGridLayout');grid.CellSize=UDim2.fromOffset(104,138);grid.CellPadding=UDim2.fromOffset(8,8);grid.SortOrder=Enum.SortOrder.LayoutOrder;grid.Parent=scroll
+  local pad=Instance.new('UIPadding');pad.PaddingTop=UDim.new(0,4);pad.PaddingLeft=UDim.new(0,4);pad.Parent=scroll
+  local UIS=h.UserInputService;local drag,origin,start
+  bar.InputBegan:Connect(function(input)if input.UserInputType==Enum.UserInputType.MouseButton1 then drag=true;start=UIS:GetMouseLocation();origin=frame.Position end end)
+  UIS.InputEnded:Connect(function(input)if input.UserInputType==Enum.UserInputType.MouseButton1 then drag=false end end)
+  UIS.InputChanged:Connect(function(input)
+   if drag and input.UserInputType==Enum.UserInputType.MouseMovement then local m=UIS:GetMouseLocation();frame.Position=UDim2.new(origin.X.Scale,origin.X.Offset+m.X-start.X,origin.Y.Scale,origin.Y.Offset+m.Y-start.Y)end
+  end)
+  self.open=true;rebuild()
+ end
+ function self:toggle()if gui then destroy()else build()end end
+ function self:step(now)
+  if not gui or now<(self.nextAt or 0)then return end;self.nextAt=now+.4
+  local v=h.values
+  local key=table.concat({v.SkinInvType,v.SkinRarityFilter,v.SkinSearch,tostring(v.SkinFavOnly),v.SkinKnife,v.SkinGun,extras.version},'|')
+  if key~=lastKey then lastKey=key;local ok,err=pcall(rebuild);if not ok then h:fail('Skin inventory',tostring(err))end end
+ end
+ h.cleanups[#h.cleanups+1]=destroy
+ return self
+end
+return SkinInventory
+
+end)()
 modules.HubUI=(function()
 -- Builds the menu on Snowfall UI (Drawing based). Every catalog row becomes one option; a poll keeps the menu and h.values in step,
 -- so config loads, key presses and code that calls h:set all end up on screen and the other way round.
 local HubUI={}
 local COLUMN=635 -- usable height of one column, in pixels, with the 720 px window
-local HEADER=250 -- width available for the tab names of one tabbed box
-local TABS={'Auto Farm','Combat','Player','Visuals','Murderer','Sheriff','Settings'}
+local HEADER=340 -- width available for the tab names of one tabbed box
+local TABS={'Auto Farm','Combat','Player','Visuals','Style','Chams','World','Skins','Murderer','Sheriff','Settings'}
 local SHORT={['Skeleton and health']='Skeleton',['Chams and lines']='Chams',['Player ESP']='Players',['Role colors']='Colors',['Aim assistance']='Aim assist',
  ['Session monitor']='Session',['Movement values']='Values',['World physics']='World',['Full bag and pickup']='Full bag'}
 local NO_LIMIT={CoinRange={[2000]='No limit'},AutoGunDistance={[1000]='No limit'},MaxCoinDistance={[0]='Any'}}
 -- Toggles that get a key chip: the key flips the control.
-local KEYED={GrabGun=true,Farm=true,Fly=true,NoClip=true,Speed=true,Jump=true,ESP=true,KillAura=true,AutoShoot=true,AimAssist=true,Chams=true}
+local KEYED={GrabGun=true,Farm=true,Fly=true,NoClip=true,Speed=true,Jump=true,ESP=true,KillAura=true,AutoShoot=true,AimAssist=true,Chams=true,InspectNow=true}
 
 -- Presets. The panels are derived from one body color the same way the default palette is, so each theme is just an accent and a body.
 local function shade(c,f)return Color3.new(math.clamp(c.R*f,0,1),math.clamp(c.G*f,0,1),math.clamp(c.B*f,0,1))end
@@ -7271,7 +10817,7 @@ function HubUI.layout(groups)
  return entries,overflow
 end
 
-function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
+function HubUI.new(h,Snowfall,combat,farm,esp,boxes,tools)
  local self={bindings={},byKey={},last={},actions={},nextPoll=0,nextStats=0,nextRoster=0,rosterKey=''}
  local themeName=savedTheme()
  self.themeIndex=table.find(THEME_ORDER,themeName)or 1
@@ -7304,6 +10850,8 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
    option={type='slider',name=row.label,value=value,minvalue=row.min,maxvalue=row.max,decimal=places>0 and 10^-places or nil,custom=NO_LIMIT[row.key]}
   elseif row.kind=='dropdown'then
    option={type='dropbox',name=row.label,value=table.find(row.values,value)or 1,values=row.values}
+  elseif row.kind=='text'then
+   option={type='textbox',name=row.label,text=value}
   elseif row.kind=='color'then
    -- Colors only exist as an extra on a toggle in this library; the toggle itself does nothing.
    option={type='toggle',name=row.label,value=true,extra={type='single colorpicker',name=row.label,color={math.floor(value.R*255+.5),math.floor(value.G*255+.5),math.floor(value.B*255+.5)}}}
@@ -7348,7 +10896,23 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
  end)
  h.cleanups[#h.cleanups+1]=endSpectate
 
- action('Visuals','Skin changer','Reset skins',function()if h.skins then h.skins.reset()end end)
+ action('Skins','Changer','Reset skins',function()if h.skins then h.skins.reset()end end)
+ action('Skins','Browse','Favourite / Unfavourite',function()tools.extras:toggleFavourite()end)
+ action('Skins','Loadouts','Use Current Skins For Role',function()tools.extras:saveLoadout()end)
+ action('Skins','Animation','Play / Stop Emote',function()tools.extras:emote()end)
+ action('Skins','Inventory','Open Inventory',function()tools.inventory:toggle()end)
+ action('Skins','Inventory','Open 3D Preview',function()tools.skinPreview:toggle()end)
+ action('Skins','Inventory','Apply Rarity And Nametag',function()tools.extras:applyTag()end)
+ action('Skins','Inventory','Add Rarity',function()tools.extras:addRarity()end)
+ action('Skins','Victory','Play Pose Now',function()tools.extras:pose()end)
+ action('Style','Presets','Save Preset',function()tools.editor:savePreset()end)
+ action('Style','Presets','Load Preset',function()tools.editor:loadPreset()end)
+ action('Style','Presets','Delete Preset',function()tools.editor:deletePreset()end).doubleclick=true
+ action('Style','Presets','Reset This Element',function()tools.editor:resetElement()end)
+ action('Style','Presets','Reset This Role',function()tools.editor:resetRole()end).doubleclick=true
+ action('Style','Presets','Open Preview',function()tools.preview:toggle()end)
+ action('Chams','Cham presets','Save Cham Preset',function()tools.editor:saveChamPreset()end)
+ action('Chams','Cham presets','Load Cham Preset',function()tools.editor:loadChamPreset()end)
  action('Murderer','Melee','Attack selected player',function()local player=selected();if player then combat:killPass(true,player.Name)end end)
  action('Murderer','Throwing','Throw at target',function()if not combat:throw()then h:notify('No target, or the knife is not ready')end end)
  action('Sheriff','Shooting','Shoot murderer (Q)',function()if not combat:shoot()then h:notify('No target, or the gun is not ready')end end)
@@ -7466,13 +11030,15 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
    local v=option[1];if row.round and row.round>0 then local m=10^row.round;v=math.floor(v*m+.5)/m end
    return math.clamp(v,row.min,row.max)
   elseif kind=='dropdown'then return option[6][option[1]]
-  elseif kind=='color'then local c=option[5][1];return rgb(c[1],c[2],c[3])end
+  elseif kind=='color'then local c=option[5][1];return rgb(c[1],c[2],c[3])
+  elseif kind=='text'then return type(option[1])=='string'and option[1]or nil end
  end
  local function write(binding,option,value)
   local kind=binding.kind
   if kind=='toggle'or kind=='slider'then option[1]=value
   elseif kind=='dropdown'then option[1]=table.find(option[6],value)or 1
-  elseif kind=='color'then local c=option[5][1];c[1],c[2],c[3]=math.floor(value.R*255+.5),math.floor(value.G*255+.5),math.floor(value.B*255+.5)end
+  elseif kind=='color'then local c=option[5][1];c[1],c[2],c[3]=math.floor(value.R*255+.5),math.floor(value.G*255+.5),math.floor(value.B*255+.5)
+  elseif kind=='text'then option[1]=value;if option[4]and option[4].text then option[4].text.Text=value end end
   menu:refresh_option(binding.tab,binding.group,binding.name)
  end
 
@@ -7520,6 +11086,7 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
    if binding.kind=='toggle'then def.value=value==true
    elseif binding.kind=='slider'then def.value=value
    elseif binding.kind=='dropdown'then def.value=table.find(binding.row.values,value)or 1
+   elseif binding.kind=='text'then def.text=value
    elseif binding.kind=='color'then def.extra.color={math.floor(value.R*255+.5),math.floor(value.G*255+.5),math.floor(value.B*255+.5)}end
    if def.extra and def.extra.type=='keybind'then def.extra.key=option[5][1]end
   end
@@ -7551,7 +11118,7 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
   if snapshot then for kind,row in pairs(snapshot.rows or{})do if row.active then totals[#totals+1]=kind..' '..tostring(row.value)..(row.limit and'/'..row.limit or'')end end end
   text('Auto Farm','Session','Currency',#totals>0 and table.concat(totals,' | ')or'Waiting for a round counter')
   text('Auto Farm','Boxes','Boxes',boxes.status..' | opened '..boxes.opened..' | '..boxes.lastDrop)
-  local count=0;for _ in pairs(esp.pool)do count+=1 end
+  local count=0;for _,t in pairs(esp.targets)do if t.alpha>0 then count+=1 end end
   text('Settings','Backup','Diagnostics','ESP: '..count..' players | '..#esp.coinList..' coins')
   self:refreshRoster(now)
   if statsStart then h:prof('UI status',statsStart)end
@@ -7587,9 +11154,15 @@ function Runtime.start(modules,Library,monitor)
   local boxes=modules.Boxes.new(h)
   local optimizer=modules.Optimizer.new(h,modules.Scope)
   local guard=modules.Guard.new(h)
-  h.skins=modules.SkinChanger.new(h)
-  local esp=modules.ESP.new(h)
-  ui=modules.HubUI.new(h,Library,combat,farm,esp,boxes)
+  h.skins=modules.SkinChanger.new(h,modules.SkinDb)
+  local esp=modules.ESP.new(h,modules.EspStyle,modules.Chams)
+  local editor=modules.StyleEditor.new(h,esp)
+  local world=modules.World.new(h,modules.Visuals)
+  local extras=modules.SkinExtras.new(h,h.skins,world,h.skins.entries)
+  local preview=modules.EspPreview.new(h,esp,modules.EspStyle)
+  local skinPreview=modules.SkinPreview.new(h,extras,modules.SkinChanger,h.skins.entries)
+  local inventory=modules.SkinInventory.new(h,extras,h.skins.entries)
+  ui=modules.HubUI.new(h,Library,combat,farm,esp,boxes,{editor=editor,extras=extras,preview=preview,skinPreview=skinPreview,inventory=inventory})
   local nextRoles,nextCombat=0,0
   local function guarded(name,fn,...)
    local t=h.profile and os.clock();local success,message=pcall(fn,...);if t then h:prof(name,t)end;if not success then h:fail(name,tostring(message))end
@@ -7601,6 +11174,11 @@ function Runtime.start(modules,Library,monitor)
    guarded('Farm',farm.step,farm,dt,now)
    guarded('Optimizer',optimizer.step,optimizer,now)
    guarded('Guard',guard.step,guard,now)
+   guarded('World',world.step,world,now)
+   guarded('SkinExtras',extras.step,extras,now)
+   guarded('Preview',preview.step,preview,now)
+   guarded('SkinPreview',skinPreview.step,skinPreview,now)
+   guarded('SkinInventory',inventory.step,inventory,now)
    guarded('Boxes',boxes.step,boxes,now)
    if now>=nextCombat then nextCombat=now+.1;guarded('Combat',combat.step,combat,now)end
    guarded('UI',ui.step,ui,now)
@@ -7900,7 +11478,7 @@ local function labelWidth(option)
 	return width
 end
 
-local menuWidth, menuHeight = 560, 720
+local menuWidth, menuHeight = 780, 720
 menu = { -- this is for menu stuffs n shi
 	w = menuWidth,
 	h = menuHeight,
@@ -9813,34 +13391,60 @@ function menu.Initialize(menutable)
 	Draw:OutlinedRect(false, 20, 20, 100, 22, { 20, 20, 20, 255 }, dropboxthingy)
 	Draw:OutlinedRect(false, 21, 21, 98, 20, { 0, 0, 0, 255 }, dropboxthingy)
 	Draw:FilledRect(false, 22, 22, 96, 18, { 45, 45, 45, 255 }, dropboxthingy)
+	Draw:FilledRect(false, 22, 22, 3, 18, { 255, 255, 255, 255 }, dropboxthingy) -- scrollbar
 
 	for i = 1, 30 do
 		Draw:OutlinedText("", 2, false, 20, 20, 13, false, { 255, 255, 255, 255 }, { 0, 0, 0 }, dropboxtexty)
 	end
 
-	local function set_dropboxthingy(visible, x, y, length, value, values)
+	-- A long list (the sky list has 43) scrolls with the mouse wheel instead of growing off the window.
+	local DROP_ROWS = 10
+	local dropscroll = 0
+	local dropstate = nil
+
+	local function set_dropboxthingy(visible, x, y, length, value, values, keepscroll)
 		for k, v in pairs(dropboxthingy) do
 			v.Visible = visible
 		end
+
+		local n = math.min(#values, DROP_ROWS)
+		local most = math.max(#values - n, 0)
+		if visible and not keepscroll then
+			dropscroll = value - math.ceil(n / 2) -- open with the chosen entry in view
+		end
+		dropscroll = math.clamp(dropscroll, 0, most)
+		dropstate = visible and { x, y, length, value, values } or nil
 
 		dropboxthingy[1].Position = Vector2.new(x, y)
 		dropboxthingy[2].Position = Vector2.new(x + 1, y + 1)
 		dropboxthingy[3].Position = Vector2.new(x + 2, y + 22)
 
-		dropboxthingy[1].Size = Vector2.new(length, 21 * (#values + 1) + 3)
-		dropboxthingy[2].Size = Vector2.new(length - 2, (21 * (#values + 1)) + 1)
-		dropboxthingy[3].Size = Vector2.new(length - 4, (21 * #values) + 1 - 1)
+		dropboxthingy[1].Size = Vector2.new(length, 21 * (n + 1) + 3)
+		dropboxthingy[2].Size = Vector2.new(length - 2, (21 * (n + 1)) + 1)
+		dropboxthingy[3].Size = Vector2.new(length - 4, (21 * n) + 1 - 1)
 
 		if visible then
-			for i = 1, #values do
+			for i = 1, n do
+				local index = dropscroll + i
 				dropboxtexty[i].Position = Vector2.new(x + 6, y + 26 + ((i - 1) * 21))
 				dropboxtexty[i].Visible = true
-				dropboxtexty[i].Text = values[i]
-				if i == value then
+				dropboxtexty[i].Text = values[index]
+				if index == value then
 					dropboxtexty[i].Color = RGB(menu.mc[1], menu.mc[2], menu.mc[3])
 				else
 					dropboxtexty[i].Color = RGB(255, 255, 255)
 				end
+			end
+			for i = n + 1, #dropboxtexty do
+				dropboxtexty[i].Visible = false
+			end
+			local bar = dropboxthingy[4]
+			bar.Visible = most > 0
+			if most > 0 then
+				local track = 21 * n - 2
+				bar.Position = Vector2.new(x + length - 6, y + 23 + track * dropscroll / #values)
+				bar.Size = Vector2.new(3, track * n / #values)
+				bar.Color = RGB(menu.mc[1], menu.mc[2], menu.mc[3])
 			end
 		else
 			for k, v in pairs(dropboxtexty) do
@@ -11435,7 +15039,7 @@ function menu.Initialize(menutable)
 			for k1, v1 in pairs(v) do
 				for k2, v2 in pairs(v1) do
 					if v2[2] == "dropbox" and v2[5] then
-						if not menu:MouseInMenu(v2[3][1], v2[3][2], v2[3][3], 24 * (#v2[6] + 1) + 3) then
+						if not menu:MouseInMenu(v2[3][1], v2[3][2], v2[3][3], 24 * (math.min(#v2[6], DROP_ROWS) + 1) + 3) then
 							set_dropboxthingy(false, 400, 200, 160, 1, { "HI q", "HI q", "HI q" })
 							v2[5] = false
 						else
@@ -11793,9 +15397,9 @@ function menu.Initialize(menutable)
 											v2[5] = false
 											newdropbox_open = nil
 										end
-									elseif menu:MouseInMenu(v2[3][1], v2[3][2], v2[3][3], 24 * (#v2[6] + 1) + 3) and v2[5]
+									elseif menu:MouseInMenu(v2[3][1], v2[3][2], v2[3][3], 24 * (math.min(#v2[6], DROP_ROWS) + 1) + 3) and v2[5]
 									then
-										for i = 1, #v2[6] do
+										for i = 1, math.min(#v2[6], DROP_ROWS) do
 											if menu:MouseInMenu(
 													v2[3][1],
 													v2[3][2] + 36 + ((i - 1) * 21),
@@ -11803,8 +15407,9 @@ function menu.Initialize(menutable)
 													21
 												)
 											then
-												v2[4][1].Text = v2[6][i]
-												v2[1] = i
+												local index = dropscroll + i
+												v2[4][1].Text = v2[6][index]
+												v2[1] = index
 												set_dropboxthingy(false, 400, 200, 160, 1, { "HI q", "HI q", "HI q" })
 												v2[5] = false
 												newdropbox_open = nil
@@ -12012,6 +15617,11 @@ function menu.Initialize(menutable)
 	local clickspot_x, clickspot_y, original_menu_x, original_menu_y = 0, 0, 0, 0
 
 	menu.connections.mwf = LOCAL_MOUSE.WheelForward:Connect(function()
+		if dropstate then
+			dropscroll += -3
+			set_dropboxthingy(true, dropstate[1], dropstate[2], dropstate[3], dropstate[4], dropstate[5], true)
+			return
+		end
 		if menu.open then
 			for k, v in pairs(menu.options) do
 				if menu.tabnames[menu.activetab] == k then
@@ -12030,6 +15640,11 @@ function menu.Initialize(menutable)
 	end)
 
 	menu.connections.mwb = LOCAL_MOUSE.WheelBackward:Connect(function()
+		if dropstate then
+			dropscroll += 3
+			set_dropboxthingy(true, dropstate[1], dropstate[2], dropstate[3], dropstate[4], dropstate[5], true)
+			return
+		end
 		if menu.open then
 			for k, v in pairs(menu.options) do
 				if menu.tabnames[menu.activetab] == k then

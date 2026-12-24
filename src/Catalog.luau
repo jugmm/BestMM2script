@@ -9,6 +9,7 @@ end
 local function toggle(t,g,k,l,d)return add(t,g,k,l,d or false)end
 local function slider(t,g,k,l,d,a,b,round)return add(t,g,k,l,d,'slider',{min=a,max=b,round=round or 0})end
 local function choice(t,g,k,l,d,values)return add(t,g,k,l,d,'dropdown',{values=values})end
+local function text(t,g,k,l,d)return add(t,g,k,l,d or'','text')end
 local function color(t,g,k,l,rgb)return add(t,g,k,l,rgb,'color')end
 toggle('Auto Farm','Coin farm','Farm','Auto Farm')
 toggle('Auto Farm','Coin farm','Rejoin','Auto Rejoin on Kick')
@@ -77,7 +78,7 @@ slider('Visuals','Player ESP','ESPRange','Max Distance',1000,50,2000)
 toggle('Visuals','Player ESP','Visibility','Visibility Check');toggle('Visuals','Player ESP','DimHidden','Dim Hidden',true)
 toggle('Visuals','Boxes','Boxes','Player Box',true)
 toggle('Visuals','Boxes','BoxGlow','Box Glow',true)
-choice('Visuals','Boxes','BoxStyle','Frame Style','Corners',{'Corners','Full'})
+choice('Visuals','Boxes','BoxStyle','Frame Style','Corners',{'Corners','Full','Rounded','Gradient'})
 slider('Visuals','Boxes','BoxThickness','Line Thickness',1,.5,5,1)
 slider('Visuals','Boxes','CornerLength','Corner Length',22,8,50)
 toggle('Visuals','Boxes','BoxFill','Filled Box');slider('Visuals','Boxes','FillAlpha','Fill Strength',8,0,100)
@@ -102,10 +103,10 @@ slider('Visuals','Objects','CoinESPOutline','Coin Outline Strength',100,0,100)
 color('Visuals','Objects','CoinESPColor','Coin Color',{255,200,60})
 color('Visuals','Objects','CoinEventColor','Event Coin Color',{110,210,255})
 color('Visuals','Objects','GunESPColor','Gun Color',{80,230,110})
-toggle('Visuals','Skin changer','SkinChanger','Skin Changer')
-choice('Visuals','Skin changer','SkinKnife','Knife Skin','Real',{'Real','Oni Katana','Enma'})
-choice('Visuals','Skin changer','SkinGun','Gun Skin','Real',{'Real','Pink Royale','Kawaii Pop','Dragon Lore','Hydra KRNL','Ejder Vandal','Bone Reaper'})
-toggle('Visuals','Skin changer','SkinBelt','Knife On Belt')
+toggle('Skins','Changer','SkinChanger','Skin Changer')
+text('Skins','Changer','SkinKnife','Knife Skin (key, or Real)','Real')
+text('Skins','Changer','SkinGun','Gun Skin (key, or Real)','Real')
+toggle('Skins','Changer','SkinBelt','Knife On Belt')
 for _,r in ipairs({{'MurdererColor','Murderer Color',{255,64,64}},{'SheriffColor','Sheriff Color',{80,150,255}},{'HeroColor','Hero Color',{255,210,60}},{'InnocentColor','Innocent Color',{90,230,130}},{'UnknownColor','No Role Color',{176,182,204}}})do color('Visuals','Role colors',r[1],r[2],r[3])end
 for _,r in ipairs({{'NoShadows','No Shadows'},{'NoLights','No Map Lights'},{'NoPost','No Post Effects'},{'NoParticles','No Particles'},{'NoTextures','No Textures'},{'Plastic','Plastic Materials'},{'AntiGlare','Anti-Glare'}})do toggle('Settings','Optimizer',r[1],r[2])end
 slider('Settings','Optimizer','Darken','Darken',45,0,100)
@@ -114,6 +115,97 @@ toggle('Settings','Anticheat','GuardGunGrab','Detect gun grabbing',true);toggle(
 toggle('Settings','Server hopping','HopAlone','Hop when alone');toggle('Settings','Server hopping','HopRank','Hop for Elite and prestige servers');toggle('Settings','Server hopping','HopMix','Hop for low-level lobbies')
 toggle('Settings','General','AntiAFK','Anti AFK',true);slider('Settings','General','Stretch','Screen Stretch',0,0,100)
 toggle('Settings','General','Trolly','Trolly NPC');toggle('Settings','General','TrollyDance','Trolly Dances');slider('Settings','General','TrollyVolume','Trolly Volume',100,0,100)
+
+-- Style editor: the controls under 'Edit' show and change the style of one element for one role; everything else is read by the ESP directly.
+local FONTS={'UI','System','Plex','Monospace'}
+local ROLES_ALL={'All Roles','Innocent','Sheriff','Murderer','Hero','No Role','Local'}
+local ELEMENTS={'box','name','role','distance','weapon','health','healthBar','skeleton','tracer','arrow','chams'}
+choice('Style','Edit','StyleRole','Role','All Roles',ROLES_ALL)
+choice('Style','Edit','StyleElement','Element','box',ELEMENTS)
+toggle('Style','Edit','StyleShow','Show This Element',true)
+color('Style','Color','StyleColor','Color',{255,255,255});color('Style','Color','StyleColor2','Second Color (gradient)',{255,255,255})
+slider('Style','Color','StyleTransparency','Transparency %',0,0,100)
+toggle('Style','Outline','StyleOutline','Outline',true);color('Style','Outline','StyleOutlineColor','Outline Color',{0,0,0})
+slider('Style','Outline','StyleOutlineTransparency','Outline Transparency %',0,0,100)
+slider('Style','Outline','StyleThickness','Thickness',1,.5,8,1);slider('Style','Outline','StyleOutlineThickness','Outline Thickness',3,1,10,1)
+toggle('Style','Fill','StyleFill','Filled');slider('Style','Fill','StyleFillTransparency','Fill Transparency %',92,0,100)
+choice('Style','Box','StyleBoxStyle','Frame Style','Corners',{'Corners','Full','Rounded','Gradient'})
+slider('Style','Box','StyleCornerLength','Corner Length %',22,5,50);slider('Style','Box','StyleSegments','Gradient Segments',4,2,12)
+choice('Style','Text','StyleFont','Font','Plex',FONTS);slider('Style','Text','StyleSize','Size',13,8,32)
+toggle('Style','Text','StyleShadow','Shadow');color('Style','Text','StyleShadowColor','Shadow Color',{0,0,0})
+slider('Style','Text','StyleShadowOffset','Shadow Offset',1,0,6);slider('Style','Text','StyleShadowTransparency','Shadow Transparency %',30,0,100)
+toggle('Style','Text','StyleBg','Background');color('Style','Text','StyleBgColor','Background Color',{0,0,0})
+slider('Style','Text','StyleBgTransparency','Background Transparency %',50,0,100);slider('Style','Text','StyleBgPad','Background Padding',3,0,12)
+choice('Style','Layout','StyleSlot','Place','Above',{'Above','Below','Left','Right','Anchor'});slider('Style','Layout','StyleOrder','Order',1,1,9)
+choice('Style','Layout','StyleAnchor','Anchor','TopCenter',{'TopLeft','TopCenter','TopRight','Left','Center','Right','BottomLeft','BottomCenter','BottomRight'})
+slider('Style','Layout','StyleDX','Offset X',0,-400,400);slider('Style','Layout','StyleDY','Offset Y',0,-400,400)
+slider('Style','Spacing','EspGapAbove','Gap Above Box',2,0,20);slider('Style','Spacing','EspGapBelow','Gap Below Box',2,0,20);slider('Style','Spacing','EspGapSide','Gap Beside Box',3,0,20)
+toggle('Style','Spacing','EspSeparate','Keep Text From Overlapping')
+toggle('Style','Spacing','TextScaled','Scale Text With Distance');slider('Style','Spacing','TextMin','Smallest Text',9,8,20);slider('Style','Spacing','TextMax','Largest Text',18,10,32)
+slider('Style','Spacing','EspFade','Fade Speed (0 = off)',15,0,100)
+toggle('Style','Spacing','EspSelf','Draw Yourself');toggle('Style','Spacing','BoxAccessories','Include Hats In Box')
+text('Style','Presets','PresetName','Preset Name','');choice('Style','Presets','PresetList','Presets','None',{'None'})
+-- Chams
+toggle('Chams','Chams','ChamVisCheck','Visible / Hidden Colors');color('Chams','Chams','ChamVisColor','Visible Color',{255,60,60});color('Chams','Chams','ChamHiddenColor','Hidden Color',{60,100,255})
+choice('Chams','Chams','ChamMaterial','Material','None',{'None','ForceField','Neon','Glass','Metal','Plastic','Texture'})
+choice('Chams','Chams','ChamColorMode','Color Mode','Role',{'Role','Solid','Gradient','Rainbow'})
+color('Chams','Chams','ChamSolid','Solid Color',{255,80,200})
+color('Chams','Chams','ChamGradA','Gradient Top',{255,80,200});color('Chams','Chams','ChamGradB','Gradient Middle',{120,80,255});color('Chams','Chams','ChamGradC','Gradient Bottom',{60,200,255})
+slider('Chams','Chams','ChamGradStops','Gradient Stops',3,2,3)
+choice('Chams','Chams','ChamAnim','Animation','None',{'None','Pulse','Breathing'});slider('Chams','Chams','ChamAnimSpeed','Animation Speed',1,.2,5,1)
+choice('Chams','Chams','ChamAnimDirection','Direction','Up',{'Up','Down'})
+slider('Chams','Chams','ChamRainbowSpeed','Rainbow Speed',10,1,50);slider('Chams','Chams','ChamRainbowSat','Rainbow Saturation %',100,0,100);slider('Chams','Chams','ChamRainbowVal','Rainbow Brightness %',100,0,100)
+toggle('Chams','Chams','ChamRim','Rim (approximate)');color('Chams','Chams','ChamRimColor','Rim Color',{255,255,255})
+text('Chams','Chams','ChamTexture','Texture File Or rbxassetid','')
+toggle('Chams','My weapons','ArmChams','Arm Chams');color('Chams','My weapons','ArmChamColor','Arm Color',{255,120,200})
+toggle('Chams','My weapons','GunChams','Gun Chams');color('Chams','My weapons','GunChamColor','Gun Color',{120,200,255})
+toggle('Chams','My weapons','KnifeChams','Knife Chams');color('Chams','My weapons','KnifeChamColor','Knife Color',{255,200,120})
+choice('Chams','My weapons','LocalChamMaterial','Material','ForceField',{'None','ForceField','Neon','Glass','Metal','Plastic'})
+text('Chams','Cham presets','ChamPresetName','Preset Name','');choice('Chams','Cham presets','ChamPresetList','Presets','None',{'None'})
+-- World: the visual suite
+local SKY_NAMES={'Realistic Sky','Cloudy Day','Mountain Valley','Mirror Clouds','Dark Storm','Rain Sky','Anime Sky','Anime Ocean','Heavenly Clouds','Rainbow Clouds','Violet Dream','Cartoon Sky','Pastel Sky','Pink Sky','Minecraft Sky','Blood Sky','Moonlit Night','Starry Night','Space Sky','Earth Orbit','Pink Nebula','Rainbow Galaxy','Clear Blue','Realistic Day','Cumulus','Golden Clouds','Golden Haze','Sunset','Fiery Sunset','Amber Dusk','Classic Dusk','Rose Dusk','Mountain Sunset','Overcast','Storm','Foggy Sea','Whiteout','Night Mountains','Aurora Fjord','Aurora Lake','Aurora Teal','City Night','Neon Dusk'}
+local LOOK_NAMES={'Natural','Cinematic','Golden Hour','Dusk','Night','Moonlight','Dark Fog','Blood Moon','Horror','Vivid','Overcast','Noir','Neon','Competitive','Ultra Realism','Golden Valley','Rainy Night','Neon City','Frostbite','Cinematic Film','Silent Fog'}
+toggle('World','Look','WorldOn','Lighting Look');choice('World','Look','WorldLook','Look','Cinematic',LOOK_NAMES);slider('World','Look','WorldStrength','Strength %',100,0,100)
+toggle('World','Look','WorldLookSky','Use The Look\'s Sky');toggle('World','Look','WorldTimeOn','Set Time Of Day');slider('World','Look','WorldTime','Time Of Day',14,0,24,1)
+toggle('World','Look','WorldFogOn','Fog',true);slider('World','Look','WorldFogStart','Fog Start',70,0,1000);slider('World','Look','WorldFogEnd','Fog End',650,50,3000)
+toggle('World','Look','WorldShadows','Shadows',true);slider('World','Look','WorldShadowSoft','Shadow Softness',20,0,100)
+toggle('World','Sky','SkyOn','Custom Sky');choice('World','Sky','SkyName','Sky','Blood Sky',SKY_NAMES)
+toggle('World','Sky','SkyCelestial','Sun And Moon',true);slider('World','Sky','SkyStars','Stars',3000,0,5000)
+toggle('World','Weather','WeatherOn','Weather');choice('World','Weather','WeatherKind','Kind','Snow',{'Snow','Rain','Leaves','Blossom','Embers','Ash','Mist','Pollen','Fireflies'})
+slider('World','Weather','WeatherAmount','Amount',55,0,100);slider('World','Weather','WeatherWind','Wind',4,0,20);slider('World','Weather','WeatherSpeed','Speed',40,0,100);color('World','Weather','WeatherTint','Tint',{255,255,255})
+toggle('World','Map textures','TexOn','Change Map Materials');choice('World','Map textures','TexMaterial','Material','Plastic',{'Plastic','SmoothPlastic','Neon','Glass','Metal','Wood','Marble','Brick','Concrete','Ice'})
+toggle('World','Map textures','TexRecolor','Tint Map');color('World','Map textures','TexTint','Tint Color',{204,217,255});slider('World','Map textures','TexBlend','Tint Strength %',35,0,100)
+toggle('World','Crosshair','CrossOn','Crosshair');choice('World','Crosshair','CrossShape','Shape','Cross',{'Dot','Cross','Circle','T','Gap','Chevron'})
+slider('World','Crosshair','CrossSize','Size',10,2,40);slider('World','Crosshair','CrossGap','Gap',4,0,20);slider('World','Crosshair','CrossThickness','Thickness',2,1,6)
+color('World','Crosshair','CrossColor','Color',{51,255,140});toggle('World','Crosshair','CrossOutline','Outline',true);toggle('World','Crosshair','CrossDot','Center Dot',true);toggle('World','Crosshair','CrossDynamic','Grows While Moving',true)
+toggle('World','Feedback','HitSoundOn','Hit Sound');slider('World','Feedback','HitSoundVol','Hit Volume %',60,0,100)
+toggle('World','Feedback','KillSoundOn','Kill Sound');slider('World','Feedback','KillSoundVol','Kill Volume %',80,0,100)
+toggle('World','Feedback','KillfeedOn','Killfeed');toggle('World','Feedback','KillstreakOn','Killstreak Banner');toggle('World','Feedback','DamageOn','Damage Numbers')
+toggle('World','Feedback','CamFxOn','Camera Shake And Punch On Kill')
+toggle('World','Rounds','RoundsOn','Round Start And End Banners');choice('World','Rounds','RoundStartAnim','Start','Sweep',{'Sweep','Fade','Zoom','Shatter','None'});choice('World','Rounds','RoundEndAnim','End','Fade',{'Sweep','Fade','Zoom','Shatter','None'})
+toggle('World','Rounds','VictoryOn','Victory Screen');choice('World','Rounds','VictoryStyle','Victory Style','Banner',{'Banner','Burst','Minimal'})
+toggle('World','Camera','VmOn','Viewmodel Offset');slider('World','Camera','VmX','Viewmodel X',0,-5,5,1);slider('World','Camera','VmY','Viewmodel Y',0,-5,5,1);slider('World','Camera','VmZ','Viewmodel Z',0,-5,5,1);slider('World','Camera','VmFov','Viewmodel FOV',70,30,120)
+toggle('World','Camera','CinOn','Cinematic Mode');toggle('World','Camera','CinBars','Letterbox Bars',true);toggle('World','Camera','CinGrain','Film Grain',true)
+toggle('World','Camera','PhotoOn','Photo Mode (P)');choice('World','Camera','PhotoFilter','Photo Filter','None',{'None','Noir','Warm','Cold','Vivid','Dream','Horror'})
+
+toggle('Skins','Victory','VictoryPoseOn','Pose When You Win');choice('Skins','Victory','VictoryPose','Pose','Cheer',{'Wave','Point','Cheer','Laugh','Dance','Dance 2','Dance 3','Salute'})
+slider('Skins','Victory','VictoryPoseTime','Pose Length (s)',4,2,10)
+choice('Skins','Inventory','SkinInvType','Show','All',{'All','Knife','Gun'});choice('Skins','Inventory','SkinRarityFilter','Rarity','Any',{'Any','Godly','Ancient','Legendary','Unique','Rare','Classic','Custom'})
+choice('Skins','Inventory','SkinRarity','Rarity For Picked Skin','Custom',{'Custom','Ancient','Godly','Unique','Legendary','Rare'});text('Skins','Inventory','SkinTag','Nametag For Picked Skin','')
+text('Skins','Inventory','NewRarityName','New Rarity Name','');color('Skins','Inventory','NewRarityColor','New Rarity Color',{255,120,255})
+-- Skins: extras on top of the skin changer
+text('Skins','Browse','SkinSearch','Search Skins','');choice('Skins','Browse','SkinPick','Skin','None',{'None'})
+toggle('Skins','Browse','SkinFavOnly','Favourites Only')
+toggle('Skins','Loadouts','SkinLoadouts','Skin Per Role');choice('Skins','Loadouts','LoadoutRole','Edit Role','Innocent',{'Innocent','Sheriff','Murderer','Hero'})
+text('Skins','Loadouts','LoadoutKnife','Knife For This Role','Real');text('Skins','Loadouts','LoadoutGun','Gun For This Role','Real')
+toggle('Skins','Loadouts','SkinRandom','Random Skins Each Round')
+toggle('Skins','Effects','TrailOn','Knife Trail');color('Skins','Effects','TrailColor','Trail Color',{255,80,200});slider('Skins','Effects','TrailLife','Trail Life (ds)',3,1,10);slider('Skins','Effects','TrailWidth','Trail Width',3,1,10)
+toggle('Skins','Effects','CharmOn','Weapon Charm');choice('Skins','Effects','CharmShape','Charm Shape','Ball',{'Ball','Block','Cylinder'});color('Skins','Effects','CharmColor','Charm Color',{255,220,80})
+slider('Skins','Effects','CharmX','Charm X',0,-3,3,1);slider('Skins','Effects','CharmY','Charm Y',-1,-3,3,1);slider('Skins','Effects','CharmZ','Charm Z',0,-3,3,1)
+toggle('Skins','Animation','InspectNow','Inspect (bind a key)');toggle('Skins','Animation','AnimPackOn','Replace Walk And Idle');text('Skins','Animation','AnimIdle','Idle Animation Id','');text('Skins','Animation','AnimWalk','Walk Animation Id','');text('Skins','Animation','AnimRun','Run Animation Id','')
+text('Skins','Animation','EmoteId','Emote Animation Id','');text('Skins','Animation','InspectId','Inspect Animation Id','')
+toggle('Skins','Sounds','WeaponSoundOn','Custom Weapon Sound');text('Skins','Sounds','WeaponSoundId','Sound File Or rbxassetid','');slider('Skins','Sounds','WeaponSoundVol','Volume %',80,0,100)
+toggle('Skins','Pets','PetOn','Pet Skin (needs a pet)')
 local hints={
  FarmMethod='Teleport waits at home and hops out to one coin at a time, pacing itself by TeleportSpeed. Under Map moves beneath the floor. Fast flies straight at each coin.',
  FarmSpeed='Under Map speed, in studs per second.',TeleportSpeed='Teleport speed, in studs per second.',FastSpeed='Fast speed, in studs per second.',
@@ -151,7 +243,7 @@ local hints={
  CornerLength='Corner size, in percent of the box.',BoxFill='Fills the box.',FillAlpha='Fill opacity, in percent.',Outline='Dark outline on text and bars.',
  Skeleton='Draws the bones.',BoneWidth='Bone width in pixels.',Health='Health bar on the left of the box.',HealthNumber='Health as a number.',
  Names='Name above the box.',NameMode='Display name, username or both.',RoleText='Role next to the box.',Distance='Distance under the box.',Weapons='Held tool under the distance.',TextSize='Text size in pixels.',
- Chams='Highlights the whole character.',ChamsThrough='Shows highlights through walls.',ChamAlpha='Fill opacity, in percent.',ChamOutline='Thin outline on the highlight.',
+ Chams='Highlights the whole character.',ChamsThrough='Shows the flat highlight through walls. Material, gradient and visible/hidden chams always show through walls.',ChamAlpha='Fill opacity, in percent.',ChamOutline='Thin outline on the highlight.',
  Tracers='Line from the screen edge to each player.',TracerFrom='Where the lines start.',LineWidth='Line width in pixels.',Offscreen='Arrows for players who are off screen.',
  GunESP='Chams on the dropped gun, in the same style as the player chams.',GunESPColor='Color of the dropped gun chams.',CoinESP='Highlights the nearest coins. Roblox draws at most 31 highlights, so only the 31 nearest are lit.',CoinRange='Coins farther from the camera than this are not shown, in studs. The top of the slider means no limit.',CoinESPStyle='Highlight outlines the nearest coins (Roblox draws 31 highlights at most, shared with player chams). Marker draws a dot on every coin. Both does both.',
  CoinESPFilter='All lights every coin. SnowToken lights only the event coins. Coin lights only regular coins.',CoinESPWalls='Shows coin highlights through walls.',
@@ -164,6 +256,53 @@ local hints={
  GuardGunGrab='Flags a player who takes the dropped gun from far away. A real pickup needs a touch, so that is a remote grab.',GuardLeave='Hops to another server when the monitor confirms someone is moving illegally or a gun grab is caught. Nobody can be kicked from here, only you can leave.',
  AntiAFK='Stops you being kicked for idling.',Stretch='Stretches the picture sideways, like a stretched resolution. Players, the map and the game menus look wider; the cheat menu does not.',SkinChanger='Shows the chosen knife and gun skins on you. Only you see them. Off puts your real weapons back.',SkinKnife='Knife skin to show. Real shows your own knife.',SkinGun='Gun skin to show. Real shows your own gun.',SkinBelt='Shows the knife skin on your belt while it is not in your hand.',Trolly='Shows the Trolly NPC.',TrollyDance='Lets Trolly dance.',TrollyVolume='Trolly volume, in percent.',
 }
+
+local more={
+ StyleRole='Which role the controls below edit. All Roles changes every role at once.',StyleElement='Which part of the ESP the controls below edit.',
+ StyleShow='Shows or hides this element for this role. It starts out following the main switch for it.',StyleColor='Color of this element. Starts as the role color.',
+ StyleColor2='Second color, used by the Gradient box.',StyleTransparency='0 is solid, 100 is invisible.',StyleOutline='Dark outline behind this element.',
+ StyleOutlineTransparency='0 is solid, 100 is invisible.',StyleThickness='Line width in pixels.',StyleOutlineThickness='Width of the outline behind lines.',
+ StyleFill='Fills the box.',StyleFillTransparency='0 is solid, 100 is invisible.',
+ StyleBoxStyle='Corners and Full are cheap. Rounded uses 16 lines and Gradient uses four per segment, each with an outline, so they cost more.',
+ StyleCornerLength='Share of the smaller side. At 50 the corners meet and the box is whole.',StyleSegments='Pieces per side of a Gradient box. Every piece is a line, so higher costs more.',
+ StyleFont='Drawing fonts are a small fixed set.',StyleSize='Text size in pixels. Fixed unless Scale Text With Distance is on.',
+ StyleShadow='A darker copy of the text drawn behind it.',StyleBg='A filled rectangle behind the text.',StyleBgPad='Space between the text and the rectangle edge.',
+ StyleSlot='Above and Below stack over and under the box; Left and Right stack beside it. Anchor puts the element on a point of the box plus the offsets below.',
+ StyleOrder='Position in its stack. 1 is next to the box.',StyleAnchor='Point of the box the element is attached to (used by Place: Anchor).',
+ StyleDX='Pixels right of the anchor.',StyleDY='Pixels below the anchor.',
+ EspGapAbove='Space between the box and the stack above it.',EspGapBelow='Space between the box and the stack below it.',EspGapSide='Space beside the box.',
+ InspectNow='Plays the Inspect animation. Bind a key to it with the key chip.',EspSeparate='Moves overlapping name and role text of different players apart.',TextScaled='Text shrinks with distance, between the two sizes below.',
+ TextMin='Smallest scaled text.',TextMax='Largest scaled text.',EspFade='How quickly players fade in and out. 0 turns fading off.',
+ EspSelf='Draws your own ESP too. Uses the Local role style.',BoxAccessories='Counts hats in the box size. Tools are never counted.',
+ PresetName='Name for the preset to save. Presets are plain files in MM2Hub/esp_presets; nothing is uploaded.',PresetList='Saved ESP presets.',
+ ChamVisCheck='Parts you can see get the visible color and parts behind walls get the hidden color. Each part is checked with a ray that ignores that player\'s own hair, clothes and items. Draws a copy of the body over the screen, so the material below applies too.',ChamVisColor='Color of the parts in view.',ChamHiddenColor='Color of the parts behind walls.',ChamMaterial='Writes this material onto the target\'s parts and puts the original back afterwards. Texture needs a file or asset below.',
+ ChamColorMode='Role uses the role color. Gradient runs down the body. Rainbow cycles.',ChamGradStops='Two or three colors. A preset file holds more.',
+ ChamAnim='Pulse follows a sine wave. Breathing is slower and rests at both ends.',ChamAnimSpeed='Cycles per second.',ChamAnimDirection='Which way gradients and textures scroll.',
+ ChamRainbowSpeed='Hue cycles per 10 seconds.',ChamRim='A second outline-only highlight in the rim color. This is an approximation; Roblox has no real rim light.',
+ ChamTexture='A file in your executor workspace (png or jpg), or rbxassetid://. Only read from your machine.',
+ ChamOutline='Thin outline on the highlight. It is the engine\'s own outline and cannot be smoothed.',
+ ArmChams='Colors your own arms.',GunChams='Colors your own gun.',KnifeChams='Colors your own knife.',LocalChamMaterial='Material for your arms, gun and knife.',
+ ChamPresetName='Name for the cham preset to save.',ChamPresetList='Saved cham presets.',
+ WorldOn='Applies a lighting look.',WorldLook='Hand-tuned lighting look.',WorldStrength='How much of the look is applied.',WorldLookSky='Each look names a sky it was tuned with. On: the look switches the sky to that one and keeps it there, so the Custom Sky controls are overridden while a look is on. Off: the Custom Sky switch and list decide.',SkyOn='Replaces the sky.',SkyName='Skybox to show.',
+ WeatherOn='Draws weather around you. Only you see it.',TexOn='Changes the material of the map. Heavy on big maps.',CrossOn='Draws a crosshair.',
+ HitSoundOn='Plays a sound on a hit.',KillSoundOn='Plays a sound on a kill.',KillfeedOn='Shows kills as they happen. Kills are guessed: the nearest tool holder within 60 studs of a death.',
+ KillstreakOn='Counts your kills on this client and announces streaks.',DamageOn='Shows health changes. MM2 kills in one hit, so this rarely fires.',
+ CamFxOn='Shakes the camera on a kill.',RoundsOn='Banners at round start and end.',VictoryOn='Victory screen.',VmOn='Offsets the first-person view.',CinOn='Letterbox bars and a tighter field of view.',
+ PhotoOn='Free camera. P toggles it.',
+ SkinSearch='Filters the skin list by name.',SkinPick='Equips the chosen skin. The list shows up to 80 matches: use the search, type and rarity filters to narrow it. Only skins the game itself lists can be equipped.',SkinFavOnly='Shows only favourites.',
+ SkinLoadouts='Switches skins when your role changes.',SkinRandom='Picks a random skin at the start of each round (a role change after a lobby counts as a round start).',
+ TrailOn='A trail behind your knife. Only you see it.',CharmOn='A small part on your weapon handle.',
+ AnimPackOn='Replaces your walk, run and idle animations. Only you see them.',EmoteId='Animation id to play locally. Others cannot see it.',InspectId='Animation id played by the Inspect key.',
+ WeaponSoundOn='Replaces weapon sounds on your tools. Only you hear it.',PetOn='Not available: no pet model has been found on this client.',
+}
+for k,v in pairs(more)do hints[k]=v end
+
+more2={
+ VictoryPoseOn='Plays a pose when a round ends and you were still alive. Only checked as: alive at the last reading before the round ended.',VictoryPose='Standard Roblox emote animations that load on this client.',
+ VictoryPoseTime='How long the pose plays.',SkinInvType='Which skins the inventory panel lists.',SkinRarity='Rarity label for the skin picked in the list above. Shown in the inventory panel, the preview and, while the skin changer runs, on the held tool.',
+ SkinTag='A line of text shown under the skin in the inventory panel and preview.',NewRarityName='Type a name, pick a color, then press Add Rarity.',NewRarityColor='Color of the new rarity.',
+}
+for k,v in pairs(more2)do hints[k]=v end
 for _,r in ipairs(C.rows)do r.help=hints[r.key]end
 local map={};for _,r in ipairs(C.rows)do map[r.key]=r end;C.byKey=map
 function C.valid(key,value)
@@ -172,6 +311,7 @@ function C.valid(key,value)
  if r.kind=='slider'then return type(value)=='number'and value==value and value>=r.min and value<=r.max end
  if r.kind=='dropdown'then return table.find(r.values,value)~=nil end
  if r.kind=='color'then return typeof(value)=='Color3'end
+ if r.kind=='text'then return type(value)=='string'and #value<=200 end
  return false
 end
 function C.values()

@@ -1,0 +1,1562 @@
+--[[
+	Visual Suite  --  Roblox / Murder Mystery 2
+	=============================================================================
+
+	Fifteen features in one file, driven by one CONFIG table, with no dependency
+	on any menu library. Load it, call Visuals.init(), change CONFIG, done.
+
+	    local Visuals = loadstring(readfile("visuals.luau"))()
+	    Visuals.init()
+	    Visuals.look("Cinematic")       -- lighting preset
+	    Visuals.sky("Blood Sky")        -- skybox
+	    Visuals.weather("Snow", 60)     -- weather
+	    Visuals.photo(true)             -- photo mode
+	    Visuals.unload()
+
+	Every feature is independent. Turning one off never touches another, and
+	unload() restores everything it changed.
+
+	WHAT CAME FROM WHERE
+	-----------------------------------------------------------------------
+	The 22 skyboxes (with their real face asset ids) and the 22 lighting looks
+	are ported data -- hundreds of hand-tuned values that would be pointless to
+	invent. Everything else here is written from scratch, because the source had
+	no killfeed, killstreak, damage numbers, viewmodel editor, round animations,
+	victory screen, photo mode or freecam at all, and its crosshair was a mouse
+	cursor picker rather than a game crosshair.
+
+	TWO HONEST NOTES ABOUT MM2
+	-----------------------------------------------------------------------
+	* Damage numbers: MM2 kills in one hit, so there is no damage to display in
+	  normal play. This hooks Humanoid.HealthChanged and shows whatever change
+	  occurs, which is correct but will rarely fire in a normal round.
+	* Killstreaks: MM2 has no streak system. This counts kills locally, client
+	  side, and announces them. It is a cosmetic overlay, not a game mechanic.
+
+	Everything here is client side and cosmetic. None of it is sent to the
+	server and none of it changes what other players see.
+]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local SoundService = game:GetService("SoundService")
+local Workspace = game:GetService("Workspace")
+
+local LP = Players.LocalPlayer
+local Camera = Workspace.CurrentCamera
+local color = Color3.new
+
+-- =========================================================================
+-- CONFIG -- the whole surface area. Change these at runtime; most apply live.
+-- =========================================================================
+local CONFIG = {
+	world = {
+		on = false,
+		look = "Cinematic",     -- name from LOOKS below
+		strength = 1,           -- 0..1 blend of the look's intensity
+		timeOn = false, time = 14,
+		fogOn = true, fogStart = 70, fogEnd = 650,
+		shadows = true, shadowSoftness = 0.2,
+		-- each look names a sky that was tuned with it; false keeps your own
+		applyLookSky = true,
+	},
+	sky = { on = false, name = "Blood Sky", celestial = true, stars = 3000 },
+	weather = {
+		on = false,
+		kind = "Snow",          -- Snow Rain Leaves Blossom Embers Ash Mist Pollen Fireflies
+		amount = 55, wind = 4, speed = 40,
+		tint = color(1, 1, 1),
+	},
+	textures = {
+		on = false,
+		material = "Plastic",   -- applied to every unanchored-safe BasePart
+		recolor = false, tint = color(0.8, 0.85, 1), blend = 0.35,
+	},
+	crosshair = {
+		on = false, shape = "Cross",  -- Dot Cross Circle T Gap Chevron
+		size = 10, gap = 4, thickness = 2,
+		colour = color(0.2, 1, 0.55), outline = true, dot = true,
+		dynamic = true,         -- expands while moving
+	},
+	sounds = {
+		hitOn = false, hitId = "rbxassetid://6732690176", hitVolume = 0.6, hitPitch = 1,
+		killOn = false, killId = "rbxassetid://9120658649", killVolume = 0.8, killPitch = 1,
+		-- a local file works too: sounds.killFile = "mysound.mp3" next to the script
+		hitFile = nil, killFile = nil,
+	},
+	killfeed = {
+		on = false, max = 5, life = 5,
+		x = 1, y = 0.12,        -- scale position, 1 = right edge
+		size = 14, spacing = 22,
+		showIcons = true, fadeOut = true,
+		murdererColour = color(1, 0.35, 0.35),
+		sheriffColour = color(0.35, 0.6, 1),
+		innocentColour = color(0.6, 0.95, 0.55),
+	},
+	killstreak = {
+		on = false,
+		announce = true, sound = true,
+		tiers = { [2] = "DOUBLE", [3] = "TRIPLE", [4] = "RAMPAGE", [5] = "UNSTOPPABLE", [7] = "GODLIKE" },
+		holdFor = 1.8,
+	},
+	damage = {
+		on = false, life = 0.9, rise = 3, spread = 1.5,
+		size = 20, critSize = 28, critAt = 50,
+		colour = color(1, 0.92, 0.4), critColour = color(1, 0.45, 0.3),
+	},
+	viewmodel = {
+		on = false,
+		x = 0, y = 0, z = 0,
+		pitch = 0, yaw = 0, roll = 0,
+		fov = 70, scale = 1,
+		sway = 0.08, bob = 0.04,
+	},
+	camera = {
+		on = false,
+		shakeOnKill = true, shakeAmount = 0.6,
+		fovPunch = true, punchAmount = 4,
+		smoothing = 0,          -- 0 = off, up to ~0.9 for heavy smoothing
+	},
+	rounds = {
+		on = false,
+		startAnim = "Sweep",    -- Sweep Fade Zoom Shatter None
+		endAnim = "Fade",
+		duration = 1.4,
+		showRoleCard = true,
+	},
+	victory = {
+		on = false,
+		style = "Banner",       -- Banner Burst Minimal
+		duration = 3.5,
+		confetti = true,
+	},
+	cinematic = {
+		on = false,
+		bars = true, barSize = 0.12,
+		hideUi = true, hideNames = true,
+		fov = 55, smoothing = 0.82,
+		grain = true, grainAmount = 0.06,
+	},
+	photo = {
+		on = false,
+		speed = 60, fastSpeed = 160, sensitivity = 0.3,
+		filter = "None",        -- None Noir Warm Cold Vivid Dream Horror
+		dof = true, focus = 40, blur = 0,
+		hideCharacter = false, hideUi = true,
+		key = Enum.KeyCode.P,
+	},
+}
+
+-- =========================================================================
+-- DATA -- ported. 22 skyboxes with their real face asset ids, and 22
+-- lighting looks. These values are hand-tuned; they are the one part of
+-- this file worth keeping verbatim.
+-- =========================================================================
+local SKIES = {
+	{name = "Realistic Sky", key = "realsky", faces = {18603249071, 18603241716, 18603244510, 18603245276, 18603246382, 18603261859}, celestial = true, stars = 5000},
+	{name = "Cloudy Day", key = "cloudyday", faces = {679786546, 680029379, 679786832, 679786679, 679786411, 679787023}, celestial = true, stars = 3000},
+	{name = "Mountain Valley", key = "valley", faces = {324014980, 324015477, 324014995, 324014679, 324015013, 324015409}, celestial = true, stars = 3000},
+	{name = "Mirror Clouds", key = "mirror", faces = {150335574, 150335585, 150335628, 150335620, 150335610, 150335642}, celestial = true, stars = 1334},
+	{name = "Dark Storm", key = "darkstorm", faces = {5098786959, 5098787359, 5098787913, 5098788567, 5098789278, 5098789770}, celestial = true, stars = 0},
+	{name = "Rain Sky", key = "rainsky", faces = {4495864450, 4495864887, 4495865458, 4495866035, 4495866584, 4495867486}, celestial = true, stars = 3000},
+	{name = "Anime Sky", key = "animesky", faces = {15983968922, 15983966825, 15983965025, 15983967420, 15983966246, 15983964246}, celestial = true, stars = 3000},
+	{name = "Anime Ocean", key = "animeocean", faces = {18351376859, 18351374919, 18351376800, 18351376469, 18351376457, 18351377189}, celestial = true, stars = 3000},
+	{name = "Heavenly Clouds", key = "heavensky", faces = {81858382098344, 138472117789684, 95687237979398, 84924000207295, 99961685452126, 104038404823203}, celestial = false, stars = 5000},
+	{name = "Rainbow Clouds", key = "rainbow", faces = {16573631102, 16573631950, 16573632795, 16573633258, 16573633908, 16573634370}, celestial = true, stars = 3000},
+	{name = "Violet Dream", key = "violet", faces = {570557514, 570557775, 570557559, 570557620, 570557672, 570557727}, celestial = false, stars = 3000},
+	{name = "Cartoon Sky", key = "cartoon", faces = {5333954202, 5333944933, 5333954202, 5333954202, 5333954202, 5333943668}, celestial = true, stars = 3000},
+	{name = "Pastel Sky", key = "pastel", faces = {566605702, 566605472, 566605507, 566605542, 566605588, 566605643}, celestial = false, stars = 3000},
+	{name = "Pink Sky", key = "pinksky", faces = {271042516, 271077243, 271042556, 271042310, 271042467, 271077958}, celestial = false, stars = 1334},
+	{name = "Minecraft Sky", key = "mcsky", faces = {599982473, 599982473, 599982473, 599982473, 599982473, 599982473}, celestial = true, stars = 3000},
+	{name = "Blood Sky", key = "blood", faces = {108929045660200, 78646480540009, 90546017435179, 109838453114563, 94190734796082, 126944775797063}, celestial = false, stars = 3000},
+	{name = "Moonlit Night", key = "moonlit", faces = {6285719338, 6285721078, 6285722964, 6285724682, 6285726335, 6285730635}, celestial = false, stars = 3000},
+	{name = "Starry Night", key = "starry", faces = {154185004, 154184960, 154185021, 154184943, 154184972, 154185031}, celestial = false, stars = 0},
+	{name = "Space Sky", key = "spacesky", faces = {16262356578, 16262358026, 16262360469, 16262362003, 16262363873, 16262366016}, celestial = false, stars = 3000},
+	{name = "Earth Orbit", key = "orbit", faces = {166509999, 166510057, 166510116, 166510092, 166510131, 166510114}, celestial = true, stars = 0},
+	{name = "Pink Nebula", key = "nebula", faces = {13581437029, 13581439832, 13581447312, 13581443463, 13581452875, 13581450222}, celestial = true, stars = 3000},
+	{name = "Rainbow Galaxy", key = "galaxy", faces = {3192404459, 3192404459, 3192404459, 3192404459, 3192404459, 3192404459}, celestial = false, stars = 3000},
+	{name = "Clear Blue", key = "clear", faces = {591058823, 591059876, 591058104, 591057861, 591057625, 591059642}, celestial = true, stars = 3000},
+	{name = "Realistic Day", key = "realday", faces = {144933338, 144931530, 144933262, 144933244, 144933299, 144931564}, celestial = true, stars = 1500},
+	{name = "Cumulus", key = "cumulus", faces = {225469345, 225469349, 225469359, 225469364, 225469372, 225469380}, celestial = false, stars = 0},
+	{name = "Golden Clouds", key = "golden", faces = {252760981, 252763035, 252761439, 252760980, 252760986, 252762652}, celestial = true, stars = 3000},
+	{name = "Golden Haze", key = "haze", faces = {600830446, 600831635, 600832720, 600886090, 600833862, 600835177}, celestial = true, stars = 3000},
+	{name = "Sunset", key = "sunset", faces = {169210090, 169210108, 169210121, 169210133, 169210143, 169210149}, celestial = true, stars = 1000},
+	{name = "Fiery Sunset", key = "fiery", faces = {458016711, 458016826, 458016532, 458016655, 458016782, 458016792}, celestial = true, stars = 3000},
+	{name = "Amber Dusk", key = "amber", faces = {541743453, 541743443, 541743446, 541743436, 541743435, 541743441}, celestial = true, stars = 3000},
+	{name = "Classic Dusk", key = "dusk", faces = {15502525195, 15502522797, 15502524520, 15502522129, 15502523711, 15502526102}, celestial = false, stars = 0},
+	{name = "Rose Dusk", key = "rose", faces = {323494035, 323494368, 323494130, 323494252, 323494067, 323493360}, celestial = false, stars = 0},
+	{name = "Mountain Sunset", key = "canyon", faces = {248158002, 248157859, 248158032, 248157792, 248157954, 248158064}, celestial = false, stars = 0},
+	{name = "Overcast", key = "overcast", faces = {15063412549, 15063341496, 15063442046, 15063367382, 15063435355, 15063353447}, celestial = true, stars = 3000},
+	{name = "Storm", key = "storm", faces = {3030637176, 3030631606, 3030636397, 3030637524, 3030637746, 3030631241}, celestial = false, stars = 0},
+	{name = "Foggy Sea", key = "fog", faces = {15876597103, 15876592775, 15876640231, 15876638420, 15876595486, 15876639348}, celestial = false, stars = 0},
+	{name = "Whiteout", key = "whiteout", faces = {16653221738, 16653222701, 16653224051, 16653225849, 16653227200, 16653228333}, celestial = false, stars = 0},
+	{name = "Night Mountains", key = "mountains", faces = {12064107, 12064152, 12064121, 12063984, 12064115, 12064131}, celestial = false, stars = 0},
+	{name = "Aurora Fjord", key = "aurora1", faces = {1189339378, 1189340601, 1189339741, 1189339550, 1189339155, 1189340203}, celestial = false, stars = 0},
+	{name = "Aurora Lake", key = "aurora2", faces = {340908398, 340908450, 340908468, 340908504, 340908530, 340908586}, celestial = false, stars = 0},
+	{name = "Aurora Teal", key = "aurora3", faces = {16207153240, 16207154905, 16207157300, 16207158867, 16207160340, 16207163444}, celestial = false, stars = 0},
+	{name = "City Night", key = "city", faces = {9758787043, 9758786250, 9758784754, 9758785370, 9758783070, 9758783885}, celestial = false, stars = 0},
+	{name = "Neon Dusk", key = "neon", faces = {5084575798, 5084575916, 5103949679, 5103948542, 5103948784, 5084576400}, celestial = true, stars = 3000},
+}
+
+local LOOKS = {
+	{name = "Natural", sky = "realday", v = {ambientScale = 0.7, ambientTint = color(0.96,1,1.06), brightScale = 1.12, contrast = 0.13, saturation = 0.1, tint = color(1,0.9804,0.9569), fogColour = color(0.5882,0.6667,0.7529), fogStart = 140, fogEnd = 1100, fogOn = true, bloomOn = true, bloomIntensity = 0.2, bloomSize = 22, bloomThreshold = 1.4, raysOn = true, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.18, sky = "realday"}},
+	{name = "Cinematic", sky = "haze", v = {ambientScale = 0.52, ambientTint = color(0.86,0.98,1.16), brightScale = 1.15, contrast = 0.22, saturation = 0.04, tint = color(1,0.9412,0.8706), fogColour = color(0.2039,0.2902,0.3451), fogStart = 70, fogEnd = 650, fogOn = true, bloomOn = true, bloomIntensity = 0.28, bloomSize = 24, bloomThreshold = 1.3, raysOn = true, raysIntensity = 0.07, raysSpread = 0.7, shadowSoftness = 0.14, time = 15.6, timeOn = true, vignette = 24, vignetteOn = true, sky = "haze"}},
+	{name = "Golden Hour", sky = "golden", v = {ambientScale = 0.6, ambientTint = color(1.12,0.96,0.82), brightScale = 1.12, contrast = 0.16, saturation = 0.14, tint = color(1,0.9098,0.8), fogColour = color(0.5882,0.3765,0.251), fogStart = 60, fogEnd = 600, fogOn = true, bloomOn = true, bloomIntensity = 0.32, bloomSize = 26, bloomThreshold = 1.2, raysOn = true, raysIntensity = 0.12, raysSpread = 0.85, shadowSoftness = 0.15, time = 17, timeOn = true, vignette = 18, vignetteOn = true, sky = "golden"}},
+	{name = "Dusk", sky = "dusk", v = {ambientScale = 0.48, ambientTint = color(1.1,0.86,1.08), brightScale = 1.05, contrast = 0.18, saturation = 0.12, tint = color(1,0.8706,0.8392), fogColour = color(0.251,0.1569,0.2902), fogStart = 40, fogEnd = 480, fogOn = true, bloomOn = true, bloomIntensity = 0.38, bloomSize = 28, bloomThreshold = 1.15, raysOn = true, raysIntensity = 0.09, raysSpread = 0.8, shadowSoftness = 0.18, time = 18.2, timeOn = true, vignette = 24, vignetteOn = true, sky = "dusk"}},
+	{name = "Night", sky = "mountains", v = {ambientScale = 0.6, ambientTint = color(0.74,0.88,1.3), brightScale = 1.05, contrast = 0.18, saturation = -0.04, tint = color(0.8471,0.8941,1), fogColour = color(0.0863,0.1176,0.2039), fogStart = 45, fogEnd = 420, fogOn = true, bloomOn = true, bloomIntensity = 0.5, bloomSize = 28, bloomThreshold = 1.05, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.25, exposure = 0.16, exposureOn = true, time = 0.4, timeOn = true, vignette = 28, vignetteOn = true, stars = 5000, celestial = true, sky = "mountains"}},
+	{name = "Moonlight", sky = "aurora1", v = {ambientScale = 0.62, ambientTint = color(0.8,0.92,1.25), brightScale = 1.2, contrast = 0.15, saturation = -0.02, tint = color(0.8784,0.9098,1), fogColour = color(0.1569,0.2118,0.3373), fogStart = 80, fogEnd = 700, fogOn = true, bloomOn = true, bloomIntensity = 0.45, bloomSize = 28, bloomThreshold = 1.1, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.22, exposure = 0.12, exposureOn = true, time = 23, timeOn = true, vignette = 22, vignetteOn = true, stars = 5000, celestial = true, sky = "aurora1"}},
+	{name = "Dark Fog", sky = "fog", v = {ambientScale = 0.56, ambientTint = color(0.8,0.9,1.15), brightScale = 1, contrast = 0.2, saturation = -0.15, tint = color(0.8627,0.8863,0.9333), fogColour = color(0.1333,0.1569,0.2118), fogStart = 10, fogEnd = 230, fogOn = true, bloomOn = true, bloomIntensity = 0.6, bloomSize = 30, bloomThreshold = 1, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.35, exposure = 0.05, exposureOn = true, time = 2, timeOn = true, vignette = 34, vignetteOn = true, stars = 2000, celestial = true, sky = "fog"}},
+	{name = "Blood Moon", sky = "fiery", v = {ambientScale = 0.5, ambientTint = color(1.35,0.6,0.6), brightScale = 1.1, contrast = 0.24, saturation = 0.08, tint = color(1,0.8078,0.7843), fogColour = color(0.1804,0.0314,0.0471), fogStart = 30, fogEnd = 330, fogOn = true, bloomOn = true, bloomIntensity = 0.55, bloomSize = 30, bloomThreshold = 1.05, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.25, exposure = 0.1, exposureOn = true, time = 0, timeOn = true, vignette = 34, vignetteOn = true, stars = 2500, celestial = true, sky = "fiery"}},
+	{name = "Horror", sky = "storm", v = {ambientScale = 0.48, ambientTint = color(0.8,0.95,0.82), brightScale = 1, contrast = 0.28, saturation = -0.4, tint = color(0.8392,0.8863,0.8078), fogColour = color(0.0863,0.1098,0.0863), fogStart = 8, fogEnd = 190, fogOn = true, bloomOn = true, bloomIntensity = 0.4, bloomSize = 24, bloomThreshold = 1.1, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.3, exposure = 0.08, exposureOn = true, time = 1, timeOn = true, vignette = 46, vignetteOn = true, stars = 0, celestial = true, sky = "storm"}},
+	{name = "Vivid", sky = "cumulus", v = {ambientScale = 0.72, ambientTint = color(1,1,1), brightScale = 1.1, contrast = 0.16, saturation = 0.32, tint = color(1,0.9882,0.9804), fogColour = color(0.549,0.6863,0.8431), fogStart = 160, fogEnd = 1200, fogOn = true, bloomOn = true, bloomIntensity = 0.24, bloomSize = 20, bloomThreshold = 1.35, raysOn = true, raysIntensity = 0.05, raysSpread = 0.65, shadowSoftness = 0.14, sky = "cumulus"}},
+	{name = "Overcast", sky = "overcast", v = {ambientScale = 0.66, ambientTint = color(0.94,0.98,1.06), brightScale = 0.95, contrast = 0.1, saturation = -0.18, tint = color(0.9098,0.9333,0.9647), fogColour = color(0.4627,0.4941,0.5412), fogStart = 25, fogEnd = 360, fogOn = true, bloomOn = true, bloomIntensity = 0.1, bloomSize = 22, bloomThreshold = 1.5, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.55, vignette = 14, vignetteOn = true, sky = "overcast"}},
+	{name = "Noir", sky = "overcast", v = {ambientScale = 0.5, ambientTint = color(1,1,1), brightScale = 1.1, contrast = 0.36, saturation = -1, tint = color(0.9412,0.9412,0.9647), fogColour = color(0.0941,0.0941,0.1098), fogStart = 30, fogEnd = 320, fogOn = true, bloomOn = true, bloomIntensity = 0.25, bloomSize = 22, bloomThreshold = 1.3, raysOn = true, raysIntensity = 0.05, raysSpread = 0.65, shadowSoftness = 0.12, vignette = 40, vignetteOn = true, sky = "overcast"}},
+	{name = "Neon", sky = "neon", v = {ambientScale = 0.55, ambientTint = color(1.1,0.82,1.25), brightScale = 1.25, contrast = 0.2, saturation = 0.26, tint = color(0.9647,0.902,1), fogColour = color(0.1569,0.0549,0.2275), fogStart = 30, fogEnd = 320, fogOn = true, bloomOn = true, bloomIntensity = 0.7, bloomSize = 34, bloomThreshold = 1, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.22, exposure = 0.15, exposureOn = true, time = 21, timeOn = true, vignette = 22, vignetteOn = true, stars = 3000, celestial = true, sky = "neon"}},
+	{name = "Competitive", sky = "clear", v = {ambientScale = 0.92, ambientTint = color(1,1,1), brightScale = 1.04, contrast = 0.15, saturation = 0.1, tint = color(0.9804,0.9882,1), bloomOn = true, bloomIntensity = 0.1, bloomSize = 16, bloomThreshold = 1.8, raysOn = true, raysIntensity = 0.02, raysSpread = 0.5, shadowSoftness = 0.05, sky = "clear"}},
+	{name = "Ultra Realism", sky = "realday", v = {ambientScale = 0.68, ambientTint = color(0.97,1,1.05), brightScale = 1.14, contrast = 0.15, saturation = 0.1, tint = color(1,0.9804,0.9569), fogColour = color(0.5882,0.6745,0.7765), fogStart = 160, fogEnd = 1300, fogOn = true, bloomOn = true, bloomIntensity = 0.22, bloomSize = 22, bloomThreshold = 1.35, raysOn = true, raysIntensity = 0.05, raysSpread = 0.65, shadowSoftness = 0.1, time = 14.2, timeOn = true, sky = "realday"}},
+	{name = "Golden Valley", sky = "golden", v = {ambientScale = 0.6, ambientTint = color(1.12,0.96,0.82), brightScale = 1.12, contrast = 0.17, saturation = 0.16, tint = color(1,0.9098,0.8), fogColour = color(0.5882,0.3843,0.2588), fogStart = 70, fogEnd = 650, fogOn = true, bloomOn = true, bloomIntensity = 0.34, bloomSize = 26, bloomThreshold = 1.2, raysOn = true, raysIntensity = 0.15, raysSpread = 0.85, shadowSoftness = 0.14, time = 17.2, timeOn = true, vignette = 18, vignetteOn = true, sky = "golden"}},
+	{name = "Rainy Night", sky = "storm", v = {ambientScale = 0.8, ambientTint = color(0.78,0.9,1.25), brightScale = 1.15, contrast = 0.2, saturation = 0.02, tint = color(0.8392,0.8863,1), fogColour = color(0.1804,0.2275,0.3294), fogStart = 50, fogEnd = 560, fogOn = true, bloomOn = true, bloomIntensity = 0.6, bloomSize = 30, bloomThreshold = 1, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.22, exposure = 0.34, exposureOn = true, time = 23.5, timeOn = true, vignette = 26, vignetteOn = true, stars = 1500, celestial = true, sky = "storm"}},
+	{name = "Neon City", sky = "neon", v = {ambientScale = 0.8, ambientTint = color(1.1,0.82,1.25), brightScale = 1.3, contrast = 0.2, saturation = 0.28, tint = color(0.9647,0.902,1), fogColour = color(0.251,0.102,0.3529), fogStart = 40, fogEnd = 500, fogOn = true, bloomOn = true, bloomIntensity = 0.8, bloomSize = 34, bloomThreshold = 0.95, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.2, exposure = 0.32, exposureOn = true, time = 21, timeOn = true, vignette = 22, vignetteOn = true, stars = 3000, celestial = true, sky = "neon"}},
+	{name = "Frostbite", sky = "aurora1", v = {ambientScale = 0.84, ambientTint = color(0.86,0.95,1.22), brightScale = 1.25, contrast = 0.16, saturation = -0.12, tint = color(0.8824,0.9216,1), fogColour = color(0.3765,0.4392,0.5647), fogStart = 80, fogEnd = 700, fogOn = true, bloomOn = true, bloomIntensity = 0.42, bloomSize = 28, bloomThreshold = 1.1, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.22, exposure = 0.3, exposureOn = true, time = 22.5, timeOn = true, vignette = 22, vignetteOn = true, stars = 4000, celestial = true, sky = "aurora1"}},
+	{name = "Cinematic Film", sky = "haze", v = {ambientScale = 0.52, ambientTint = color(0.86,0.98,1.16), brightScale = 1.15, contrast = 0.23, saturation = 0.04, tint = color(1,0.9412,0.8706), fogColour = color(0.2039,0.2902,0.3451), fogStart = 70, fogEnd = 650, fogOn = true, bloomOn = true, bloomIntensity = 0.28, bloomSize = 24, bloomThreshold = 1.3, raysOn = true, raysIntensity = 0.08, raysSpread = 0.7, shadowSoftness = 0.14, time = 15.6, timeOn = true, vignette = 30, vignetteOn = true, sky = "haze"}},
+	{name = "Blood Moon", sky = "fiery", v = {ambientScale = 0.7, ambientTint = color(1.35,0.6,0.6), brightScale = 1.15, contrast = 0.24, saturation = 0.08, tint = color(1,0.8078,0.7843), fogColour = color(0.1804,0.0314,0.0471), fogStart = 30, fogEnd = 340, fogOn = true, bloomOn = true, bloomIntensity = 0.55, bloomSize = 30, bloomThreshold = 1.05, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.25, exposure = 0.26, exposureOn = true, time = 0, timeOn = true, vignette = 34, vignetteOn = true, stars = 2500, celestial = true, sky = "fiery"}},
+	{name = "Silent Fog", sky = "fog", v = {ambientScale = 0.74, ambientTint = color(0.82,0.9,1.12), brightScale = 1.05, contrast = 0.22, saturation = -0.2, tint = color(0.8627,0.8863,0.9333), fogColour = color(0.2039,0.2353,0.298), fogStart = 14, fogEnd = 300, fogOn = true, bloomOn = true, bloomIntensity = 0.6, bloomSize = 30, bloomThreshold = 1, raysOn = false, raysIntensity = 0.04, raysSpread = 0.65, shadowSoftness = 0.35, exposure = 0.22, exposureOn = true, time = 2, timeOn = true, vignette = 36, vignetteOn = true, stars = 1500, celestial = true, sky = "fog"}},
+}
+
+local function findSky(name)
+	for _, s in SKIES do if s.name == name or s.key == name then return s end end
+	return nil
+end
+local function findLook(name)
+	for _, l in LOOKS do if l.name == name then return l end end
+	return nil
+end
+
+-- =========================================================================
+-- UTIL -- every Instance this file creates goes through here, so unload()
+-- can take all of it back out and nothing leaks between reloads.
+-- =========================================================================
+local Util = {}
+Util.made = {}
+Util.conns = {}
+Util.saved = {}
+
+function Util.new(class, props, parent)
+	local object = Instance.new(class)
+	for k, v in pairs(props or {}) do object[k] = v end
+	if parent then object.Parent = parent end
+	table.insert(Util.made, object)
+	return object
+end
+
+function Util.connect(signal, fn)
+	local c = signal:Connect(fn)
+	table.insert(Util.conns, c)
+	return c
+end
+
+-- Remember a property once, so restore() puts back the ORIGINAL value rather
+-- than whatever a later preset happened to leave behind.
+function Util.save(object, prop)
+	local key = tostring(object) .. "." .. prop
+	if Util.saved[key] == nil then
+		Util.saved[key] = { o = object, p = prop, v = object[prop] }
+	end
+end
+
+function Util.set(object, prop, value)
+	Util.save(object, prop)
+	pcall(function() object[prop] = value end)
+end
+
+function Util.restore()
+	for _, s in pairs(Util.saved) do pcall(function() s.o[s.p] = s.v end) end
+	Util.saved = {}
+end
+
+-- Puts back, and forgets, only what was saved for one object (used when a single feature is switched off).
+function Util.restoreOf(object)
+	for key, s in pairs(Util.saved) do
+		if s.o == object then pcall(function() s.o[s.p] = s.v end); Util.saved[key] = nil end
+	end
+end
+
+function Util.clear()
+	for _, c in Util.conns do pcall(function() c:Disconnect() end) end
+	for _, o in Util.made do pcall(function() o:Destroy() end) end
+	Util.conns, Util.made = {}, {}
+end
+
+function Util.gui(name)
+	local parent = (gethui and gethui()) or game:GetService("CoreGui")
+	return Util.new("ScreenGui", {
+		Name = name, ResetOnSpawn = false, IgnoreGuiInset = true,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 9999,
+	}, parent)
+end
+
+function Util.lerp(a, b, t) return a + (b - a) * t end
+
+-- Frame-rate independent easing. Without the exponent a "smoothing" value
+-- means something different at 30fps and 240fps.
+function Util.ease(current, target, smoothing, dt)
+	if smoothing <= 0 then return target end
+	local step = 1 - (1 - math.min(smoothing, 0.999)) ^ math.max(dt * 60, 0.001)
+	return current + (target - current) * step
+end
+
+function Util.sound(id, volume, pitch, parent)
+	local s = Instance.new("Sound")
+	s.SoundId, s.Volume, s.PlaybackSpeed = id, volume or 1, pitch or 1
+	s.Parent = parent or SoundService
+	s:Play()
+	game:GetService("Debris"):AddItem(s, 6)
+	return s
+end
+
+-- =========================================================================
+-- 1 + 2 + 4 + 11  WORLD: lighting, fog, shadows, time of day, camera effects
+-- One apply() builds every post-processing effect from the active look. The
+-- effects are created once and reused, so changing preset does not churn
+-- Instances every frame.
+-- =========================================================================
+-- declared up front: World.apply() calls Sky.apply(), and Sky is defined below
+local Sky
+
+local World = {}
+World.fx = {}
+
+function World.effect(name, class)
+	local e = World.fx[name]
+	if e and e.Parent then return e end
+	e = Util.new(class, { Name = "VS_" .. name, Enabled = false }, Lighting)
+	World.fx[name] = e
+	return e
+end
+
+function World.apply()
+	local c = CONFIG.world
+	if not c.on then return World.off() end
+	local look = findLook(c.look)
+	if not look then return end
+	local v, s = look.v, math.clamp(c.strength, 0, 1)
+
+	-- base lighting
+	if v.ambientTint then
+		local a = v.ambientTint
+		local scale = (v.ambientScale or 0.7) * s
+		Util.set(Lighting, "Ambient", color(a.R * scale * 0.5, a.G * scale * 0.5, a.B * scale * 0.5))
+		Util.set(Lighting, "OutdoorAmbient", color(a.R * scale, a.G * scale, a.B * scale))
+	end
+	Util.set(Lighting, "Brightness", Util.lerp(1, v.brightScale or 1, s) * 2)
+	Util.set(Lighting, "ExposureCompensation", (v.exposureOn and v.exposure or 0) * s)
+	Util.set(Lighting, "GlobalShadows", c.shadows)
+	Util.set(Lighting, "ShadowSoftness", c.shadowSoftness or v.shadowSoftness or 0.2)
+
+	-- fog. The look carries a fog colour; the config owns the distances so a
+	-- user slider is not stomped every time the preset reapplies.
+	if c.fogOn and v.fogColour then
+		Util.set(Lighting, "FogColor", v.fogColour)
+		Util.set(Lighting, "FogStart", c.fogStart or v.fogStart or 70)
+		Util.set(Lighting, "FogEnd", c.fogEnd or v.fogEnd or 650)
+	else
+		Util.set(Lighting, "FogEnd", 100000)
+	end
+
+	-- time of day
+	if c.timeOn then
+		Util.set(Lighting, "ClockTime", c.time)
+	elseif v.timeOn and v.time then
+		Util.set(Lighting, "ClockTime", v.time)
+	end
+
+	-- colour grade
+	local grade = World.effect("Grade", "ColorCorrectionEffect")
+	grade.Enabled = true
+	grade.Brightness = (v.brightScale and (v.brightScale - 1) or 0) * s * 0.4
+	grade.Contrast = (v.contrast or 0) * s
+	grade.Saturation = (v.saturation or 0) * s
+	grade.TintColor = v.tint or color(1, 1, 1)
+
+	local bloom = World.effect("Bloom", "BloomEffect")
+	bloom.Enabled = v.bloomOn == true
+	bloom.Intensity = (v.bloomIntensity or 0) * s
+	bloom.Size = v.bloomSize or 24
+	bloom.Threshold = v.bloomThreshold or 1.2
+
+	local rays = World.effect("Rays", "SunRaysEffect")
+	rays.Enabled = v.raysOn == true
+	rays.Intensity = (v.raysIntensity or 0) * s
+	rays.Spread = v.raysSpread or 0.65
+
+	-- vignette, drawn as a GUI because Roblox has no vignette effect
+	World.vignette((v.vignetteOn and (v.vignette or 0) or 0) * s)
+
+	-- each look was tuned against a particular sky; follow it unless told not to
+	if c.applyLookSky and look.sky then
+		CONFIG.sky.name = look.sky
+		CONFIG.sky.on = true
+		Sky.apply()
+	end
+end
+
+function World.vignette(amount)
+	if amount <= 0 then
+		if World.vig then World.vig.Visible = false end
+		return
+	end
+	if not World.vig or not World.vig.Parent then
+		local gui = Util.gui("VS_Vignette")
+		local frame = Util.new("Frame", {
+			Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 1,
+		}, gui)
+		-- four edge gradients beat one stretched image: no asset, scales cleanly
+		for _, side in { "Top", "Bottom", "Left", "Right" } do
+			local vertical = side == "Top" or side == "Bottom"
+			local bar = Util.new("Frame", {
+				Name = side, BorderSizePixel = 0, BackgroundColor3 = color(0, 0, 0),
+				Size = vertical and UDim2.fromScale(1, 0.4) or UDim2.fromScale(0.4, 1),
+				Position = (side == "Bottom" and UDim2.fromScale(0, 0.6))
+					or (side == "Right" and UDim2.fromScale(0.6, 0))
+					or UDim2.fromScale(0, 0),
+			}, frame)
+			local rot = (side == "Top" and 90) or (side == "Bottom" and 270)
+				or (side == "Left" and 0) or 180
+			Util.new("UIGradient", {
+				Rotation = rot,
+				Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 0),
+					NumberSequenceKeypoint.new(1, 1),
+				}),
+			}, bar)
+		end
+		World.vig = frame
+	end
+	World.vig.Visible = true
+	for _, bar in World.vig:GetChildren() do
+		if bar:IsA("Frame") then bar.BackgroundTransparency = 1 - math.clamp(amount / 100, 0, 0.9) end
+	end
+end
+
+function World.off()
+	for _, e in pairs(World.fx) do pcall(function() e.Enabled = false end) end
+	Util.restoreOf(Lighting)
+	if World.vig then World.vig.Visible = false end
+end
+
+-- =========================================================================
+-- 1  SKY
+-- =========================================================================
+Sky = {}
+
+function Sky.apply()
+	local c = CONFIG.sky
+	if not c.on then return Sky.off() end
+	local spec = findSky(c.name)
+	if not spec then return end
+
+	-- hide the map's own sky rather than destroying it, so unload() is clean
+	for _, child in Lighting:GetChildren() do
+		if child:IsA("Sky") and child.Name ~= "VS_Sky" then Util.set(child, "Parent", nil) end
+	end
+	local sky = Sky.object
+	if not sky or not sky.Parent then
+		sky = Util.new("Sky", { Name = "VS_Sky" }, Lighting)
+		Sky.object = sky
+	end
+	local faces = { "SkyboxBk", "SkyboxDn", "SkyboxFt", "SkyboxLf", "SkyboxRt", "SkyboxUp" }
+	for i, prop in faces do
+		sky[prop] = "rbxassetid://" .. tostring(spec.faces[i])
+	end
+	sky.StarCount = c.stars or spec.stars or 3000
+	sky.CelestialBodiesShown = c.celestial and spec.celestial ~= false
+end
+
+function Sky.off()
+	if Sky.object then Sky.object.Parent = nil end
+	for _, child in pairs(Util.saved) do
+		if child.o and child.o:IsA("Sky") and child.p == "Parent" then
+			pcall(function() child.o.Parent = Lighting end)
+		end
+	end
+end
+
+-- =========================================================================
+-- 3  WEATHER
+-- One ParticleEmitter on a part welded to the camera. Emitting around the
+-- camera rather than over the map means the cost is constant whatever the
+-- map size, and the effect is always where the player is looking.
+-- =========================================================================
+local Weather = {}
+
+Weather.KINDS = {
+	-- tex = a texture drawn by tools/make_weather_textures.py; texture = what to use if custom files cannot be loaded
+	Snow      = { texture = "rbxassetid://241594419", size = 0.35, speed = 14, drag = 2, rot = 40, transparency = 0.1, light = 0.2 },
+	Rain      = { tex = "streak", texture = "rbxasset://textures/particles/smoke_main.dds", size = 2.2, speed = 90, drag = 0, rot = 0, transparency = 0.45, upright = true },
+	Leaves    = { tex = "leaf", texture = "rbxasset://textures/particles/smoke_main.dds", size = 0.6, speed = 10, drag = 1.6, rot = 220, transparency = 0.05, tint = color(0.85, 0.5, 0.2) },
+	Blossom   = { tex = "petal", texture = "rbxasset://textures/particles/smoke_main.dds", size = 0.45, speed = 8, drag = 1.8, rot = 180, transparency = 0.05, tint = color(1, 0.7, 0.85) },
+	Embers    = { tex = "dot", texture = "rbxasset://textures/particles/sparkles_main.dds", size = 0.35, speed = -6, drag = 1, rot = 60, transparency = 0.2, light = 1, tint = color(1, 0.5, 0.15) },
+	Ash       = { texture = "rbxassetid://241594419", size = 0.3, speed = 5, drag = 2.4, rot = 90, transparency = 0.35, tint = color(0.4, 0.4, 0.42) },
+	Mist      = { texture = "rbxassetid://241594419", size = 14, speed = 1.5, drag = 3, rot = 8, transparency = 0.85, tint = color(0.8, 0.85, 0.9) },
+	Pollen    = { tex = "dot", texture = "rbxassetid://241594419", size = 0.2, speed = -1.5, drag = 1.2, rot = 30, transparency = 0.2, light = 0.6, tint = color(1, 0.95, 0.6) },
+	Fireflies = { tex = "dot", texture = "rbxassetid://241594419", size = 0.3, speed = -1, drag = 1.4, rot = 20, transparency = 0, light = 2, tint = color(0.7, 1, 0.4) },
+}
+
+Weather.TEXTURES = {
+	dot = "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",
+	streak = "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABnklEQVR42u2b247DIAxEx06y6v7/r25321ygD3FUy2Jf4yoDElKgkQgHz+BKAJAXyRi01ioABqsAsAHYRKSe/S1jEngFcAPwbe0/q1vGh2SsvtrqT1YHAGq/UUTAIYEvaz+y5JgJYHQARkYAPgKGDoAIgDgJTEECAqAyRcDEKgFtSECZAKCxC4DRBCdWE9QGAM2A0LfBLoEOIK1EAGAzQXUAlM0E0UiF6fKAGAGUJjj2XYD473BLAnSZ4MAsAXXjK2MiFCVAuQ0OzNtgl0CIgC4BNgDiAAirBJRRAhJkEPuoJKDMEpDMlU85IBEOQEiorXcuLYG48l0Cl5fAJ5YOIHHs+s8zhQccEy7ZEE6NgHAStIbaeufSu4CfOJUE/KqXRh9NHlDwPhtcGE0wAqhsAKoDUNkAwCa/umc6CWwAFgegMnrAwuwBtBFwGN4K4Gl9K1seUGzSswNQ2CTQigAwRcCC/aYY7LmwecCC/bLUAYDOA2YAv9ae2SLgAHAPAGgiYDMD/LH2MysdppdA1uXpEfvd4RveN0cfIrKil3PLCyWDhTW/hywIAAAAAElFTkSuQmCC",
+	leaf = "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",
+	petal = "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAE8ElEQVR42u2bz2tcVRTHP/dl8sO0EwlNMjFN04aqaYokpqUt1rSBWgUpXWXlSsGN/5DgRtCVILizC3cKigUpRd3ZQFqFFLVtaBqCnaT5upjvwGOaNJm8X5kwBwba3PfuOfec7/nx7rkX2tSmNrWpTW3KlSSF3fwtDwp5LzyEIP+7I8ZfIYRnjc8cSKtLmpB0cYvxi5Im8kZDKU/LS+oH3gU+kvQD8MCPDABzwBeS/gkhLB8YJMQs3y1pXtJ3klb1PK16bF5Sd15IKOWoizPAdeAsIGC5YbzTY9eBJeDnlneBGPRPAO8Dl4GXgI0teG967DLwp6T7IYS7WbtClMPiy8AV4CpQ8eLDNhlpw89cBa5IKnuO0HIKsBIiw/o9YBJ4tkPqDX5m0u+c9Ry0lAJisD0OvAOcB7rs+zu+7mfP+93jWaIgyhD6vcCs09uLoP8iV5gDZiX1ZqWELOH1hhcw6QDXLG363TnPtf9dIGb9QVv/AtDrxTRjveB3ej3HrKTBLFCQqgIsYAcwA7wNjO0i8O0UEMc814ykjrRTYpTBF94o8BYw7VyfRGB5jmnPOZp2hRilDP1OW/+Cg9izhF+cdRRUPOeMpM40XSHtIDgGnHPwihJaP46CyHOeM4/94wIN1p9yzT/QRNrbbVoc8NxTaaIgTQSMWsCJjNJr5LnP1GPBvkCALVECTjtYDaTg+9vFggHzOC2plEZGiFKK/EOG/2tAR0q+v1Us6DCPKfNMnBGiFKwfgJNGQGUPRU+zxVHFvE6m8akcpWD9MnDKluneY9nbTHncbV6nzDsRCtIIViPA68DRjKC/lSscNc+RwmKA4R8B48CrQF+G8G90gz7zHJcUJXGDKCH8+4ATwLEUyt5my+Nj5t2XxA2SusCQNz0Gc1p8XAmD5j2UuwvEIDfsoqRsofJoaATzKpv3cINM2Sogvs9v5hVvYW3miIBN86wAw0n6CElc4JDhdyTvHmMMCUcsw6Ei0mDZAvRRHPVZhnIRCjgMvAz05BwA44GwxzIcLkIBvWbcVaACuixDb24KiEXbblugVMBZgxBr7fVYlj1lgihhX7EUS0tFICDE5Nh/rbFWoCQK2PBPBaZBxeQg10II+M+/jRgk84R/3Qh1OXIvhFaBFeBpgQh4ahlWi3CBFeChmRelgFXLsFKEAh4D9y1AUfTQMjwuog5YA+4BfwHVAuqAqnnfsyz51QGxzchF4A/gEdntBm+3O/zIvBeTNEmS7gcsAb8BCwV8Di+Y91Ku+wENKKgCt4FfqB16zBoFdes/MM/bIYRqIbvCMdjdBb4HbqXYD9ypT3jLPBMfoyul0BrblHST2vbUK8CbGSmivhn6O/AtcNO8Q2EHJesoCCGsSrrhb/MytS3raorfGvUtsAXga+CGeSbuDIUMzgZ9AHxMrXFRTcinvrguR/zPga9CCP+mdYI0ZHQy9BrwCbUDDQDr5hWaWLionR/GAe8zW/5JmsdnQ4YXIqaBD4F5ai2sDdfu2kYZio112z2XgG+AL0MIv7bEhYp4UJLUJemSpE8l3ZG07qPx65LWJD3xb61h7I7fuSSpK8trNSGP6zH+/zi1426z1Pr7I0C/h5djRdWPwE8hhMXt5mqZO0O2WPCdIDX8vZ9aYwPgb2B5i2eee7dlL025k1xf0OZen2npW2Nb+HKIp7sDeVusTfuc/geVAJvVgZPz1AAAAABJRU5ErkJggg==",
+}
+
+-- Writes each drawn texture to disk once and loads it as an asset. Returns nil when the
+-- executor cannot (no file functions, or the decode fails), so the caller falls back.
+Weather.assets = {}
+function Weather.texture(kind)
+	if not kind.tex then return kind.texture end
+	local cached = Weather.assets[kind.tex]
+	if cached == nil then
+		cached = false
+		local decode = (crypt and crypt.base64decode) or base64decode or base64_decode
+		local data = Weather.TEXTURES[kind.tex]
+		if decode and data and writefile and getcustomasset then
+			pcall(function()
+				if isfolder and makefolder and not isfolder("MM2Hub") then makefolder("MM2Hub") end
+				local path = "MM2Hub/weather_" .. kind.tex .. ".png"
+				writefile(path, decode(data))
+				cached = getcustomasset(path)
+			end)
+		end
+		Weather.assets[kind.tex] = cached
+	end
+	return cached or kind.texture
+end
+
+function Weather.apply()
+	local c = CONFIG.weather
+	if not c.on then return Weather.off() end
+	local kind = Weather.KINDS[c.kind]
+	if not kind then return end
+
+	if not Weather.part or not Weather.part.Parent then
+		Weather.part = Util.new("Part", {
+			Name = "VS_Weather", Anchored = true, CanCollide = false, CanQuery = false,
+			CanTouch = false, Transparency = 1, Size = Vector3.new(1, 1, 1),
+			CastShadow = false,
+		}, Workspace)
+		Weather.emitter = Util.new("ParticleEmitter", { Name = "VS_Fall" }, Weather.part)
+		-- follow the camera, one connection for the life of the feature
+		Util.connect(RunService.RenderStepped, function()
+			if Weather.part and Weather.part.Parent and CONFIG.weather.on then
+				Weather.part.CFrame = CFrame.new(Camera.CFrame.Position + Vector3.new(0, 28, 0))
+			end
+		end)
+	end
+
+	local e = Weather.emitter
+	local tint = kind.tint or color(1, 1, 1)
+	local blend = c.tint or color(1, 1, 1)
+	e.Texture = Weather.texture(kind)
+	e.Orientation = kind.upright and Enum.ParticleOrientation.FacingCameraWorldUp or Enum.ParticleOrientation.FacingCamera
+	e.Color = ColorSequence.new(color(tint.R * blend.R, tint.G * blend.G, tint.B * blend.B))
+	e.Rate = math.clamp(c.amount, 0, 100) * 4
+	e.Lifetime = NumberRange.new(3, 6)
+	e.Speed = NumberRange.new(math.abs(kind.speed) * 0.8, math.abs(kind.speed) * 1.2)
+	e.SpreadAngle = Vector2.new(18, 18)
+	e.Drag = kind.drag
+	e.Rotation = NumberRange.new(0, 360)
+	e.RotSpeed = NumberRange.new(-kind.rot, kind.rot)
+	e.Size = NumberSequence.new(kind.size)
+	e.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.15, kind.transparency),
+		NumberSequenceKeypoint.new(0.85, kind.transparency),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	e.LightEmission = kind.light or 0
+	e.LightInfluence = kind.light and 0 or 1
+	e.EmissionDirection = Enum.NormalId.Bottom
+	e.Acceleration = Vector3.new(c.wind, kind.speed < 0 and 2 or -kind.speed, c.wind * 0.4)
+	e.VelocitySpread = 25
+	-- a wide box so particles fall across the whole view, not from one point
+	e.Shape = Enum.ParticleEmitterShape.Box
+	e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	e.Size = NumberSequence.new(kind.size)
+	Weather.part.Size = Vector3.new(120, 1, 120)
+	e.Enabled = true
+end
+
+function Weather.off()
+	if Weather.emitter then Weather.emitter.Enabled = false end
+end
+
+-- =========================================================================
+-- 4  WORLD TEXTURES AND COLOURS
+-- Walks the map once and remembers every part it touches, so it can be put
+-- back exactly. Skips anything inside a character or a tool, since recolouring
+-- players is ESP's job and recolouring your knife fights the skin changer.
+-- =========================================================================
+local Textures = {}
+Textures.touched = {}
+
+local function isGameGeometry(part)
+	if not part:IsA("BasePart") then return false end
+	local model = part:FindFirstAncestorOfClass("Model")
+	while model do
+		if model:FindFirstChildOfClass("Humanoid") then return false end
+		model = model:FindFirstAncestorOfClass("Model")
+	end
+	if part:FindFirstAncestorWhichIsA("Tool") then return false end
+	if part:FindFirstAncestorWhichIsA("Accessory") then return false end
+	return true
+end
+
+function Textures.apply()
+	local c = CONFIG.textures
+	if not c.on then return Textures.off() end
+	local material = Enum.Material[c.material] or Enum.Material.Plastic
+	for _, part in Workspace:GetDescendants() do
+		if isGameGeometry(part) and not Textures.touched[part] then
+			Textures.touched[part] = { material = part.Material, colour = part.Color }
+			part.Material = material
+			if c.recolor then
+				local o, t, b = part.Color, c.tint, math.clamp(c.blend, 0, 1)
+				part.Color = color(
+					Util.lerp(o.R, t.R, b),
+					Util.lerp(o.G, t.G, b),
+					Util.lerp(o.B, t.B, b)
+				)
+			end
+		end
+	end
+end
+
+function Textures.off()
+	for part, saved in pairs(Textures.touched) do
+		if part and part.Parent then
+			pcall(function() part.Material, part.Color = saved.material, saved.colour end)
+		end
+	end
+	Textures.touched = {}
+end
+
+-- =========================================================================
+-- 5  CROSSHAIR, with live preview
+-- Built from Frames rather than the Drawing API so it works without an
+-- executor and can be parented into a preview box at any size.
+-- =========================================================================
+local Crosshair = {}
+
+function Crosshair.build(parent, scale)
+	scale = scale or 1
+	local holder = Util.new("Frame", {
+		Name = "VS_Cross", Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+	}, parent)
+	local arms = {}
+	-- 4 arms + centre dot + their outlines, created once and only resized later
+	for i = 1, 5 do
+		local outline = Util.new("Frame", {
+			Name = "O" .. i, BorderSizePixel = 0, BackgroundColor3 = color(0, 0, 0),
+			AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 2,
+		}, holder)
+		local arm = Util.new("Frame", {
+			Name = "A" .. i, BorderSizePixel = 0,
+			AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 3,
+		}, holder)
+		arms[i] = { arm = arm, outline = outline }
+	end
+	return { holder = holder, arms = arms, scale = scale }
+end
+
+function Crosshair.draw(widget, spread)
+	local c = CONFIG.crosshair
+	if not widget then return end
+	local k = widget.scale
+	local size, gap, thick = c.size * k, (c.gap + (spread or 0)) * k, c.thickness * k
+	-- up, down, left, right, dot
+	local layout = {
+		{ w = thick, h = size, x = 0, y = -(gap + size / 2) },
+		{ w = thick, h = size, x = 0, y = (gap + size / 2) },
+		{ w = size, h = thick, x = -(gap + size / 2), y = 0 },
+		{ w = size, h = thick, x = (gap + size / 2), y = 0 },
+		{ w = thick, h = thick, x = 0, y = 0 },
+	}
+	-- shape variants reuse the same five frames; unused ones are hidden
+	local show = { true, true, true, true, c.dot }
+	if c.shape == "Dot" then show = { false, false, false, false, true } end
+	if c.shape == "T" then show = { false, true, true, true, c.dot } end
+	if c.shape == "Chevron" then show = { false, true, true, true, false } end
+	if c.shape == "Circle" then show = { true, true, true, true, c.dot } end
+
+	for i, part in widget.arms do
+		local l = layout[i]
+		part.arm.Visible = show[i] == true
+		part.outline.Visible = show[i] == true and c.outline
+		part.arm.BackgroundColor3 = c.colour
+		part.arm.Size = UDim2.fromOffset(l.w, l.h)
+		part.arm.Position = UDim2.new(0.5, l.x, 0.5, l.y)
+		part.outline.Size = UDim2.fromOffset(l.w + 2 * k, l.h + 2 * k)
+		part.outline.Position = part.arm.Position
+		if c.shape == "Circle" then
+			local r = part.arm:FindFirstChildOfClass("UICorner") or Util.new("UICorner", {}, part.arm)
+			r.CornerRadius = UDim.new(1, 0)
+		end
+	end
+end
+
+function Crosshair.apply()
+	local c = CONFIG.crosshair
+	if not c.on then
+		if Crosshair.widget then Crosshair.widget.holder.Visible = false end
+		return
+	end
+	if not Crosshair.widget or not Crosshair.widget.holder.Parent then
+		local gui = Util.gui("VS_Crosshair")
+		Crosshair.widget = Crosshair.build(gui, 1)
+		Util.connect(RunService.RenderStepped, function(dt)
+			if not CONFIG.crosshair.on then return end
+			local spread = 0
+			if CONFIG.crosshair.dynamic then
+				local char = LP.Character
+				local root = char and char:FindFirstChild("HumanoidRootPart")
+				if root then
+					spread = math.clamp(root.AssemblyLinearVelocity.Magnitude * 0.25, 0, 14)
+				end
+			end
+			-- use the dt the signal hands us; waiting on RenderStepped inside a
+			-- RenderStepped handler would yield the connection every frame
+			Crosshair.spread = Util.ease(Crosshair.spread or 0, spread, 0.25, dt)
+			Crosshair.draw(Crosshair.widget, Crosshair.spread)
+		end)
+	end
+	Crosshair.widget.holder.Visible = true
+	Crosshair.draw(Crosshair.widget, Crosshair.spread or 0)
+end
+
+-- A live preview for a settings panel: parent it into any frame and it mirrors
+-- the real crosshair as you change the config.
+function Crosshair.preview(parent, scale)
+	local widget = Crosshair.build(parent, scale or 1)
+	Util.connect(RunService.Heartbeat, function()
+		if widget.holder.Parent then Crosshair.draw(widget, 0) end
+	end)
+	return widget
+end
+
+-- =========================================================================
+-- 6  HIT AND KILL SOUNDS, with your own files
+-- Accepts a Roblox id or a local file. getcustomasset turns a file in the
+-- executor's workspace folder into a playable asset, which is what "upload
+-- your own" means on this platform.
+-- =========================================================================
+local Sounds = {}
+
+function Sounds.resolve(id, file)
+	if file and type(file) == "string" and #file > 0 then
+		local getAsset = getcustomasset or getsynasset
+		if getAsset and isfile and isfile(file) then
+			local ok, asset = pcall(getAsset, file)
+			if ok and asset then return asset end
+		end
+	end
+	return id
+end
+
+function Sounds.hit()
+	local c = CONFIG.sounds
+	if not c.hitOn then return end
+	Util.sound(Sounds.resolve(c.hitId, c.hitFile), c.hitVolume, c.hitPitch)
+end
+
+function Sounds.kill()
+	local c = CONFIG.sounds
+	if not c.killOn then return end
+	Util.sound(Sounds.resolve(c.killId, c.killFile), c.killVolume, c.killPitch)
+end
+
+-- =========================================================================
+-- 7  KILLFEED
+-- Pooled rows. Rows are reused rather than created per kill, so a busy round
+-- does not allocate, and a stale row can never outlive its tween.
+-- =========================================================================
+local Killfeed = {}
+Killfeed.rows = {}
+
+function Killfeed.ensure()
+	if Killfeed.gui and Killfeed.gui.Parent then return end
+	local gui = Util.gui("VS_Killfeed")
+	Killfeed.gui = gui
+	Killfeed.holder = Util.new("Frame", {
+		Name = "Feed", BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromScale(CONFIG.killfeed.x, CONFIG.killfeed.y),
+		Size = UDim2.fromOffset(340, 200),
+	}, gui)
+end
+
+function Killfeed.row(index)
+	local c = CONFIG.killfeed
+	local row = Killfeed.rows[index]
+	if row and row.frame.Parent then return row end
+	local frame = Util.new("Frame", {
+		Name = "Row" .. index, BackgroundColor3 = color(0, 0, 0),
+		BackgroundTransparency = 0.45, BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(330, c.spacing),
+		Visible = false,
+	}, Killfeed.holder)
+	Util.new("UICorner", { CornerRadius = UDim.new(0, 4) }, frame)
+	local text = Util.new("TextLabel", {
+		BackgroundTransparency = 1, Size = UDim2.new(1, -12, 1, 0),
+		Position = UDim2.fromOffset(6, 0), Font = Enum.Font.GothamMedium,
+		TextSize = c.size, TextXAlignment = Enum.TextXAlignment.Right,
+		RichText = true, TextColor3 = color(1, 1, 1),
+	}, frame)
+	row = { frame = frame, text = text, until_ = 0 }
+	Killfeed.rows[index] = row
+	return row
+end
+
+local function roleColour(role)
+	local c = CONFIG.killfeed
+	role = tostring(role):lower()
+	if role == "murderer" then return c.murdererColour end
+	if role == "sheriff" or role == "hero" then return c.sheriffColour end
+	return c.innocentColour
+end
+
+local function hex(colour)
+	return string.format("#%02X%02X%02X", colour.R * 255, colour.G * 255, colour.B * 255)
+end
+
+-- killer / victim are names; killerRole / victimRole tint them.
+function Killfeed.push(killer, victim, killerRole, victimRole, weapon)
+	local c = CONFIG.killfeed
+	if not c.on then return end
+	Killfeed.ensure()
+
+	-- shift everything down one slot, oldest falls off the end
+	for i = math.min(#Killfeed.rows + 1, c.max), 2, -1 do
+		local from, to = Killfeed.rows[i - 1], Killfeed.row(i)
+		if from and from.frame.Visible then
+			to.text.Text = from.text.Text
+			to.until_ = from.until_
+			to.frame.Visible = true
+		end
+	end
+
+	local row = Killfeed.row(1)
+	local icon = c.showIcons and (weapon == "Gun" and " [gun] " or " [knife] ") or "  "
+	row.text.Text = string.format('<font color="%s">%s</font>%s<font color="%s">%s</font>',
+		hex(roleColour(killerRole)), tostring(killer), icon,
+		hex(roleColour(victimRole)), tostring(victim))
+	row.until_ = os.clock() + c.life
+	row.frame.Visible = true
+
+	for i, r in Killfeed.rows do
+		r.frame.Position = UDim2.fromOffset(330, (i - 1) * (c.spacing + 4))
+	end
+end
+
+function Killfeed.step()
+	local c = CONFIG.killfeed
+	local now = os.clock()
+	for _, row in Killfeed.rows do
+		if row.frame.Visible then
+			local left = row.until_ - now
+			if left <= 0 then
+				row.frame.Visible = false
+			elseif c.fadeOut and left < 0.6 then
+				local a = left / 0.6
+				row.frame.BackgroundTransparency = 1 - (0.55 * a)
+				row.text.TextTransparency = 1 - a
+			else
+				row.frame.BackgroundTransparency = 0.45
+				row.text.TextTransparency = 0
+			end
+		end
+	end
+end
+
+-- =========================================================================
+-- 8  KILLSTREAK
+-- =========================================================================
+local Killstreak = {}
+Killstreak.count = 0
+
+function Killstreak.ensure()
+	if Killstreak.label and Killstreak.label.Parent then return end
+	local gui = Util.gui("VS_Streak")
+	Killstreak.label = Util.new("TextLabel", {
+		BackgroundTransparency = 1, Size = UDim2.fromScale(1, 0.12),
+		Position = UDim2.fromScale(0, 0.18), Font = Enum.Font.GothamBlack,
+		TextScaled = true, TextColor3 = color(1, 0.85, 0.3),
+		TextStrokeTransparency = 0, TextTransparency = 1, Text = "",
+	}, gui)
+end
+
+function Killstreak.add()
+	local c = CONFIG.killstreak
+	if not c.on then return end
+	Killstreak.count += 1
+	local word = c.tiers[Killstreak.count]
+	-- past the top tier, keep showing the highest one named
+	if not word then
+		local best
+		for n, w in pairs(c.tiers) do
+			if Killstreak.count > n and (not best or n > best) then best, word = n, w end
+		end
+	end
+	if not word or not c.announce then return end
+
+	Killstreak.ensure()
+	local label = Killstreak.label
+	label.Text = word .. (Killstreak.count > 2 and ("  x" .. Killstreak.count) or "")
+	label.TextTransparency = 0
+	if c.sound then Sounds.kill() end
+
+	local token = (Killstreak.token or 0) + 1
+	Killstreak.token = token
+	task.delay(c.holdFor, function()
+		if Killstreak.token ~= token then return end
+		TweenService:Create(label, TweenInfo.new(0.45), { TextTransparency = 1 }):Play()
+	end)
+end
+
+function Killstreak.reset() Killstreak.count = 0 end
+
+-- =========================================================================
+-- 9  FLOATING DAMAGE NUMBERS
+-- =========================================================================
+local Damage = {}
+
+function Damage.show(worldPosition, amount)
+	local c = CONFIG.damage
+	if not c.on then return end
+	local crit = amount >= c.critAt
+	local part = Util.new("Part", {
+		Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false,
+		Transparency = 1, Size = Vector3.new(0.1, 0.1, 0.1),
+		CFrame = CFrame.new(worldPosition + Vector3.new(
+			(math.random() - 0.5) * c.spread, 0, (math.random() - 0.5) * c.spread)),
+	}, Workspace)
+	local billboard = Util.new("BillboardGui", {
+		Size = UDim2.fromOffset(120, 50), AlwaysOnTop = true,
+		LightInfluence = 0,
+	}, part)
+	local label = Util.new("TextLabel", {
+		BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1),
+		Font = Enum.Font.GothamBlack, TextSize = crit and c.critSize or c.size,
+		TextColor3 = crit and c.critColour or c.colour,
+		TextStrokeTransparency = 0.2,
+		Text = (crit and "-" or "-") .. tostring(math.floor(amount + 0.5)),
+	}, billboard)
+
+	TweenService:Create(part, TweenInfo.new(c.life, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ CFrame = part.CFrame + Vector3.new(0, c.rise, 0) }):Play()
+	TweenService:Create(label, TweenInfo.new(c.life, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+		{ TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+	game:GetService("Debris"):AddItem(part, c.life + 0.1)
+end
+
+-- =========================================================================
+-- 10  VIEWMODEL EDITOR
+-- Offsets the held tool relative to the camera. It edits the tool's Grip,
+-- which is the only client-authoritative handle on where a tool sits, and
+-- restores the original Grip on unload.
+-- =========================================================================
+local Viewmodel = {}
+Viewmodel.grips = {}
+
+function Viewmodel.heldTool()
+	local char = LP.Character
+	return char and char:FindFirstChildOfClass("Tool") or nil
+end
+
+function Viewmodel.apply()
+	local c = CONFIG.viewmodel
+	if not c.on then return Viewmodel.off() end
+	local tool = Viewmodel.heldTool()
+	if not tool then return end
+
+	if Viewmodel.grips[tool] == nil then Viewmodel.grips[tool] = tool.Grip end
+	local base = Viewmodel.grips[tool]
+	local sway, bob = 0, 0
+	if c.sway > 0 or c.bob > 0 then
+		local char = LP.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		local speed = root and root.AssemblyLinearVelocity.Magnitude or 0
+		local t = os.clock()
+		sway = math.sin(t * 6) * c.sway * math.min(speed / 16, 1)
+		bob = math.abs(math.cos(t * 6)) * c.bob * math.min(speed / 16, 1)
+	end
+
+	tool.Grip = base
+		* CFrame.new(c.x + sway, c.y + bob, c.z)
+		* CFrame.Angles(math.rad(c.pitch), math.rad(c.yaw), math.rad(c.roll))
+	if c.scale ~= 1 then
+		local handle = tool:FindFirstChild("Handle")
+		if handle and not Viewmodel.scaled then
+			Viewmodel.scaled = { part = handle, size = handle.Size }
+			handle.Size = handle.Size * c.scale
+		end
+	end
+	if c.fov and c.fov > 0 then Util.set(Camera, "FieldOfView", c.fov) end
+end
+
+function Viewmodel.off()
+	for tool, grip in pairs(Viewmodel.grips) do
+		if tool and tool.Parent then pcall(function() tool.Grip = grip end) end
+	end
+	Viewmodel.grips = {}
+	if Viewmodel.scaled and Viewmodel.scaled.part then
+		pcall(function() Viewmodel.scaled.part.Size = Viewmodel.scaled.size end)
+		Viewmodel.scaled = nil
+	end
+end
+
+-- =========================================================================
+-- 11  CAMERA EFFECTS -- shake and FOV punch, driven by kill/hit events
+-- =========================================================================
+local CameraFx = {}
+CameraFx.shake = 0
+CameraFx.punch = 0
+
+function CameraFx.kick(amount)
+	local c = CONFIG.camera
+	if not c.on then return end
+	if c.shakeOnKill then CameraFx.shake = math.min(CameraFx.shake + (amount or c.shakeAmount), 3) end
+	if c.fovPunch then CameraFx.punch = c.punchAmount end
+end
+
+function CameraFx.step(dt)
+	local c = CONFIG.camera
+	if not c.on then return end
+	if CameraFx.shake > 0.001 then
+		local s = CameraFx.shake
+		Camera.CFrame = Camera.CFrame * CFrame.Angles(
+			math.rad((math.random() - 0.5) * s),
+			math.rad((math.random() - 0.5) * s),
+			math.rad((math.random() - 0.5) * s * 0.5))
+		CameraFx.shake = Util.ease(CameraFx.shake, 0, 0.18, dt)
+	end
+	if CameraFx.punch > 0.01 then
+		Camera.FieldOfView += CameraFx.punch
+		CameraFx.punch = Util.ease(CameraFx.punch, 0, 0.22, dt)
+	end
+end
+
+-- =========================================================================
+-- 12  ROUND START AND END ANIMATIONS
+-- =========================================================================
+local Rounds = {}
+
+function Rounds.play(kind, text, subtitle)
+	local c = CONFIG.rounds
+	if not c.on then return end
+	local style = kind == "start" and c.startAnim or c.endAnim
+	if style == "None" then return end
+
+	local gui = Util.gui("VS_Round")
+	local cover = Util.new("Frame", {
+		BackgroundColor3 = color(0, 0, 0), BorderSizePixel = 0,
+		Size = UDim2.fromScale(1, 1), BackgroundTransparency = style == "Fade" and 0 or 1,
+	}, gui)
+	local title = Util.new("TextLabel", {
+		BackgroundTransparency = 1, Size = UDim2.fromScale(1, 0.14),
+		Position = UDim2.fromScale(0, 0.4), Font = Enum.Font.GothamBlack,
+		TextScaled = true, TextColor3 = color(1, 1, 1), Text = text or "",
+		TextStrokeTransparency = 0.4,
+	}, gui)
+	local sub = subtitle and Util.new("TextLabel", {
+		BackgroundTransparency = 1, Size = UDim2.fromScale(1, 0.06),
+		Position = UDim2.fromScale(0, 0.55), Font = Enum.Font.GothamMedium,
+		TextScaled = true, TextColor3 = color(0.8, 0.85, 0.95), Text = subtitle,
+	}, gui) or nil
+
+	local half = TweenInfo.new(c.duration / 2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+	if style == "Sweep" then
+		cover.Size = UDim2.fromScale(0, 1)
+		cover.BackgroundTransparency = 0.15
+		TweenService:Create(cover, half, { Size = UDim2.fromScale(1, 1) }):Play()
+		task.delay(c.duration / 2, function()
+			TweenService:Create(cover, half, { Position = UDim2.fromScale(1, 0) }):Play()
+		end)
+	elseif style == "Zoom" then
+		title.TextTransparency = 1
+		title.Size = UDim2.fromScale(2, 0.3)
+		TweenService:Create(title, half, { Size = UDim2.fromScale(1, 0.14), TextTransparency = 0 }):Play()
+	elseif style == "Shatter" then
+		-- cheap shatter: a grid of panels flying apart, no assets needed
+		cover.BackgroundTransparency = 1
+		for i = 1, 24 do
+			local shard = Util.new("Frame", {
+				BackgroundColor3 = color(0.05, 0.06, 0.09), BorderSizePixel = 0,
+				Size = UDim2.fromScale(1 / 6, 1 / 4),
+				Position = UDim2.fromScale(((i - 1) % 6) / 6, math.floor((i - 1) / 6) / 4),
+			}, cover)
+			TweenService:Create(shard, TweenInfo.new(c.duration, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+				Position = shard.Position + UDim2.fromScale((math.random() - 0.5) * 1.6, (math.random() - 0.5) * 1.6),
+				Rotation = (math.random() - 0.5) * 120,
+				BackgroundTransparency = 1,
+			}):Play()
+		end
+	else -- Fade
+		TweenService:Create(cover, TweenInfo.new(c.duration), { BackgroundTransparency = 1 }):Play()
+	end
+
+	task.delay(c.duration * 0.7, function()
+		for _, l in { title, sub } do
+			if l then TweenService:Create(l, TweenInfo.new(0.4), { TextTransparency = 1 }):Play() end
+		end
+	end)
+	task.delay(c.duration + 0.6, function() pcall(function() gui:Destroy() end) end)
+end
+
+-- =========================================================================
+-- 13  VICTORY SCREEN
+-- =========================================================================
+local Victory = {}
+
+function Victory.show(titleText, subtitleText, tint)
+	local c = CONFIG.victory
+	if not c.on then return end
+	tint = tint or color(1, 0.82, 0.3)
+
+	local gui = Util.gui("VS_Victory")
+	local back = Util.new("Frame", {
+		BackgroundColor3 = color(0, 0, 0), BackgroundTransparency = 1,
+		BorderSizePixel = 0, Size = UDim2.fromScale(1, 1),
+	}, gui)
+	TweenService:Create(back, TweenInfo.new(0.4), { BackgroundTransparency = 0.45 }):Play()
+
+	local banner = Util.new("Frame", {
+		BackgroundColor3 = color(0.05, 0.06, 0.09), BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45),
+		Size = UDim2.fromScale(c.style == "Minimal" and 0.4 or 0, 0.18),
+	}, gui)
+	Util.new("UICorner", { CornerRadius = UDim.new(0, 8) }, banner)
+	Util.new("UIStroke", { Color = tint, Thickness = 2, Transparency = 0.2 }, banner)
+
+	local title = Util.new("TextLabel", {
+		BackgroundTransparency = 1, Size = UDim2.fromScale(1, 0.6),
+		Font = Enum.Font.GothamBlack, TextScaled = true, TextColor3 = tint,
+		Text = titleText or "VICTORY", TextTransparency = 1,
+	}, banner)
+	local sub = Util.new("TextLabel", {
+		BackgroundTransparency = 1, Size = UDim2.fromScale(1, 0.34),
+		Position = UDim2.fromScale(0, 0.62), Font = Enum.Font.GothamMedium,
+		TextScaled = true, TextColor3 = color(0.85, 0.9, 1),
+		Text = subtitleText or "", TextTransparency = 1,
+	}, banner)
+
+	local grow = TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	TweenService:Create(banner, grow, { Size = UDim2.fromScale(0.52, 0.18) }):Play()
+	TweenService:Create(title, TweenInfo.new(0.5), { TextTransparency = 0 }):Play()
+	TweenService:Create(sub, TweenInfo.new(0.7), { TextTransparency = 0 }):Play()
+
+	if c.confetti and c.style ~= "Minimal" then
+		for i = 1, 60 do
+			local bit = Util.new("Frame", {
+				BackgroundColor3 = Color3.fromHSV(math.random(), 0.8, 1), BorderSizePixel = 0,
+				Size = UDim2.fromOffset(math.random(4, 9), math.random(8, 16)),
+				Position = UDim2.fromScale(math.random(), -0.1),
+				Rotation = math.random(0, 360),
+			}, gui)
+			TweenService:Create(bit, TweenInfo.new(c.duration * (0.6 + math.random() * 0.6),
+				Enum.EasingStyle.Linear), {
+				Position = UDim2.fromScale(bit.Position.X.Scale + (math.random() - 0.5) * 0.3, 1.1),
+				Rotation = bit.Rotation + math.random(-360, 360),
+				BackgroundTransparency = 1,
+			}):Play()
+		end
+	end
+
+	task.delay(c.duration, function()
+		TweenService:Create(back, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
+		TweenService:Create(banner, TweenInfo.new(0.4), { Size = UDim2.fromScale(0, 0.18) }):Play()
+		task.wait(0.6)
+		pcall(function() gui:Destroy() end)
+	end)
+end
+
+-- =========================================================================
+-- 14  CINEMATIC MODE
+-- =========================================================================
+local Cinematic = {}
+
+function Cinematic.apply()
+	local c = CONFIG.cinematic
+	if not c.on then return Cinematic.off() end
+
+	if not Cinematic.gui or not Cinematic.gui.Parent then
+		local gui = Util.gui("VS_Cinematic")
+		Cinematic.gui = gui
+		Cinematic.top = Util.new("Frame", {
+			BackgroundColor3 = color(0, 0, 0), BorderSizePixel = 0,
+			Size = UDim2.fromScale(1, 0), Position = UDim2.fromScale(0, 0),
+		}, gui)
+		Cinematic.bottom = Util.new("Frame", {
+			BackgroundColor3 = color(0, 0, 0), BorderSizePixel = 0,
+			AnchorPoint = Vector2.new(0, 1),
+			Size = UDim2.fromScale(1, 0), Position = UDim2.fromScale(0, 1),
+		}, gui)
+		Cinematic.grain = Util.new("Frame", {
+			BackgroundColor3 = color(0.5, 0.5, 0.5), BorderSizePixel = 0,
+			Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
+		}, gui)
+	end
+
+	local bar = c.bars and c.barSize or 0
+	local info = TweenInfo.new(0.5, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+	TweenService:Create(Cinematic.top, info, { Size = UDim2.fromScale(1, bar) }):Play()
+	TweenService:Create(Cinematic.bottom, info, { Size = UDim2.fromScale(1, bar) }):Play()
+	Cinematic.grain.BackgroundTransparency = c.grain and (1 - c.grainAmount) or 1
+
+	if c.hideUi then Cinematic.setCoreUi(false) end
+	if c.fov and c.fov > 0 then Util.set(Camera, "FieldOfView", c.fov) end
+end
+
+function Cinematic.setCoreUi(enabled)
+	local StarterGui = game:GetService("StarterGui")
+	for _, which in { "PlayerList", "Chat", "Health", "Backpack" } do
+		pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType[which], enabled) end)
+	end
+end
+
+function Cinematic.step(dt)
+	local c = CONFIG.cinematic
+	if not c.on then return end
+	if c.grain and Cinematic.grain then
+		-- flicker the grain so it reads as film rather than a flat grey veil
+		Cinematic.grain.BackgroundTransparency = 1 - (c.grainAmount * (0.6 + math.random() * 0.4))
+	end
+	if c.smoothing > 0 then
+		Cinematic.last = Cinematic.last or Camera.CFrame
+		Cinematic.last = Cinematic.last:Lerp(Camera.CFrame,
+			1 - (1 - math.min(c.smoothing, 0.99)) ^ math.max(dt * 60, 0.001))
+		Camera.CFrame = Cinematic.last
+	else
+		Cinematic.last = nil
+	end
+end
+
+function Cinematic.off()
+	if Cinematic.gui then
+		local info = TweenInfo.new(0.35)
+		if Cinematic.top then TweenService:Create(Cinematic.top, info, { Size = UDim2.fromScale(1, 0) }):Play() end
+		if Cinematic.bottom then TweenService:Create(Cinematic.bottom, info, { Size = UDim2.fromScale(1, 0) }):Play() end
+		if Cinematic.grain then Cinematic.grain.BackgroundTransparency = 1 end
+	end
+	Cinematic.last = nil
+	Cinematic.setCoreUi(true)
+end
+
+-- =========================================================================
+-- 15  PHOTO MODE -- freecam with filters
+-- Takes the camera to Scriptable and flies it on WASD/QE. Restores the
+-- camera type, subject and FOV on exit, which is what makes it safe to
+-- toggle mid-round.
+-- =========================================================================
+local Photo = {}
+Photo.move = Vector3.zero
+Photo.look = Vector2.zero
+Photo.fast = false
+
+Photo.FILTERS = {
+	None   = nil,
+	Noir   = { Saturation = -1, Contrast = 0.35, Brightness = 0, TintColor = color(1, 1, 1) },
+	Warm   = { Saturation = 0.15, Contrast = 0.12, Brightness = 0.03, TintColor = color(1, 0.92, 0.82) },
+	Cold   = { Saturation = -0.1, Contrast = 0.16, Brightness = 0, TintColor = color(0.82, 0.9, 1) },
+	Vivid  = { Saturation = 0.45, Contrast = 0.2, Brightness = 0.02, TintColor = color(1, 1, 1) },
+	Dream  = { Saturation = 0.25, Contrast = -0.1, Brightness = 0.08, TintColor = color(1, 0.94, 1) },
+	Horror = { Saturation = -0.55, Contrast = 0.4, Brightness = -0.06, TintColor = color(0.82, 1, 0.85) },
+}
+
+function Photo.set(on)
+	local c = CONFIG.photo
+	c.on = on and true or false
+
+	if c.on then
+		Photo.savedType = Camera.CameraType
+		Photo.savedSubject = Camera.CameraSubject
+		Photo.savedFov = Camera.FieldOfView
+		Camera.CameraType = Enum.CameraType.Scriptable
+		Photo.cf = Camera.CFrame
+		if c.hideUi then Cinematic.setCoreUi(false) end
+		if c.hideCharacter then Photo.setCharacter(false) end
+		Photo.filter()
+		Photo.dof()
+	else
+		if Photo.savedType then
+			Camera.CameraType = Photo.savedType
+			Camera.CameraSubject = Photo.savedSubject
+			Camera.FieldOfView = Photo.savedFov
+		end
+		if Photo.grade then Photo.grade.Enabled = false end
+		if Photo.dofFx then Photo.dofFx.Enabled = false end
+		Cinematic.setCoreUi(true)
+		Photo.setCharacter(true)
+		Photo.move, Photo.look = Vector3.zero, Vector2.zero
+	end
+end
+
+function Photo.setCharacter(visible)
+	local char = LP.Character
+	if not char then return end
+	for _, part in char:GetDescendants() do
+		if part:IsA("BasePart") or part:IsA("Decal") then
+			if visible then
+				if Photo.hidden and Photo.hidden[part] then
+					pcall(function() part.Transparency = Photo.hidden[part] end)
+				end
+			else
+				Photo.hidden = Photo.hidden or {}
+				if Photo.hidden[part] == nil then Photo.hidden[part] = part.Transparency end
+				pcall(function() part.Transparency = 1 end)
+			end
+		end
+	end
+	if visible then Photo.hidden = nil end
+end
+
+function Photo.filter()
+	local c = CONFIG.photo
+	local spec = Photo.FILTERS[c.filter]
+	if not Photo.grade or not Photo.grade.Parent then
+		Photo.grade = Util.new("ColorCorrectionEffect", { Name = "VS_PhotoGrade" }, Lighting)
+	end
+	if not spec then Photo.grade.Enabled = false return end
+	Photo.grade.Enabled = true
+	for k, v in pairs(spec) do Photo.grade[k] = v end
+end
+
+function Photo.dof()
+	local c = CONFIG.photo
+	if not Photo.dofFx or not Photo.dofFx.Parent then
+		Photo.dofFx = Util.new("DepthOfFieldEffect", { Name = "VS_PhotoDof" }, Lighting)
+	end
+	Photo.dofFx.Enabled = c.dof == true
+	Photo.dofFx.FocusDistance = c.focus
+	Photo.dofFx.InFocusRadius = 20
+	Photo.dofFx.FarIntensity = math.clamp(c.blur, 0, 1)
+	Photo.dofFx.NearIntensity = 0
+end
+
+function Photo.step(dt)
+	local c = CONFIG.photo
+	if not c.on or Camera.CameraType ~= Enum.CameraType.Scriptable then return end
+	local speed = (Photo.fast and c.fastSpeed or c.speed) * dt
+	local cf = Photo.cf or Camera.CFrame
+	-- yaw around world up, pitch around local right: no roll drift over time
+	local yaw = CFrame.Angles(0, -Photo.look.X * c.sensitivity * dt, 0)
+	local pitch = CFrame.Angles(-Photo.look.Y * c.sensitivity * dt, 0, 0)
+	cf = CFrame.new(cf.Position) * yaw * (cf - cf.Position) * pitch
+	cf = cf * CFrame.new(Photo.move * speed)
+	Photo.cf = cf
+	Camera.CFrame = cf
+	Photo.look = Vector2.zero
+end
+
+function Photo.bindInput()
+	local keys = {
+		[Enum.KeyCode.W] = Vector3.new(0, 0, -1), [Enum.KeyCode.S] = Vector3.new(0, 0, 1),
+		[Enum.KeyCode.A] = Vector3.new(-1, 0, 0), [Enum.KeyCode.D] = Vector3.new(1, 0, 0),
+		[Enum.KeyCode.E] = Vector3.new(0, 1, 0), [Enum.KeyCode.Q] = Vector3.new(0, -1, 0),
+	}
+	Util.connect(UserInputService.InputBegan, function(input, typing)
+		if typing then return end
+		if input.KeyCode == CONFIG.photo.key then return Photo.set(not CONFIG.photo.on) end
+		if not CONFIG.photo.on then return end
+		if keys[input.KeyCode] then Photo.move += keys[input.KeyCode] end
+		if input.KeyCode == Enum.KeyCode.LeftShift then Photo.fast = true end
+	end)
+	Util.connect(UserInputService.InputEnded, function(input)
+		if keys[input.KeyCode] then Photo.move -= keys[input.KeyCode] end
+		if input.KeyCode == Enum.KeyCode.LeftShift then Photo.fast = false end
+	end)
+	Util.connect(UserInputService.InputChanged, function(input)
+		if not CONFIG.photo.on then return end
+		if input.UserInputType == Enum.UserInputType.MouseMovement then
+			Photo.look += Vector2.new(input.Delta.X, input.Delta.Y)
+		elseif input.UserInputType == Enum.UserInputType.MouseWheel then
+			CONFIG.photo.focus = math.max(1, CONFIG.photo.focus + input.Position.Z * 5)
+			Photo.dof()
+		end
+	end)
+end
+
+-- =========================================================================
+-- EVENTS -- what drives the killfeed, streaks, damage numbers and camera kick
+--
+-- There is no reliable client-side "who killed whom" in MM2, so this watches
+-- Humanoid.Died on every character and attributes the kill to the nearest
+-- player holding a weapon at the moment of death. That is a heuristic. It is
+-- right most of the time and wrong for long-range gun kills across a map.
+-- Visuals.onKill() is exposed so you can feed it real data if you have a
+-- better source, and the heuristic can be turned off with CONFIG.events.auto.
+-- =========================================================================
+local Events = {}
+CONFIG.events = { auto = true, radius = 60 }
+
+function Events.roleOf(player)
+	-- no role source of our own; let the host supply one if it has it
+	if Events.roleProvider then
+		local ok, role = pcall(Events.roleProvider, player)
+		if ok and role then return role end
+	end
+	return "Innocent"
+end
+
+function Events.guessKiller(victimChar)
+	local root = victimChar:FindFirstChild("HumanoidRootPart")
+	if not root then return nil, nil end
+	local best, bestDist, weapon
+	for _, player in Players:GetPlayers() do
+		if player ~= Players:GetPlayerFromCharacter(victimChar) then
+			local char = player.Character
+			local tool = char and char:FindFirstChildOfClass("Tool")
+			local theirRoot = char and char:FindFirstChild("HumanoidRootPart")
+			if tool and theirRoot then
+				local d = (theirRoot.Position - root.Position).Magnitude
+				if d <= CONFIG.events.radius and (not bestDist or d < bestDist) then
+					best, bestDist, weapon = player, d, tool.Name
+				end
+			end
+		end
+	end
+	return best, weapon
+end
+
+function Events.watch(player)
+	local function onChar(char)
+		local humanoid = char:WaitForChild("Humanoid", 5)
+		if not humanoid then return end
+
+		Util.connect(humanoid.Died, function()
+			if not CONFIG.events.auto then return end
+			local killer, weapon = Events.guessKiller(char)
+			Killfeed.push(
+				killer and killer.Name or "?", player.Name,
+				killer and Events.roleOf(killer) or "Innocent", Events.roleOf(player), weapon)
+			if killer == LP then
+				Killstreak.add()
+				Sounds.kill()
+				CameraFx.kick()
+			end
+			if player == LP then Killstreak.reset() end
+		end)
+
+		Util.connect(humanoid.HealthChanged, function(health)
+			local previous = Events.health and Events.health[humanoid]
+			Events.health = Events.health or {}
+			Events.health[humanoid] = health
+			if previous and health < previous then
+				local amount = previous - health
+				if CONFIG.damage.on then
+					local root = char:FindFirstChild("HumanoidRootPart")
+					if root then Damage.show(root.Position + Vector3.new(0, 2.5, 0), amount) end
+				end
+				if player ~= LP then Sounds.hit() end
+			end
+		end)
+	end
+	if player.Character then task.spawn(onChar, player.Character) end
+	Util.connect(player.CharacterAdded, onChar)
+end
+
+function Events.install()
+	for _, player in Players:GetPlayers() do Events.watch(player) end
+	Util.connect(Players.PlayerAdded, Events.watch)
+end
+
+-- =========================================================================
+-- PUBLIC API
+-- =========================================================================
+local Visuals = {}
+Visuals.CONFIG = CONFIG
+Visuals.SKIES = SKIES
+Visuals.LOOKS = LOOKS
+Visuals.alive = false
+
+function Visuals.applyAll()
+	World.apply(); Sky.apply(); Weather.apply(); Textures.apply()
+	Crosshair.apply(); Cinematic.apply()
+end
+
+function Visuals.init()
+	if Visuals.alive then return Visuals end
+	Visuals.alive = true
+	-- anything an earlier copy of this suite left behind (it names everything VS_) would otherwise sit on top of ours
+	for _, child in Lighting:GetChildren() do
+		if child.Name:sub(1, 3) == "VS_" then pcall(function() child:Destroy() end) end
+	end
+
+	Events.install()
+	Photo.bindInput()
+	Visuals.applyAll()
+
+	Util.connect(RunService.RenderStepped, function(dt)
+		if not Visuals.alive then return end
+		-- order matters: viewmodel and photo set the camera, effects nudge it
+		if CONFIG.viewmodel.on then Viewmodel.apply() end
+		Photo.step(dt)
+		Cinematic.step(dt)
+		CameraFx.step(dt)
+		Killfeed.step()
+	end)
+	return Visuals
+end
+
+-- convenience setters; each applies immediately
+function Visuals.look(name) CONFIG.world.look = name; CONFIG.world.on = true; World.apply() end
+function Visuals.sky(name) CONFIG.sky.name = name; CONFIG.sky.on = true; Sky.apply() end
+function Visuals.weather(kind, amount)
+	CONFIG.weather.kind = kind or CONFIG.weather.kind
+	CONFIG.weather.amount = amount or CONFIG.weather.amount
+	CONFIG.weather.on = true
+	Weather.apply()
+end
+function Visuals.photoMode(on) Photo.set(on) end
+function Visuals.cinematic(on) CONFIG.cinematic.on = on and true or false; Cinematic.apply() end
+function Visuals.filter(name) CONFIG.photo.filter = name; Photo.filter() end
+
+-- feed real events in if you have a better source than the heuristic
+function Visuals.onKill(killer, victim, killerRole, victimRole, weapon)
+	Killfeed.push(killer, victim, killerRole, victimRole, weapon)
+	if killer == LP.Name then Killstreak.add(); Sounds.kill(); CameraFx.kick() end
+end
+function Visuals.onDamage(worldPosition, amount) Damage.show(worldPosition, amount) end
+function Visuals.onRoundStart(text, sub) Rounds.play("start", text or "ROUND START", sub) end
+function Visuals.onRoundEnd(text, sub) Rounds.play("end", text or "ROUND OVER", sub) end
+function Visuals.onVictory(text, sub, tint) Victory.show(text, sub, tint) end
+function Visuals.setRoleProvider(fn) Events.roleProvider = fn end
+function Visuals.crosshairPreview(parent, scale) return Crosshair.preview(parent, scale) end
+
+function Visuals.unload()
+	Visuals.alive = false
+	Photo.set(false)
+	Cinematic.off()
+	Textures.off()
+	Viewmodel.off()
+	World.off()
+	Sky.off()
+	Weather.off()
+	Util.restore()     -- every Util.set, back to its first-seen value
+	Util.clear()       -- every Instance and connection this file made
+	Killfeed.rows, Killstreak.count = {}, 0
+end
+
+-- replace an older copy cleanly if the script is run twice
+do
+	local globals = (getgenv and getgenv()) or _G
+	if globals.__VisualSuite and globals.__VisualSuite.unload then
+		pcall(globals.__VisualSuite.unload)
+	end
+	globals.__VisualSuite = Visuals
+end
+
+return Visuals

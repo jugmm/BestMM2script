@@ -281,7 +281,7 @@ local function labelWidth(option)
 	return width
 end
 
-local menuWidth, menuHeight = 560, 720
+local menuWidth, menuHeight = 780, 720
 menu = { -- this is for menu stuffs n shi
 	w = menuWidth,
 	h = menuHeight,
@@ -2194,34 +2194,60 @@ function menu.Initialize(menutable)
 	Draw:OutlinedRect(false, 20, 20, 100, 22, { 20, 20, 20, 255 }, dropboxthingy)
 	Draw:OutlinedRect(false, 21, 21, 98, 20, { 0, 0, 0, 255 }, dropboxthingy)
 	Draw:FilledRect(false, 22, 22, 96, 18, { 45, 45, 45, 255 }, dropboxthingy)
+	Draw:FilledRect(false, 22, 22, 3, 18, { 255, 255, 255, 255 }, dropboxthingy) -- scrollbar
 
 	for i = 1, 30 do
 		Draw:OutlinedText("", 2, false, 20, 20, 13, false, { 255, 255, 255, 255 }, { 0, 0, 0 }, dropboxtexty)
 	end
 
-	local function set_dropboxthingy(visible, x, y, length, value, values)
+	-- A long list (the sky list has 43) scrolls with the mouse wheel instead of growing off the window.
+	local DROP_ROWS = 10
+	local dropscroll = 0
+	local dropstate = nil
+
+	local function set_dropboxthingy(visible, x, y, length, value, values, keepscroll)
 		for k, v in pairs(dropboxthingy) do
 			v.Visible = visible
 		end
+
+		local n = math.min(#values, DROP_ROWS)
+		local most = math.max(#values - n, 0)
+		if visible and not keepscroll then
+			dropscroll = value - math.ceil(n / 2) -- open with the chosen entry in view
+		end
+		dropscroll = math.clamp(dropscroll, 0, most)
+		dropstate = visible and { x, y, length, value, values } or nil
 
 		dropboxthingy[1].Position = Vector2.new(x, y)
 		dropboxthingy[2].Position = Vector2.new(x + 1, y + 1)
 		dropboxthingy[3].Position = Vector2.new(x + 2, y + 22)
 
-		dropboxthingy[1].Size = Vector2.new(length, 21 * (#values + 1) + 3)
-		dropboxthingy[2].Size = Vector2.new(length - 2, (21 * (#values + 1)) + 1)
-		dropboxthingy[3].Size = Vector2.new(length - 4, (21 * #values) + 1 - 1)
+		dropboxthingy[1].Size = Vector2.new(length, 21 * (n + 1) + 3)
+		dropboxthingy[2].Size = Vector2.new(length - 2, (21 * (n + 1)) + 1)
+		dropboxthingy[3].Size = Vector2.new(length - 4, (21 * n) + 1 - 1)
 
 		if visible then
-			for i = 1, #values do
+			for i = 1, n do
+				local index = dropscroll + i
 				dropboxtexty[i].Position = Vector2.new(x + 6, y + 26 + ((i - 1) * 21))
 				dropboxtexty[i].Visible = true
-				dropboxtexty[i].Text = values[i]
-				if i == value then
+				dropboxtexty[i].Text = values[index]
+				if index == value then
 					dropboxtexty[i].Color = RGB(menu.mc[1], menu.mc[2], menu.mc[3])
 				else
 					dropboxtexty[i].Color = RGB(255, 255, 255)
 				end
+			end
+			for i = n + 1, #dropboxtexty do
+				dropboxtexty[i].Visible = false
+			end
+			local bar = dropboxthingy[4]
+			bar.Visible = most > 0
+			if most > 0 then
+				local track = 21 * n - 2
+				bar.Position = Vector2.new(x + length - 6, y + 23 + track * dropscroll / #values)
+				bar.Size = Vector2.new(3, track * n / #values)
+				bar.Color = RGB(menu.mc[1], menu.mc[2], menu.mc[3])
 			end
 		else
 			for k, v in pairs(dropboxtexty) do
@@ -3816,7 +3842,7 @@ function menu.Initialize(menutable)
 			for k1, v1 in pairs(v) do
 				for k2, v2 in pairs(v1) do
 					if v2[2] == "dropbox" and v2[5] then
-						if not menu:MouseInMenu(v2[3][1], v2[3][2], v2[3][3], 24 * (#v2[6] + 1) + 3) then
+						if not menu:MouseInMenu(v2[3][1], v2[3][2], v2[3][3], 24 * (math.min(#v2[6], DROP_ROWS) + 1) + 3) then
 							set_dropboxthingy(false, 400, 200, 160, 1, { "HI q", "HI q", "HI q" })
 							v2[5] = false
 						else
@@ -4174,9 +4200,9 @@ function menu.Initialize(menutable)
 											v2[5] = false
 											newdropbox_open = nil
 										end
-									elseif menu:MouseInMenu(v2[3][1], v2[3][2], v2[3][3], 24 * (#v2[6] + 1) + 3) and v2[5]
+									elseif menu:MouseInMenu(v2[3][1], v2[3][2], v2[3][3], 24 * (math.min(#v2[6], DROP_ROWS) + 1) + 3) and v2[5]
 									then
-										for i = 1, #v2[6] do
+										for i = 1, math.min(#v2[6], DROP_ROWS) do
 											if menu:MouseInMenu(
 													v2[3][1],
 													v2[3][2] + 36 + ((i - 1) * 21),
@@ -4184,8 +4210,9 @@ function menu.Initialize(menutable)
 													21
 												)
 											then
-												v2[4][1].Text = v2[6][i]
-												v2[1] = i
+												local index = dropscroll + i
+												v2[4][1].Text = v2[6][index]
+												v2[1] = index
 												set_dropboxthingy(false, 400, 200, 160, 1, { "HI q", "HI q", "HI q" })
 												v2[5] = false
 												newdropbox_open = nil
@@ -4393,6 +4420,11 @@ function menu.Initialize(menutable)
 	local clickspot_x, clickspot_y, original_menu_x, original_menu_y = 0, 0, 0, 0
 
 	menu.connections.mwf = LOCAL_MOUSE.WheelForward:Connect(function()
+		if dropstate then
+			dropscroll += -3
+			set_dropboxthingy(true, dropstate[1], dropstate[2], dropstate[3], dropstate[4], dropstate[5], true)
+			return
+		end
 		if menu.open then
 			for k, v in pairs(menu.options) do
 				if menu.tabnames[menu.activetab] == k then
@@ -4411,6 +4443,11 @@ function menu.Initialize(menutable)
 	end)
 
 	menu.connections.mwb = LOCAL_MOUSE.WheelBackward:Connect(function()
+		if dropstate then
+			dropscroll += 3
+			set_dropboxthingy(true, dropstate[1], dropstate[2], dropstate[3], dropstate[4], dropstate[5], true)
+			return
+		end
 		if menu.open then
 			for k, v in pairs(menu.options) do
 				if menu.tabnames[menu.activetab] == k then
