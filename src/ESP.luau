@@ -1,11 +1,24 @@
 -- One render scheduler, pooled drawings, cached rig links, and throttled visibility rays.
 local ESP={}
+ESP.MAX_HIGHLIGHTS=31
+
+-- Pure. A coin without a CoinID passes every filter, the same rule the farm uses.
+function ESP.matchesFilter(id,filter)
+ if filter==nil or filter=='All'or id==nil then return true end
+ return tostring(id)==filter
+end
+-- Pure. The `limit` entries with the smallest .distance, nearest first; the input is not changed.
+function ESP.nearest(entries,limit)
+ local sorted=table.clone(entries);table.sort(sorted,function(a,b)return a.distance<b.distance end)
+ if #sorted<=limit then return sorted end
+ return table.move(sorted,1,limit,1,{})
+end
 local R6={{'Head','Torso'},{'Torso','Left Arm'},{'Torso','Right Arm'},{'Torso','Left Leg'},{'Torso','Right Leg'}}
 local R15={{'Head','UpperTorso'},{'UpperTorso','LowerTorso'},{'UpperTorso','LeftUpperArm'},{'LeftUpperArm','LeftLowerArm'},{'LeftLowerArm','LeftHand'},
  {'UpperTorso','RightUpperArm'},{'RightUpperArm','RightLowerArm'},{'RightLowerArm','RightHand'},{'LowerTorso','LeftUpperLeg'},{'LeftUpperLeg','LeftLowerLeg'},
  {'LeftLowerLeg','LeftFoot'},{'LowerTorso','RightUpperLeg'},{'RightUpperLeg','RightLowerLeg'},{'RightLowerLeg','RightFoot'}}
 function ESP.new(h)
- local self={h=h,pool={},drops={},coins={},elapsed=0,objectAt=0,frames=0,rays=0}
+ local self={h=h,pool={},elapsed=0,objectAt=0,frames=0,rays=0}
  local scope=h.scope
  local gui=scope:own(Instance.new('ScreenGui'));gui.Name='MM2HubESP';gui.IgnoreGuiInset=true;gui.ResetOnSpawn=false;gui.DisplayOrder=900000;gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling;gui.Parent=h.me:WaitForChild('PlayerGui')
  local function frame(parent)
@@ -138,31 +151,115 @@ function ESP.new(h)
   end
   if v.Tracers then local view=camera.ViewportSize;local from=Vector2.new(view.X/2,v.TracerFrom=='Top'and 0 or v.TracerFrom=='Center'and view.Y/2 or view.Y);segment(row.trace,from,Vector2.new(x+w/2,y+hh),c,v.LineWidth)end
  end
- local function objectLabel(part,key,colorValue)
-  local b=Instance.new('BillboardGui');b.Name='MM2HubObject';b.Adornee=part;b.Size=UDim2.fromOffset(90,24);b.AlwaysOnTop=true;b.StudsOffsetWorldSpace=Vector3.new(0,2,0);b.Parent=gui
-  local l=label(b);l.Size=UDim2.fromScale(1,1);l.Text=key;l.TextColor3=colorValue;l.TextSize=12;return b
+ -- Dropped gun and coin overlays, parented to CoreGui with PlayerGui as the fallback, as in the working reference version.
+ local CoreGui=game:GetService('CoreGui');local CollectionService=game:GetService('CollectionService')
+ local function place(instance)
+  pcall(function()instance.Parent=CoreGui end)
+  if instance.Parent~=CoreGui then pcall(function()instance.Parent=h.me:FindFirstChildOfClass('PlayerGui')end)end
+  return instance.Parent~=nil
  end
- function self:objects(camera)
+ local gunBillboard,gunHighlight
+ local function clearGun()
+  if gunBillboard then pcall(function()gunBillboard:Destroy()end);gunBillboard=nil end
+  if gunHighlight then pcall(function()gunHighlight:Destroy()end);gunHighlight=nil end
+ end
+ function self:gunOverlay()
+  if not h.values.GunESP then clearGun();return end
+  local _,part=h:gunDrop()
+  if not part or not part.Parent then clearGun();return end
+  local gold=Color3.fromRGB(255,210,60)
+  if not gunBillboard or not gunBillboard.Parent then
+   gunBillboard=Instance.new('BillboardGui');gunBillboard.Name='MM2HubGunESP';gunBillboard.Size=UDim2.fromOffset(120,28);gunBillboard.StudsOffsetWorldSpace=Vector3.new(0,2,0);gunBillboard.AlwaysOnTop=true
+   local text=label(gunBillboard,Enum.TextXAlignment.Center);text.Size=UDim2.fromScale(1,1);text.Text='GUN';text.TextSize=14;text.TextColor3=gold;text.TextStrokeTransparency=.4
+   if not place(gunBillboard)then gunBillboard:Destroy();gunBillboard=nil;return end
+  end
+  gunBillboard.Adornee=part
+  if not gunHighlight or not gunHighlight.Parent then
+   gunHighlight=Instance.new('Highlight');gunHighlight.Name='MM2HubGunHighlight';gunHighlight.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
+   gunHighlight.FillColor=gold;gunHighlight.OutlineColor=gold;gunHighlight.FillTransparency=.4;gunHighlight.OutlineTransparency=0
+   if not place(gunHighlight)then gunHighlight:Destroy();gunHighlight=nil;return end
+  end
+  if gunHighlight.Adornee~=part then gunHighlight.Adornee=part end
+ end
+
+ -- Roblox draws at most 31 Highlights, so the 31 nearest coins get one each. Adornee follows its part, so no per-frame work.
+ local pool,containers,containersAt,shown={},{},0,0
+ local function coinId(coin)
+  local id=coin:GetAttribute('CoinID');if id~=nil then return id end
+  local visual=coin:FindFirstChild('CoinVisual');return visual and visual:GetAttribute('CoinID')or nil
+ end
+ local function liveCoin(coin)
+  if not coin or not coin.Parent or not coin:IsA('BasePart')or not coin:FindFirstChild('TouchInterest')then return false end
+  if coin:GetAttribute('Collected')or coin:GetAttribute('Delete')or coin:GetAttribute('RoundEnd')then return false end
+  local visual=coin:FindFirstChild('CoinVisual')
+  return not(visual and(visual:GetAttribute('Collected')or visual:GetAttribute('Delete')or visual:GetAttribute('RoundEnd')))
+ end
+ local function coinContainers(now)
+  if now-containersAt<.5 then return containers end
+  containersAt=now;local found,seen={},{}
+  for _,o in ipairs(h.world:GetChildren())do
+   local bin=o:FindFirstChild('CoinContainer');if bin and not seen[bin]then seen[bin]=true;found[#found+1]=bin end
+  end
+  local ok,tagged=pcall(CollectionService.GetTagged,CollectionService,'ServerCoinPart')
+  if ok and type(tagged)=='table'then for _,coin in ipairs(tagged)do
+   local bin=coin.Parent
+   if bin and not seen[bin]and bin~=h.world and bin:IsDescendantOf(h.world)then seen[bin]=true;found[#found+1]=bin end
+  end end
+  containers=found;return found
+ end
+ local function clearCoins()
+  for _,hl in pairs(pool)do if hl.Parent then hl.Enabled=false;hl.Adornee=nil end end
+  shown=0
+ end
+ local function coinHighlight(index)
+  local existing=pool[index];if existing and existing.Parent then return existing end
+  local hl=Instance.new('Highlight');hl.Name='MM2HubCoinESP';hl.Enabled=false
+  if not place(hl)then hl:Destroy();return nil end
+  pool[index]=hl;return hl
+ end
+ function self:coinOverlay(now)
   local v=h.values
-  for part,b in pairs(self.drops)do if not part.Parent or not v.GunESP then b:Destroy();self.drops[part]=nil end end
-  if v.GunESP then for _,o in ipairs(h.world:GetChildren())do if o.Name=='GunDrop'then local p=o:IsA('BasePart')and o or o:FindFirstChildWhichIsA('BasePart',true);if p and not self.drops[p]then self.drops[p]=objectLabel(p,'GUN',Color3.fromRGB(255,220,80))end end end end
-  local _,_,bin=h:map();local seen={};local count=0
-  if v.CoinESP and bin then for _,coin in ipairs(bin:GetChildren())do
-   if coin:IsA('BasePart')and not coin:GetAttribute('Collected')and(coin.Position-camera.CFrame.Position).Magnitude<=v.CoinRange then
-    count+=1;if count>150 then break end;seen[coin]=true
-    if not self.coins[coin]then self.coins[coin]=objectLabel(coin,'COIN',Color3.fromRGB(135,220,255))end
+  if not v.CoinESP then if shown>0 then clearCoins()end;return end
+  local _,root=h:avatar();if not root then clearCoins();return end
+  local entries={}
+  for _,bin in ipairs(coinContainers(now))do if bin.Parent then
+   for _,coin in ipairs(bin:GetChildren())do
+    if liveCoin(coin)and ESP.matchesFilter(coinId(coin),v.CoinESPFilter)then
+     local d=(coin.Position-root.Position).Magnitude
+     -- NaN fails both comparisons below, and would otherwise poison the sort
+     if d==d and d<=v.CoinRange then entries[#entries+1]={part=coin,distance=d}end
+    end
    end
   end end
-  for coin,b in pairs(self.coins)do if not seen[coin]then b:Destroy();self.coins[coin]=nil end end
+  local coins=ESP.nearest(entries,ESP.MAX_HIGHLIGHTS);shown=#coins
+  local color=v.CoinESPColor;local fill=1-v.CoinESPFill/100;local outline=1-v.CoinESPOutline/100
+  local depth=v.CoinESPWalls and Enum.HighlightDepthMode.AlwaysOnTop or Enum.HighlightDepthMode.Occluded
+  for index=1,ESP.MAX_HIGHLIGHTS do
+   local entry=coins[index]
+   if entry then
+    local hl=coinHighlight(index)
+    if hl then
+     hl.FillColor=color;hl.OutlineColor=color;hl.FillTransparency=fill;hl.OutlineTransparency=outline;hl.DepthMode=depth
+     if hl.Adornee~=entry.part then hl.Adornee=entry.part end
+     hl.Enabled=true
+    end
+   else
+    local hl=pool[index];if hl and hl.Parent and hl.Enabled then hl.Enabled=false;hl.Adornee=nil end
+   end
+  end
  end
+ function self:objects(now)self:gunOverlay();self:coinOverlay(now)end
  scope:connect(h.RunService.PreRender,function(dt)
   self.elapsed+=dt;if self.elapsed<1/h.values.ESPHertz then return end;self.elapsed=0
   local camera=h.world.CurrentCamera;if not camera then return end
   local now=os.clock();self.frames+=1
   for _,player in ipairs(h.roster)do if player~=h.me then self:draw(player,camera,now)end end
-  if now>=self.objectAt then self.objectAt=now+.2;self:objects(camera)end
+  if now>=self.objectAt then self.objectAt=now+.1;self:objects(now)end
  end)
- h.cleanups[#h.cleanups+1]=function()for player in pairs(self.pool)do remove(player)end end
+ h.cleanups[#h.cleanups+1]=function()
+  for player in pairs(self.pool)do remove(player)end
+  clearGun();for i,hl in pairs(pool)do pcall(function()hl:Destroy()end);pool[i]=nil end
+ end
  return self
 end
 return ESP

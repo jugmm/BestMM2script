@@ -1,5 +1,6 @@
 local Farm={}
 local MAP_REACH=1500 -- shortcut: fixed reach in studs; coins farther than this mean we are not in the map, add a setting if a map ever needs more
+local TELEPORT_DEPTH=2.8 -- studs below the coin; unverified in a live round, raise it if the server still ignores the touch
 function Farm.new(h,movement,combat)
  local self={tp={},blocked={},collected=0,activeTime=0,stuck=0,coins={},bin=nil,target=nil,phase='select',arrived=0,skip={},fullAt=nil,gunAt=0,progressAt=0,lastDistance=math.huge}
  local connections={}
@@ -78,7 +79,7 @@ function Farm.new(h,movement,combat)
  end
  function self:gun()
   local own=h:tool('Gun');if own then return nil end
-  for _,o in ipairs(h.world:GetChildren())do if o.Name=='GunDrop'then return o:IsA('BasePart')and o or o:FindFirstChildWhichIsA('BasePart',true)end end
+  local _,part=h:gunDrop();return part
  end
  -- A coin counts only while the server still treats it as live: not collected, still touchable, and passing the coin filter.
  function self:okCoin(coin)
@@ -166,7 +167,8 @@ function Farm.new(h,movement,combat)
    if gap<1000 then ready=t.lastAt+gap/v.TeleportSpeed end
   end
   if not t.touching and now<ready-.1 then home(false);return end
-  root.CFrame=CFrame.new(coin.Position);root.AssemblyLinearVelocity=Vector3.zero
+  -- Same offset the Under Map method touches from; the gun drop is picked up from where it lies.
+  root.CFrame=CFrame.new(t.gun and coin.Position or coin.Position-Vector3.new(0,TELEPORT_DEPTH,0));root.AssemblyLinearVelocity=Vector3.zero
   if not t.touching then t.touching,t.touchAt=true,now end
   self:touch(coin)
  end

@@ -39,6 +39,26 @@ function Context.new(Scope,Catalog)
   end
   return found,geometry,bin
  end
+ -- The dropped gun is not always a direct child of workspace, so every GunDrop is tracked as it appears.
+ local drops,watching=setmetatable({},{__mode='k'}),false
+ local function remember(o)if o.Name=='GunDrop'then drops[o]=true end end
+ local function dropPart(o)return o:IsA('BasePart')and o or o:FindFirstChildWhichIsA('BasePart',true)end
+ function h:gunDrop()
+  if not watching then
+   watching=true;self.scope:connect(self.world.DescendantAdded,remember)
+   for _,o in ipairs(self.world:GetDescendants())do remember(o)end
+  end
+  for o in pairs(drops)do
+   local part=o.Parent and o:IsDescendantOf(self.world)and dropPart(o)
+   if part then return o,part end
+   if not o.Parent then drops[o]=nil end
+  end
+  for _,o in ipairs(self.world:GetChildren())do
+   if o:IsA('Tool')and(o.Name=='Gun'or o:FindFirstChild('Shoot'))then
+    local part=o:FindFirstChild('Handle')or o:FindFirstChildWhichIsA('BasePart');if part then return o,part end
+   end
+  end
+ end
  function h:set(key,value)
   if not Catalog.valid(key,value)then return false,'Invalid setting: '..tostring(key)end
   if self.values[key]==value then return true end

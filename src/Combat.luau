@@ -131,7 +131,7 @@ function Combat.new(h,Scope)
  function self:pickup()
   if h:tool('Gun')then return end
   local char,root=h:avatar();if not root then return end
-  local drop=h.world:FindFirstChild('GunDrop');local part=drop and(drop:IsA('BasePart')and drop or drop:FindFirstChildWhichIsA('BasePart',true))
+  local _,part=h:gunDrop()
   if part and(root.Position-part.Position).Magnitude<10 and type(firetouchinterest)=='function'then pcall(firetouchinterest,root,part,0);pcall(firetouchinterest,root,part,1)end
  end
  function self:step(now)

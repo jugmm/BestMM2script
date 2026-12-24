@@ -27,3 +27,9 @@ Teal Glass is the default theme (Christmas and Classic are in Settings > Season,
 The detector suite (149 old plus 9 new cases) was run inside a live Roblox client, since the official Luau tools are not installed here: 158 of 158 passed. Coin collection in a live round with the new Teleport logic is still not verified.
 
 Teleport farming was reworked: it waits at the lobby spawns by default, jumps to one coin at a time, paces each jump by TeleportSpeed from the last pickup, and only leaves the target coin touchable. New Coin Filter setting (All, SnowToken, Coin). Not yet verified on a live round.
+
+## Gun ESP, Coin ESP and Teleport depth
+
+Dropped-gun lookup is now shared (`Context:gunDrop`): every `GunDrop` in workspace is tracked, not only direct children, and a loose `Gun` tool is the fallback. ESP, the farm's gun pickup and Auto Pick Up Gun all use it. Gun ESP is one billboard plus one highlight parented to CoreGui (PlayerGui as fallback). Coin ESP is a pool of 31 highlights on the nearest live coins, replacing the text labels, with filter, through-walls, fill, outline and color controls (five new rows; the control count is now 144). Coins are found through every workspace child's `CoinContainer` and the `ServerCoinPart` tag. Teleport farming now lands `TELEPORT_DEPTH` (2.8) studs below each coin, the same offset Under Map touches from.
+
+None of this has been run in Roblox or compiled with the Luau CLI. `docs/controls.json`, `docs/CONTROL_REFERENCE.md` and `tests/results.json` were not regenerated and still describe the previous 139-control build.
