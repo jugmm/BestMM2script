@@ -1,6 +1,6 @@
-# MM2 Monitor
+# bitchbot.cc
 
-Private repository for the MM2 Monitor script: bundle, source modules, retained monitor, documentation, and offline tests.
+Private repository for the bitchbot.cc script: bundle, source modules, retained monitor, documentation, and offline tests.
 
 ## Loader
 

@@ -16,6 +16,7 @@ function Runtime.start(modules,Library,monitor)
   local farm=modules.Farm.new(h,movement,combat)
   local boxes=modules.Boxes.new(h)
   local optimizer=modules.Optimizer.new(h,modules.Scope)
+  local guard=modules.Guard.new(h)
   local esp=modules.ESP.new(h)
   ui=modules.HubUI.new(h,Library,combat,farm,esp,boxes)
   local nextRoles,nextCombat=0,0
@@ -28,16 +29,17 @@ function Runtime.start(modules,Library,monitor)
    guarded('Movement',movement.step,movement,dt)
    guarded('Farm',farm.step,farm,dt,now)
    guarded('Optimizer',optimizer.step,optimizer,now)
+   guarded('Guard',guard.step,guard,now)
    guarded('Boxes',boxes.step,boxes,now)
    if now>=nextCombat then nextCombat=now+.1;guarded('Combat',combat.step,combat,now)end
    guarded('UI',ui.step,ui,now)
   end)
-  return {Context=h,UI=ui,Destroy=function()if ui then ui:unload()end;h:destroy()end,Set=function(key,value)return h:set(key,value)end,Get=function()return h:pack()end}
+  return {Context=h,UI=ui,Guard=guard,Destroy=function()if ui then ui:unload()end;h:destroy()end,Set=function(key,value)return h:set(key,value)end,Get=function()return h:pack()end}
  end,debug.traceback)
  if not ok then pcall(function()if ui then ui:unload()end end);h:destroy();error(result,0)end
  env.MM2_MONITOR_HUB=result
  if monitor then monitor.Stop=result.Destroy end
- h:notify('Loaded. Everything starts off.')
+ h:notify('Loaded. Modules start off; Anti AFK and the anticheat are on.')
  return result
 end
 return Runtime

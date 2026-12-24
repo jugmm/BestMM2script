@@ -1,7 +1,7 @@
 -- Snowfall UI (Drawing based), adapted for MM2 Monitor. The library is unchanged except for: folder names, the
 -- Home-key overlay and the demo button branch removed, menu size, and the hooks at the bottom of this function.
 -- Build with: local menu = require(Snowfall)(menutable)
-return function(menutable_in)
+return function(menutable_in, theme_in)
 local menu
 local MenuName = isfile("MM2Hub/menuname.txt") and readfile("MM2Hub/menuname.txt") or nil
 local loadstart = tick()
@@ -23,7 +23,7 @@ local loadstart = tick()
 -- THEME.snow.on = false turns the snow off; count/speed/sway tune it.
 -- ---------------------------------------------------------------------------
 local THEME = {
-	name = "MM2 Monitor",
+	name = "bitchbot.cc",
 	accent = { 86, 186, 255 },
 	accentDim = { 44, 104, 156 },
 	ice = { 222, 238, 253 },
@@ -53,6 +53,11 @@ local THEME = {
 		pressSpeed = 0.45,
 	},
 }
+if theme_in then
+	for key, value in pairs(theme_in) do
+		THEME[key] = value
+	end
+end
 THEME.accentC = Color3.fromRGB(THEME.accent[1], THEME.accent[2], THEME.accent[3])
 
 -- Accent as the {r, g, b[, a]} array the Draw helpers take.
@@ -185,9 +190,7 @@ do
 						elseif i:find("line") then
 							drawing.Position = Vector2.new(locRect.x + linenum, locRect.y + 1)
 							if menu then
-								local mencol = customcolor or (
-										THEME.accentC
-									)
+								local mencol = customcolor or (menu.mc and Color3.fromRGB(menu.mc[1], menu.mc[2], menu.mc[3]) or THEME.accentC)
 								local color = linenum == 1 and mencol or Color3.fromRGB(mencol.R * 255 - 40, mencol.G * 255 - 40, mencol.B * 255 - 40) -- super shit
 								if drawing.Color ~= color then
 									drawing.Color = color
@@ -1853,6 +1856,7 @@ function menu.Initialize(menutable)
 										menu.options[v.name][g_name][v2.name][5][5] = false
 										menu.options[v.name][g_name][v2.name][5].toggletype = v2.extra.toggletype == nil and 1 or v2.extra.toggletype
 										menu.options[v.name][g_name][v2.name][5].relvalue = false
+										menu.options[v.name][g_name][v2.name][5].lastvalue = false
 										local event = event.new(("%s %s %s"):format(v.name, g_name, v2.name))
 										event:connect(function(newval) 
 											if menu:GetVal("Visuals", "Keybinds" ,"Log Keybinds") then 
@@ -5270,10 +5274,10 @@ end
 
 --ANCHOR watermak
 for k, v in pairs(menu.watermark.rect) do
-	v.Visible = true
+	v.Visible = false
 end
 
-menu.watermark.text[1].Visible = true
+menu.watermark.text[1].Visible = false
 
 local textbox = menu.options["Settings"]["Configuration"]["ConfigName"]
 local relconfigs = GetConfigs()

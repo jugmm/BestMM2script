@@ -56,9 +56,12 @@ function Optimizer.new(h,Scope)
   if self.lastCamera==camera and self.stretched and camera.CFrame==self.stretched then camera.CFrame=self.cameraBase end
   local base=camera.CFrame;self.lastCamera=camera;self.cameraBase=base;self.stretched=nil
   if h.values.Stretch>0 then
-   local amount=1-h.values.Stretch/100*.6
+   -- Stretched resolution: magnify the picture sideways and leave the vertical alone, so everything looks wider and the edges are cropped.
+   -- The engine only honours axis scales below 1 (measured with WorldToViewportPoint), so instead of growing the right vector the up and
+   -- look vectors are shrunk by the same factor: the sideways offset is divided by the shorter look vector, the vertical one cancels out.
+   local amount=1/(1+h.values.Stretch/100*.5)
    local a,b,c,d,e,f,g,i,j,k,l,m=base:GetComponents()
-   self.stretched=CFrame.new(a,b,c,d,e*amount,f,g,i*amount,j,k,l*amount,m);camera.CFrame=self.stretched
+   self.stretched=CFrame.new(a,b,c,d,e*amount,f*amount,g,i*amount,j*amount,k,l*amount,m*amount);camera.CFrame=self.stretched
   end
  end)
  local function destroyMascot()if self.mascot then self.mascot:Destroy();self.mascot=nil end end

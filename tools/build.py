@@ -5,7 +5,7 @@ import json
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ('Scope', 'Catalog', 'Context', 'Movement', 'Combat', 'Farm', 'Boxes', 'Optimizer', 'ESP', 'HubUI', 'Runtime')
+MODULES = ('Scope', 'Catalog', 'Context', 'Movement', 'Combat', 'Farm', 'Boxes', 'Optimizer', 'Guard', 'ESP', 'HubUI', 'Runtime')
 
 
 def digest(body):
@@ -42,6 +42,8 @@ end''')
          '    local function toast(kind,title,body,duration)\n        if not preferences.values.Notifications then return end\n        if state.HubNotify and state.HubNotify(kind,title,body)then return end -- v6: the hub draws these\n')
     edit('". Reviewing for "..CONFIG.CheatConfirm.." eligible s."', '". Reviewing for "..CONFIG.CheatConfirm.." more eligible seconds."')
     edit('        launch.Visible=not black.Visible\n', '        launch.Visible=false -- v6: the hub Floor Plan option replaces this button\n')
+    edit('    local ok,err=pcall(function() TeleportService:TeleportToPlaceInstance(game.PlaceId,candidate.id,me) end)',
+         '    if state.HubNotify then pcall(state.HubNotify,"info","Server hop","Joining a public server with "..(candidate.maxPlayers-candidate.playing).." free slots") end\n    local ok,err=pcall(function() TeleportService:TeleportToPlaceInstance(game.PlaceId,candidate.id,me) end)')
     edit('''    local function toggle()
         black.Visible=not black.Visible
         apply()

@@ -2085,6 +2085,7 @@ local function teleport(candidate,decision)
     saveSession()
     local attempt={id=candidate.id}
     pending=attempt
+    if state.HubNotify then pcall(state.HubNotify,"info","Server hop","Joining a public server with "..(candidate.maxPlayers-candidate.playing).." free slots") end
     local ok,err=pcall(function() TeleportService:TeleportToPlaceInstance(game.PlaceId,candidate.id,me) end)
     if not ok then attempt.failure="Teleport call raised an error" end
     local deadline=os.clock()+CONFIG.TeleportTimeout
@@ -4098,18 +4099,18 @@ local function toggle(t,g,k,l,d)return add(t,g,k,l,d or false)end
 local function slider(t,g,k,l,d,a,b,round)return add(t,g,k,l,d,'slider',{min=a,max=b,round=round or 0})end
 local function choice(t,g,k,l,d,values)return add(t,g,k,l,d,'dropdown',{values=values})end
 local function color(t,g,k,l,rgb)return add(t,g,k,l,rgb,'color')end
+toggle('Auto Farm','Coin farm','Farm','Auto Farm')
+toggle('Auto Farm','Coin farm','Rejoin','Auto Rejoin on Kick')
 choice('Auto Farm','Coin farm','FarmMethod','Farm Method','Teleport',{'Under Map','Teleport','Fast'})
-slider('Auto Farm','Coin farm','FarmSpeed','Farm Speed',21,8,22)
-slider('Auto Farm','Coin farm','TeleportSpeed','Teleport Speed',25,10,26)
-slider('Auto Farm','Coin farm','FastSpeed','Fast Speed',24,8,24)
 choice('Auto Farm','Coin farm','TeleportHome','Teleport Home','Lobby Spawn',{'Lobby Spawn','Map Spawn','Start Position'})
 choice('Auto Farm','Coin farm','CoinFilter','Coin Filter','All',{'All','SnowToken','Coin'})
 choice('Auto Farm','Coin farm','FarmOrder','Coin Order','Shortest Path',{'Shortest Path','Nearest','Densest Cluster'})
+slider('Auto Farm','Coin farm','FarmSpeed','Farm Speed',21,8,22)
+slider('Auto Farm','Coin farm','TeleportSpeed','Teleport Speed',25,10,26)
+slider('Auto Farm','Coin farm','FastSpeed','Fast Speed',24,8,24)
 slider('Auto Farm','Coin farm','MaxCoinDistance','Max Distance (0 = any)',0,0,500)
 slider('Auto Farm','Coin farm','StuckTimeout','Stuck Timeout (s)',5,2,12)
-toggle('Auto Farm','Coin farm','Farm','Auto Farm')
-toggle('Auto Farm','Coin farm','Rejoin','Auto Rejoin on Kick')
-for _,r in ipairs({{'FarmGun','Pick Up Gun'},{'FullShoot','Shoot Murderer on full bag'},{'FullRespawn','Auto-Respawn on full bag'},{'AvoidMurder','Avoid Murderer'},{'FullKill','Kill all on full bag (murder role)'}})do toggle('Auto Farm','Full bag and pickups',r[1],r[2])end
+for _,r in ipairs({{'FarmGun','Grab dropped gun first'},{'FullShoot','Shoot Murderer on full bag'},{'FullRespawn','Auto-Respawn on full bag'},{'AvoidMurder','Avoid Murderer'},{'FullKill','Kill all on full bag (murder role)'}})do toggle('Auto Farm','Full bag and pickups',r[1],r[2])end
 for _,r in ipairs({{'WinInnocent','Innocent Win Farm'},{'WinSheriff','Sheriff Win Farm'},{'WinMurder','Murderer Kill Farm'},{'FarmEXP','EXP Farm'},{'Prestige','Auto Prestige'}})do toggle('Auto Farm','Role farm',r[1],r[2])end
 toggle('Auto Farm','Zombies','ZombieShoot','Zombies: shoot as Survivor')
 toggle('Auto Farm','Zombies','ZombieKill','Zombies: Kill All as Zombie')
@@ -4119,7 +4120,7 @@ slider('Auto Farm','Boxes','BoxDelay','Open Delay (s)',1,.5,5,1)
 toggle('Auto Farm','Boxes','BoxAnimation','Show Animation')
 toggle('Auto Farm','Session monitor','FloorPlan','Floor Plan (F8)')
 toggle('Auto Farm','Boxes','AutoBox','Auto Open')
-for _,r in ipairs({{'InfJump','Infinite Jumps'},{'NoClip','No Clip'},{'CameraClip','No Clip Camera'},{'AntiFling','Anti-Fling'},{'Fly','Fly'},{'Speed','Walk Speed'},{'Jump','Jump Power'},{'Spin','Spin'},{'Bhop','Bunny Hop'}})do toggle('Player','Movement',r[1],r[2])end
+for _,r in ipairs({{'Fly','Fly'},{'NoClip','No Clip'},{'CameraClip','No Clip Camera'},{'Speed','Walk Speed'},{'Jump','Jump Power'},{'InfJump','Infinite Jumps'},{'Bhop','Bunny Hop'},{'Spin','Spin'},{'AntiFling','Anti-Fling'}})do toggle('Player','Movement',r[1],r[2])end
 slider('Player','Movement values','WalkSpeed','Walk Speed Value',16,16,100)
 choice('Player','Movement values','SpeedMethod','Speed Method','WalkSpeed',{'WalkSpeed','CFrame'})
 slider('Player','Movement values','JumpPower','Jump Power Value',50,50,200)
@@ -4134,29 +4135,31 @@ color('Combat','Aim assistance','FOVColor','FOV Color',{120,220,255})
 slider('Combat','Aim assistance','FOVTransparency','FOV Transparency',20,0,100)
 toggle('Combat','Aim assistance','FOVFilled','Filled FOV');slider('Combat','Aim assistance','FOVFill','Fill Strength',12,1,60)
 toggle('Combat','Tracers','BulletTracers','Bullet Tracers');toggle('Combat','Tracers','KnifeTracers','Knife Tracers')
-color('Combat','Tracers','TracerColor','Tracer Color',{110,210,255})
 toggle('Combat','Tracers','TracerOthers','Show Other Players\' Shots',true)
+color('Combat','Tracers','TracerColor','Tracer Color',{110,210,255})
 slider('Combat','Tracers','TracerWidth','Tracer Width',.15,.02,.5,2);slider('Combat','Tracers','TracerDuration','Tracer Duration',1.2,.3,4,1)
-toggle('Sheriff','Shooting','AutoShoot','Auto Shoot Murder');toggle('Sheriff','Shooting','AutoGun','Auto Pick Up Gun');toggle('Sheriff','Shooting','Wallbang','Wallbang')
+toggle('Sheriff','Shooting','AutoShoot','Auto Shoot Murder')
+choice('Sheriff','Shooting','ShotTiming','Shot Timing','Accurate',{'Accurate','Instant'})
+toggle('Sheriff','Shooting','Wallbang','Wallbang')
+toggle('Sheriff','Shooting','AutoGun','Auto Pick Up Gun')
 slider('Sheriff','Shooting','AutoGunDistance','Pickup Distance',1000,10,1000)
 toggle('Sheriff','Shooting','GrabGun','Pick Up Gun Now')
-choice('Sheriff','Shooting','ShotTiming','Shot Timing','Accurate',{'Accurate','Instant'})
+toggle('Sheriff','Aim','SilentAim','Silent Aim');toggle('Sheriff','Aim','Resolver','Resolver',true)
 choice('Sheriff','Aim','AimType','AimBot Type','Direct',{'Direct','Flick Shot'})
 choice('Sheriff','Aim','AimPart','Aim Point','Torso',{'Torso','Head'})
-toggle('Sheriff','Aim','SilentAim','Silent Aim');toggle('Sheriff','Aim','Resolver','Resolver',true)
 slider('Sheriff','Aim','Prediction','Prediction (ms)',60,0,200)
 slider('Sheriff','Aim','FlickSpeed','Flick Speed',5,1,10)
 slider('Sheriff','Aim','FlickReturn','Flick Return %',100,0,100)
 toggle('Murderer','Melee','KillAura','Kill Aura');slider('Murderer','Melee','AuraRadius','Aura Radius',20,5,200)
 toggle('Murderer','Melee','KillAll','Kill All');toggle('Murderer','Melee','KillGun','Kill Gun Players')
 toggle('Murderer','Throwing','KnifeAim','Knife Throw Aimbot');toggle('Murderer','Throwing','AutoThrow','Auto Throw')
+slider('Murderer','Throwing','AutoRange','Auto Range',70,20,200)
 choice('Murderer','Throwing','KnifeMode','Target Mode','Smart',{'Smart','Nearest','Crosshair'})
 slider('Murderer','Throwing','KnifeDistance','Max Distance',250,30,400)
 slider('Murderer','Throwing','KnifeFOV','Aim FOV',360,10,360)
 toggle('Murderer','Throwing','KnifeWall','Wall Check',true);toggle('Murderer','Throwing','KnifePredict','Predict Movement',true)
 slider('Murderer','Throwing','KnifeLead','Lead %',100,0,150)
 toggle('Murderer','Throwing','Sticky','Sticky Target',true);toggle('Murderer','Throwing','TargetMarker','Target Marker',true)
-slider('Murderer','Throwing','AutoRange','Auto Range',70,20,200)
 toggle('Visuals','Player ESP','ESP','Enable ESP')
 for _,role in ipairs({'Murderer','Sheriff','Hero','Innocent','No Role'})do toggle('Visuals','Player ESP','Show'..role:gsub(' ',''),'Show '..role,true)end
 slider('Visuals','Player ESP','ESPRange','Max Distance',1000,50,2000)
@@ -4192,6 +4195,8 @@ for _,r in ipairs({{'MurdererColor','Murderer Color',{255,64,64}},{'SheriffColor
 for _,r in ipairs({{'NoShadows','No Shadows'},{'NoLights','No Map Lights'},{'NoPost','No Post Effects'},{'NoParticles','No Particles'},{'NoTextures','No Textures'},{'Plastic','Plastic Materials'},{'AntiGlare','Anti-Glare'}})do toggle('Settings','Optimizer',r[1],r[2])end
 slider('Settings','Optimizer','Darken','Darken',45,0,100)
 for _,r in ipairs({{'FPSUnlock','FPS Unlocker (9999)'},{'LowGraphics','Low Graphics'},{'SimplePlayers','Simple Players'},{'StopAnimations','Stop Animations (others)'},{'BackgroundSaver','Background Saver'},{'No3D','Disable 3D Rendering'}})do toggle('Settings','Performance',r[1],r[2])end
+toggle('Settings','Anticheat','GuardGunGrab','Detect gun grabbing',true);toggle('Settings','Anticheat','GuardLeave','Leave when someone cheats',true)
+toggle('Settings','Server hopping','HopAlone','Hop when alone');toggle('Settings','Server hopping','HopRank','Hop for Elite and prestige servers');toggle('Settings','Server hopping','HopMix','Hop for low-level lobbies')
 toggle('Settings','General','AntiAFK','Anti AFK',true);slider('Settings','General','Stretch','Screen Stretch',0,0,100)
 toggle('Settings','General','Trolly','Trolly NPC');toggle('Settings','General','TrollyDance','Trolly Dances');slider('Settings','General','TrollyVolume','Trolly Volume',100,0,100)
 local hints={
@@ -4240,7 +4245,9 @@ local hints={
  NoTextures='Strips textures.',Plastic='Swaps materials for plastic.',Darken='How dark Optimizer makes the world, in percent.',
  FPSUnlock='Raises the FPS cap to 9999 if your executor can.',LowGraphics='Drops graphics quality and simplifies materials.',SimplePlayers='Simplifies other players.',
  StopAnimations='Stops other players\' animations.',BackgroundSaver='Drops to 30 FPS while Roblox is in the background.',No3D='Stops 3D rendering. The menu stays up.',
- AntiAFK='Stops you being kicked for idling.',Stretch='Stretches the camera vertically.',Trolly='Shows the Trolly NPC.',TrollyDance='Lets Trolly dance.',TrollyVolume='Trolly volume, in percent.',
+ HopAlone='Leaves for another server after ten seconds alone in this one.',HopRank='Moves toward servers with Elite or high-prestige players when one has room.',HopMix='Moves toward servers with a mix of low-level players when one has room.',
+ GuardGunGrab='Flags a player who takes the dropped gun from far away. A real pickup needs a touch, so that is a remote grab.',GuardLeave='Hops to another server when the monitor confirms someone is moving illegally or a gun grab is caught. Nobody can be kicked from here, only you can leave.',
+ AntiAFK='Stops you being kicked for idling.',Stretch='Stretches the picture sideways, like a stretched resolution. Players and the map look wider.',Trolly='Shows the Trolly NPC.',TrollyDance='Lets Trolly dance.',TrollyVolume='Trolly volume, in percent.',
 }
 for _,r in ipairs(C.rows)do r.help=hints[r.key]end
 local map={};for _,r in ipairs(C.rows)do map[r.key]=r end;C.byKey=map
@@ -5216,9 +5223,12 @@ function Optimizer.new(h,Scope)
   if self.lastCamera==camera and self.stretched and camera.CFrame==self.stretched then camera.CFrame=self.cameraBase end
   local base=camera.CFrame;self.lastCamera=camera;self.cameraBase=base;self.stretched=nil
   if h.values.Stretch>0 then
-   local amount=1-h.values.Stretch/100*.6
+   -- Stretched resolution: magnify the picture sideways and leave the vertical alone, so everything looks wider and the edges are cropped.
+   -- The engine only honours axis scales below 1 (measured with WorldToViewportPoint), so instead of growing the right vector the up and
+   -- look vectors are shrunk by the same factor: the sideways offset is divided by the shorter look vector, the vertical one cancels out.
+   local amount=1/(1+h.values.Stretch/100*.5)
    local a,b,c,d,e,f,g,i,j,k,l,m=base:GetComponents()
-   self.stretched=CFrame.new(a,b,c,d,e*amount,f,g,i*amount,j,k,l*amount,m);camera.CFrame=self.stretched
+   self.stretched=CFrame.new(a,b,c,d,e*amount,f*amount,g,i*amount,j*amount,k,l*amount,m*amount);camera.CFrame=self.stretched
   end
  end)
  local function destroyMascot()if self.mascot then self.mascot:Destroy();self.mascot=nil end end
@@ -5288,6 +5298,81 @@ function Optimizer.new(h,Scope)
  return self
 end
 return Optimizer
+
+end)()
+modules.Guard=(function()
+-- Anticheat checks the retained movement monitor does not make.
+-- Gun grab from range: a dropped gun is picked up by touching it, so whoever takes it has to be next to it. Someone who ends up holding
+-- it after being far away fired the touch remotely (an auto-grab script). Only a client can see this, so it runs here.
+local Guard={}
+local REACH=18 -- studs a real pickup can start from, with room for network lag and a sprint
+local WINDOW=.8 -- seconds of position history that count
+local WAIT=2 -- seconds after the drop vanishes to see who is holding a gun
+function Guard.new(h)
+ local self={samples={},holders={},flagged={},nextAt=0}
+ -- The retained monitor owns the hop reasons. Each menu switch drives one of its preferences, and the menu value is pushed once at load,
+ -- so a machine that saved other preferences earlier still starts the way the menu says.
+ local HOPS={GuardLeave='HopMovement',HopAlone='HopPopulation',HopRank='HopRank',HopMix='HopMix'}
+ local monitor=h.monitor
+ for key,preference in pairs(HOPS)do
+  h.setters[key]=function(on)if monitor and monitor.SetPreference then monitor.SetPreference(preference,on)end;return true end
+  if monitor and monitor.SetPreference then pcall(monitor.SetPreference,preference,h.values[key])end
+ end
+
+ local function holdsGun(player)local character=player.Character;return character~=nil and character:FindFirstChild('Gun')~=nil end
+ local function alert(player,distance)
+  local title='Gun taken from range'
+  local body=player.Name..' picked up the dropped gun from '..math.floor(distance)..' studs away'
+  local monitor=h.monitor
+  if monitor and monitor.HubNotify and monitor.HubNotify('confirmed',title,body)then else h:notify(title..': '..body)end
+  if h.values.GuardLeave then
+   h:notify('Leaving the server')
+   task.delay(1.5,function()if not h.dead and h.values.GuardLeave then pcall(h.TeleportService.Teleport,h.TeleportService,game.PlaceId,h.me)end end)
+  end
+ end
+
+ function self:step(now)
+  if now<self.nextAt then return end;self.nextAt=now+.1
+  local active=h.values.GuardGunGrab
+  if not active then self.pending=nil;self.drop=nil;return end
+  local holders={}
+  for _,player in ipairs(h.roster)do if player~=h.me then
+   local _,root=h:avatar(player)
+   if root then
+    local list=self.samples[player];if not list then list={};self.samples[player]=list end
+    list[#list+1]={t=now,position=root.Position}
+    while #list>0 and now-list[1].t>WINDOW+.4 do table.remove(list,1)end
+   else self.samples[player]=nil end
+   holders[player]=holdsGun(player)
+  end end
+  local _,part=h:gunDrop()
+  if part then self.drop=part.Position;self.pending=nil
+  elseif self.drop and not self.pending then self.pending={position=self.drop,at=now,before=self.holders};self.drop=nil end
+  local pending=self.pending
+  if pending then
+   if now-pending.at>WAIT then self.pending=nil
+   else
+    for player,holding in pairs(holders)do
+     if holding and not pending.before[player]and not self.flagged[player]then
+      -- closest this player was to the drop while the pickup could have been decided
+      local nearest=math.huge
+      for _,sample in ipairs(self.samples[player]or{})do
+       if sample.t>=pending.at-WINDOW then nearest=math.min(nearest,(sample.position-pending.position).Magnitude)end
+      end
+      if nearest<math.huge then
+       if nearest>REACH then self.flagged[player]=true;alert(player,nearest)end
+       self.pending=nil;break
+      end
+     end
+    end
+   end
+  end
+  self.holders=holders
+ end
+ h.scope:connect(h.Players.PlayerRemoving,function(player)self.samples[player]=nil;self.flagged[player]=nil end)
+ return self
+end
+return Guard
 
 end)()
 modules.ESP=(function()
@@ -5651,7 +5736,30 @@ local SHORT={['Skeleton and health']='Skeleton',['Chams and lines']='Chams',['Pl
 local NO_LIMIT={CoinRange={[2000]='No limit'},AutoGunDistance={[1000]='No limit'},MaxCoinDistance={[0]='Any'}}
 -- Toggles that get a key chip: the key flips the control.
 local KEYED={GrabGun=true,Farm=true,Fly=true,NoClip=true,Speed=true,Jump=true,ESP=true,KillAura=true,AutoShoot=true,AimAssist=true,Chams=true}
-local DANGER={'invalid','not available','failed','rolled back','over 256','no target','not valid'}
+
+-- Presets. The panels are derived from one body color the same way the default palette is, so each theme is just an accent and a body.
+local function shade(c,f)return Color3.new(math.clamp(c.R*f,0,1),math.clamp(c.G*f,0,1),math.clamp(c.B*f,0,1))end
+local function preset(accent,body,snow)
+ local base=Color3.fromRGB(body[1],body[2],body[3]);local white=Color3.new(1,1,1)
+ return {accent=accent,accentDim={math.floor(accent[1]*.5),math.floor(accent[2]*.5),math.floor(accent[3]*.5)},
+  panelTop=shade(base,1.9),panelMid=shade(base,1.65),panelBody=base,panelDeep=shade(base,.65),outline=shade(base,.25),
+  textDim=base:Lerp(white,.45),text=base:Lerp(white,.78),textBright=base:Lerp(white,.95),
+  snow={on=snow==true,count=72,speed=15,sway=8}}
+end
+local THEME_ORDER={'Snowfall','Midnight','Ocean','Emerald','Mint','Amethyst','Rose','Crimson','Blood Moon','Sunset','Gold','Graphite'}
+local THEMES={
+ Snowfall=preset({86,186,255},{24,31,44},true),Midnight=preset({125,130,255},{18,18,34}),Ocean=preset({45,205,200},{16,32,36}),
+ Emerald=preset({60,220,130},{17,32,24}),Mint=preset({150,240,200},{22,34,32}),Amethyst=preset({175,105,255},{28,20,40}),
+ Rose=preset({255,110,175},{36,20,32}),Crimson=preset({235,65,85},{32,18,22}),['Blood Moon']=preset({210,30,50},{14,10,12}),
+ Sunset=preset({255,145,60},{36,24,20}),Gold=preset({240,200,70},{30,27,20}),Graphite=preset({210,214,224},{30,30,34}),
+}
+local THEME_FILE='MM2Hub/theme.txt'
+local function savedTheme()
+ local ok,raw=pcall(function()return isfile and isfile(THEME_FILE)and readfile(THEME_FILE)end)
+ if ok and type(raw)=='string'then raw=raw:match('^%s*(.-)%s*$');if THEMES[raw]then return raw end end
+ return'Snowfall'
+end
+local function saveTheme(name)pcall(function()if writefile then if makefolder and isfolder and not isfolder('MM2Hub')then makefolder('MM2Hub')end;writefile(THEME_FILE,name)end end)end
 
 local function wrap(text,width)
  if not text then return nil end
@@ -5712,6 +5820,8 @@ end
 
 function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
  local self={bindings={},byKey={},last={},actions={},nextPoll=0,nextStats=0,nextRoster=0,rosterKey=''}
+ local themeName=savedTheme()
+ self.themeIndex=table.find(THEME_ORDER,themeName)or 1
  local rgb=Color3.fromRGB
  local tabs={}
  for _,name in ipairs(TABS)do tabs[name]={order={},byName={}}end
@@ -5746,7 +5856,7 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
    option={type='toggle',name=row.label,value=true,extra={type='single colorpicker',name=row.label,color={math.floor(value.R*255+.5),math.floor(value.G*255+.5),math.floor(value.B*255+.5)}}}
   end
   add(row.tab,row.group,option)
-  local binding={key=row.key,tab=row.tab,group=group(row.tab,row.group).name,name=option.name,kind=row.kind,row=row}
+  local binding={key=row.key,tab=row.tab,group=group(row.tab,row.group).name,name=option.name,kind=row.kind,row=row,def=option}
   self.bindings[#self.bindings+1]=binding;self.byKey[row.key]=binding
  end
 
@@ -5815,10 +5925,11 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
 
  -- Entries the library looks up by name.
  add('Visuals','Keybinds',{type='toggle',name='Log Keybinds',value=false,tooltip='Notify when a key flips a control.'})
- add('Settings','Cheat Settings',{type='toggle',name='Menu Accent',value=false,extra={type='single colorpicker',name='Accent Color',color={86,186,255}}})
- add('Settings','Cheat Settings',{type='toggle',name='Watermark',value=true})
+ local themeDef=add('Settings','Cheat Settings',{type='dropbox',name='Theme',value=self.themeIndex,values=THEME_ORDER})
+ local accentDef=add('Settings','Cheat Settings',{type='toggle',name='Menu Accent',value=false,extra={type='single colorpicker',name='Accent Color',color=table.clone(THEMES[themeName].accent)}})
+ add('Settings','Cheat Settings',{type='toggle',name='Watermark',value=false})
  add('Settings','Cheat Settings',{type='toggle',name='Custom Menu Name',value=false})
- add('Settings','Cheat Settings',{type='textbox',name='MenuName',text='MM2 Monitor'})
+ add('Settings','Cheat Settings',{type='textbox',name='MenuName',text='bitchbot.cc'})
  add('Settings','Cheat Settings',{type='button',name='Set Clipboard Game ID'})
  add('Settings','Cheat Settings',{type='button',name='Unload Cheat',doubleclick=true})
  add('Settings','Cheat Settings',{type='toggle',name='Allow Unsafe Features',value=false})
@@ -5828,44 +5939,70 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
  add('Settings','Configuration',{type='button',name='Save Config',doubleclick=true})
  add('Settings','Configuration',{type='button',name='Delete Config',doubleclick=true})
 
+ -- Group order per tab. Groups not listed keep their catalog order after the listed ones.
+ local GROUP_ORDER={
+  Settings={'Cheat Settings','Configuration','Anticheat','Server hopping','General','Optimizer','Performance','Backup'},
+ }
+ for tabName,wanted in pairs(GROUP_ORDER)do
+  local rank={};for i,name in ipairs(wanted)do rank[name]=i end
+  local order=tabs[tabName].order
+  for i,g in ipairs(order)do g.position=i end
+  table.sort(order,function(a,b)
+   local ra,rb=rank[a.name]or 100+a.position,rank[b.name]or 100+b.position
+   return ra<rb
+  end)
+ end
  local menutable,overflow={},0
  for _,name in ipairs(TABS)do
   local entries,over=HubUI.layout(tabs[name].order);overflow+=over
   menutable[#menutable+1]={name=name,content=entries}
  end
  self.overflow=overflow
- local menu=Snowfall(menutable);self.menu=menu
-
- -- Values the library does not own are mirrored once the menu exists.
- for _,binding in ipairs(self.bindings)do self.last[binding.key]=h.values[binding.key]end
- for key in pairs(KEYED)do
-  local binding=self.byKey[key]
-  if binding then menu.options[binding.tab][binding.group][binding.name][5].event:connect(function()
-   if not h.dead then h:set(key,not h.values[key])end
-  end)end
+ local menu
+ -- Hooks that belong to one menu instance; run again whenever the menu is rebuilt for a new theme.
+ local function attach()
+  for _,binding in ipairs(self.bindings)do self.last[binding.key]=h.values[binding.key]end
+  for key in pairs(KEYED)do
+   local binding=self.byKey[key]
+   if binding then
+    local keybind=menu.options[binding.tab][binding.group][binding.name][5]
+    -- only a key that is actually bound may flip a control
+    keybind.event:connect(function()if not h.dead and keybind[1]~=nil then h:set(key,not h.values[key])end end)
+   end
+  end
+  menu.ButtonPressed:connect(function(tab,groupName,name)
+   if h.dead then return end
+   if name=='Unload Cheat'then self.libraryUnload=true;h:destroy();return end
+   local callback=self.actions[tab..'|'..groupName..'|'..name]
+   if callback then local ok,message=pcall(callback);if not ok then h:fail('Menu',message)end end
+  end)
  end
- menu.ButtonPressed:connect(function(tab,groupName,name)
-  if h.dead then return end
-  if name=='Unload Cheat'then self.libraryUnload=true;h:destroy();return end
-  local callback=self.actions[tab..'|'..groupName..'|'..name]
-  if callback then local ok,message=pcall(callback);if not ok then h:fail('Menu',message)end end
- end)
+ menu=Snowfall(menutable,THEMES[themeName]);self.menu=menu;attach()
  if overflow>0 then h:notify(overflow..' menu group(s) are taller than the window')end
+
+ -- Notifications for modules switched on or off. A config load can flip dozens at once, so those are merged into one card.
+ self.flips={}
+ h.scope:connect(h.changed.Event,function(key,value)
+  local binding=self.byKey[key]
+  if binding and binding.kind=='toggle'and key~='GrabGun'then self.flips[#self.flips+1]={(binding.row.label:gsub('^Enable ','')),value==true}end
+ end)
+ function self:flushFlips()
+  local flips=self.flips;if #flips==0 then return end;self.flips={}
+  if #flips>3 then pcall(menu.notify,#flips..' settings changed');return end
+  for _,flip in ipairs(flips)do pcall(menu.notify,flip[1]..(flip[2]and' enabled'or' disabled'))end
+ end
 
  if h.monitor then
   h.monitor.MapToggled=function(open)if not h.dead then h:set('FloorPlan',open)end end
   h.monitor.HubNotify=function(kind,title,body)
    if h.dead then return false end
-   local danger=kind=='review'or kind=='confirmed'
-   pcall(menu.notify,tostring(title)..': '..tostring(body),danger and rgb(230,70,80)or nil);return true
+   pcall(menu.notify,tostring(title)..': '..tostring(body));return true
   end
   h.cleanups[#h.cleanups+1]=function()if h.monitor then h.monitor.MapToggled=nil;h.monitor.HubNotify=nil end end
  end
  h.notification=function(message)
   if h.dead then return end
-  local lower=string.lower(message);local danger=false
-  for _,word in ipairs(DANGER)do if lower:find(word,1,true)then danger=true;break end end
-  pcall(menu.notify,message,danger and rgb(230,70,80)or nil)
+  pcall(menu.notify,message)
  end
 
  local function read(binding,option)
@@ -5919,8 +6056,34 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
   if list[1]and not table.find(names,list[1])then list[1]=nil end
  end
 
+ -- A theme changes colors the library bakes into every drawing, so the menu is rebuilt from the current values with the new palette.
+ function self:rebuild(name)
+  if self.rebuilding or not THEMES[name]then return end
+  self.rebuilding=true
+  for _,binding in ipairs(self.bindings)do
+   local def,option=binding.def,menu.options[binding.tab][binding.group][binding.name]
+   local value=h.values[binding.key]
+   if binding.kind=='toggle'then def.value=value==true
+   elseif binding.kind=='slider'then def.value=value
+   elseif binding.kind=='dropdown'then def.value=table.find(binding.row.values,value)or 1
+   elseif binding.kind=='color'then def.extra.color={math.floor(value.R*255+.5),math.floor(value.G*255+.5),math.floor(value.B*255+.5)}end
+   if def.extra and def.extra.type=='keybind'then def.extra.key=option[5][1]end
+  end
+  themeName=name;saveTheme(name)
+  themeDef.value=table.find(THEME_ORDER,name)or 1;self.themeIndex=themeDef.value;accentDef.extra.color=table.clone(THEMES[name].accent)
+  pcall(menu.unload,menu)
+  local ok,message=pcall(function()menu=Snowfall(menutable,THEMES[name]);self.menu=menu;attach()end)
+  self.rebuilding=false
+  if not ok then h:fail('Theme',message)end
+ end
  function self:step(now)
-  if now>=self.nextPoll then self.nextPoll=now+.1;local t=h.profile and os.clock();self:poll();if t then h:prof('UI poll',t)end end
+  if self.rebuilding then return end
+  local picker=menu.options.Settings['Cheat Settings'].Theme
+  if picker and picker[1]~=self.themeIndex then
+   self.themeIndex=picker[1]
+   local name=THEME_ORDER[picker[1]];if name then task.spawn(self.rebuild,self,name);return end
+  end
+  if now>=self.nextPoll then self.nextPoll=now+.1;local t=h.profile and os.clock();self:poll();self:flushFlips();if t then h:prof('UI poll',t)end end
   if now<self.nextStats then return end;self.nextStats=now+.5
   local statsStart=h.profile and os.clock()
   local rate=farm.activeTime>5 and farm.collected/(farm.activeTime/60)or 0
@@ -5968,6 +6131,7 @@ function Runtime.start(modules,Library,monitor)
   local farm=modules.Farm.new(h,movement,combat)
   local boxes=modules.Boxes.new(h)
   local optimizer=modules.Optimizer.new(h,modules.Scope)
+  local guard=modules.Guard.new(h)
   local esp=modules.ESP.new(h)
   ui=modules.HubUI.new(h,Library,combat,farm,esp,boxes)
   local nextRoles,nextCombat=0,0
@@ -5980,16 +6144,17 @@ function Runtime.start(modules,Library,monitor)
    guarded('Movement',movement.step,movement,dt)
    guarded('Farm',farm.step,farm,dt,now)
    guarded('Optimizer',optimizer.step,optimizer,now)
+   guarded('Guard',guard.step,guard,now)
    guarded('Boxes',boxes.step,boxes,now)
    if now>=nextCombat then nextCombat=now+.1;guarded('Combat',combat.step,combat,now)end
    guarded('UI',ui.step,ui,now)
   end)
-  return {Context=h,UI=ui,Destroy=function()if ui then ui:unload()end;h:destroy()end,Set=function(key,value)return h:set(key,value)end,Get=function()return h:pack()end}
+  return {Context=h,UI=ui,Guard=guard,Destroy=function()if ui then ui:unload()end;h:destroy()end,Set=function(key,value)return h:set(key,value)end,Get=function()return h:pack()end}
  end,debug.traceback)
  if not ok then pcall(function()if ui then ui:unload()end end);h:destroy();error(result,0)end
  env.MM2_MONITOR_HUB=result
  if monitor then monitor.Stop=result.Destroy end
- h:notify('Loaded. Everything starts off.')
+ h:notify('Loaded. Modules start off; Anti AFK and the anticheat are on.')
  return result
 end
 return Runtime
@@ -5999,7 +6164,7 @@ end)()
 -- Snowfall UI (Drawing based), adapted for MM2 Monitor. The library is unchanged except for: folder names, the
 -- Home-key overlay and the demo button branch removed, menu size, and the hooks at the bottom of this function.
 -- Build with: local menu = require(Snowfall)(menutable)
-return function(menutable_in)
+return function(menutable_in, theme_in)
 local menu
 local MenuName = isfile("MM2Hub/menuname.txt") and readfile("MM2Hub/menuname.txt") or nil
 local loadstart = tick()
@@ -6021,7 +6186,7 @@ local loadstart = tick()
 -- THEME.snow.on = false turns the snow off; count/speed/sway tune it.
 -- ---------------------------------------------------------------------------
 local THEME = {
-	name = "MM2 Monitor",
+	name = "bitchbot.cc",
 	accent = { 86, 186, 255 },
 	accentDim = { 44, 104, 156 },
 	ice = { 222, 238, 253 },
@@ -6051,6 +6216,11 @@ local THEME = {
 		pressSpeed = 0.45,
 	},
 }
+if theme_in then
+	for key, value in pairs(theme_in) do
+		THEME[key] = value
+	end
+end
 THEME.accentC = Color3.fromRGB(THEME.accent[1], THEME.accent[2], THEME.accent[3])
 
 -- Accent as the {r, g, b[, a]} array the Draw helpers take.
@@ -6183,9 +6353,7 @@ do
 						elseif i:find("line") then
 							drawing.Position = Vector2.new(locRect.x + linenum, locRect.y + 1)
 							if menu then
-								local mencol = customcolor or (
-										THEME.accentC
-									)
+								local mencol = customcolor or (menu.mc and Color3.fromRGB(menu.mc[1], menu.mc[2], menu.mc[3]) or THEME.accentC)
 								local color = linenum == 1 and mencol or Color3.fromRGB(mencol.R * 255 - 40, mencol.G * 255 - 40, mencol.B * 255 - 40) -- super shit
 								if drawing.Color ~= color then
 									drawing.Color = color
@@ -7851,6 +8019,7 @@ function menu.Initialize(menutable)
 										menu.options[v.name][g_name][v2.name][5][5] = false
 										menu.options[v.name][g_name][v2.name][5].toggletype = v2.extra.toggletype == nil and 1 or v2.extra.toggletype
 										menu.options[v.name][g_name][v2.name][5].relvalue = false
+										menu.options[v.name][g_name][v2.name][5].lastvalue = false
 										local event = event.new(("%s %s %s"):format(v.name, g_name, v2.name))
 										event:connect(function(newval) 
 											if menu:GetVal("Visuals", "Keybinds" ,"Log Keybinds") then 
@@ -11268,10 +11437,10 @@ end
 
 --ANCHOR watermak
 for k, v in pairs(menu.watermark.rect) do
-	v.Visible = true
+	v.Visible = false
 end
 
-menu.watermark.text[1].Visible = true
+menu.watermark.text[1].Visible = false
 
 local textbox = menu.options["Settings"]["Configuration"]["ConfigName"]
 local relconfigs = GetConfigs()

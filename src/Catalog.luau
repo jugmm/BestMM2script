@@ -10,18 +10,18 @@ local function toggle(t,g,k,l,d)return add(t,g,k,l,d or false)end
 local function slider(t,g,k,l,d,a,b,round)return add(t,g,k,l,d,'slider',{min=a,max=b,round=round or 0})end
 local function choice(t,g,k,l,d,values)return add(t,g,k,l,d,'dropdown',{values=values})end
 local function color(t,g,k,l,rgb)return add(t,g,k,l,rgb,'color')end
+toggle('Auto Farm','Coin farm','Farm','Auto Farm')
+toggle('Auto Farm','Coin farm','Rejoin','Auto Rejoin on Kick')
 choice('Auto Farm','Coin farm','FarmMethod','Farm Method','Teleport',{'Under Map','Teleport','Fast'})
-slider('Auto Farm','Coin farm','FarmSpeed','Farm Speed',21,8,22)
-slider('Auto Farm','Coin farm','TeleportSpeed','Teleport Speed',25,10,26)
-slider('Auto Farm','Coin farm','FastSpeed','Fast Speed',24,8,24)
 choice('Auto Farm','Coin farm','TeleportHome','Teleport Home','Lobby Spawn',{'Lobby Spawn','Map Spawn','Start Position'})
 choice('Auto Farm','Coin farm','CoinFilter','Coin Filter','All',{'All','SnowToken','Coin'})
 choice('Auto Farm','Coin farm','FarmOrder','Coin Order','Shortest Path',{'Shortest Path','Nearest','Densest Cluster'})
+slider('Auto Farm','Coin farm','FarmSpeed','Farm Speed',21,8,22)
+slider('Auto Farm','Coin farm','TeleportSpeed','Teleport Speed',25,10,26)
+slider('Auto Farm','Coin farm','FastSpeed','Fast Speed',24,8,24)
 slider('Auto Farm','Coin farm','MaxCoinDistance','Max Distance (0 = any)',0,0,500)
 slider('Auto Farm','Coin farm','StuckTimeout','Stuck Timeout (s)',5,2,12)
-toggle('Auto Farm','Coin farm','Farm','Auto Farm')
-toggle('Auto Farm','Coin farm','Rejoin','Auto Rejoin on Kick')
-for _,r in ipairs({{'FarmGun','Pick Up Gun'},{'FullShoot','Shoot Murderer on full bag'},{'FullRespawn','Auto-Respawn on full bag'},{'AvoidMurder','Avoid Murderer'},{'FullKill','Kill all on full bag (murder role)'}})do toggle('Auto Farm','Full bag and pickups',r[1],r[2])end
+for _,r in ipairs({{'FarmGun','Grab dropped gun first'},{'FullShoot','Shoot Murderer on full bag'},{'FullRespawn','Auto-Respawn on full bag'},{'AvoidMurder','Avoid Murderer'},{'FullKill','Kill all on full bag (murder role)'}})do toggle('Auto Farm','Full bag and pickups',r[1],r[2])end
 for _,r in ipairs({{'WinInnocent','Innocent Win Farm'},{'WinSheriff','Sheriff Win Farm'},{'WinMurder','Murderer Kill Farm'},{'FarmEXP','EXP Farm'},{'Prestige','Auto Prestige'}})do toggle('Auto Farm','Role farm',r[1],r[2])end
 toggle('Auto Farm','Zombies','ZombieShoot','Zombies: shoot as Survivor')
 toggle('Auto Farm','Zombies','ZombieKill','Zombies: Kill All as Zombie')
@@ -31,7 +31,7 @@ slider('Auto Farm','Boxes','BoxDelay','Open Delay (s)',1,.5,5,1)
 toggle('Auto Farm','Boxes','BoxAnimation','Show Animation')
 toggle('Auto Farm','Session monitor','FloorPlan','Floor Plan (F8)')
 toggle('Auto Farm','Boxes','AutoBox','Auto Open')
-for _,r in ipairs({{'InfJump','Infinite Jumps'},{'NoClip','No Clip'},{'CameraClip','No Clip Camera'},{'AntiFling','Anti-Fling'},{'Fly','Fly'},{'Speed','Walk Speed'},{'Jump','Jump Power'},{'Spin','Spin'},{'Bhop','Bunny Hop'}})do toggle('Player','Movement',r[1],r[2])end
+for _,r in ipairs({{'Fly','Fly'},{'NoClip','No Clip'},{'CameraClip','No Clip Camera'},{'Speed','Walk Speed'},{'Jump','Jump Power'},{'InfJump','Infinite Jumps'},{'Bhop','Bunny Hop'},{'Spin','Spin'},{'AntiFling','Anti-Fling'}})do toggle('Player','Movement',r[1],r[2])end
 slider('Player','Movement values','WalkSpeed','Walk Speed Value',16,16,100)
 choice('Player','Movement values','SpeedMethod','Speed Method','WalkSpeed',{'WalkSpeed','CFrame'})
 slider('Player','Movement values','JumpPower','Jump Power Value',50,50,200)
@@ -46,29 +46,31 @@ color('Combat','Aim assistance','FOVColor','FOV Color',{120,220,255})
 slider('Combat','Aim assistance','FOVTransparency','FOV Transparency',20,0,100)
 toggle('Combat','Aim assistance','FOVFilled','Filled FOV');slider('Combat','Aim assistance','FOVFill','Fill Strength',12,1,60)
 toggle('Combat','Tracers','BulletTracers','Bullet Tracers');toggle('Combat','Tracers','KnifeTracers','Knife Tracers')
-color('Combat','Tracers','TracerColor','Tracer Color',{110,210,255})
 toggle('Combat','Tracers','TracerOthers','Show Other Players\' Shots',true)
+color('Combat','Tracers','TracerColor','Tracer Color',{110,210,255})
 slider('Combat','Tracers','TracerWidth','Tracer Width',.15,.02,.5,2);slider('Combat','Tracers','TracerDuration','Tracer Duration',1.2,.3,4,1)
-toggle('Sheriff','Shooting','AutoShoot','Auto Shoot Murder');toggle('Sheriff','Shooting','AutoGun','Auto Pick Up Gun');toggle('Sheriff','Shooting','Wallbang','Wallbang')
+toggle('Sheriff','Shooting','AutoShoot','Auto Shoot Murder')
+choice('Sheriff','Shooting','ShotTiming','Shot Timing','Accurate',{'Accurate','Instant'})
+toggle('Sheriff','Shooting','Wallbang','Wallbang')
+toggle('Sheriff','Shooting','AutoGun','Auto Pick Up Gun')
 slider('Sheriff','Shooting','AutoGunDistance','Pickup Distance',1000,10,1000)
 toggle('Sheriff','Shooting','GrabGun','Pick Up Gun Now')
-choice('Sheriff','Shooting','ShotTiming','Shot Timing','Accurate',{'Accurate','Instant'})
+toggle('Sheriff','Aim','SilentAim','Silent Aim');toggle('Sheriff','Aim','Resolver','Resolver',true)
 choice('Sheriff','Aim','AimType','AimBot Type','Direct',{'Direct','Flick Shot'})
 choice('Sheriff','Aim','AimPart','Aim Point','Torso',{'Torso','Head'})
-toggle('Sheriff','Aim','SilentAim','Silent Aim');toggle('Sheriff','Aim','Resolver','Resolver',true)
 slider('Sheriff','Aim','Prediction','Prediction (ms)',60,0,200)
 slider('Sheriff','Aim','FlickSpeed','Flick Speed',5,1,10)
 slider('Sheriff','Aim','FlickReturn','Flick Return %',100,0,100)
 toggle('Murderer','Melee','KillAura','Kill Aura');slider('Murderer','Melee','AuraRadius','Aura Radius',20,5,200)
 toggle('Murderer','Melee','KillAll','Kill All');toggle('Murderer','Melee','KillGun','Kill Gun Players')
 toggle('Murderer','Throwing','KnifeAim','Knife Throw Aimbot');toggle('Murderer','Throwing','AutoThrow','Auto Throw')
+slider('Murderer','Throwing','AutoRange','Auto Range',70,20,200)
 choice('Murderer','Throwing','KnifeMode','Target Mode','Smart',{'Smart','Nearest','Crosshair'})
 slider('Murderer','Throwing','KnifeDistance','Max Distance',250,30,400)
 slider('Murderer','Throwing','KnifeFOV','Aim FOV',360,10,360)
 toggle('Murderer','Throwing','KnifeWall','Wall Check',true);toggle('Murderer','Throwing','KnifePredict','Predict Movement',true)
 slider('Murderer','Throwing','KnifeLead','Lead %',100,0,150)
 toggle('Murderer','Throwing','Sticky','Sticky Target',true);toggle('Murderer','Throwing','TargetMarker','Target Marker',true)
-slider('Murderer','Throwing','AutoRange','Auto Range',70,20,200)
 toggle('Visuals','Player ESP','ESP','Enable ESP')
 for _,role in ipairs({'Murderer','Sheriff','Hero','Innocent','No Role'})do toggle('Visuals','Player ESP','Show'..role:gsub(' ',''),'Show '..role,true)end
 slider('Visuals','Player ESP','ESPRange','Max Distance',1000,50,2000)
@@ -104,6 +106,8 @@ for _,r in ipairs({{'MurdererColor','Murderer Color',{255,64,64}},{'SheriffColor
 for _,r in ipairs({{'NoShadows','No Shadows'},{'NoLights','No Map Lights'},{'NoPost','No Post Effects'},{'NoParticles','No Particles'},{'NoTextures','No Textures'},{'Plastic','Plastic Materials'},{'AntiGlare','Anti-Glare'}})do toggle('Settings','Optimizer',r[1],r[2])end
 slider('Settings','Optimizer','Darken','Darken',45,0,100)
 for _,r in ipairs({{'FPSUnlock','FPS Unlocker (9999)'},{'LowGraphics','Low Graphics'},{'SimplePlayers','Simple Players'},{'StopAnimations','Stop Animations (others)'},{'BackgroundSaver','Background Saver'},{'No3D','Disable 3D Rendering'}})do toggle('Settings','Performance',r[1],r[2])end
+toggle('Settings','Anticheat','GuardGunGrab','Detect gun grabbing',true);toggle('Settings','Anticheat','GuardLeave','Leave when someone cheats',true)
+toggle('Settings','Server hopping','HopAlone','Hop when alone');toggle('Settings','Server hopping','HopRank','Hop for Elite and prestige servers');toggle('Settings','Server hopping','HopMix','Hop for low-level lobbies')
 toggle('Settings','General','AntiAFK','Anti AFK',true);slider('Settings','General','Stretch','Screen Stretch',0,0,100)
 toggle('Settings','General','Trolly','Trolly NPC');toggle('Settings','General','TrollyDance','Trolly Dances');slider('Settings','General','TrollyVolume','Trolly Volume',100,0,100)
 local hints={
@@ -152,7 +156,9 @@ local hints={
  NoTextures='Strips textures.',Plastic='Swaps materials for plastic.',Darken='How dark Optimizer makes the world, in percent.',
  FPSUnlock='Raises the FPS cap to 9999 if your executor can.',LowGraphics='Drops graphics quality and simplifies materials.',SimplePlayers='Simplifies other players.',
  StopAnimations='Stops other players\' animations.',BackgroundSaver='Drops to 30 FPS while Roblox is in the background.',No3D='Stops 3D rendering. The menu stays up.',
- AntiAFK='Stops you being kicked for idling.',Stretch='Stretches the camera vertically.',Trolly='Shows the Trolly NPC.',TrollyDance='Lets Trolly dance.',TrollyVolume='Trolly volume, in percent.',
+ HopAlone='Leaves for another server after ten seconds alone in this one.',HopRank='Moves toward servers with Elite or high-prestige players when one has room.',HopMix='Moves toward servers with a mix of low-level players when one has room.',
+ GuardGunGrab='Flags a player who takes the dropped gun from far away. A real pickup needs a touch, so that is a remote grab.',GuardLeave='Hops to another server when the monitor confirms someone is moving illegally or a gun grab is caught. Nobody can be kicked from here, only you can leave.',
+ AntiAFK='Stops you being kicked for idling.',Stretch='Stretches the picture sideways, like a stretched resolution. Players and the map look wider.',Trolly='Shows the Trolly NPC.',TrollyDance='Lets Trolly dance.',TrollyVolume='Trolly volume, in percent.',
 }
 for _,r in ipairs(C.rows)do r.help=hints[r.key]end
 local map={};for _,r in ipairs(C.rows)do map[r.key]=r end;C.byKey=map

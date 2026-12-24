@@ -9,7 +9,30 @@ local SHORT={['Skeleton and health']='Skeleton',['Chams and lines']='Chams',['Pl
 local NO_LIMIT={CoinRange={[2000]='No limit'},AutoGunDistance={[1000]='No limit'},MaxCoinDistance={[0]='Any'}}
 -- Toggles that get a key chip: the key flips the control.
 local KEYED={GrabGun=true,Farm=true,Fly=true,NoClip=true,Speed=true,Jump=true,ESP=true,KillAura=true,AutoShoot=true,AimAssist=true,Chams=true}
-local DANGER={'invalid','not available','failed','rolled back','over 256','no target','not valid'}
+
+-- Presets. The panels are derived from one body color the same way the default palette is, so each theme is just an accent and a body.
+local function shade(c,f)return Color3.new(math.clamp(c.R*f,0,1),math.clamp(c.G*f,0,1),math.clamp(c.B*f,0,1))end
+local function preset(accent,body,snow)
+ local base=Color3.fromRGB(body[1],body[2],body[3]);local white=Color3.new(1,1,1)
+ return {accent=accent,accentDim={math.floor(accent[1]*.5),math.floor(accent[2]*.5),math.floor(accent[3]*.5)},
+  panelTop=shade(base,1.9),panelMid=shade(base,1.65),panelBody=base,panelDeep=shade(base,.65),outline=shade(base,.25),
+  textDim=base:Lerp(white,.45),text=base:Lerp(white,.78),textBright=base:Lerp(white,.95),
+  snow={on=snow==true,count=72,speed=15,sway=8}}
+end
+local THEME_ORDER={'Snowfall','Midnight','Ocean','Emerald','Mint','Amethyst','Rose','Crimson','Blood Moon','Sunset','Gold','Graphite'}
+local THEMES={
+ Snowfall=preset({86,186,255},{24,31,44},true),Midnight=preset({125,130,255},{18,18,34}),Ocean=preset({45,205,200},{16,32,36}),
+ Emerald=preset({60,220,130},{17,32,24}),Mint=preset({150,240,200},{22,34,32}),Amethyst=preset({175,105,255},{28,20,40}),
+ Rose=preset({255,110,175},{36,20,32}),Crimson=preset({235,65,85},{32,18,22}),['Blood Moon']=preset({210,30,50},{14,10,12}),
+ Sunset=preset({255,145,60},{36,24,20}),Gold=preset({240,200,70},{30,27,20}),Graphite=preset({210,214,224},{30,30,34}),
+}
+local THEME_FILE='MM2Hub/theme.txt'
+local function savedTheme()
+ local ok,raw=pcall(function()return isfile and isfile(THEME_FILE)and readfile(THEME_FILE)end)
+ if ok and type(raw)=='string'then raw=raw:match('^%s*(.-)%s*$');if THEMES[raw]then return raw end end
+ return'Snowfall'
+end
+local function saveTheme(name)pcall(function()if writefile then if makefolder and isfolder and not isfolder('MM2Hub')then makefolder('MM2Hub')end;writefile(THEME_FILE,name)end end)end
 
 local function wrap(text,width)
  if not text then return nil end
@@ -70,6 +93,8 @@ end
 
 function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
  local self={bindings={},byKey={},last={},actions={},nextPoll=0,nextStats=0,nextRoster=0,rosterKey=''}
+ local themeName=savedTheme()
+ self.themeIndex=table.find(THEME_ORDER,themeName)or 1
  local rgb=Color3.fromRGB
  local tabs={}
  for _,name in ipairs(TABS)do tabs[name]={order={},byName={}}end
@@ -104,7 +129,7 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
    option={type='toggle',name=row.label,value=true,extra={type='single colorpicker',name=row.label,color={math.floor(value.R*255+.5),math.floor(value.G*255+.5),math.floor(value.B*255+.5)}}}
   end
   add(row.tab,row.group,option)
-  local binding={key=row.key,tab=row.tab,group=group(row.tab,row.group).name,name=option.name,kind=row.kind,row=row}
+  local binding={key=row.key,tab=row.tab,group=group(row.tab,row.group).name,name=option.name,kind=row.kind,row=row,def=option}
   self.bindings[#self.bindings+1]=binding;self.byKey[row.key]=binding
  end
 
@@ -173,10 +198,11 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
 
  -- Entries the library looks up by name.
  add('Visuals','Keybinds',{type='toggle',name='Log Keybinds',value=false,tooltip='Notify when a key flips a control.'})
- add('Settings','Cheat Settings',{type='toggle',name='Menu Accent',value=false,extra={type='single colorpicker',name='Accent Color',color={86,186,255}}})
- add('Settings','Cheat Settings',{type='toggle',name='Watermark',value=true})
+ local themeDef=add('Settings','Cheat Settings',{type='dropbox',name='Theme',value=self.themeIndex,values=THEME_ORDER})
+ local accentDef=add('Settings','Cheat Settings',{type='toggle',name='Menu Accent',value=false,extra={type='single colorpicker',name='Accent Color',color=table.clone(THEMES[themeName].accent)}})
+ add('Settings','Cheat Settings',{type='toggle',name='Watermark',value=false})
  add('Settings','Cheat Settings',{type='toggle',name='Custom Menu Name',value=false})
- add('Settings','Cheat Settings',{type='textbox',name='MenuName',text='MM2 Monitor'})
+ add('Settings','Cheat Settings',{type='textbox',name='MenuName',text='bitchbot.cc'})
  add('Settings','Cheat Settings',{type='button',name='Set Clipboard Game ID'})
  add('Settings','Cheat Settings',{type='button',name='Unload Cheat',doubleclick=true})
  add('Settings','Cheat Settings',{type='toggle',name='Allow Unsafe Features',value=false})
@@ -186,44 +212,70 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
  add('Settings','Configuration',{type='button',name='Save Config',doubleclick=true})
  add('Settings','Configuration',{type='button',name='Delete Config',doubleclick=true})
 
+ -- Group order per tab. Groups not listed keep their catalog order after the listed ones.
+ local GROUP_ORDER={
+  Settings={'Cheat Settings','Configuration','Anticheat','Server hopping','General','Optimizer','Performance','Backup'},
+ }
+ for tabName,wanted in pairs(GROUP_ORDER)do
+  local rank={};for i,name in ipairs(wanted)do rank[name]=i end
+  local order=tabs[tabName].order
+  for i,g in ipairs(order)do g.position=i end
+  table.sort(order,function(a,b)
+   local ra,rb=rank[a.name]or 100+a.position,rank[b.name]or 100+b.position
+   return ra<rb
+  end)
+ end
  local menutable,overflow={},0
  for _,name in ipairs(TABS)do
   local entries,over=HubUI.layout(tabs[name].order);overflow+=over
   menutable[#menutable+1]={name=name,content=entries}
  end
  self.overflow=overflow
- local menu=Snowfall(menutable);self.menu=menu
-
- -- Values the library does not own are mirrored once the menu exists.
- for _,binding in ipairs(self.bindings)do self.last[binding.key]=h.values[binding.key]end
- for key in pairs(KEYED)do
-  local binding=self.byKey[key]
-  if binding then menu.options[binding.tab][binding.group][binding.name][5].event:connect(function()
-   if not h.dead then h:set(key,not h.values[key])end
-  end)end
+ local menu
+ -- Hooks that belong to one menu instance; run again whenever the menu is rebuilt for a new theme.
+ local function attach()
+  for _,binding in ipairs(self.bindings)do self.last[binding.key]=h.values[binding.key]end
+  for key in pairs(KEYED)do
+   local binding=self.byKey[key]
+   if binding then
+    local keybind=menu.options[binding.tab][binding.group][binding.name][5]
+    -- only a key that is actually bound may flip a control
+    keybind.event:connect(function()if not h.dead and keybind[1]~=nil then h:set(key,not h.values[key])end end)
+   end
+  end
+  menu.ButtonPressed:connect(function(tab,groupName,name)
+   if h.dead then return end
+   if name=='Unload Cheat'then self.libraryUnload=true;h:destroy();return end
+   local callback=self.actions[tab..'|'..groupName..'|'..name]
+   if callback then local ok,message=pcall(callback);if not ok then h:fail('Menu',message)end end
+  end)
  end
- menu.ButtonPressed:connect(function(tab,groupName,name)
-  if h.dead then return end
-  if name=='Unload Cheat'then self.libraryUnload=true;h:destroy();return end
-  local callback=self.actions[tab..'|'..groupName..'|'..name]
-  if callback then local ok,message=pcall(callback);if not ok then h:fail('Menu',message)end end
- end)
+ menu=Snowfall(menutable,THEMES[themeName]);self.menu=menu;attach()
  if overflow>0 then h:notify(overflow..' menu group(s) are taller than the window')end
+
+ -- Notifications for modules switched on or off. A config load can flip dozens at once, so those are merged into one card.
+ self.flips={}
+ h.scope:connect(h.changed.Event,function(key,value)
+  local binding=self.byKey[key]
+  if binding and binding.kind=='toggle'and key~='GrabGun'then self.flips[#self.flips+1]={(binding.row.label:gsub('^Enable ','')),value==true}end
+ end)
+ function self:flushFlips()
+  local flips=self.flips;if #flips==0 then return end;self.flips={}
+  if #flips>3 then pcall(menu.notify,#flips..' settings changed');return end
+  for _,flip in ipairs(flips)do pcall(menu.notify,flip[1]..(flip[2]and' enabled'or' disabled'))end
+ end
 
  if h.monitor then
   h.monitor.MapToggled=function(open)if not h.dead then h:set('FloorPlan',open)end end
   h.monitor.HubNotify=function(kind,title,body)
    if h.dead then return false end
-   local danger=kind=='review'or kind=='confirmed'
-   pcall(menu.notify,tostring(title)..': '..tostring(body),danger and rgb(230,70,80)or nil);return true
+   pcall(menu.notify,tostring(title)..': '..tostring(body));return true
   end
   h.cleanups[#h.cleanups+1]=function()if h.monitor then h.monitor.MapToggled=nil;h.monitor.HubNotify=nil end end
  end
  h.notification=function(message)
   if h.dead then return end
-  local lower=string.lower(message);local danger=false
-  for _,word in ipairs(DANGER)do if lower:find(word,1,true)then danger=true;break end end
-  pcall(menu.notify,message,danger and rgb(230,70,80)or nil)
+  pcall(menu.notify,message)
  end
 
  local function read(binding,option)
@@ -277,8 +329,34 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
   if list[1]and not table.find(names,list[1])then list[1]=nil end
  end
 
+ -- A theme changes colors the library bakes into every drawing, so the menu is rebuilt from the current values with the new palette.
+ function self:rebuild(name)
+  if self.rebuilding or not THEMES[name]then return end
+  self.rebuilding=true
+  for _,binding in ipairs(self.bindings)do
+   local def,option=binding.def,menu.options[binding.tab][binding.group][binding.name]
+   local value=h.values[binding.key]
+   if binding.kind=='toggle'then def.value=value==true
+   elseif binding.kind=='slider'then def.value=value
+   elseif binding.kind=='dropdown'then def.value=table.find(binding.row.values,value)or 1
+   elseif binding.kind=='color'then def.extra.color={math.floor(value.R*255+.5),math.floor(value.G*255+.5),math.floor(value.B*255+.5)}end
+   if def.extra and def.extra.type=='keybind'then def.extra.key=option[5][1]end
+  end
+  themeName=name;saveTheme(name)
+  themeDef.value=table.find(THEME_ORDER,name)or 1;self.themeIndex=themeDef.value;accentDef.extra.color=table.clone(THEMES[name].accent)
+  pcall(menu.unload,menu)
+  local ok,message=pcall(function()menu=Snowfall(menutable,THEMES[name]);self.menu=menu;attach()end)
+  self.rebuilding=false
+  if not ok then h:fail('Theme',message)end
+ end
  function self:step(now)
-  if now>=self.nextPoll then self.nextPoll=now+.1;local t=h.profile and os.clock();self:poll();if t then h:prof('UI poll',t)end end
+  if self.rebuilding then return end
+  local picker=menu.options.Settings['Cheat Settings'].Theme
+  if picker and picker[1]~=self.themeIndex then
+   self.themeIndex=picker[1]
+   local name=THEME_ORDER[picker[1]];if name then task.spawn(self.rebuild,self,name);return end
+  end
+  if now>=self.nextPoll then self.nextPoll=now+.1;local t=h.profile and os.clock();self:poll();self:flushFlips();if t then h:prof('UI poll',t)end end
   if now<self.nextStats then return end;self.nextStats=now+.5
   local statsStart=h.profile and os.clock()
   local rate=farm.activeTime>5 and farm.collected/(farm.activeTime/60)or 0

@@ -40,7 +40,7 @@ test('Exactly the seven requested tabs are represented',function()
  for key in pairs(expected)do assert(found[key])end
 end)
 test('Interface and Behavior settings are excluded',function()
- for _,r in ipairs(Catalog.rows)do if r.tab=='Settings'then assert(r.group=='General'or r.group=='Performance'or r.group=='Optimizer')end end
+ for _,r in ipairs(Catalog.rows)do if r.tab=='Settings'then assert(r.group=='General'or r.group=='Performance'or r.group=='Optimizer'or r.group=='Anticheat'or r.group=='Server hopping')end end
 end)
 test('Gameplay automation defaults off',function()
  for _,key in ipairs({'Farm','Fly','KillAura','KillAll','AutoShoot','AutoThrow','SilentAim','KnifeAim','AutoBox','Prestige','WinInnocent','WinSheriff','WinMurder','FarmEXP','ZombieShoot','ZombieKill'})do equal(Catalog.defaults[key],false)end
