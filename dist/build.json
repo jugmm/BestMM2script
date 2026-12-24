@@ -4,13 +4,13 @@
   "baseline_sha256": "4d1df03fa1c0b5f7e57398fd09ee0661c1a917d9cf8ed1ddcebd6f366d6b53eb",
   "artifacts": {
     "public": {
-      "sha256": "b3a8a3c6b12fbd760310efbcd5bb2856bd3612043508218fe7ef5df140b52c65",
-      "bytes": 1202749
+      "sha256": "4b0d40cf703ac56136b27b83f435b6a1c2e43f2295478d43415aa9e28f047d38",
+      "bytes": 1208441
     }
   },
   "modules": {
     "Scope": "b296927112f2fbb50ae1cd07043655a3ca2f755ba926445707500f79a45fb94a",
-    "Catalog": "a8fdbaab5691f5b29abd99e4da516e5bd33edf7ef5b2699de9b6565ee0214287",
+    "Catalog": "03cc7878d7be404ea7acfcef7cca946328c0239f31410893eba73a4b37ec7d33",
     "Context": "9b458914d464d47a6a5b56fea98e066efc5b5e99350d8611caac4646a6759394",
     "Movement": "19259b7dae4482b36d154d513ab6349ab5f85a56cf5fa3b30534ef062bd4acea",
     "Combat": "6d5754d7db9420bf2664a21e51437897e214025e292154765feb39f89b35eda3",
@@ -24,8 +24,8 @@
     "Chams": "cf283f3fd582b3ca960816755a909f6e9ca4eee186b69eb4b5f6f1add6e5ed01",
     "ESP": "937b78442dea65638d8a5abdc3f7cd8cd48108c4a4cddbce41589ecffd4cc760",
     "StyleEditor": "e3422eaced96473f8e6309b168f509f7f720435367824df991eb2fdea389e03c",
-    "Visuals": "ac768bdf4faa22a09ade4ffaca6bec86dd0e234853d0c599f362b0d044d42fcd",
-    "World": "663125432bcc718ebbfa678983b246afb9b61cc26b3f523b00b1fe8b41532137",
+    "Visuals": "c39ff70d6b1ac2dc4eeb241411adf09927c00ee9b226a5d8100eef51ad368984",
+    "World": "7e48650bcd86017cb25a62750d09f48ecd01c0eaa3cc05f86a575a1680b6db11",
     "SkinExtras": "e58c3f6bfc608ac6ea93f1b981ec48baa7749cd16ae76727d3da0f9969cb9051",
     "EspPreview": "f326da51bc213122c52439cbfb8d73869f8ffaee1a10f85a9403e0ab669941a2",
     "SkinPreview": "208f7f57ae7cbf9d3d572c698c639f74540b43087ed7ec51b808bf28320a117d",

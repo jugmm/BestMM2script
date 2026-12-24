@@ -11,7 +11,7 @@ local MAP={
  WorldFogOn={'world','fogOn'},WorldFogStart={'world','fogStart'},WorldFogEnd={'world','fogEnd'},WorldShadows={'world','shadows'},WorldShadowSoft={'world','shadowSoftness',pct},
  SkyOn={'sky','on'},SkyName={'sky','name'},SkyCelestial={'sky','celestial'},SkyStars={'sky','stars'},
  WeatherOn={'weather','on'},WeatherKind={'weather','kind'},WeatherAmount={'weather','amount'},WeatherWind={'weather','wind'},WeatherSpeed={'weather','speed'},WeatherTint={'weather','tint'},
- TexOn={'textures','on'},TexMaterial={'textures','material'},TexRecolor={'textures','recolor'},TexTint={'textures','tint'},TexBlend={'textures','blend',pct},
+ TexOn={'textures','on'},TexMaterial={'textures','material'},TexRecolor={'textures','recolor'},TexTint={'textures','tint'},TexBlend={'textures','blend',pct},TexMinecraft={'textures','minecraft'},TexMcTile={'textures','mcTile'},
  CrossOn={'crosshair','on'},CrossShape={'crosshair','shape'},CrossSize={'crosshair','size'},CrossGap={'crosshair','gap'},CrossThickness={'crosshair','thickness'},
  CrossColor={'crosshair','colour'},CrossOutline={'crosshair','outline'},CrossDot={'crosshair','dot'},CrossDynamic={'crosshair','dynamic'},
  HitSoundOn={'sounds','hitOn'},HitSoundVol={'sounds','hitVolume',pct},KillSoundOn={'sounds','killOn'},KillSoundVol={'sounds','killVolume',pct},

@@ -4262,7 +4262,7 @@ toggle('World','Sky','SkyOn','Custom Sky');choice('World','Sky','SkyName','Sky',
 toggle('World','Sky','SkyCelestial','Sun And Moon',true);slider('World','Sky','SkyStars','Stars',3000,0,5000)
 toggle('World','Weather','WeatherOn','Weather');choice('World','Weather','WeatherKind','Kind','Snow',{'Snow','Rain','Leaves','Blossom','Embers','Ash','Mist','Pollen','Fireflies'})
 slider('World','Weather','WeatherAmount','Amount',55,0,100);slider('World','Weather','WeatherWind','Wind',4,0,20);slider('World','Weather','WeatherSpeed','Speed',40,0,100);color('World','Weather','WeatherTint','Tint',{255,255,255})
-toggle('World','Map textures','TexOn','Change Map Materials');choice('World','Map textures','TexMaterial','Material','Plastic',{'Plastic','SmoothPlastic','Neon','Glass','Metal','Wood','Marble','Brick','Concrete','Ice'})
+toggle('World','Map textures','TexMinecraft','Minecraft Blocks');slider('World','Map textures','TexMcTile','Block Size',4,1,16,1);toggle('World','Map textures','TexOn','Change Map Materials');choice('World','Map textures','TexMaterial','Material','Plastic',{'Plastic','SmoothPlastic','Neon','Glass','Metal','Wood','Marble','Brick','Concrete','Ice'})
 toggle('World','Map textures','TexRecolor','Tint Map');color('World','Map textures','TexTint','Tint Color',{204,217,255});slider('World','Map textures','TexBlend','Tint Strength %',35,0,100)
 toggle('World','Crosshair','CrossOn','Crosshair');choice('World','Crosshair','CrossShape','Shape','Cross',{'Dot','Cross','Circle','T','Gap','Chevron'})
 slider('World','Crosshair','CrossSize','Size',10,2,40);slider('World','Crosshair','CrossGap','Gap',4,0,20);slider('World','Crosshair','CrossThickness','Thickness',2,1,6)
@@ -4373,7 +4373,7 @@ local more={
  ArmChams='Colors your own arms.',GunChams='Colors your own gun.',KnifeChams='Colors your own knife.',LocalChamMaterial='Material for your arms, gun and knife.',
  ChamPresetName='Name for the cham preset to save.',ChamPresetList='Saved cham presets.',
  WorldOn='Applies a lighting look.',WorldLook='Hand-tuned lighting look.',WorldStrength='How much of the look is applied.',WorldLookSky='Each look names a sky it was tuned with. On: the look switches the sky to that one and keeps it there, so the Custom Sky controls are overridden while a look is on. Off: the Custom Sky switch and list decide.',SkyOn='Replaces the sky.',SkyName='Skybox to show.',
- WeatherOn='Draws weather around you. Only you see it.',TexOn='Changes the material of the map. Heavy on big maps.',CrossOn='Draws a crosshair.',
+ WeatherOn='Draws weather around you. Only you see it.',TexMinecraft='Tiles Minecraft block textures over the map near you, picking the block closest to each part\'s colour. Needs the texture files from the repo.',TexMcTile='How many studs one block texture covers. Smaller is finer.',TexOn='Changes the material of the map. Heavy on big maps.',CrossOn='Draws a crosshair.',
  HitSoundOn='Plays a sound on a hit.',KillSoundOn='Plays a sound on a kill.',KillfeedOn='Shows kills as they happen. Kills are guessed: the nearest tool holder within 60 studs of a death.',
  KillstreakOn='Counts your kills on this client and announces streaks.',DamageOn='Shows health changes. MM2 kills in one hit, so this rarely fires.',
  CamFxOn='Shakes the camera on a kill.',RoundsOn='Banners at round start and end.',VictoryOn='Victory screen.',VmOn='Offsets the first-person view.',CinOn='Letterbox bars and a tighter field of view.',
@@ -8576,6 +8576,7 @@ local CONFIG = {
 		on = false,
 		material = "Plastic",   -- applied to every unanchored-safe BasePart
 		recolor = false, tint = color(0.8, 0.85, 1), blend = 0.35,
+		minecraft = false, mcTile = 4,   -- block textures, studs per tile
 	},
 	crosshair = {
 		on = false, shape = "Cross",  -- Dot Cross Circle T Gap Chevron
@@ -9116,8 +9117,160 @@ local function isGameGeometry(part)
 	return true
 end
 
+-- Minecraft blocks. Every map part near you gets the block texture whose average colour is closest
+-- to its own colour, tiled with crisp pixels and tinted to match. Only the nearest MC_MAX parts are
+-- dressed (a map has ~10k and each takes 6 Texture objects); the set follows you as you move.
+-- Files live in the repo's textures/minecraft folder (tools/make_minecraft_textures.py) and are
+-- fetched once each, then loaded with getcustomasset.
+local MC = { active = {}, assets = {}, list = {}, enabled = false, clock = 0, scanned = -1e9 }
+MC.BASE = "https://raw.githubusercontent.com/jugmm/BestMM2script/main/textures/minecraft/"
+MC.PALETTE = {
+	{ "stone", 126, 126, 126 },
+	{ "cobblestone", 128, 127, 128 },
+	{ "stone_bricks", 122, 122, 122 },
+	{ "dirt", 134, 96, 67 },
+	{ "grass_block_top", 83, 109, 51 },
+	{ "sand", 219, 207, 163 },
+	{ "gravel", 132, 127, 127 },
+	{ "oak_planks", 162, 131, 79 },
+	{ "spruce_planks", 115, 85, 49 },
+	{ "bricks", 151, 98, 83 },
+	{ "sandstone", 216, 203, 156 },
+	{ "snow", 249, 254, 254 },
+	{ "ice", 146, 184, 254 },
+	{ "obsidian", 15, 11, 25 },
+	{ "netherrack", 98, 38, 38 },
+	{ "iron_block", 220, 220, 220 },
+	{ "gold_block", 246, 208, 62 },
+	{ "diamond_block", 98, 237, 228 },
+	{ "oak_leaves", 40, 102, 13 },
+	{ "white_wool", 234, 236, 237 },
+	{ "orange_wool", 241, 118, 20 },
+	{ "magenta_wool", 190, 69, 180 },
+	{ "light_blue_wool", 58, 175, 217 },
+	{ "yellow_wool", 249, 198, 40 },
+	{ "lime_wool", 112, 185, 26 },
+	{ "pink_wool", 238, 141, 172 },
+	{ "gray_wool", 63, 68, 72 },
+	{ "light_gray_wool", 142, 142, 135 },
+	{ "cyan_wool", 21, 138, 145 },
+	{ "purple_wool", 122, 42, 173 },
+	{ "blue_wool", 53, 57, 157 },
+	{ "brown_wool", 114, 72, 41 },
+	{ "green_wool", 85, 110, 28 },
+	{ "red_wool", 161, 39, 35 },
+	{ "black_wool", 21, 21, 26 },
+}
+local MC_RANGE, MC_MAX = 150, 450
+
+function MC.asset(name)
+	local known = MC.assets[name]
+	if known ~= nil then return known or nil end
+	MC.assets[name] = false
+	task.spawn(function()
+		local ok, result = pcall(function()
+			local base = getgenv().MM2_TEXTURE_BASE or MC.BASE
+			local data = game:HttpGet(base .. name .. ".png")
+			assert(data:sub(2, 4) == "PNG", "not a png")
+			local path = "MM2Hub/mc_" .. name .. ".png"
+			writefile(path, data)
+			return getcustomasset(path)
+		end)
+		if ok then MC.assets[name] = result
+		else task.delay(30, function() MC.assets[name] = nil end) end   -- retry later; the part stays plain meanwhile
+	end)
+end
+
+local function nearestBlock(c)
+	local r, g, b = c.R * 255, c.G * 255, c.B * 255
+	local best, bestD
+	for _, e in MC.PALETTE do
+		local d = 2 * (r - e[2]) ^ 2 + 4 * (g - e[3]) ^ 2 + 3 * (b - e[4]) ^ 2
+		if not bestD or d < bestD then best, bestD = e, d end
+	end
+	return best
+end
+
+function MC.strip(part)
+	local rec = MC.active[part]
+	if not rec then return end
+	for _, t in rec.tex do pcall(function() t:Destroy() end) end
+	MC.active[part] = nil
+end
+
+function MC.dress(part, tile)
+	local entry = nearestBlock(part.Color)
+	local url = MC.asset(entry[1])
+	if not url then return end
+	local c = part.Color
+	local tint = color(math.min(c.R * 255 / math.max(entry[2], 1), 1), math.min(c.G * 255 / math.max(entry[3], 1), 1), math.min(c.B * 255 / math.max(entry[4], 1), 1))
+	local rec = MC.active[part]
+	if rec and rec.name ~= entry[1] then MC.strip(part); rec = nil end
+	if not rec then
+		rec = { name = entry[1], tex = {} }
+		for _, face in Enum.NormalId:GetEnumItems() do
+			local t = Instance.new("Texture")
+			t.Name, t.Texture, t.Face = "VS_MC", url, face
+			t.ResampleMode = Enum.ResamplerMode.Pixelated
+			t.Parent = part
+			table.insert(rec.tex, t)
+		end
+		MC.active[part] = rec
+	end
+	for _, t in rec.tex do t.Color3, t.StudsPerTileU, t.StudsPerTileV = tint, tile, tile end
+end
+
+function MC.scan()
+	MC.list = {}
+	for _, part in Workspace:GetDescendants() do
+		if isGameGeometry(part) and not part:IsA("Terrain") and not part:IsA("TrussPart") then
+			local s = part.Size
+			if math.max(s.X, s.Y, s.Z) >= 2 and part.Transparency < 0.4 then table.insert(MC.list, part) end   -- skips coins and decor
+		end
+	end
+	MC.scanned = os.clock()
+end
+
+function MC.step()
+	if os.clock() - MC.scanned > 10 then MC.scan() end
+	local cam = Camera.CFrame.Position
+	local near = {}
+	for _, part in MC.list do
+		if part.Parent then
+			local d = (part.Position - cam).Magnitude - part.Size.Magnitude / 2
+			if d < MC_RANGE then table.insert(near, { part, d }) end
+		end
+	end
+	table.sort(near, function(a, b) return a[2] < b[2] end)
+	local keep, tile = {}, math.clamp(CONFIG.textures.mcTile or 4, 1, 16)
+	for i = 1, math.min(#near, MC_MAX) do
+		keep[near[i][1]] = true
+		MC.dress(near[i][1], tile)
+	end
+	for part in MC.active do
+		if not keep[part] or not part.Parent then MC.strip(part) end
+	end
+end
+
+function MC.start()
+	if MC.enabled then MC.clock = 1 return end   -- settings changed: refresh at the next beat
+	MC.enabled, MC.clock = true, 1
+	MC.conn = Util.connect(RunService.Heartbeat, function(dt)
+		if not MC.enabled then return end
+		MC.clock += dt
+		if MC.clock >= 1 then MC.clock = 0; MC.step() end
+	end)
+end
+
+function MC.stop()
+	MC.enabled = false
+	for part in MC.active do MC.strip(part) end
+	MC.list = {}
+end
+
 function Textures.apply()
 	local c = CONFIG.textures
+	if c.minecraft then MC.start() else MC.stop() end
 	if not c.on then return Textures.off() end
 	local material = Enum.Material[c.material] or Enum.Material.Plastic
 	for _, part in Workspace:GetDescendants() do
@@ -10042,6 +10195,7 @@ function Visuals.unload()
 	Visuals.alive = false
 	Photo.set(false)
 	Cinematic.off()
+	MC.stop()
 	Textures.off()
 	Viewmodel.off()
 	World.off()
@@ -10078,7 +10232,7 @@ local MAP={
  WorldFogOn={'world','fogOn'},WorldFogStart={'world','fogStart'},WorldFogEnd={'world','fogEnd'},WorldShadows={'world','shadows'},WorldShadowSoft={'world','shadowSoftness',pct},
  SkyOn={'sky','on'},SkyName={'sky','name'},SkyCelestial={'sky','celestial'},SkyStars={'sky','stars'},
  WeatherOn={'weather','on'},WeatherKind={'weather','kind'},WeatherAmount={'weather','amount'},WeatherWind={'weather','wind'},WeatherSpeed={'weather','speed'},WeatherTint={'weather','tint'},
- TexOn={'textures','on'},TexMaterial={'textures','material'},TexRecolor={'textures','recolor'},TexTint={'textures','tint'},TexBlend={'textures','blend',pct},
+ TexOn={'textures','on'},TexMaterial={'textures','material'},TexRecolor={'textures','recolor'},TexTint={'textures','tint'},TexBlend={'textures','blend',pct},TexMinecraft={'textures','minecraft'},TexMcTile={'textures','mcTile'},
  CrossOn={'crosshair','on'},CrossShape={'crosshair','shape'},CrossSize={'crosshair','size'},CrossGap={'crosshair','gap'},CrossThickness={'crosshair','thickness'},
  CrossColor={'crosshair','colour'},CrossOutline={'crosshair','outline'},CrossDot={'crosshair','dot'},CrossDynamic={'crosshair','dynamic'},
  HitSoundOn={'sounds','hitOn'},HitSoundVol={'sounds','hitVolume',pct},KillSoundOn={'sounds','killOn'},KillSoundVol={'sounds','killVolume',pct},
