@@ -154,3 +154,8 @@ Not checked, or not built:
 
 ## Chams behind the game UI
 - The chams overlay lived in CoreGui, which draws above every game screen, so it covered the role banner and other UI. It now sits in PlayerGui with DisplayOrder -100 (the game's lowest is 0); CoreGui is only the fallback. Checked: overlay in PlayerGui at -100, 37 copies drawn, removed on off. Not seen on screen. The ESP, crosshair and search bar are meant to stay above the game UI and are unchanged.
+
+## Blink
+- Player > Blink: "Blink (hold position)" (key-bindable), Method (Both / Sender rate / Bandwidth limit), "Max Hold (s)" (1-10, default 3, lets go by itself) and "Show Server Position" (a marker where the server last saw you). Only what you send is held: the physics send rate (`S2PhysicsSenderRate` set to -30, original restored) and the outgoing bandwidth cap (`SetOutgoingKBPSLimit(.01)`, restored to 0). Nothing on the receiving side is touched.
+- Checked on the client without moving: flag -30 on, 15 back on off / on the time limit / when the hub unloads mid-blink; marker appears and clears; methods change only their own setting; 5 of 8 other players' positions kept updating while engaged.
+- NOT verified: that the server actually stops seeing you move. Neither the flag (4.4 -> 4.6 kbps) nor the cap (1.2 -> 1.2) changed the measured send rate here, and walking barely shows in that stat, so only another account can confirm it. -30 and .01 come from how lag switches are usually done, not from a measurement.

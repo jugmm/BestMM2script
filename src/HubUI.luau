@@ -8,7 +8,7 @@ local SHORT={['Skeleton and health']='Skeleton',['Chams and lines']='Chams',['Pl
  ['Session monitor']='Session',['Movement values']='Values',['World physics']='World',['Full bag and pickup']='Full bag'}
 local NO_LIMIT={CoinRange={[2000]='No limit'},AutoGunDistance={[1000]='No limit'},MaxCoinDistance={[0]='Any'}}
 -- Toggles that get a key chip: the key flips the control.
-local KEYED={GrabGun=true,Farm=true,Fly=true,NoClip=true,Speed=true,Jump=true,ESP=true,KillAura=true,AutoShoot=true,AimAssist=true,Chams=true,InspectNow=true}
+local KEYED={Blink=true,GrabGun=true,Farm=true,Fly=true,NoClip=true,Speed=true,Jump=true,ESP=true,KillAura=true,AutoShoot=true,AimAssist=true,Chams=true,InspectNow=true}
 
 -- Presets. The panels are derived from one body color the same way the default palette is, so each theme is just an accent and a body.
 local function shade(c,f)return Color3.new(math.clamp(c.R*f,0,1),math.clamp(c.G*f,0,1),math.clamp(c.B*f,0,1))end

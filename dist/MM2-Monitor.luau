@@ -4127,6 +4127,7 @@ choice('Player','Movement values','SpeedMethod','Speed Method','WalkSpeed',{'Wal
 slider('Player','Movement values','JumpPower','Jump Power Value',50,50,200)
 slider('Player','Movement values','FlySpeed','Fly Speed',40,10,150)
 slider('Player','Movement values','SpinSpeed','Spin Speed',90,0,720)
+toggle('Player','Blink','Blink','Blink (hold position)');choice('Player','Blink','BlinkMethod','Method','Both',{'Both','Sender rate','Bandwidth limit'});slider('Player','Blink','BlinkMax','Max Hold (s)',3,1,10);toggle('Player','Blink','BlinkGhost','Show Server Position',true)
 toggle('Player','World physics','CustomGravity','Custom Gravity');slider('Player','World physics','Gravity','Gravity',196.2,0,250,1)
 toggle('Combat','Aim assistance','AimAssist','Aim Assist')
 slider('Combat','Aim assistance','AimResponse','Aim response time',.12,.02,.5,2)
@@ -4375,7 +4376,7 @@ local more={
  ArmChams='Colors your own arms.',GunChams='Colors your own gun.',KnifeChams='Colors your own knife.',LocalChamMaterial='Material for your arms, gun and knife.',
  ChamPresetName='Name for the cham preset to save.',ChamPresetList='Saved cham presets.',
  WorldOn='Applies a lighting look.',WorldLook='Hand-tuned lighting look.',WorldStrength='How much of the look is applied.',WorldLookSky='Each look names a sky it was tuned with. On: the look switches the sky to that one and keeps it there, so the Custom Sky controls are overridden while a look is on. Off: the Custom Sky switch and list decide.',SkyOn='Replaces the sky.',SkyName='Skybox to show.',
- WeatherOn='Draws weather around you. Only you see it.',TexMaterial='Material the map is changed to. Minecraft tiles block textures instead: each part gets the block named like its own material (Brick gets bricks, Grass gets grass, Wood gets planks...) and plain plastic gets the block nearest its color. Needs Change Map Materials on.',TexMcTile='How many studs one Minecraft block texture covers. Smaller is finer.',TexOn='Changes the material of the map. Heavy on big maps.',CrossOn='Draws a crosshair.',AnimTarget='The color option to animate: any color in the menu. Its animation shows below.',AnimMode='Off keeps the color you picked. Rainbow cycles through every hue. Pulse fades the color you picked up and down. Pick the color again later to change or stop it.',AnimSpeed='How fast it cycles. 1 is about a minute a cycle, 100 about two a second.',BoxColorMode='Role colors: each box takes its role color (Murderer, Sheriff...). Custom: every box uses the color below. This replaces any box color set in the Style tab.',BoxColor='The color every box uses when Box Color is Custom.',CrossReplace='Hides the mouse arrow and the shift lock reticle and puts the crosshair where the mouse is (the center while shift lock or first person holds it there).',
+ WeatherOn='Draws weather around you. Only you see it.',TexMaterial='Material the map is changed to. Minecraft tiles block textures instead: each part gets the block named like its own material (Brick gets bricks, Grass gets grass, Wood gets planks...) and plain plastic gets the block nearest its color. Needs Change Map Materials on.',TexMcTile='How many studs one Minecraft block texture covers. Smaller is finer.',TexOn='Changes the material of the map. Heavy on big maps.',CrossOn='Draws a crosshair.',Blink='Holds your position on the server while you keep moving on your screen; turn it off to send it all at once. Only what you send is held, so you still see everyone move. Needs a key bind or this switch.',BlinkMethod='Sender rate slows how often your position is sent; Bandwidth limit caps what you send; Both does both. If other players still see you moving, try another method. The effect can only be confirmed from another account.',BlinkMax='It lets go by itself after this long, because a position held too long can get you corrected or kicked.',BlinkGhost='A marker where the server last saw you.',AnimTarget='The color option to animate: any color in the menu. Its animation shows below.',AnimMode='Off keeps the color you picked. Rainbow cycles through every hue. Pulse fades the color you picked up and down. Pick the color again later to change or stop it.',AnimSpeed='How fast it cycles. 1 is about a minute a cycle, 100 about two a second.',BoxColorMode='Role colors: each box takes its role color (Murderer, Sheriff...). Custom: every box uses the color below. This replaces any box color set in the Style tab.',BoxColor='The color every box uses when Box Color is Custom.',CrossReplace='Hides the mouse arrow and the shift lock reticle and puts the crosshair where the mouse is (the center while shift lock or first person holds it there).',
  HitSoundOn='Plays a sound on a hit.',KillSoundOn='Plays a sound on a kill.',KillfeedOn='Shows kills as they happen. Kills are guessed: the nearest tool holder within 60 studs of a death.',
  KillstreakOn='Counts your kills on this client and announces streaks.',DamageOn='Shows health changes. MM2 kills in one hit, so this rarely fires.',
  CamFxOn='Shakes the camera on a kill.',CamFovOn='Overrides the camera field of view with the slider below. Off: the game decides.',CamFov='Camera field of view in degrees (Roblox default is 70).',RoundsOn='Banners at round start and end.',VictoryOn='Victory screen.',VmOn='Offsets the first-person view.',CinOn='Letterbox bars and a tighter field of view.',
@@ -5355,6 +5356,69 @@ function Boxes.new(h)
  self:refresh();return self
 end
 return Boxes
+
+end)()
+modules.Blink=(function()
+-- Blink: holds your position on the server while you keep moving on your own screen, then sends it all at once when you let go.
+-- Only what you SEND is held (the physics send rate and the outgoing bandwidth cap), so you keep seeing other players move.
+-- A marker shows where the server last saw you. Whether a method really holds depends on the executor and the game: the flag and the
+-- cap are set and restored reliably, but the effect on other players is only visible from another account.
+local Blink={}
+local FLAG='S2PhysicsSenderRate'
+local HELD_RATE='-30'
+local HELD_KBPS=.01
+
+function Blink.new(h)
+ local self={active=false}
+ local net=game:GetService('NetworkClient')
+ local originalRate,ghost,started
+ local function engage()
+  local method=h.values.BlinkMethod
+  if method~='Bandwidth limit'and getfflag and setfflag then
+   local ok,value=pcall(getfflag,FLAG)
+   if ok and value~=nil then originalRate=tostring(value);pcall(setfflag,FLAG,HELD_RATE)end
+  end
+  if method~='Sender rate'then pcall(net.SetOutgoingKBPSLimit,net,HELD_KBPS)end
+ end
+ local function disengage()
+  if originalRate then pcall(setfflag,FLAG,originalRate);originalRate=nil end
+  pcall(net.SetOutgoingKBPSLimit,net,0)
+ end
+ local function dropGhost()if ghost then pcall(function()ghost:Destroy()end);ghost=nil end end
+ local function drawGhost(root)
+  dropGhost()
+  if not h.values.BlinkGhost then return end
+  ghost=Instance.new('Part');ghost.Name='MM2HubBlink';ghost.Anchored=true;ghost.CanCollide=false;ghost.CanQuery=false;ghost.CanTouch=false
+  ghost.Material=Enum.Material.Neon;ghost.Color=Color3.fromRGB(120,200,255);ghost.Transparency=.55;ghost.Size=Vector3.new(3,5,1.5)
+  ghost.CFrame=root.CFrame;ghost.Parent=h.world
+ end
+
+ function self:start()
+  local _,root,hum=h:avatar();if not root or not hum or hum.Health<=0 then return false,'No living character'end
+  engage();drawGhost(root);started=os.clock();self.active=true
+  return true
+ end
+ function self:stop(reason)
+  if not self.active then return end
+  self.active=false;disengage();dropGhost()
+  if reason then h:notify(reason)end
+ end
+ h.setters.Blink=function(value)
+  if value then return self:start()end
+  self:stop();return true
+ end
+ h.scope:connect(h.RunService.Heartbeat,function()
+  if not self.active then return end
+  local _,root,hum=h:avatar()
+  if not root or not hum or hum.Health<=0 then h:set('Blink',false);return end
+  -- the longer a position is held, the likelier the server is to correct or kick, so it lets go by itself
+  if os.clock()-started>h.values.BlinkMax then h:set('Blink',false);h:notify('Blink released (time limit)')end
+ end)
+ h.cleanups[#h.cleanups+1]=function()self.active=false;disengage();dropGhost()end
+ h.blink=self
+ return self
+end
+return Blink
 
 end)()
 modules.Optimizer=(function()
@@ -11348,7 +11412,7 @@ local SHORT={['Skeleton and health']='Skeleton',['Chams and lines']='Chams',['Pl
  ['Session monitor']='Session',['Movement values']='Values',['World physics']='World',['Full bag and pickup']='Full bag'}
 local NO_LIMIT={CoinRange={[2000]='No limit'},AutoGunDistance={[1000]='No limit'},MaxCoinDistance={[0]='Any'}}
 -- Toggles that get a key chip: the key flips the control.
-local KEYED={GrabGun=true,Farm=true,Fly=true,NoClip=true,Speed=true,Jump=true,ESP=true,KillAura=true,AutoShoot=true,AimAssist=true,Chams=true,InspectNow=true}
+local KEYED={Blink=true,GrabGun=true,Farm=true,Fly=true,NoClip=true,Speed=true,Jump=true,ESP=true,KillAura=true,AutoShoot=true,AimAssist=true,Chams=true,InspectNow=true}
 
 -- Presets. The panels are derived from one body color the same way the default palette is, so each theme is just an accent and a body.
 local function shade(c,f)return Color3.new(math.clamp(c.R*f,0,1),math.clamp(c.G*f,0,1),math.clamp(c.B*f,0,1))end
@@ -11775,6 +11839,7 @@ function Runtime.start(modules,Library,monitor)
   local combat=modules.Combat.new(h,modules.Scope)
   local farm=modules.Farm.new(h,movement,combat)
   local boxes=modules.Boxes.new(h)
+  modules.Blink.new(h)
   local optimizer=modules.Optimizer.new(h,modules.Scope)
   local guard=modules.Guard.new(h)
   h.skins=modules.SkinChanger.new(h,modules.SkinDb)
