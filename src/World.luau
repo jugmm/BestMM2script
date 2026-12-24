@@ -15,7 +15,7 @@ local MAP={
  CrossOn={'crosshair','on'},CrossShape={'crosshair','shape'},CrossSize={'crosshair','size'},CrossGap={'crosshair','gap'},CrossThickness={'crosshair','thickness'},
  CrossColor={'crosshair','colour'},CrossOutline={'crosshair','outline'},CrossReplace={'crosshair','replaceCursor'},CrossDot={'crosshair','dot'},CrossDynamic={'crosshair','dynamic'},
  HitSoundOn={'sounds','hitOn'},HitSoundName={'sounds','hitName'},KillSoundName={'sounds','killName'},HitSoundVol={'sounds','hitVolume',pct},KillSoundOn={'sounds','killOn'},KillSoundVol={'sounds','killVolume',pct},
- KillfeedOn={'killfeed','on'},KillfeedIcons={'killfeed','showIcons'},KillstreakOn={'killstreak','on'},DamageOn={'damage','on'},CamFxOn={'camera','on'},CamFovOn={'fov','on'},CamFov={'fov','value'},
+ KillfeedOn={'killfeed','on'},KillfeedIcons={'killfeed','showIcons'},KfMax={'killfeed','max'},KfLife={'killfeed','life'},KfSize={'killfeed','size'},KfBg={'killfeed','bg',pct},KfFade={'killfeed','fadeOut'},KfCorner={'killfeed','corner'},KfX={'killfeed','offsetX'},KfY={'killfeed','offsetY'},KfMine={'killfeed','mineOnly'},KfHighlight={'killfeed','highlight'},KfMineColor={'killfeed','mineColour'},KfUnknown={'killfeed','unknown'},KfSil={'killfeed','silhouettes'},KfCond={'killfeed','conditions'},KfMurderer={'killfeed','murdererColour'},KfSheriff={'killfeed','sheriffColour'},KfInnocent={'killfeed','innocentColour'},KillstreakOn={'killstreak','on'},DamageOn={'damage','on'},CamFxOn={'camera','on'},CamFovOn={'fov','on'},CamFov={'fov','value'},
  RoundsOn={'rounds','on'},RoundStartAnim={'rounds','startAnim'},RoundEndAnim={'rounds','endAnim'},VictoryOn={'victory','on'},VictoryStyle={'victory','style'},
  VmOn={'viewmodel','on'},VmX={'viewmodel','x'},VmY={'viewmodel','y'},VmZ={'viewmodel','z'},VmFov={'viewmodel','fov'},
  CinOn={'cinematic','on'},CinBars={'cinematic','bars'},CinGrain={'cinematic','grain'},
@@ -33,6 +33,8 @@ function World.new(h,Visuals)
   Visuals.init()
  end
  h.previewSound=function(which)start()Visuals.previewSound(which)end
+ h.killfeedPreview=function()start()Visuals.killfeedPreview()end
+ h.killfeedClear=function()start()Visuals.killfeedClear()end
  for key,m in pairs(MAP)do
   h.setters[key]=function(value)
    local section=Visuals.CONFIG[m[1]]

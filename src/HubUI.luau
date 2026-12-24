@@ -3,7 +3,7 @@
 local HubUI={}
 local COLUMN=635 -- usable height of one column, in pixels, with the 720 px window
 local HEADER=340 -- width available for the tab names of one tabbed box
-local TABS={'Auto Farm','Combat','Player','Visuals','Style','Chams','World','Skins','Murderer','Sheriff','Settings'}
+local TABS={'Auto Farm','Combat','Player','Visuals','Style','Chams','World','Killfeed','Skins','Murderer','Sheriff','Settings'}
 local SHORT={['Skeleton and health']='Skeleton',['Chams and lines']='Chams',['Player ESP']='Players',['Role colors']='Colors',['Aim assistance']='Aim assist',
  ['Session monitor']='Session',['Movement values']='Values',['World physics']='World',['Full bag and pickup']='Full bag'}
 local NO_LIMIT={CoinRange={[2000]='No limit'},AutoGunDistance={[1000]='No limit'},MaxCoinDistance={[0]='Any'}}
@@ -188,6 +188,8 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes,tools)
  action('Style','Presets','Delete Preset',function()tools.editor:deletePreset()end).doubleclick=true
  action('Style','Presets','Reset This Element',function()tools.editor:resetElement()end)
  action('Style','Presets','Reset This Role',function()tools.editor:resetRole()end).doubleclick=true
+ action('Killfeed','Test','Preview Kills',function()h.killfeedPreview()end)
+ action('Killfeed','Test','Clear Feed',function()h.killfeedClear()end)
  action('World','Feedback','Preview Hit Sound',function()h.previewSound('hit')end)
  action('World','Feedback','Preview Kill Sound',function()h.previewSound('kill')end)
  action('Style','Presets','Open Preview',function()tools.preview:toggle()end)

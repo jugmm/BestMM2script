@@ -4270,10 +4270,15 @@ toggle('World','Map textures','TexRecolor','Tint Map');color('World','Map textur
 toggle('World','Crosshair','CrossOn','Crosshair');choice('World','Crosshair','CrossShape','Shape','Cross',{'Dot','Cross','Circle','T','Gap','Chevron'})
 slider('World','Crosshair','CrossSize','Size',10,2,40);slider('World','Crosshair','CrossGap','Gap',4,0,20);slider('World','Crosshair','CrossThickness','Thickness',2,1,6)
 color('World','Crosshair','CrossColor','Color',{51,255,140});toggle('World','Crosshair','CrossOutline','Outline',true);toggle('World','Crosshair','CrossReplace','Replace Mouse / Shift Lock Cursor',true);toggle('World','Crosshair','CrossDot','Center Dot',true);toggle('World','Crosshair','CrossDynamic','Grows While Moving',true)
+toggle('Killfeed','Feed','KillfeedOn','Killfeed');slider('Killfeed','Feed','KfMax','Max Rows',5,3,10);slider('Killfeed','Feed','KfLife','Show For (s)',6,2,20);slider('Killfeed','Feed','KfSize','Text Size',14,11,20);slider('Killfeed','Feed','KfBg','Background %',62,0,100);toggle('Killfeed','Feed','KfFade','Fade Out',true)
+choice('Killfeed','Position','KfCorner','Corner','Top Right',{'Top Right','Top Left','Bottom Right','Bottom Left'});slider('Killfeed','Position','KfX','Offset X',12,0,600);slider('Killfeed','Position','KfY','Offset Y',110,0,600)
+toggle('Killfeed','Rows','KfMine','Only Kills I Am In');toggle('Killfeed','Rows','KfHighlight','Outline My Kills',true);color('Killfeed','Rows','KfMineColor','Outline Color',{235,66,66});toggle('Killfeed','Rows','KfUnknown','Show Unknown Killers',true)
+toggle('Killfeed','Icons','KillfeedIcons','Weapon Icons',true);toggle('Killfeed','Icons','KfSil','Weapon Silhouettes',true);toggle('Killfeed','Icons','KfCond','Thrown / Air / Wallbang Icons',true)
+color('Killfeed','Colors','KfMurderer','Murderer',{255,89,89});color('Killfeed','Colors','KfSheriff','Sheriff And Hero',{89,153,255});color('Killfeed','Colors','KfInnocent','Innocent',{153,242,140})
 local HITSOUNDS={'Default','agpa1','agpa2','aimbooster','applepay','bameware','ben','bonk','brotato','click','grenade_jumpthrow','kick','minecraft_bow_ding','minecraft_button','minecraft_egg_throw','minecraft_hit','minecraft_hit_new','minecraft_hit_old','minecraft_xp_gain','money_claim','mouthsound','pop','pubg_pan','quaver','regulus','satisfying_click','spiral_knight','tavern_misc1c','ting','trident_pierce','water_drop','zelda'}
 toggle('World','Feedback','HitSoundOn','Hit Sound');choice('World','Feedback','HitSoundName','Hit Sound File','Default',HITSOUNDS);slider('World','Feedback','HitSoundVol','Hit Volume %',60,0,100)
 toggle('World','Feedback','KillSoundOn','Kill Sound');choice('World','Feedback','KillSoundName','Kill Sound File','Default',HITSOUNDS);slider('World','Feedback','KillSoundVol','Kill Volume %',80,0,100)
-toggle('World','Feedback','KillfeedOn','Killfeed');toggle('World','Feedback','KillfeedIcons','Killfeed Weapon Icons',true);toggle('World','Feedback','KillstreakOn','Killstreak Banner');toggle('World','Feedback','DamageOn','Damage Numbers')
+toggle('World','Feedback','KillstreakOn','Killstreak Banner');toggle('World','Feedback','DamageOn','Damage Numbers')
 toggle('World','Feedback','CamFxOn','Camera Shake And Punch On Kill')
 toggle('World','Rounds','RoundsOn','Round Start And End Banners');choice('World','Rounds','RoundStartAnim','Start','Sweep',{'Sweep','Fade','Zoom','Shatter','None'});choice('World','Rounds','RoundEndAnim','End','Fade',{'Sweep','Fade','Zoom','Shatter','None'})
 toggle('World','Rounds','VictoryOn','Victory Screen');choice('World','Rounds','VictoryStyle','Victory Style','Banner',{'Banner','Burst','Minimal'})
@@ -4377,7 +4382,7 @@ local more={
  ArmChams='Colors your own arms.',GunChams='Colors your own gun.',KnifeChams='Colors your own knife.',LocalChamMaterial='Material for your arms, gun and knife.',
  ChamPresetName='Name for the cham preset to save.',ChamPresetList='Saved cham presets.',
  WorldOn='Applies a lighting look.',WorldLook='Hand-tuned lighting look.',WorldStrength='How much of the look is applied.',WorldLookSky='Each look names a sky it was tuned with. On: the look switches the sky to that one and keeps it there, so the Custom Sky controls are overridden while a look is on. Off: the Custom Sky switch and list decide.',SkyOn='Replaces the sky.',SkyName='Skybox to show.',
- WeatherOn='Draws weather around you. Only you see it.',TexMaterial='Material the map is changed to. Minecraft tiles block textures instead: each part gets the block named like its own material (Brick gets bricks, Grass gets grass, Wood gets planks...) and plain plastic gets the block nearest its color. Needs Change Map Materials on.',TexMcTile='How many studs one Minecraft block texture covers. Smaller is finer.',TexOn='Changes the material of the map. Heavy on big maps.',CrossOn='Draws a crosshair.',HitSoundName='Which sound plays on a hit: the game default or one of the collected hitsounds. It downloads once, then plays from a local copy. Use Preview to hear it.',KillSoundName='Which sound plays on a kill.',KillfeedOn='A CS:GO style feed at the top right: killer, weapon icon, small icons for thrown, airborne and wallbang kills, victim, with a red outline on kills you are in. Killers are found from the round roles; deaths outside a round are ignored. Common, Uncommon and Rare weapons get the default knife or gun icon; Legendary and above get a silhouette of their own model.',KillfeedIcons='The weapon icon between the names.',Blink='Holds your position on the server while you keep moving on your screen; turn it off to send it all at once. Only what you send is held, so you still see everyone move. Needs a key bind or this switch.',BlinkMethod='Sender rate slows how often your position is sent; Bandwidth limit caps what you send; Both does both. If other players still see you moving, try another method. The effect can only be confirmed from another account.',BlinkMax='It lets go by itself after this long, because a position held too long can get you corrected or kicked.',BlinkGhost='A marker where the server last saw you.',AnimTarget='The color option to animate: any color in the menu. Its animation shows below.',AnimMode='Off keeps the color you picked. Rainbow cycles through every hue. Pulse fades the color you picked up and down. Pick the color again later to change or stop it.',AnimSpeed='How fast it cycles. 1 is about a minute a cycle, 100 about two a second.',BoxColorMode='Role colors: each box takes its role color (Murderer, Sheriff...). Custom: every box uses the color below. This replaces any box color set in the Style tab.',BoxColor='The color every box uses when Box Color is Custom.',CrossReplace='Hides the mouse arrow and the shift lock reticle and puts the crosshair where the mouse is (the center while shift lock or first person holds it there).',
+ WeatherOn='Draws weather around you. Only you see it.',TexMaterial='Material the map is changed to. Minecraft tiles block textures instead: each part gets the block named like its own material (Brick gets bricks, Grass gets grass, Wood gets planks...) and plain plastic gets the block nearest its color. Needs Change Map Materials on.',TexMcTile='How many studs one Minecraft block texture covers. Smaller is finer.',TexOn='Changes the material of the map. Heavy on big maps.',CrossOn='Draws a crosshair.',KfMax='How many kills show at once.',KfLife='How long a kill stays on screen.',KfSize='Size of the names.',KfBg='How solid the dark row behind a kill is.',KfFade='Rows fade out at the end instead of vanishing.',KfCorner='Which corner of the screen the feed sits in. Newest kills are always at the bottom of the feed.',KfX='Distance from the screen edge, sideways.',KfY='Distance from the screen edge, up or down.',KfMine='Only show kills you are in: yours, and the one that killed you.',KfHighlight='A colored outline on rows you are in.',KfMineColor='The outline color.',KfUnknown='Rows where the killer could not be found show a skull and the victim. Off hides them.',KillfeedIcons='The weapon icon between the names.',KfSil='Every weapon shows its own flat silhouette, made from the game\'s item pictures. Off shows the default knife or gun silhouette for everything.',KfCond='Small icons for thrown knives, kills in the air and shots through walls.',KfMurderer='Murderer name color.',KfSheriff='Sheriff and Hero name color.',KfInnocent='Innocent name color.',HitSoundName='Which sound plays on a hit: the game default or one of the collected hitsounds. It downloads once, then plays from a local copy. Use Preview to hear it.',KillSoundName='Which sound plays on a kill.',KillfeedOn='A CS:GO style feed at the top right: killer, weapon icon, small icons for thrown, airborne and wallbang kills, victim, with a red outline on kills you are in. Killers are found from the round roles; deaths outside a round are ignored. Every weapon shows a flat silhouette of its own.',KillfeedIcons='The weapon icon between the names.',Blink='Holds your position on the server while you keep moving on your screen; turn it off to send it all at once. Only what you send is held, so you still see everyone move. Needs a key bind or this switch.',BlinkMethod='Sender rate slows how often your position is sent; Bandwidth limit caps what you send; Both does both. If other players still see you moving, try another method. The effect can only be confirmed from another account.',BlinkMax='It lets go by itself after this long, because a position held too long can get you corrected or kicked.',BlinkGhost='A marker where the server last saw you.',AnimTarget='The color option to animate: any color in the menu. Its animation shows below.',AnimMode='Off keeps the color you picked. Rainbow cycles through every hue. Pulse fades the color you picked up and down. Pick the color again later to change or stop it.',AnimSpeed='How fast it cycles. 1 is about a minute a cycle, 100 about two a second.',BoxColorMode='Role colors: each box takes its role color (Murderer, Sheriff...). Custom: every box uses the color below. This replaces any box color set in the Style tab.',BoxColor='The color every box uses when Box Color is Custom.',CrossReplace='Hides the mouse arrow and the shift lock reticle and puts the crosshair where the mouse is (the center while shift lock or first person holds it there).',
  HitSoundOn='Plays a sound on a hit.',KillSoundOn='Plays a sound on a kill.',
  KillstreakOn='Counts your kills on this client and announces streaks.',DamageOn='Shows health changes. MM2 kills in one hit, so this rarely fires.',
  CamFxOn='Shakes the camera on a kill.',CamFovOn='Overrides the camera field of view with the slider below. Off: the game decides.',CamFov='Camera field of view in degrees (Roblox default is 70).',RoundsOn='Banners at round start and end.',VictoryOn='Victory screen.',VmOn='Offsets the first-person view.',CinOn='Letterbox bars and a tighter field of view.',
@@ -8970,10 +8975,12 @@ local CONFIG = {
 		hitName = "Default", killName = "Default",   -- a file from sounds/hitsounds, by name
 	},
 	killfeed = {
-		on = false, max = 5, life = 5,
-		x = 1, y = 0.12,        -- scale position, 1 = right edge
-		size = 14, spacing = 22,
-		showIcons = true, fadeOut = true,
+		on = false, max = 5, life = 6,
+		size = 14, fadeOut = true, bg = 0.62,            -- text size, fade near the end, row background opacity
+		corner = "Top Right", offsetX = 12, offsetY = 110,
+		mineOnly = false, highlight = true, mineColour = color(0.92, 0.26, 0.26),
+		unknown = true,                                  -- rows whose killer could not be found (skull and victim)
+		showIcons = true, silhouettes = true, conditions = true,
 		murdererColour = color(1, 0.35, 0.35),
 		sheriffColour = color(0.35, 0.6, 1),
 		innocentColour = color(0.6, 0.95, 0.55),
@@ -9340,24 +9347,27 @@ end
 local Assets = { cache = {}, waiting = {} }
 Assets.BASE = "https://raw.githubusercontent.com/jugmm/BestMM2script/main/textures/minecraft/"
 Assets.SOUND_BASE = "https://raw.githubusercontent.com/jugmm/BestMM2script/main/sounds/hitsounds/"   -- names starting "sounds/" come from here
+Assets.ICON_BASE = "https://raw.githubusercontent.com/jugmm/BestMM2script/main/icons/weapons/"      -- names starting "icons/" (a weapon's skin key)
 
-function Assets.get(name, onReady)
+function Assets.get(name, onReady, onFail)
 	local known = Assets.cache[name]
 	if known then return known end
-	if onReady then
+	if onReady or onFail then
 		Assets.waiting[name] = Assets.waiting[name] or {}
-		table.insert(Assets.waiting[name], onReady)
+		table.insert(Assets.waiting[name], { onReady, onFail })
 	end
 	if known == false then return nil end          -- already downloading
 	Assets.cache[name] = false
 	task.spawn(function()
 		local ok, result = pcall(function()
-			local isSound = name:sub(1, 7) == "sounds/"
-			local base = isSound and (getgenv().MM2_SOUND_BASE or Assets.SOUND_BASE) or (getgenv().MM2_TEXTURE_BASE or Assets.BASE)
-			local file = isSound and name:sub(8) or (name .. ".png")
+			local isSound, isIcon = name:sub(1, 7) == "sounds/", name:sub(1, 6) == "icons/"
+			local base = isSound and (getgenv().MM2_SOUND_BASE or Assets.SOUND_BASE)
+				or isIcon and (getgenv().MM2_ICON_BASE or Assets.ICON_BASE)
+				or (getgenv().MM2_TEXTURE_BASE or Assets.BASE)
+			local file = isSound and name:sub(8) or isIcon and (name:sub(7) .. ".png") or (name .. ".png")
 			local data = game:HttpGet(base .. file)
 			if isSound then assert(data:sub(1, 4) == "OggS", "not an ogg") else assert(data:sub(2, 4) == "PNG", "not a png") end
-			local path = "MM2Hub/mc_" .. (name:gsub("[/%.]", "_")) .. (isSound and ".ogg" or ".png")
+			local path = "MM2Hub/" .. (isIcon and "wi_" or "mc_") .. (name:gsub("[/%.]", "_")) .. (isSound and ".ogg" or ".png")
 			writefile(path, data)
 			return getcustomasset(path)
 		end)
@@ -9365,8 +9375,11 @@ function Assets.get(name, onReady)
 			Assets.cache[name] = result
 			local callbacks = Assets.waiting[name]
 			Assets.waiting[name] = nil
-			for _, fn in callbacks or {} do pcall(fn) end
+			for _, pair in callbacks or {} do if pair[1] then pcall(pair[1]) end end
 		else
+			local callbacks = Assets.waiting[name]
+			Assets.waiting[name] = nil
+			for _, pair in callbacks or {} do if pair[2] then pcall(pair[2]) end end
 			task.delay(30, function() Assets.cache[name] = nil end)   -- try again later
 		end
 	end)
@@ -9967,12 +9980,20 @@ function Killfeed.ensure()
 	if Killfeed.gui and Killfeed.gui.Parent then return end
 	local gui = Util.gui("VS_Killfeed")
 	Killfeed.gui = gui
-	Killfeed.holder = Util.new("Frame", {
-		Name = "Feed", BackgroundTransparency = 1,
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(CONFIG.killfeed.x, -12, CONFIG.killfeed.y, 0),
-		Size = UDim2.fromOffset(520, 240),
-	}, gui)
+	Killfeed.holder = Util.new("Frame", { Name = "Feed", BackgroundTransparency = 1, Size = UDim2.fromOffset(520, 380) }, gui)
+	Killfeed.layoutKey = nil
+	Killfeed.layout()
+end
+
+-- Where the feed sits: a corner of the screen and an offset from it. Cheap enough to run every frame, so the menu changes apply live.
+function Killfeed.layout()
+	local c = CONFIG.killfeed
+	local key = c.corner .. "|" .. c.offsetX .. "|" .. c.offsetY
+	if Killfeed.layoutKey == key or not Killfeed.holder then return end
+	Killfeed.layoutKey = key
+	local right, bottom = c.corner:find("Right") ~= nil, c.corner:find("Bottom") ~= nil
+	Killfeed.holder.AnchorPoint = Vector2.new(right and 1 or 0, bottom and 1 or 0)
+	Killfeed.holder.Position = UDim2.new(right and 1 or 0, right and -c.offsetX or c.offsetX, bottom and 1 or 0, bottom and -c.offsetY or c.offsetY)
 end
 
 local function roleColour(role)
@@ -10098,7 +10119,9 @@ end
 -- conditions: { thrown = bool, air = bool, wall = bool } -- how it happened, drawn as small icons after the weapon.
 function Killfeed.push(killer, victim, killerRole, victimRole, weapon, key, tool, conditions)
 	local c = CONFIG.killfeed
-	if not c.on then return end
+	if not c.on and not Killfeed.forced then return end
+	local solo = killer == nil -- the killer is not known: skull and victim only
+	if solo and not c.unknown and not Killfeed.forced then return end
 	Killfeed.ensure()
 	local kind = weapon == "Gun" and "Gun" or "Knife"
 	if not key and Killfeed.resolveKey then
@@ -10106,25 +10129,25 @@ function Killfeed.push(killer, victim, killerRole, victimRole, weapon, key, tool
 		if player then key = Killfeed.resolveKey(player, kind) end
 	end
 	local mine = (not solo and tostring(killer) == LP.Name) or tostring(victim) == LP.Name
+	if c.mineOnly and not mine and not Killfeed.forced then return end
 	local font, size = Enum.Font.GothamBold, c.size + 1
-	local solo = killer == nil -- the killer is not known: skull and victim only
 	local killerText, victimText = solo and "" or shorten(killer), shorten(victim)
 	local function measure(text) return TextService:GetTextSize(text, size, font, Vector2.new(400, 100)).X end
 	local kw, vw = solo and 0 or measure(killerText), measure(victimText)
 	local pad = 10
 	local shown = {}
-	for _, cond in CONDITIONS do if conditions and conditions[cond.key] then table.insert(shown, cond) end end
+	for _, cond in CONDITIONS do if c.conditions and conditions and conditions[cond.key] then table.insert(shown, cond) end end
 	local gap = solo and 22 or (c.showIcons and (8 + ICON_W + 8) or 14) + (#shown > 0 and #shown * COND_STEP - 3 + (c.showIcons and 0 or 6) or 0)
 	if solo then gap += #shown * COND_STEP end
 	local width = pad + kw + gap + vw + pad
 
 	local frame = Util.new("CanvasGroup", {
-		Name = "Row", BackgroundColor3 = color(0, 0, 0), BackgroundTransparency = 0.38, BorderSizePixel = 0,
+		Name = "Row", BackgroundColor3 = color(0, 0, 0), BackgroundTransparency = 1 - c.bg, BorderSizePixel = 0,
 		AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(width, ROW_H), GroupTransparency = 1,
 	}, Killfeed.holder)
 	Util.new("UICorner", { CornerRadius = UDim.new(0, 5) }, frame)
-	if mine then
-		Util.new("UIStroke", { Color = color(0.92, 0.26, 0.26), Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, frame)
+	if mine and c.highlight then
+		Util.new("UIStroke", { Color = c.mineColour, Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, frame)
 	end
 	local function name(text, x, w, role, align)
 		Util.new("TextLabel", {
@@ -10151,21 +10174,30 @@ function Killfeed.push(killer, victim, killerRole, victimRole, weapon, key, tool
 			Size = UDim2.fromOffset(ICON_W, ICON_H),
 		}, frame)
 		row.slot = slot
-		Killfeed.glyph(kind, slot)
-		-- the real silhouette arrives a moment later (the model has to be built once); the default icon shows until then
-		if key and Killfeed.iconProvider then   -- no key: the game did not say which weapon, so the default icon stands
+		Killfeed.glyph(kind, slot)   -- stands in until the weapon's own picture has arrived
+		-- Every weapon has a flat white silhouette in the repo (icons/weapons/<skin key>.png, made from the game's own item pictures).
+		-- With silhouettes off, or no key, every weapon uses the default knife / gun one. If a picture is missing, a flat render of the
+		-- weapon's model is tried, and the stand-in icon stays if there is none.
+		local wanted = (c.silhouettes and key) or (kind == "Gun" and "DefaultGun" or "DefaultKnife")
+		local function show(build)
+			if not row.alive or not slot.Parent then return end
+			for _, child in slot:GetChildren() do child:Destroy() end
+			build()
+		end
+		local function picture()
+			local url = Assets.cache["icons/" .. wanted]
+			if url then show(function() Util.new("ImageLabel", { Name = "Icon", BackgroundTransparency = 1, Image = url, ScaleType = Enum.ScaleType.Fit, Size = UDim2.fromOffset(ICON_W, ICON_H) }, slot) end) end
+		end
+		local function fromModel()
+			if not (key and c.silhouettes and Killfeed.iconProvider) then return end
 			task.spawn(function()
 				local ok, model = pcall(Killfeed.iconProvider, key, kind, tool)
 				if ok and model then
-					if row.alive and slot.Parent then
-						for _, child in slot:GetChildren() do child:Destroy() end
-						Killfeed.silhouette(model, slot)
-					else
-						model:Destroy()
-					end
+					if row.alive and slot.Parent then show(function() Killfeed.silhouette(model, slot) end) else model:Destroy() end
 				end
 			end)
 		end
+		if Assets.get("icons/" .. wanted, picture, fromModel) then picture() end
 	end
 	local conditionX = solo and (pad + 20) or (pad + kw + (c.showIcons and (8 + ICON_W + 5) or 8))
 	for i, cond in shown do
@@ -10193,6 +10225,11 @@ end
 function Killfeed.step(dt)
 	local c = CONFIG.killfeed
 	local now = os.clock()
+	while #Killfeed.rows > c.max do
+		local oldest = table.remove(Killfeed.rows, 1)
+		oldest.alive = false
+		oldest.frame:Destroy()
+	end
 	for i = #Killfeed.rows, 1, -1 do
 		local row = Killfeed.rows[i]
 		if now >= row.until_ then
@@ -10202,15 +10239,41 @@ function Killfeed.step(dt)
 		end
 	end
 	if not Killfeed.holder then return end
+	Killfeed.layout()
+	local right, bottom = c.corner:find("Right") ~= nil, c.corner:find("Bottom") ~= nil
+	local holderW, holderH = Killfeed.holder.Size.X.Offset, Killfeed.holder.Size.Y.Offset
 	local ease = 1 - math.exp(-(dt or 1 / 60) * 14)
+	local n = #Killfeed.rows
 	for i, row in Killfeed.rows do
 		local fadeIn = math.clamp((now - row.born) / 0.18, 0, 1)
 		local fadeOut = c.fadeOut and math.clamp((row.until_ - now) / 0.5, 0, 1) or 1
 		row.frame.GroupTransparency = 1 - math.min(fadeIn, fadeOut)
-		local target = (i - 1) * (ROW_H + GAP)
+		row.frame.BackgroundTransparency = 1 - c.bg
+		row.frame.AnchorPoint = Vector2.new(right and 1 or 0, 0)
+		-- the newest row is the one nearest the bottom of the feed, in every corner
+		local target = bottom and (holderH - (n - i + 1) * (ROW_H + GAP) + GAP) or ((i - 1) * (ROW_H + GAP))
 		row.y = row.y and row.y + (target - row.y) * ease or target
-		row.frame.Position = UDim2.fromOffset(Killfeed.holder.Size.X.Offset + (1 - fadeIn) ^ 2 * 40, row.y)
+		local slide = (1 - fadeIn) ^ 2 * 40
+		row.frame.Position = UDim2.fromOffset(right and (holderW + slide) or -slide, row.y)
 	end
+end
+
+function Killfeed.clear()
+	for _, row in Killfeed.rows do row.alive = false; row.frame:Destroy() end
+	Killfeed.rows = {}
+end
+
+-- A few sample rows so the settings can be judged without waiting for a round.
+function Killfeed.preview()
+	Killfeed.forced = true
+	local ok, err = pcall(function()
+		Killfeed.push("Murderer", "Innocent", "Murderer", "Innocent", "Knife", "DefaultKnife")
+		Killfeed.push("Sheriff", "Murderer", "Sheriff", "Murderer", "Gun", "Luger", nil, { wall = true })
+		Killfeed.push("Murderer", LP.Name, "Murderer", "Innocent", "Knife", "TheSeer", nil, { thrown = true, air = true })
+		Killfeed.push(nil, "Innocent", "Innocent", "Innocent", nil, nil, nil, { air = true })
+	end)
+	Killfeed.forced = false
+	if not ok then warn("[visuals] killfeed preview: " .. tostring(err)) end
 end
 
 -- =========================================================================
@@ -10876,35 +10939,40 @@ function Events.throughWall(killer, victimChar)
 	return hit ~= nil and hit.Instance.CanCollide and hit.Instance.Transparency < 0.9
 end
 
+function Events.onDied(player, char)
+	if not CONFIG.events.auto then return end
+	-- with a role source, a death of someone without a round role is the lobby or a round reset, not a kill
+	if Events.roleProvider and not Events.rawRole(player) then return end
+	local killer, weapon, tool = Events.guessKiller(char, player)
+	local root = char:FindFirstChild("HumanoidRootPart")
+	local conditions = {}
+	local knife = root and Events.knifeNear(root.Position)
+	-- the murderer's own knife can still be flying when they are shot; it did not kill them
+	if knife and (knife.thrower == player or (Events.roleProvider and Events.rawRole(player) == "Murderer")) then knife = nil end
+	if killer == player then killer, weapon, tool = nil, nil, nil end
+	if knife then
+		conditions.thrown = true
+		if knife.thrower then killer, weapon, tool = knife.thrower, "Knife", knife.tool or tool end
+	end
+	if root then conditions.air = Events.airborne(char, root) end
+	conditions.wall = weapon == "Gun" and not conditions.thrown and killer ~= nil and Events.throughWall(killer, char)
+	Killfeed.push(
+		killer and killer.Name or nil, player.Name,
+		killer and Events.roleOf(killer) or "Innocent", Events.roleOf(player), weapon, nil, tool, conditions)
+	if killer == LP then
+		Killstreak.add()
+		Sounds.kill()
+		CameraFx.kick()
+	end
+	if player == LP then Killstreak.reset() end
+end
+
 function Events.watch(player)
 	local function onChar(char)
 		local humanoid = char:WaitForChild("Humanoid", 5)
 		if not humanoid then return end
 
-		Util.connect(humanoid.Died, function()
-			if not CONFIG.events.auto then return end
-			-- with a role source, a death of someone without a round role is the lobby or a round reset, not a kill
-			if Events.roleProvider and not Events.rawRole(player) then return end
-			local killer, weapon, tool = Events.guessKiller(char, player)
-			local root = char:FindFirstChild("HumanoidRootPart")
-			local conditions = {}
-			local knife = root and Events.knifeNear(root.Position)
-			if knife then
-				conditions.thrown = true
-				if knife.thrower then killer, weapon, tool = knife.thrower, "Knife", knife.tool or tool end
-			end
-			if root then conditions.air = Events.airborne(char, root) end
-			conditions.wall = weapon == "Gun" and not conditions.thrown and killer ~= nil and Events.throughWall(killer, char)
-			Killfeed.push(
-				killer and killer.Name or nil, player.Name,
-				killer and Events.roleOf(killer) or "Innocent", Events.roleOf(player), weapon, nil, tool, conditions)
-			if killer == LP then
-				Killstreak.add()
-				Sounds.kill()
-				CameraFx.kick()
-			end
-			if player == LP then Killstreak.reset() end
-		end)
+		Util.connect(humanoid.Died, function() Events.onDied(player, char) end)
 
 		Util.connect(humanoid.HealthChanged, function(health)
 			local previous = Events.health and Events.health[humanoid]
@@ -10996,7 +11064,9 @@ function Visuals.onRoundStart(text, sub) Rounds.play("start", text or "ROUND STA
 function Visuals.onRoundEnd(text, sub) Rounds.play("end", text or "ROUND OVER", sub) end
 function Visuals.onVictory(text, sub, tint) Victory.show(text, sub, tint) end
 function Visuals.setRoleProvider(fn) Events.roleProvider = fn end
-Visuals.detect = { airborne = Events.airborne, throughWall = Events.throughWall, knifeNear = Events.knifeNear, trackKnife = Events.trackKnife, guessKiller = Events.guessKiller, rawRole = Events.rawRole }
+Visuals.detect = { onDied = Events.onDied, airborne = Events.airborne, throughWall = Events.throughWall, knifeNear = Events.knifeNear, trackKnife = Events.trackKnife, guessKiller = Events.guessKiller, rawRole = Events.rawRole }
+function Visuals.killfeedPreview() Killfeed.preview() end
+function Visuals.killfeedClear() Killfeed.clear() end
 function Visuals.prefetchSounds() Sounds.prefetch() end
 function Visuals.previewSound(which) if which == "kill" then Sounds.kill(true) else Sounds.hit(true) end end
 function Visuals.setWeaponIcons(fn) Killfeed.iconProvider = fn end       -- fn(key, kind) -> a flat model to draw as the icon, or nil for the default icon
@@ -11050,7 +11120,7 @@ local MAP={
  CrossOn={'crosshair','on'},CrossShape={'crosshair','shape'},CrossSize={'crosshair','size'},CrossGap={'crosshair','gap'},CrossThickness={'crosshair','thickness'},
  CrossColor={'crosshair','colour'},CrossOutline={'crosshair','outline'},CrossReplace={'crosshair','replaceCursor'},CrossDot={'crosshair','dot'},CrossDynamic={'crosshair','dynamic'},
  HitSoundOn={'sounds','hitOn'},HitSoundName={'sounds','hitName'},KillSoundName={'sounds','killName'},HitSoundVol={'sounds','hitVolume',pct},KillSoundOn={'sounds','killOn'},KillSoundVol={'sounds','killVolume',pct},
- KillfeedOn={'killfeed','on'},KillfeedIcons={'killfeed','showIcons'},KillstreakOn={'killstreak','on'},DamageOn={'damage','on'},CamFxOn={'camera','on'},CamFovOn={'fov','on'},CamFov={'fov','value'},
+ KillfeedOn={'killfeed','on'},KillfeedIcons={'killfeed','showIcons'},KfMax={'killfeed','max'},KfLife={'killfeed','life'},KfSize={'killfeed','size'},KfBg={'killfeed','bg',pct},KfFade={'killfeed','fadeOut'},KfCorner={'killfeed','corner'},KfX={'killfeed','offsetX'},KfY={'killfeed','offsetY'},KfMine={'killfeed','mineOnly'},KfHighlight={'killfeed','highlight'},KfMineColor={'killfeed','mineColour'},KfUnknown={'killfeed','unknown'},KfSil={'killfeed','silhouettes'},KfCond={'killfeed','conditions'},KfMurderer={'killfeed','murdererColour'},KfSheriff={'killfeed','sheriffColour'},KfInnocent={'killfeed','innocentColour'},KillstreakOn={'killstreak','on'},DamageOn={'damage','on'},CamFxOn={'camera','on'},CamFovOn={'fov','on'},CamFov={'fov','value'},
  RoundsOn={'rounds','on'},RoundStartAnim={'rounds','startAnim'},RoundEndAnim={'rounds','endAnim'},VictoryOn={'victory','on'},VictoryStyle={'victory','style'},
  VmOn={'viewmodel','on'},VmX={'viewmodel','x'},VmY={'viewmodel','y'},VmZ={'viewmodel','z'},VmFov={'viewmodel','fov'},
  CinOn={'cinematic','on'},CinBars={'cinematic','bars'},CinGrain={'cinematic','grain'},
@@ -11068,6 +11138,8 @@ function World.new(h,Visuals)
   Visuals.init()
  end
  h.previewSound=function(which)start()Visuals.previewSound(which)end
+ h.killfeedPreview=function()start()Visuals.killfeedPreview()end
+ h.killfeedClear=function()start()Visuals.killfeedClear()end
  for key,m in pairs(MAP)do
   h.setters[key]=function(value)
    local section=Visuals.CONFIG[m[1]]
@@ -11139,7 +11211,7 @@ function KillIcons.new(h,Visuals,SkinChanger)
  end
 
  -- A model of the killer's real tool at the moment of the kill, for skins the database has no model of (new events, anything missing).
- -- Parts keep their world positions, so the grip point is the hand's position: handle * Grip^-1.
+ -- Parts keep their world positions, so the grip point is where the hand holds it: handle * Grip.
  local function fromTool(tool)
   local handle=tool:FindFirstChild('Handle');if not handle or not handle:IsA('BasePart')then return nil end
   local model=Instance.new('Model')
@@ -11153,7 +11225,7 @@ function KillIcons.new(h,Visuals,SkinChanger)
    end
   end
   if #model:GetChildren()==0 then model:Destroy();return nil end
-  local ok,hand=pcall(function()return(handle.CFrame*tool.Grip:Inverse()).Position end)
+  local ok,hand=pcall(function()return(handle.CFrame*tool.Grip).Position end)
   if ok then model:SetAttribute('grip',hand)end
   return model
  end
@@ -11776,7 +11848,7 @@ modules.HubUI=(function()
 local HubUI={}
 local COLUMN=635 -- usable height of one column, in pixels, with the 720 px window
 local HEADER=340 -- width available for the tab names of one tabbed box
-local TABS={'Auto Farm','Combat','Player','Visuals','Style','Chams','World','Skins','Murderer','Sheriff','Settings'}
+local TABS={'Auto Farm','Combat','Player','Visuals','Style','Chams','World','Killfeed','Skins','Murderer','Sheriff','Settings'}
 local SHORT={['Skeleton and health']='Skeleton',['Chams and lines']='Chams',['Player ESP']='Players',['Role colors']='Colors',['Aim assistance']='Aim assist',
  ['Session monitor']='Session',['Movement values']='Values',['World physics']='World',['Full bag and pickup']='Full bag'}
 local NO_LIMIT={CoinRange={[2000]='No limit'},AutoGunDistance={[1000]='No limit'},MaxCoinDistance={[0]='Any'}}
@@ -11961,6 +12033,8 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes,tools)
  action('Style','Presets','Delete Preset',function()tools.editor:deletePreset()end).doubleclick=true
  action('Style','Presets','Reset This Element',function()tools.editor:resetElement()end)
  action('Style','Presets','Reset This Role',function()tools.editor:resetRole()end).doubleclick=true
+ action('Killfeed','Test','Preview Kills',function()h.killfeedPreview()end)
+ action('Killfeed','Test','Clear Feed',function()h.killfeedClear()end)
  action('World','Feedback','Preview Hit Sound',function()h.previewSound('hit')end)
  action('World','Feedback','Preview Kill Sound',function()h.previewSound('kill')end)
  action('Style','Presets','Open Preview',function()tools.preview:toggle()end)

@@ -90,10 +90,12 @@ local CONFIG = {
 		hitName = "Default", killName = "Default",   -- a file from sounds/hitsounds, by name
 	},
 	killfeed = {
-		on = false, max = 5, life = 5,
-		x = 1, y = 0.12,        -- scale position, 1 = right edge
-		size = 14, spacing = 22,
-		showIcons = true, fadeOut = true,
+		on = false, max = 5, life = 6,
+		size = 14, fadeOut = true, bg = 0.62,            -- text size, fade near the end, row background opacity
+		corner = "Top Right", offsetX = 12, offsetY = 110,
+		mineOnly = false, highlight = true, mineColour = color(0.92, 0.26, 0.26),
+		unknown = true,                                  -- rows whose killer could not be found (skull and victim)
+		showIcons = true, silhouettes = true, conditions = true,
 		murdererColour = color(1, 0.35, 0.35),
 		sheriffColour = color(0.35, 0.6, 1),
 		innocentColour = color(0.6, 0.95, 0.55),
@@ -460,24 +462,27 @@ end
 local Assets = { cache = {}, waiting = {} }
 Assets.BASE = "https://raw.githubusercontent.com/jugmm/BestMM2script/main/textures/minecraft/"
 Assets.SOUND_BASE = "https://raw.githubusercontent.com/jugmm/BestMM2script/main/sounds/hitsounds/"   -- names starting "sounds/" come from here
+Assets.ICON_BASE = "https://raw.githubusercontent.com/jugmm/BestMM2script/main/icons/weapons/"      -- names starting "icons/" (a weapon's skin key)
 
-function Assets.get(name, onReady)
+function Assets.get(name, onReady, onFail)
 	local known = Assets.cache[name]
 	if known then return known end
-	if onReady then
+	if onReady or onFail then
 		Assets.waiting[name] = Assets.waiting[name] or {}
-		table.insert(Assets.waiting[name], onReady)
+		table.insert(Assets.waiting[name], { onReady, onFail })
 	end
 	if known == false then return nil end          -- already downloading
 	Assets.cache[name] = false
 	task.spawn(function()
 		local ok, result = pcall(function()
-			local isSound = name:sub(1, 7) == "sounds/"
-			local base = isSound and (getgenv().MM2_SOUND_BASE or Assets.SOUND_BASE) or (getgenv().MM2_TEXTURE_BASE or Assets.BASE)
-			local file = isSound and name:sub(8) or (name .. ".png")
+			local isSound, isIcon = name:sub(1, 7) == "sounds/", name:sub(1, 6) == "icons/"
+			local base = isSound and (getgenv().MM2_SOUND_BASE or Assets.SOUND_BASE)
+				or isIcon and (getgenv().MM2_ICON_BASE or Assets.ICON_BASE)
+				or (getgenv().MM2_TEXTURE_BASE or Assets.BASE)
+			local file = isSound and name:sub(8) or isIcon and (name:sub(7) .. ".png") or (name .. ".png")
 			local data = game:HttpGet(base .. file)
 			if isSound then assert(data:sub(1, 4) == "OggS", "not an ogg") else assert(data:sub(2, 4) == "PNG", "not a png") end
-			local path = "MM2Hub/mc_" .. (name:gsub("[/%.]", "_")) .. (isSound and ".ogg" or ".png")
+			local path = "MM2Hub/" .. (isIcon and "wi_" or "mc_") .. (name:gsub("[/%.]", "_")) .. (isSound and ".ogg" or ".png")
 			writefile(path, data)
 			return getcustomasset(path)
 		end)
@@ -485,8 +490,11 @@ function Assets.get(name, onReady)
 			Assets.cache[name] = result
 			local callbacks = Assets.waiting[name]
 			Assets.waiting[name] = nil
-			for _, fn in callbacks or {} do pcall(fn) end
+			for _, pair in callbacks or {} do if pair[1] then pcall(pair[1]) end end
 		else
+			local callbacks = Assets.waiting[name]
+			Assets.waiting[name] = nil
+			for _, pair in callbacks or {} do if pair[2] then pcall(pair[2]) end end
 			task.delay(30, function() Assets.cache[name] = nil end)   -- try again later
 		end
 	end)
@@ -1087,12 +1095,20 @@ function Killfeed.ensure()
 	if Killfeed.gui and Killfeed.gui.Parent then return end
 	local gui = Util.gui("VS_Killfeed")
 	Killfeed.gui = gui
-	Killfeed.holder = Util.new("Frame", {
-		Name = "Feed", BackgroundTransparency = 1,
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(CONFIG.killfeed.x, -12, CONFIG.killfeed.y, 0),
-		Size = UDim2.fromOffset(520, 240),
-	}, gui)
+	Killfeed.holder = Util.new("Frame", { Name = "Feed", BackgroundTransparency = 1, Size = UDim2.fromOffset(520, 380) }, gui)
+	Killfeed.layoutKey = nil
+	Killfeed.layout()
+end
+
+-- Where the feed sits: a corner of the screen and an offset from it. Cheap enough to run every frame, so the menu changes apply live.
+function Killfeed.layout()
+	local c = CONFIG.killfeed
+	local key = c.corner .. "|" .. c.offsetX .. "|" .. c.offsetY
+	if Killfeed.layoutKey == key or not Killfeed.holder then return end
+	Killfeed.layoutKey = key
+	local right, bottom = c.corner:find("Right") ~= nil, c.corner:find("Bottom") ~= nil
+	Killfeed.holder.AnchorPoint = Vector2.new(right and 1 or 0, bottom and 1 or 0)
+	Killfeed.holder.Position = UDim2.new(right and 1 or 0, right and -c.offsetX or c.offsetX, bottom and 1 or 0, bottom and -c.offsetY or c.offsetY)
 end
 
 local function roleColour(role)
@@ -1218,7 +1234,9 @@ end
 -- conditions: { thrown = bool, air = bool, wall = bool } -- how it happened, drawn as small icons after the weapon.
 function Killfeed.push(killer, victim, killerRole, victimRole, weapon, key, tool, conditions)
 	local c = CONFIG.killfeed
-	if not c.on then return end
+	if not c.on and not Killfeed.forced then return end
+	local solo = killer == nil -- the killer is not known: skull and victim only
+	if solo and not c.unknown and not Killfeed.forced then return end
 	Killfeed.ensure()
 	local kind = weapon == "Gun" and "Gun" or "Knife"
 	if not key and Killfeed.resolveKey then
@@ -1226,25 +1244,25 @@ function Killfeed.push(killer, victim, killerRole, victimRole, weapon, key, tool
 		if player then key = Killfeed.resolveKey(player, kind) end
 	end
 	local mine = (not solo and tostring(killer) == LP.Name) or tostring(victim) == LP.Name
+	if c.mineOnly and not mine and not Killfeed.forced then return end
 	local font, size = Enum.Font.GothamBold, c.size + 1
-	local solo = killer == nil -- the killer is not known: skull and victim only
 	local killerText, victimText = solo and "" or shorten(killer), shorten(victim)
 	local function measure(text) return TextService:GetTextSize(text, size, font, Vector2.new(400, 100)).X end
 	local kw, vw = solo and 0 or measure(killerText), measure(victimText)
 	local pad = 10
 	local shown = {}
-	for _, cond in CONDITIONS do if conditions and conditions[cond.key] then table.insert(shown, cond) end end
+	for _, cond in CONDITIONS do if c.conditions and conditions and conditions[cond.key] then table.insert(shown, cond) end end
 	local gap = solo and 22 or (c.showIcons and (8 + ICON_W + 8) or 14) + (#shown > 0 and #shown * COND_STEP - 3 + (c.showIcons and 0 or 6) or 0)
 	if solo then gap += #shown * COND_STEP end
 	local width = pad + kw + gap + vw + pad
 
 	local frame = Util.new("CanvasGroup", {
-		Name = "Row", BackgroundColor3 = color(0, 0, 0), BackgroundTransparency = 0.38, BorderSizePixel = 0,
+		Name = "Row", BackgroundColor3 = color(0, 0, 0), BackgroundTransparency = 1 - c.bg, BorderSizePixel = 0,
 		AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(width, ROW_H), GroupTransparency = 1,
 	}, Killfeed.holder)
 	Util.new("UICorner", { CornerRadius = UDim.new(0, 5) }, frame)
-	if mine then
-		Util.new("UIStroke", { Color = color(0.92, 0.26, 0.26), Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, frame)
+	if mine and c.highlight then
+		Util.new("UIStroke", { Color = c.mineColour, Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, frame)
 	end
 	local function name(text, x, w, role, align)
 		Util.new("TextLabel", {
@@ -1271,21 +1289,30 @@ function Killfeed.push(killer, victim, killerRole, victimRole, weapon, key, tool
 			Size = UDim2.fromOffset(ICON_W, ICON_H),
 		}, frame)
 		row.slot = slot
-		Killfeed.glyph(kind, slot)
-		-- the real silhouette arrives a moment later (the model has to be built once); the default icon shows until then
-		if key and Killfeed.iconProvider then   -- no key: the game did not say which weapon, so the default icon stands
+		Killfeed.glyph(kind, slot)   -- stands in until the weapon's own picture has arrived
+		-- Every weapon has a flat white silhouette in the repo (icons/weapons/<skin key>.png, made from the game's own item pictures).
+		-- With silhouettes off, or no key, every weapon uses the default knife / gun one. If a picture is missing, a flat render of the
+		-- weapon's model is tried, and the stand-in icon stays if there is none.
+		local wanted = (c.silhouettes and key) or (kind == "Gun" and "DefaultGun" or "DefaultKnife")
+		local function show(build)
+			if not row.alive or not slot.Parent then return end
+			for _, child in slot:GetChildren() do child:Destroy() end
+			build()
+		end
+		local function picture()
+			local url = Assets.cache["icons/" .. wanted]
+			if url then show(function() Util.new("ImageLabel", { Name = "Icon", BackgroundTransparency = 1, Image = url, ScaleType = Enum.ScaleType.Fit, Size = UDim2.fromOffset(ICON_W, ICON_H) }, slot) end) end
+		end
+		local function fromModel()
+			if not (key and c.silhouettes and Killfeed.iconProvider) then return end
 			task.spawn(function()
 				local ok, model = pcall(Killfeed.iconProvider, key, kind, tool)
 				if ok and model then
-					if row.alive and slot.Parent then
-						for _, child in slot:GetChildren() do child:Destroy() end
-						Killfeed.silhouette(model, slot)
-					else
-						model:Destroy()
-					end
+					if row.alive and slot.Parent then show(function() Killfeed.silhouette(model, slot) end) else model:Destroy() end
 				end
 			end)
 		end
+		if Assets.get("icons/" .. wanted, picture, fromModel) then picture() end
 	end
 	local conditionX = solo and (pad + 20) or (pad + kw + (c.showIcons and (8 + ICON_W + 5) or 8))
 	for i, cond in shown do
@@ -1313,6 +1340,11 @@ end
 function Killfeed.step(dt)
 	local c = CONFIG.killfeed
 	local now = os.clock()
+	while #Killfeed.rows > c.max do
+		local oldest = table.remove(Killfeed.rows, 1)
+		oldest.alive = false
+		oldest.frame:Destroy()
+	end
 	for i = #Killfeed.rows, 1, -1 do
 		local row = Killfeed.rows[i]
 		if now >= row.until_ then
@@ -1322,15 +1354,41 @@ function Killfeed.step(dt)
 		end
 	end
 	if not Killfeed.holder then return end
+	Killfeed.layout()
+	local right, bottom = c.corner:find("Right") ~= nil, c.corner:find("Bottom") ~= nil
+	local holderW, holderH = Killfeed.holder.Size.X.Offset, Killfeed.holder.Size.Y.Offset
 	local ease = 1 - math.exp(-(dt or 1 / 60) * 14)
+	local n = #Killfeed.rows
 	for i, row in Killfeed.rows do
 		local fadeIn = math.clamp((now - row.born) / 0.18, 0, 1)
 		local fadeOut = c.fadeOut and math.clamp((row.until_ - now) / 0.5, 0, 1) or 1
 		row.frame.GroupTransparency = 1 - math.min(fadeIn, fadeOut)
-		local target = (i - 1) * (ROW_H + GAP)
+		row.frame.BackgroundTransparency = 1 - c.bg
+		row.frame.AnchorPoint = Vector2.new(right and 1 or 0, 0)
+		-- the newest row is the one nearest the bottom of the feed, in every corner
+		local target = bottom and (holderH - (n - i + 1) * (ROW_H + GAP) + GAP) or ((i - 1) * (ROW_H + GAP))
 		row.y = row.y and row.y + (target - row.y) * ease or target
-		row.frame.Position = UDim2.fromOffset(Killfeed.holder.Size.X.Offset + (1 - fadeIn) ^ 2 * 40, row.y)
+		local slide = (1 - fadeIn) ^ 2 * 40
+		row.frame.Position = UDim2.fromOffset(right and (holderW + slide) or -slide, row.y)
 	end
+end
+
+function Killfeed.clear()
+	for _, row in Killfeed.rows do row.alive = false; row.frame:Destroy() end
+	Killfeed.rows = {}
+end
+
+-- A few sample rows so the settings can be judged without waiting for a round.
+function Killfeed.preview()
+	Killfeed.forced = true
+	local ok, err = pcall(function()
+		Killfeed.push("Murderer", "Innocent", "Murderer", "Innocent", "Knife", "DefaultKnife")
+		Killfeed.push("Sheriff", "Murderer", "Sheriff", "Murderer", "Gun", "Luger", nil, { wall = true })
+		Killfeed.push("Murderer", LP.Name, "Murderer", "Innocent", "Knife", "TheSeer", nil, { thrown = true, air = true })
+		Killfeed.push(nil, "Innocent", "Innocent", "Innocent", nil, nil, nil, { air = true })
+	end)
+	Killfeed.forced = false
+	if not ok then warn("[visuals] killfeed preview: " .. tostring(err)) end
 end
 
 -- =========================================================================
@@ -1996,35 +2054,40 @@ function Events.throughWall(killer, victimChar)
 	return hit ~= nil and hit.Instance.CanCollide and hit.Instance.Transparency < 0.9
 end
 
+function Events.onDied(player, char)
+	if not CONFIG.events.auto then return end
+	-- with a role source, a death of someone without a round role is the lobby or a round reset, not a kill
+	if Events.roleProvider and not Events.rawRole(player) then return end
+	local killer, weapon, tool = Events.guessKiller(char, player)
+	local root = char:FindFirstChild("HumanoidRootPart")
+	local conditions = {}
+	local knife = root and Events.knifeNear(root.Position)
+	-- the murderer's own knife can still be flying when they are shot; it did not kill them
+	if knife and (knife.thrower == player or (Events.roleProvider and Events.rawRole(player) == "Murderer")) then knife = nil end
+	if killer == player then killer, weapon, tool = nil, nil, nil end
+	if knife then
+		conditions.thrown = true
+		if knife.thrower then killer, weapon, tool = knife.thrower, "Knife", knife.tool or tool end
+	end
+	if root then conditions.air = Events.airborne(char, root) end
+	conditions.wall = weapon == "Gun" and not conditions.thrown and killer ~= nil and Events.throughWall(killer, char)
+	Killfeed.push(
+		killer and killer.Name or nil, player.Name,
+		killer and Events.roleOf(killer) or "Innocent", Events.roleOf(player), weapon, nil, tool, conditions)
+	if killer == LP then
+		Killstreak.add()
+		Sounds.kill()
+		CameraFx.kick()
+	end
+	if player == LP then Killstreak.reset() end
+end
+
 function Events.watch(player)
 	local function onChar(char)
 		local humanoid = char:WaitForChild("Humanoid", 5)
 		if not humanoid then return end
 
-		Util.connect(humanoid.Died, function()
-			if not CONFIG.events.auto then return end
-			-- with a role source, a death of someone without a round role is the lobby or a round reset, not a kill
-			if Events.roleProvider and not Events.rawRole(player) then return end
-			local killer, weapon, tool = Events.guessKiller(char, player)
-			local root = char:FindFirstChild("HumanoidRootPart")
-			local conditions = {}
-			local knife = root and Events.knifeNear(root.Position)
-			if knife then
-				conditions.thrown = true
-				if knife.thrower then killer, weapon, tool = knife.thrower, "Knife", knife.tool or tool end
-			end
-			if root then conditions.air = Events.airborne(char, root) end
-			conditions.wall = weapon == "Gun" and not conditions.thrown and killer ~= nil and Events.throughWall(killer, char)
-			Killfeed.push(
-				killer and killer.Name or nil, player.Name,
-				killer and Events.roleOf(killer) or "Innocent", Events.roleOf(player), weapon, nil, tool, conditions)
-			if killer == LP then
-				Killstreak.add()
-				Sounds.kill()
-				CameraFx.kick()
-			end
-			if player == LP then Killstreak.reset() end
-		end)
+		Util.connect(humanoid.Died, function() Events.onDied(player, char) end)
 
 		Util.connect(humanoid.HealthChanged, function(health)
 			local previous = Events.health and Events.health[humanoid]
@@ -2116,7 +2179,9 @@ function Visuals.onRoundStart(text, sub) Rounds.play("start", text or "ROUND STA
 function Visuals.onRoundEnd(text, sub) Rounds.play("end", text or "ROUND OVER", sub) end
 function Visuals.onVictory(text, sub, tint) Victory.show(text, sub, tint) end
 function Visuals.setRoleProvider(fn) Events.roleProvider = fn end
-Visuals.detect = { airborne = Events.airborne, throughWall = Events.throughWall, knifeNear = Events.knifeNear, trackKnife = Events.trackKnife, guessKiller = Events.guessKiller, rawRole = Events.rawRole }
+Visuals.detect = { onDied = Events.onDied, airborne = Events.airborne, throughWall = Events.throughWall, knifeNear = Events.knifeNear, trackKnife = Events.trackKnife, guessKiller = Events.guessKiller, rawRole = Events.rawRole }
+function Visuals.killfeedPreview() Killfeed.preview() end
+function Visuals.killfeedClear() Killfeed.clear() end
 function Visuals.prefetchSounds() Sounds.prefetch() end
 function Visuals.previewSound(which) if which == "kill" then Sounds.kill(true) else Sounds.hit(true) end end
 function Visuals.setWeaponIcons(fn) Killfeed.iconProvider = fn end       -- fn(key, kind) -> a flat model to draw as the icon, or nil for the default icon

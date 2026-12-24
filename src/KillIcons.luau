@@ -23,7 +23,7 @@ function KillIcons.new(h,Visuals,SkinChanger)
  end
 
  -- A model of the killer's real tool at the moment of the kill, for skins the database has no model of (new events, anything missing).
- -- Parts keep their world positions, so the grip point is the hand's position: handle * Grip^-1.
+ -- Parts keep their world positions, so the grip point is where the hand holds it: handle * Grip.
  local function fromTool(tool)
   local handle=tool:FindFirstChild('Handle');if not handle or not handle:IsA('BasePart')then return nil end
   local model=Instance.new('Model')
@@ -37,7 +37,7 @@ function KillIcons.new(h,Visuals,SkinChanger)
    end
   end
   if #model:GetChildren()==0 then model:Destroy();return nil end
-  local ok,hand=pcall(function()return(handle.CFrame*tool.Grip:Inverse()).Position end)
+  local ok,hand=pcall(function()return(handle.CFrame*tool.Grip).Position end)
   if ok then model:SetAttribute('grip',hand)end
   return model
  end
