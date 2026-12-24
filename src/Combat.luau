@@ -160,6 +160,26 @@ function Combat.new(h,Scope)
   weaponRay.FilterDescendantsInstances=ignored
   return h.world:Raycast(origin,point-origin,weaponRay)==nil
  end
+ -- Wallbang: the server traces from the origin the client sends, so a shot blocked at the muzzle starts further along the line, at the first
+ -- point (2 stud hops, 80 studs at most) that sees the target. Whether the server accepts such an origin is unverified.
+ function self:wallOrigin(player,origin,point)
+  local delta=point-origin;local distance=delta.Magnitude;if distance<3 then return nil end
+  local direction=delta/distance
+  for step=2,math.min(distance-1,80),2 do
+   local candidate=origin+direction*step
+   if self:clearShot(player,candidate,point)then return candidate end
+  end
+  -- Fallback from the supplied reference: an origin far along the target's own line of travel, at least 80 studs out, on either side.
+  local root=player.Character and player.Character:FindFirstChild('HumanoidRootPart');local velocity=root and root.AssemblyLinearVelocity
+  if velocity and velocity.Magnitude>=1 then
+   local reach=math.clamp(velocity.Magnitude*.1,80,9000)
+   for _,sign in ipairs({1,-1})do
+    local candidate=point+velocity.Unit*reach*sign
+    if self:clearShot(player,candidate,point)then return candidate end
+   end
+  end
+  return nil
+ end
  function self:shoot(player)
   local now=os.clock();if now<self.nextShot then return false end
   if self.shotPending and now-self.shotPending>.8 then
@@ -172,7 +192,10 @@ function Combat.new(h,Scope)
   local gun=h:tool('Gun',true);local origin=self:muzzle();local point=self:point(player,false)
   if not gun or not origin or not point then return false end
   if h.values.ShotTiming=='Accurate'and(point-origin).Magnitude>150 then return false end
-  if not h.values.Wallbang and not self:clearShot(player,origin,point)then return false end
+  if not self:clearShot(player,origin,point)then
+   if not h.values.Wallbang then return false end
+   origin=self:wallOrigin(player,origin,point);if not origin then return false end
+  end
   local remote=gun:FindFirstChild('Shoot');if not remote or not remote:IsA('RemoteEvent')then h:fail('Gun','Shoot remote is unavailable');return false end
   self.nextShot=now+self.cooldown+.05;self.shotPending=now
   if h.values.AimType=='Flick Shot'then

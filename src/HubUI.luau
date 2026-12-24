@@ -172,6 +172,7 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
  end)
  h.cleanups[#h.cleanups+1]=endSpectate
 
+ action('Visuals','Skin changer','Reset skins',function()if h.skins then h.skins.reset()end end)
  action('Murderer','Melee','Attack selected player',function()local player=selected();if player then combat:killPass(true,player.Name)end end)
  action('Murderer','Throwing','Throw at target',function()if not combat:throw()then h:notify('No target, or the knife is not ready')end end)
  action('Sheriff','Shooting','Shoot murderer (Q)',function()if not combat:shoot()then h:notify('No target, or the gun is not ready')end end)

@@ -57,8 +57,12 @@ function ESP.new(h)
   row.arrow=mk(drawing('Triangle',{Filled=true,Thickness=1,Visible=false}))
   for _,pair in ipairs(char:FindFirstChild('UpperTorso')and R15 or R6)do
    local a,b=char:FindFirstChild(pair[1]),char:FindFirstChild(pair[2])
-   if a and b then row.links[#row.links+1]={a,b};row.bones[#row.bones+1]=mk(drawing('Line',{Thickness=1,Visible=false}))end
+   if a and b then row.links[#row.links+1]={a,b}end
   end
+  -- Every dark backing line is made before any colored bone, so no backing can cover a neighbouring bone.
+  row.boneBack={}
+  for i=1,#row.links do row.boneBack[i]=mk(drawing('Line',{Thickness=3,Color=BLACK,Visible=false}))end
+  for i=1,#row.links do row.bones[i]=mk(drawing('Line',{Thickness=1,Visible=false}))end
   row.highlight=Instance.new('Highlight');row.highlight.Name='MM2HubHighlight';row.highlight.Adornee=char;row.highlight.Enabled=false;place(row.highlight,gui)
   self.pool[player]=row;return row
  end
@@ -137,14 +141,16 @@ function ESP.new(h)
   -- A bounding box around the visible body parts, tracked every frame so it follows crouching, jumping and tilting.
   if not row.parts or now>=row.partsAt then row.partsAt=now+1;row.parts=bodyParts(char,root)end
   local scale=camera.ViewportSize.Y/(2*math.tan(math.rad(camera.FieldOfView)/2))
+  -- Screen Stretch widens the picture sideways (see Optimizer), so a body part's width grows with it while its height does not.
+  local sideways=v.Stretch>0 and 1+v.Stretch/200 or 1
   local minX,minY,maxX,maxY=math.huge,math.huge,-math.huge,-math.huge
   for _,entry in ipairs(row.parts)do
    local part=entry.part
    if part.Parent then
     local projected=camera:WorldToViewportPoint(part.Position)
     if projected.Z>.1 then
-     local radius=entry.radius*scale/projected.Z
-     if projected.X-radius<minX then minX=projected.X-radius end;if projected.X+radius>maxX then maxX=projected.X+radius end
+     local radius=entry.radius*scale/projected.Z;local across=radius*sideways
+     if projected.X-across<minX then minX=projected.X-across end;if projected.X+across>maxX then maxX=projected.X+across end
      if projected.Y-radius<minY then minY=projected.Y-radius end;if projected.Y+radius>maxY then maxY=projected.Y+radius end
     end
    end
@@ -178,7 +184,8 @@ function ESP.new(h)
   if v.Names then
    put(row.name,v.NameMode=='Username'and player.Name or v.NameMode=='Both'and(player.DisplayName..' (@'..player.Name..')')or player.DisplayName,x+w/2,y-size-3)
   end
-  if v.RoleText then put(row.flag,tostring(role),x+w+5,y-1,c)end
+  -- The role tag sits against the box's right edge, level with its top edge, so it reads as part of the box.
+  if v.RoleText then put(row.flag,tostring(role),x+w+(outline and 3 or 2),y,c)end
   local below=y+hh+2
   if v.Distance then put(row.dist,math.floor(range)..'st',x+w/2,below);below+=size end
   if v.Weapons then local tool=char:FindFirstChildOfClass('Tool');put(row.tool,tool and tool.Name or'none',x+w/2,below)end
@@ -197,6 +204,7 @@ function ESP.new(h)
    for i,pair in ipairs(row.links)do if pair[1].Parent and pair[2].Parent then
     local a,va=camera:WorldToViewportPoint(pair[1].Position);local b,vb=camera:WorldToViewportPoint(pair[2].Position)
     if va and vb then
+     if outline then local back=use(row,row.boneBack[i]);back.From=Vector2.new(a.X,a.Y);back.To=Vector2.new(b.X,b.Y);back.Thickness=v.BoneWidth+2;back.Transparency=opacity end
      local bone=use(row,row.bones[i]);bone.From=Vector2.new(a.X,a.Y);bone.To=Vector2.new(b.X,b.Y);bone.Color=c;bone.Thickness=v.BoneWidth;bone.Transparency=opacity
     end
    end end

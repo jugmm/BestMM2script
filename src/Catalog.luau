@@ -102,6 +102,10 @@ slider('Visuals','Objects','CoinESPOutline','Coin Outline Strength',100,0,100)
 color('Visuals','Objects','CoinESPColor','Coin Color',{255,200,60})
 color('Visuals','Objects','CoinEventColor','Event Coin Color',{110,210,255})
 color('Visuals','Objects','GunESPColor','Gun Color',{80,230,110})
+toggle('Visuals','Skin changer','SkinChanger','Skin Changer')
+choice('Visuals','Skin changer','SkinKnife','Knife Skin','Real',{'Real','Oni Katana','Enma'})
+choice('Visuals','Skin changer','SkinGun','Gun Skin','Real',{'Real','Pink Royale','Kawaii Pop','Dragon Lore','Hydra KRNL','Ejder Vandal','Bone Reaper'})
+toggle('Visuals','Skin changer','SkinBelt','Knife On Belt')
 for _,r in ipairs({{'MurdererColor','Murderer Color',{255,64,64}},{'SheriffColor','Sheriff Color',{80,150,255}},{'HeroColor','Hero Color',{255,210,60}},{'InnocentColor','Innocent Color',{90,230,130}},{'UnknownColor','No Role Color',{176,182,204}}})do color('Visuals','Role colors',r[1],r[2],r[3])end
 for _,r in ipairs({{'NoShadows','No Shadows'},{'NoLights','No Map Lights'},{'NoPost','No Post Effects'},{'NoParticles','No Particles'},{'NoTextures','No Textures'},{'Plastic','Plastic Materials'},{'AntiGlare','Anti-Glare'}})do toggle('Settings','Optimizer',r[1],r[2])end
 slider('Settings','Optimizer','Darken','Darken',45,0,100)
@@ -158,7 +162,7 @@ local hints={
  StopAnimations='Stops other players\' animations.',BackgroundSaver='Drops to 30 FPS while Roblox is in the background.',No3D='Stops 3D rendering. The menu stays up.',
  HopAlone='Leaves for another server after ten seconds alone in this one.',HopRank='Moves toward servers with Elite or high-prestige players when one has room.',HopMix='Moves toward servers with a mix of low-level players when one has room.',
  GuardGunGrab='Flags a player who takes the dropped gun from far away. A real pickup needs a touch, so that is a remote grab.',GuardLeave='Hops to another server when the monitor confirms someone is moving illegally or a gun grab is caught. Nobody can be kicked from here, only you can leave.',
- AntiAFK='Stops you being kicked for idling.',Stretch='Stretches the picture sideways, like a stretched resolution. Players and the map look wider.',Trolly='Shows the Trolly NPC.',TrollyDance='Lets Trolly dance.',TrollyVolume='Trolly volume, in percent.',
+ AntiAFK='Stops you being kicked for idling.',Stretch='Stretches the picture sideways, like a stretched resolution. Players, the map and the game menus look wider; the cheat menu does not.',SkinChanger='Shows the chosen knife and gun skins on you. Only you see them. Off puts your real weapons back.',SkinKnife='Knife skin to show. Real shows your own knife.',SkinGun='Gun skin to show. Real shows your own gun.',SkinBelt='Shows the knife skin on your belt while it is not in your hand.',Trolly='Shows the Trolly NPC.',TrollyDance='Lets Trolly dance.',TrollyVolume='Trolly volume, in percent.',
 }
 for _,r in ipairs(C.rows)do r.help=hints[r.key]end
 local map={};for _,r in ipairs(C.rows)do map[r.key]=r end;C.byKey=map

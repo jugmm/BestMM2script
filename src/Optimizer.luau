@@ -64,6 +64,46 @@ function Optimizer.new(h,Scope)
    self.stretched=CFrame.new(a,b,c,d,e*amount,f*amount,g,i*amount,j*amount,k,l*amount,m*amount);camera.CFrame=self.stretched
   end
  end)
+ -- The game's own screen GUI is stretched the same way as the world: each top-level object of a PlayerGui ScreenGui is widened about the
+ -- screen's center. The mapping is linear, so it is exact for any anchor point, and children sized by scale follow their parent. Text and
+ -- offset-sized children keep their pixel size. Objects the game moves or resizes (tweens) are picked up again and re-stretched.
+ local gui={tracked={},factor=1}
+ local function restretch(object,entry)
+  local f=gui.factor;local p,s=entry.pos,entry.size
+  entry.wpos=UDim2.new(.5+(p.X.Scale-.5)*f,p.X.Offset*f,p.Y.Scale,p.Y.Offset)
+  entry.wsize=UDim2.new(s.X.Scale*f,s.X.Offset*f,s.Y.Scale,s.Y.Offset)
+  object.Position=entry.wpos;object.Size=entry.wsize
+ end
+ local function trackGui(object)
+  if gui.tracked[object]or not object:IsA('GuiObject')or object.AutomaticSize~=Enum.AutomaticSize.None or object:FindFirstChildWhichIsA('UIAspectRatioConstraint')then return end
+  local entry={pos=object.Position,size=object.Size,conns={}};gui.tracked[object]=entry
+  entry.conns[1]=object:GetPropertyChangedSignal('Position'):Connect(function()
+   if object.Position~=entry.wpos then entry.pos=object.Position;restretch(object,entry)end
+  end)
+  entry.conns[2]=object:GetPropertyChangedSignal('Size'):Connect(function()
+   if object.Size~=entry.wsize then entry.size=object.Size;restretch(object,entry)end
+  end)
+  restretch(object,entry)
+ end
+ local function releaseGui()
+  for object,entry in pairs(gui.tracked)do
+   for _,c in ipairs(entry.conns)do c:Disconnect()end
+   if object.Parent then pcall(function()object.Position=entry.pos;object.Size=entry.size end)end
+  end
+  gui.tracked={};gui.factor=1
+ end
+ function self:stepGui(amount)
+  if not amount then if next(gui.tracked)then releaseGui()end;return end
+  local playerGui=h.me:FindFirstChildOfClass('PlayerGui');if not playerGui then return end
+  local changed=amount~=gui.factor;gui.factor=amount
+  for object,entry in pairs(gui.tracked)do
+   if not object.Parent then for _,c in ipairs(entry.conns)do c:Disconnect()end;gui.tracked[object]=nil
+   elseif changed then restretch(object,entry)end
+  end
+  for _,screen in ipairs(playerGui:GetChildren())do
+   if screen:IsA('ScreenGui')and screen.Name:sub(1,3)~='MM2'then for _,object in ipairs(screen:GetChildren())do trackGui(object)end end
+  end
+ end
  local function destroyMascot()if self.mascot then self.mascot:Destroy();self.mascot=nil end end
  local function makeMascot()
   local model=Instance.new('Model');model.Name='MM2Monitor_Trolly'
@@ -90,6 +130,7 @@ function Optimizer.new(h,Scope)
   for i=self.head,last do local o=self.queue[i];self.queued[o]=nil;self:applyObject(o)end;self.head=last+1
   if self.head>#self.queue then self.queue={};self.head=1 end
   if now<self.refreshAt then return end;self.refreshAt=now+.25
+  self:stepGui(v.Stretch>0 and 1+v.Stretch/200 or nil)
   for track in pairs(self.animationSpeeds)do if not track.Parent then self.animationSpeeds[track]=nil end end
   set(h.Lighting,'GlobalShadows',v.NoShadows or v.LowGraphics,false)
   set(graphics,'SavedQualityLevel',v.LowGraphics,Enum.SavedQualitySetting.QualityLevel1)
@@ -121,6 +162,7 @@ function Optimizer.new(h,Scope)
  end
  self.animationSpeeds={}
  h.cleanups[#h.cleanups+1]=function()
+  releaseGui()
   h.RunService:UnbindFromRenderStep(cameraBinding)
   if self.lastCamera and self.lastCamera.Parent and self.stretched and self.lastCamera.CFrame==self.stretched then self.lastCamera.CFrame=self.cameraBase end
   for track,speed in pairs(self.animationSpeeds)do pcall(track.AdjustSpeed,track,speed)end

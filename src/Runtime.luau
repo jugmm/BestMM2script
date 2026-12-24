@@ -17,6 +17,7 @@ function Runtime.start(modules,Library,monitor)
   local boxes=modules.Boxes.new(h)
   local optimizer=modules.Optimizer.new(h,modules.Scope)
   local guard=modules.Guard.new(h)
+  h.skins=modules.SkinChanger.new(h)
   local esp=modules.ESP.new(h)
   ui=modules.HubUI.new(h,Library,combat,farm,esp,boxes)
   local nextRoles,nextCombat=0,0

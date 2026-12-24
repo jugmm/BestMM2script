@@ -5,7 +5,7 @@ import json
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ('Scope', 'Catalog', 'Context', 'Movement', 'Combat', 'Farm', 'Boxes', 'Optimizer', 'Guard', 'ESP', 'HubUI', 'Runtime')
+MODULES = ('Scope', 'Catalog', 'Context', 'Movement', 'Combat', 'Farm', 'Boxes', 'Optimizer', 'Guard', 'SkinChanger', 'ESP', 'HubUI', 'Runtime')
 
 
 def digest(body):
