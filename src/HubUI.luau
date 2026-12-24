@@ -19,18 +19,22 @@ local function preset(accent,body,snow)
   textDim=base:Lerp(white,.45),text=base:Lerp(white,.78),textBright=base:Lerp(white,.95),
   snow={on=snow==true,count=72,speed=15,sway=8}}
 end
-local THEME_ORDER={'Snowfall','Midnight','Ocean','Emerald','Mint','Amethyst','Rose','Crimson','Blood Moon','Sunset','Gold','Graphite'}
+local THEME_ORDER={'Christmas','BitchBot','Halloween','Summer','Midnight','Ocean','Emerald','Mint','Amethyst','Rose','Crimson','Blood Moon','Sunset','Gold','Graphite'}
 local THEMES={
- Snowfall=preset({86,186,255},{24,31,44},true),Midnight=preset({125,130,255},{18,18,34}),Ocean=preset({45,205,200},{16,32,36}),
+ Christmas=preset({86,186,255},{24,31,44},true),Halloween=preset({255,122,24},{22,14,28}),Summer=preset({255,205,64},{14,44,60}),Midnight=preset({125,130,255},{18,18,34}),Ocean=preset({45,205,200},{16,32,36}),
  Emerald=preset({60,220,130},{17,32,24}),Mint=preset({150,240,200},{22,34,32}),Amethyst=preset({175,105,255},{28,20,40}),
  Rose=preset({255,110,175},{36,20,32}),Crimson=preset({235,65,85},{32,18,22}),['Blood Moon']=preset({210,30,50},{14,10,12}),
  Sunset=preset({255,145,60},{36,24,20}),Gold=preset({240,200,70},{30,27,20}),Graphite=preset({210,214,224},{30,30,34}),
 }
+-- The library's original palette, before the Christmas recolor: neutral greys and a purple accent.
+THEMES.BitchBot={accent={127,72,163},accentDim={87,32,123},panelTop=Color3.fromRGB(50,50,50),panelMid=Color3.fromRGB(45,45,45),panelBody=Color3.fromRGB(35,35,35),
+ panelDeep=Color3.fromRGB(30,30,30),outline=Color3.fromRGB(20,20,20),textDim=Color3.fromRGB(90,90,90),text=Color3.fromRGB(170,170,170),textBright=Color3.fromRGB(225,225,225),
+ snow={on=false,count=72,speed=15,sway=8}}
 local THEME_FILE='MM2Hub/theme.txt'
 local function savedTheme()
  local ok,raw=pcall(function()return isfile and isfile(THEME_FILE)and readfile(THEME_FILE)end)
- if ok and type(raw)=='string'then raw=raw:match('^%s*(.-)%s*$');if THEMES[raw]then return raw end end
- return'Snowfall'
+ if ok and type(raw)=='string'then raw=raw:match('^%s*(.-)%s*$');if raw=='Snowfall'then return'Christmas'end;if THEMES[raw]then return raw end end
+ return'Christmas'
 end
 local function saveTheme(name)pcall(function()if writefile then if makefolder and isfolder and not isfolder('MM2Hub')then makefolder('MM2Hub')end;writefile(THEME_FILE,name)end end)end
 
@@ -344,8 +348,9 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
   end
   themeName=name;saveTheme(name)
   themeDef.value=table.find(THEME_ORDER,name)or 1;self.themeIndex=themeDef.value;accentDef.extra.color=table.clone(THEMES[name].accent)
+  local where={x=menu.x,y=menu.y,tab=menu.activetab}
   pcall(menu.unload,menu)
-  local ok,message=pcall(function()menu=Snowfall(menutable,THEMES[name]);self.menu=menu;attach()end)
+  local ok,message=pcall(function()menu=Snowfall(menutable,THEMES[name],where);self.menu=menu;attach()end)
   self.rebuilding=false
   if not ok then h:fail('Theme',message)end
  end

@@ -59,3 +59,8 @@ Checked on a live client: the bundle loads, every tab fits the window, menu to c
 - **Themes.** Twelve presets in Settings > Theme. A theme changes colors the library bakes into every drawing, so choosing one rebuilds the menu (about 1.6 s) from the current values and key binds; the choice is saved in `MM2Hub/theme.txt`. Notification bars take the menu accent.
 - **Screen Stretch** now magnifies the picture sideways (sideways screen offsets x1.25 at 50 and x1.5 at 100, vertical unchanged, measured with `WorldToViewportPoint`).
 - **Menu order.** Each group lists its switches first and keeps related options together; Settings groups run Cheat Settings, Configuration, Anticheat, Server hopping, General, Optimizer, Performance, Backup.
+
+## Themes and boxes
+
+- Themes: Christmas (the old Snowfall name; a saved "Snowfall" still loads), BitchBot (the library's original grey and purple palette), Halloween, Summer and ten more. Changing the theme rebuilds the menu on the same tab and at the same position.
+- Player ESP boxes are bounding boxes built from the character's body parts (each part's center projected, padded by its own projected radius). Against the exact box from every part corner, taken in the same frame, the height was within about 2% and the width about 8% narrow before a 5% pad was added; the exact figures for near players were not measured.

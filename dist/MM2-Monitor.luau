@@ -5418,7 +5418,7 @@ function ESP.new(h)
  local BLACK,WHITE,RED,GREEN=Color3.new(0,0,0),Color3.new(1,1,1),Color3.fromRGB(255,0,0),Color3.fromRGB(0,255,0)
  local function text(centered)return drawing('Text',{Size=13,Center=centered~=false,Outline=true,OutlineColor=BLACK,Font=2,Color=WHITE,Visible=false})end
  local function build(player,char)
-  local row={character=char,links={},bones={},all={},on={},mark={},frame=0,visibleAt=0,visible=true,cornerBack={},corner={}}
+  local row={character=char,links={},bones={},all={},on={},mark={},frame=0,visibleAt=0,partsAt=0,visible=true,cornerBack={},corner={}}
   local function mk(object)row.all[#row.all+1]=object;return object end
   row.fill=mk(drawing('Square',{Filled=true,Thickness=0,Visible=false}))
   row.outer=mk(drawing('Square',{Filled=false,Thickness=1,Color=BLACK,Visible=false}))
@@ -5461,6 +5461,16 @@ function ESP.new(h)
   local v=h.values;return role=='Murderer'and v.MurdererColor or role=='Sheriff'and v.SheriffColor or role=='Hero'and v.HeroColor or role=='Innocent'and v.InnocentColor or v.UnknownColor
  end
  local ray=RaycastParams.new();ray.FilterType=Enum.RaycastFilterType.Exclude;ray.RespectCanCollide=true
+
+ -- The box is built from the body parts themselves: each part's center is projected and padded by its own projected radius. At the same instant
+ -- this stays within a few percent of projecting every part corner (measured at 1.7% in height, 8% narrow before the 5% pad), where a box measured in the root's space came out 7% to 22% too wide.
+ local function bodyParts(char,root)
+  local list={}
+  for _,part in ipairs(char:GetChildren())do
+   if part:IsA('BasePart')and part~=root then list[#list+1]={part=part,radius=math.max(part.Size.X,part.Size.Y,part.Size.Z)/2*1.05}end
+  end
+  return list
+ end
  function self:draw(player,camera,now)
   if not DrawingLib then h:fail('ESP','This executor has no Drawing API');return end
   local v=h.values;local char,root,hum=h:avatar(player);local role,alive=h:role(player)
@@ -5502,12 +5512,24 @@ function ESP.new(h)
    end
    finish(row);return
   end
-  -- An upright box from the head and feet points: two projections instead of eight, and the width follows from the height.
-  local height=math.clamp(hum.HipHeight*2+root.Size.Y+2,5,10)
-  local top=camera:WorldToViewportPoint(root.Position+Vector3.new(0,height/2,0));local bottom=camera:WorldToViewportPoint(root.Position-Vector3.new(0,height/2,0))
-  if top.Z<=.1 or bottom.Z<=.1 then finish(row);return end
-  local hh=math.floor(bottom.Y-top.Y);local w=math.floor(hh*(4/height));local x,y=math.floor(p.X-w/2),math.floor(top.Y)
-  if hh<=0 then finish(row);return end
+  -- A bounding box around the visible body parts, tracked every frame so it follows crouching, jumping and tilting.
+  if not row.parts or now>=row.partsAt then row.partsAt=now+1;row.parts=bodyParts(char,root)end
+  local scale=camera.ViewportSize.Y/(2*math.tan(math.rad(camera.FieldOfView)/2))
+  local minX,minY,maxX,maxY=math.huge,math.huge,-math.huge,-math.huge
+  for _,entry in ipairs(row.parts)do
+   local part=entry.part
+   if part.Parent then
+    local projected=camera:WorldToViewportPoint(part.Position)
+    if projected.Z>.1 then
+     local radius=entry.radius*scale/projected.Z
+     if projected.X-radius<minX then minX=projected.X-radius end;if projected.X+radius>maxX then maxX=projected.X+radius end
+     if projected.Y-radius<minY then minY=projected.Y-radius end;if projected.Y+radius>maxY then maxY=projected.Y+radius end
+    end
+   end
+  end
+  if minX==math.huge then finish(row);return end
+  local x,y=math.floor(minX),math.floor(minY);local w,hh=math.floor(maxX-minX),math.floor(maxY-minY)
+  if hh<=0 or w<=0 then finish(row);return end
   local outline=v.Outline
   if v.BoxFill then
    local fill=use(row,row.fill);fill.Position=Vector2.new(x,y);fill.Size=Vector2.new(w,hh);fill.Color=c;fill.Transparency=v.FillAlpha/100*opacity
@@ -5746,18 +5768,22 @@ local function preset(accent,body,snow)
   textDim=base:Lerp(white,.45),text=base:Lerp(white,.78),textBright=base:Lerp(white,.95),
   snow={on=snow==true,count=72,speed=15,sway=8}}
 end
-local THEME_ORDER={'Snowfall','Midnight','Ocean','Emerald','Mint','Amethyst','Rose','Crimson','Blood Moon','Sunset','Gold','Graphite'}
+local THEME_ORDER={'Christmas','BitchBot','Halloween','Summer','Midnight','Ocean','Emerald','Mint','Amethyst','Rose','Crimson','Blood Moon','Sunset','Gold','Graphite'}
 local THEMES={
- Snowfall=preset({86,186,255},{24,31,44},true),Midnight=preset({125,130,255},{18,18,34}),Ocean=preset({45,205,200},{16,32,36}),
+ Christmas=preset({86,186,255},{24,31,44},true),Halloween=preset({255,122,24},{22,14,28}),Summer=preset({255,205,64},{14,44,60}),Midnight=preset({125,130,255},{18,18,34}),Ocean=preset({45,205,200},{16,32,36}),
  Emerald=preset({60,220,130},{17,32,24}),Mint=preset({150,240,200},{22,34,32}),Amethyst=preset({175,105,255},{28,20,40}),
  Rose=preset({255,110,175},{36,20,32}),Crimson=preset({235,65,85},{32,18,22}),['Blood Moon']=preset({210,30,50},{14,10,12}),
  Sunset=preset({255,145,60},{36,24,20}),Gold=preset({240,200,70},{30,27,20}),Graphite=preset({210,214,224},{30,30,34}),
 }
+-- The library's original palette, before the Christmas recolor: neutral greys and a purple accent.
+THEMES.BitchBot={accent={127,72,163},accentDim={87,32,123},panelTop=Color3.fromRGB(50,50,50),panelMid=Color3.fromRGB(45,45,45),panelBody=Color3.fromRGB(35,35,35),
+ panelDeep=Color3.fromRGB(30,30,30),outline=Color3.fromRGB(20,20,20),textDim=Color3.fromRGB(90,90,90),text=Color3.fromRGB(170,170,170),textBright=Color3.fromRGB(225,225,225),
+ snow={on=false,count=72,speed=15,sway=8}}
 local THEME_FILE='MM2Hub/theme.txt'
 local function savedTheme()
  local ok,raw=pcall(function()return isfile and isfile(THEME_FILE)and readfile(THEME_FILE)end)
- if ok and type(raw)=='string'then raw=raw:match('^%s*(.-)%s*$');if THEMES[raw]then return raw end end
- return'Snowfall'
+ if ok and type(raw)=='string'then raw=raw:match('^%s*(.-)%s*$');if raw=='Snowfall'then return'Christmas'end;if THEMES[raw]then return raw end end
+ return'Christmas'
 end
 local function saveTheme(name)pcall(function()if writefile then if makefolder and isfolder and not isfolder('MM2Hub')then makefolder('MM2Hub')end;writefile(THEME_FILE,name)end end)end
 
@@ -6071,8 +6097,9 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
   end
   themeName=name;saveTheme(name)
   themeDef.value=table.find(THEME_ORDER,name)or 1;self.themeIndex=themeDef.value;accentDef.extra.color=table.clone(THEMES[name].accent)
+  local where={x=menu.x,y=menu.y,tab=menu.activetab}
   pcall(menu.unload,menu)
-  local ok,message=pcall(function()menu=Snowfall(menutable,THEMES[name]);self.menu=menu;attach()end)
+  local ok,message=pcall(function()menu=Snowfall(menutable,THEMES[name],where);self.menu=menu;attach()end)
   self.rebuilding=false
   if not ok then h:fail('Theme',message)end
  end
@@ -6164,7 +6191,7 @@ end)()
 -- Snowfall UI (Drawing based), adapted for MM2 Monitor. The library is unchanged except for: folder names, the
 -- Home-key overlay and the demo button branch removed, menu size, and the hooks at the bottom of this function.
 -- Build with: local menu = require(Snowfall)(menutable)
-return function(menutable_in, theme_in)
+return function(menutable_in, theme_in, state_in)
 local menu
 local MenuName = isfile("MM2Hub/menuname.txt") and readfile("MM2Hub/menuname.txt") or nil
 local loadstart = tick()
@@ -6994,6 +7021,9 @@ local MouseMoved = event.new("bb_mousemoved")
 
 menu.x = math.floor((SCREEN_SIZE.x / 2) - (menu.w / 2))
 menu.y = math.floor((SCREEN_SIZE.y / 2) - (menu.h / 2))
+if state_in then
+	menu.x, menu.y, menu.activetab = state_in.x, state_in.y, state_in.tab
+end
 
 local Lerp = function(delta, from, to) -- wtf why were these globals thats so exploitable!
 	if (delta > 1) then

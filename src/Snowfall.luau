@@ -1,7 +1,7 @@
 -- Snowfall UI (Drawing based), adapted for MM2 Monitor. The library is unchanged except for: folder names, the
 -- Home-key overlay and the demo button branch removed, menu size, and the hooks at the bottom of this function.
 -- Build with: local menu = require(Snowfall)(menutable)
-return function(menutable_in, theme_in)
+return function(menutable_in, theme_in, state_in)
 local menu
 local MenuName = isfile("MM2Hub/menuname.txt") and readfile("MM2Hub/menuname.txt") or nil
 local loadstart = tick()
@@ -831,6 +831,9 @@ local MouseMoved = event.new("bb_mousemoved")
 
 menu.x = math.floor((SCREEN_SIZE.x / 2) - (menu.w / 2))
 menu.y = math.floor((SCREEN_SIZE.y / 2) - (menu.h / 2))
+if state_in then
+	menu.x, menu.y, menu.activetab = state_in.x, state_in.y, state_in.tab
+end
 
 local Lerp = function(delta, from, to) -- wtf why were these globals thats so exploitable!
 	if (delta > 1) then
