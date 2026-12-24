@@ -151,3 +151,6 @@ Not checked, or not built:
 - Shoot Murderer button and Q: `Combat:press` keeps trying `shoot()` for the gun's cooldown plus 0.6 s instead of one attempt. Verified only that it returns false with no murderer; never fired in a round.
 - Chams: overlay renderer skips off-screen targets, refreshes distant ones every 2nd/3rd frame, runs visibility rays only when the visible/hidden colours are on, rewrites style ~4x a second and moves poses with one BulkMoveTo. 0.286 ms -> 0.041 ms per frame for one target; copies stay within 0.001 studs.
 - Evergun/Evergreen lights: the database models have Neon "Lights"/"LightPart" meshes and nothing else (no tags, attributes or scripts). If the real item animates them, that is not in the data; unverified.
+
+## Chams behind the game UI
+- The chams overlay lived in CoreGui, which draws above every game screen, so it covered the role banner and other UI. It now sits in PlayerGui with DisplayOrder -100 (the game's lowest is 0); CoreGui is only the fallback. Checked: overlay in PlayerGui at -100, 37 copies drawn, removed on off. Not seen on screen. The ESP, crosshair and search bar are meant to stay above the game UI and are unchanged.

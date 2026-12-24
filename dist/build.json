@@ -4,8 +4,8 @@
   "baseline_sha256": "4d1df03fa1c0b5f7e57398fd09ee0661c1a917d9cf8ed1ddcebd6f366d6b53eb",
   "artifacts": {
     "public": {
-      "sha256": "770a10970a22cdce1116e0698aef4b433c4dc7ad5df546d1c8e711d27c05e3fe",
-      "bytes": 1235223
+      "sha256": "a5cc3003f21e6cd9a2d0928ddddbb95a987b9c441ec9e008054089b936d8d9fc",
+      "bytes": 1235617
     }
   },
   "modules": {
@@ -21,7 +21,7 @@
     "SkinDb": "6d7d619ae2c1519c338c0ec34eeaf7ebc5a7ab92156102de2b03e0d08a0c7e76",
     "SkinChanger": "c84825098d65d8e327b6d77e4dd68b138e82bd17417ac59d4dd8eeed0e92d4fa",
     "EspStyle": "2bd7a254b597123bfe5ae8cb29f75801c141db974da405190d963bf21879657e",
-    "Chams": "f5523c125a9977c22574b5a17ccdc2eacd0e8938874c736e738f545f117a0f62",
+    "Chams": "e9f5a4ae99925e565922c76bbb7361c2ee4db6d3aedf4b4af89f1f2cdf799bf1",
     "ESP": "8c480027e0e92fc20706b3650c21b7f777b464be3e418b0c265297ea26b3f3f2",
     "StyleEditor": "9b8e04391e6521ed182ecc1c643a9e6d9840f6f9e0d2c995647b7b36ef546850",
     "ColorAnim": "ff04ee40e39e880928ecc0106fd07764338e264ed8494634ae52b70cc06b389b",

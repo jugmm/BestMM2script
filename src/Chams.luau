@@ -69,8 +69,16 @@ function Chams.new(h,style)
  local overlay -- {gui,view,camera}
  local function ensureOverlay()
   if overlay and overlay.gui.Parent then return overlay end
-  local gui=Instance.new('ScreenGui');gui.Name='MM2HubChamsView';gui.IgnoreGuiInset=true;gui.ResetOnSpawn=false;gui.DisplayOrder=800000;gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
-  if not place(gui)then gui:Destroy();return nil end
+  local gui=Instance.new('ScreenGui');gui.Name='MM2HubChamsView';gui.IgnoreGuiInset=true;gui.ResetOnSpawn=false;gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
+  -- Behind the game's own UI: CoreGui draws above every game screen, so the chams would cover the role banner, buttons and chat.
+  -- In PlayerGui with a negative order they sit under all of it; CoreGui is only the fallback.
+  local playerGui=h.me:FindFirstChildOfClass('PlayerGui')
+  gui.DisplayOrder=-100
+  pcall(function()gui.Parent=playerGui end)
+  if gui.Parent~=playerGui then
+   gui.DisplayOrder=800000
+   if not place(gui)then gui:Destroy();return nil end
+  end
   local view=Instance.new('ViewportFrame');view.Size=UDim2.fromScale(1,1);view.BackgroundTransparency=1;view.BorderSizePixel=0;view.Active=false;view.Parent=gui
   local camera=Instance.new('Camera');camera.Parent=view;view.CurrentCamera=camera
   overlay={gui=gui,view=view,camera=camera}
