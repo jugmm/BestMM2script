@@ -97,7 +97,7 @@ function Chams.new(h,style)
  end
  local function dropModel(st)
   if st.model then pcall(function()st.model:Destroy()end);st.model=nil end
-  st.pairs,st.modelChar=nil,nil;st.textures=nil
+  st.pairs,st.modelChar=nil,nil;st.textures=nil;st.styleAt=nil
  end
  local function ensureModel(st,t,now)
   local o=ensureOverlay();if not o then return false end
@@ -115,6 +115,7 @@ function Chams.new(h,style)
   st.model,st.pairs,st.modelChar,st.modelCount=model,pairsList,t.char,#list
   return true
  end
+ local bulkOK -- nil until BulkMoveTo has been tried; false if this runtime refuses it for parts in a ViewportFrame
  local rayParams=RaycastParams.new();rayParams.FilterType=Enum.RaycastFilterType.Exclude;rayParams.RespectCanCollide=true;rayParams.IgnoreWater=true
  -- A part is visible when nothing but the target's own avatar and yours lies between the camera and it.
  local function updateVisibility(st,t,camera,now)
@@ -234,23 +235,46 @@ function Chams.new(h,style)
      if useOverlay and camera and ensureModel(st,t,now)then
       overlayUsed=true
       if st.highlight then st.highlight:Destroy();st.highlight=nil end
-      updateVisibility(st,t,camera,now)
-      local list=stops(v);local minY,maxY=math.huge,-math.huge
-      if mode=='Gradient'then for _,pair in ipairs(st.pairs)do local y=pair.real.Position.Y;if y<minY then minY=y end;if y>maxY then maxY=y end end end
-      local span=math.max(.01,maxY-minY)
-      local scroll=v.ChamAnim~='None'and(v.ChamAnimDirection=='Down'and-1 or 1)*phase/(2*math.pi)*.5 or 0
-      for _,pair in ipairs(st.pairs)do
-       local real,copy=pair.real,pair.copy
-       if real.Parent then
-        local color=base
-        if v.ChamVisCheck then color=pair.visible and v.ChamVisColor or v.ChamHiddenColor
-        elseif mode=='Gradient'then color=Chams.gradient(list,((real.Position.Y-minY)/span+scroll)%1)end
-        copy.CFrame=real.CFrame;copy.Size=real.Size
-        if copy.Color~=color then copy.Color=color end
-        if copy.Material~=enum then copy.Material=enum end
-        local transparency=real.Transparency>=.95 and 1 or fillTransparency
-        if copy.Transparency~=transparency then copy.Transparency=transparency end
+      -- Cost control. A target outside the view is left alone (its copies are off-screen, so the engine culls them), distant ones are
+      -- refreshed every 2nd or 3rd frame, the visibility rays run only when the visible/hidden colors use them, the style (color, material,
+      -- transparency, size) is rewritten only when it can have changed, and all the poses move in one bulk call.
+      local viewport=camera.ViewportSize
+      local screen=camera:WorldToViewportPoint(t.root.Position)
+      local inView=screen.Z>0 and screen.X>-400 and screen.X<viewport.X+400 and screen.Y>-400 and screen.Y<viewport.Y+400
+      st.tick=(st.tick or 0)+1
+      local every=t.range<80 and 1 or t.range<160 and 2 or 3
+      if inView and st.tick%every==0 then
+       if v.ChamVisCheck then updateVisibility(st,t,camera,now)end
+       local animated=mode=='Rainbow'or mode=='Gradient'or v.ChamAnim~='None'
+       if animated or v.ChamVisCheck or now>=(st.styleAt or 0)then
+        st.styleAt=now+.25
+        local list,minY,maxY=nil,math.huge,-math.huge
+        if mode=='Gradient'then
+         list=stops(v)
+         for _,pair in ipairs(st.pairs)do local y=pair.real.Position.Y;if y<minY then minY=y end;if y>maxY then maxY=y end end
+        end
+        local span=math.max(.01,maxY-minY)
+        local scroll=v.ChamAnim~='None'and(v.ChamAnimDirection=='Down'and-1 or 1)*phase/(2*math.pi)*.5 or 0
+        for _,pair in ipairs(st.pairs)do
+         local real,copy=pair.real,pair.copy
+         if real.Parent then
+          local color=base
+          if v.ChamVisCheck then color=pair.visible and v.ChamVisColor or v.ChamHiddenColor
+          elseif list then color=Chams.gradient(list,((real.Position.Y-minY)/span+scroll)%1)end
+          local size=real.Size;if copy.Size~=size then copy.Size=size end
+          if copy.Color~=color then copy.Color=color end
+          if copy.Material~=enum then copy.Material=enum end
+          local transparency=(real.Transparency>=.95 or real.LocalTransparencyModifier>=.95)and 1 or fillTransparency
+          if copy.Transparency~=transparency then copy.Transparency=transparency end
+         end
+        end
        end
+       local copies,frames,count=st.copies,st.frames,0
+       if not copies then copies,frames={},{};st.copies,st.frames=copies,frames end
+       for _,pair in ipairs(st.pairs)do local real=pair.real;if real.Parent then count+=1;copies[count]=pair.copy;frames[count]=real.CFrame end end
+       for i=#copies,count+1,-1 do copies[i]=nil;frames[i]=nil end
+       local moved=bulkOK~=false and pcall(h.world.BulkMoveTo,h.world,copies,frames,Enum.BulkMoveMode.FireCFrameChanged)
+       if not moved then bulkOK=false;for i=1,count do copies[i].CFrame=frames[i]end end
       end
       -- an animated texture on every face of the copies of the nearest few targets
       if materialName=='Texture'then

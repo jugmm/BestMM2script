@@ -4164,8 +4164,9 @@ toggle('Murderer','Throwing','Sticky','Sticky Target',true);toggle('Murderer','T
 toggle('Visuals','Player ESP','ESP','Enable ESP')
 for _,role in ipairs({'Murderer','Sheriff','Hero','Innocent','No Role'})do toggle('Visuals','Player ESP','Show'..role:gsub(' ',''),'Show '..role,true)end
 slider('Visuals','Player ESP','ESPRange','Max Distance',1000,50,2000)
-toggle('Visuals','Player ESP','Visibility','Visibility Check');toggle('Visuals','Player ESP','DimHidden','Dim Hidden',true)
+toggle('Visuals','Player ESP','EspSelf','Self ESP');toggle('Visuals','Player ESP','Visibility','Visibility Check');toggle('Visuals','Player ESP','DimHidden','Dim Hidden',true)
 toggle('Visuals','Boxes','Boxes','Player Box',true)
+choice('Visuals','Boxes','BoxColorMode','Box Color','Role colors',{'Role colors','Custom'});color('Visuals','Boxes','BoxColor','Custom Box Color',{255,255,255})
 toggle('Visuals','Boxes','BoxGlow','Box Glow',true)
 choice('Visuals','Boxes','BoxStyle','Frame Style','Corners',{'Corners','Full','Rounded','Gradient'})
 slider('Visuals','Boxes','BoxThickness','Line Thickness',1,.5,5,1)
@@ -4202,6 +4203,7 @@ slider('Settings','Optimizer','Darken','Darken',45,0,100)
 for _,r in ipairs({{'FPSUnlock','FPS Unlocker (9999)'},{'LowGraphics','Low Graphics'},{'SimplePlayers','Simple Players'},{'StopAnimations','Stop Animations (others)'},{'BackgroundSaver','Background Saver'},{'No3D','Disable 3D Rendering'}})do toggle('Settings','Performance',r[1],r[2])end
 toggle('Settings','Anticheat','GuardGunGrab','Detect gun grabbing',true);toggle('Settings','Anticheat','GuardLeave','Leave when someone cheats',true)
 toggle('Settings','Server hopping','HopAlone','Hop when alone');toggle('Settings','Server hopping','HopRank','Hop for Elite and prestige servers');toggle('Settings','Server hopping','HopMix','Hop for low-level lobbies')
+choice('Settings','Color animation','AnimTarget','Color','Pick a color',{'Pick a color'});choice('Settings','Color animation','AnimMode','Animation','Off',{'Off','Rainbow','Pulse'});slider('Settings','Color animation','AnimSpeed','Speed',30,1,100)
 toggle('Settings','General','AntiAFK','Anti AFK',true);slider('Settings','General','Stretch','Screen Stretch',0,0,100)
 toggle('Settings','General','Trolly','Trolly NPC');toggle('Settings','General','TrollyDance','Trolly Dances');slider('Settings','General','TrollyVolume','Trolly Volume',100,0,100)
 
@@ -4232,10 +4234,10 @@ slider('Style','Spacing','EspGapAbove','Gap Above Box',2,0,20);slider('Style','S
 toggle('Style','Spacing','EspSeparate','Keep Text From Overlapping')
 toggle('Style','Spacing','TextScaled','Scale Text With Distance');slider('Style','Spacing','TextMin','Smallest Text',9,8,20);slider('Style','Spacing','TextMax','Largest Text',18,10,32)
 slider('Style','Spacing','EspFade','Fade Speed (0 = off)',15,0,100)
-toggle('Style','Spacing','EspSelf','Draw Yourself');toggle('Style','Spacing','BoxAccessories','Include Hats In Box')
+toggle('Style','Spacing','BoxAccessories','Include Hats In Box')
 text('Style','Presets','PresetName','Preset Name','');choice('Style','Presets','PresetList','Presets','None',{'None'})
 -- Chams
-toggle('Chams','Chams','ChamVisCheck','Visible / Hidden Colors');color('Chams','Chams','ChamVisColor','Visible Color',{255,60,60});color('Chams','Chams','ChamHiddenColor','Hidden Color',{60,100,255})
+toggle('Chams','Chams','ChamSelf','Self Chams');toggle('Chams','Chams','ChamVisCheck','Visible / Hidden Colors');color('Chams','Chams','ChamVisColor','Visible Color',{255,60,60});color('Chams','Chams','ChamHiddenColor','Hidden Color',{60,100,255})
 choice('Chams','Chams','ChamMaterial','Material','None',{'None','ForceField','Neon','Glass','Metal','Plastic','Texture'})
 choice('Chams','Chams','ChamColorMode','Color Mode','Role',{'Role','Solid','Gradient','Rainbow'})
 color('Chams','Chams','ChamSolid','Solid Color',{255,80,200})
@@ -4252,7 +4254,7 @@ toggle('Chams','My weapons','KnifeChams','Knife Chams');color('Chams','My weapon
 choice('Chams','My weapons','LocalChamMaterial','Material','ForceField',{'None','ForceField','Neon','Glass','Metal','Plastic'})
 text('Chams','Cham presets','ChamPresetName','Preset Name','');choice('Chams','Cham presets','ChamPresetList','Presets','None',{'None'})
 -- World: the visual suite
-local SKY_NAMES={'Realistic Sky','Cloudy Day','Mountain Valley','Mirror Clouds','Dark Storm','Rain Sky','Anime Sky','Anime Ocean','Heavenly Clouds','Rainbow Clouds','Violet Dream','Cartoon Sky','Pastel Sky','Pink Sky','Minecraft Sky','Blood Sky','Moonlit Night','Starry Night','Space Sky','Earth Orbit','Pink Nebula','Rainbow Galaxy','Clear Blue','Realistic Day','Cumulus','Golden Clouds','Golden Haze','Sunset','Fiery Sunset','Amber Dusk','Classic Dusk','Rose Dusk','Mountain Sunset','Overcast','Storm','Foggy Sea','Whiteout','Night Mountains','Aurora Fjord','Aurora Lake','Aurora Teal','City Night','Neon Dusk'}
+local SKY_NAMES={'Realistic Sky','Cloudy Day','Mountain Valley','Mirror Clouds','Dark Storm','Rain Sky','Anime Sky','Anime Ocean','Heavenly Clouds','Rainbow Clouds','Violet Dream','Cartoon Sky','Pastel Sky','Pink Sky','Minecraft Sky','Minecraft Night','Blood Sky','Moonlit Night','Starry Night','Space Sky','Earth Orbit','Pink Nebula','Rainbow Galaxy','Clear Blue','Realistic Day','Cumulus','Golden Clouds','Golden Haze','Sunset','Fiery Sunset','Amber Dusk','Classic Dusk','Rose Dusk','Mountain Sunset','Overcast','Storm','Foggy Sea','Whiteout','Night Mountains','Aurora Fjord','Aurora Lake','Aurora Teal','City Night','Neon Dusk'}
 local LOOK_NAMES={'Natural','Cinematic','Golden Hour','Dusk','Night','Moonlight','Dark Fog','Blood Moon','Horror','Vivid','Overcast','Noir','Neon','Competitive','Ultra Realism','Golden Valley','Rainy Night','Neon City','Frostbite','Cinematic Film','Silent Fog'}
 toggle('World','Look','WorldOn','Lighting Look');choice('World','Look','WorldLook','Look','Cinematic',LOOK_NAMES);slider('World','Look','WorldStrength','Strength %',100,0,100)
 toggle('World','Look','WorldLookSky','Use The Look\'s Sky');toggle('World','Look','WorldTimeOn','Set Time Of Day');slider('World','Look','WorldTime','Time Of Day',14,0,24,1)
@@ -4262,18 +4264,18 @@ toggle('World','Sky','SkyOn','Custom Sky');choice('World','Sky','SkyName','Sky',
 toggle('World','Sky','SkyCelestial','Sun And Moon',true);slider('World','Sky','SkyStars','Stars',3000,0,5000)
 toggle('World','Weather','WeatherOn','Weather');choice('World','Weather','WeatherKind','Kind','Snow',{'Snow','Rain','Leaves','Blossom','Embers','Ash','Mist','Pollen','Fireflies'})
 slider('World','Weather','WeatherAmount','Amount',55,0,100);slider('World','Weather','WeatherWind','Wind',4,0,20);slider('World','Weather','WeatherSpeed','Speed',40,0,100);color('World','Weather','WeatherTint','Tint',{255,255,255})
-toggle('World','Map textures','TexMinecraft','Minecraft Blocks');slider('World','Map textures','TexMcTile','Block Size',4,1,16,1);toggle('World','Map textures','TexOn','Change Map Materials');choice('World','Map textures','TexMaterial','Material','Plastic',{'Plastic','SmoothPlastic','Neon','Glass','Metal','Wood','Marble','Brick','Concrete','Ice'})
+toggle('World','Map textures','TexOn','Change Map Materials');choice('World','Map textures','TexMaterial','Material','Plastic',{'Plastic','SmoothPlastic','Neon','Glass','Metal','Wood','Marble','Brick','Concrete','Ice','Minecraft'});slider('World','Map textures','TexMcTile','Minecraft Block Size',4,1,16,1)
 toggle('World','Map textures','TexRecolor','Tint Map');color('World','Map textures','TexTint','Tint Color',{204,217,255});slider('World','Map textures','TexBlend','Tint Strength %',35,0,100)
 toggle('World','Crosshair','CrossOn','Crosshair');choice('World','Crosshair','CrossShape','Shape','Cross',{'Dot','Cross','Circle','T','Gap','Chevron'})
 slider('World','Crosshair','CrossSize','Size',10,2,40);slider('World','Crosshair','CrossGap','Gap',4,0,20);slider('World','Crosshair','CrossThickness','Thickness',2,1,6)
-color('World','Crosshair','CrossColor','Color',{51,255,140});toggle('World','Crosshair','CrossOutline','Outline',true);toggle('World','Crosshair','CrossDot','Center Dot',true);toggle('World','Crosshair','CrossDynamic','Grows While Moving',true)
+color('World','Crosshair','CrossColor','Color',{51,255,140});toggle('World','Crosshair','CrossOutline','Outline',true);toggle('World','Crosshair','CrossReplace','Replace Mouse / Shift Lock Cursor',true);toggle('World','Crosshair','CrossDot','Center Dot',true);toggle('World','Crosshair','CrossDynamic','Grows While Moving',true)
 toggle('World','Feedback','HitSoundOn','Hit Sound');slider('World','Feedback','HitSoundVol','Hit Volume %',60,0,100)
 toggle('World','Feedback','KillSoundOn','Kill Sound');slider('World','Feedback','KillSoundVol','Kill Volume %',80,0,100)
 toggle('World','Feedback','KillfeedOn','Killfeed');toggle('World','Feedback','KillstreakOn','Killstreak Banner');toggle('World','Feedback','DamageOn','Damage Numbers')
 toggle('World','Feedback','CamFxOn','Camera Shake And Punch On Kill')
 toggle('World','Rounds','RoundsOn','Round Start And End Banners');choice('World','Rounds','RoundStartAnim','Start','Sweep',{'Sweep','Fade','Zoom','Shatter','None'});choice('World','Rounds','RoundEndAnim','End','Fade',{'Sweep','Fade','Zoom','Shatter','None'})
 toggle('World','Rounds','VictoryOn','Victory Screen');choice('World','Rounds','VictoryStyle','Victory Style','Banner',{'Banner','Burst','Minimal'})
-toggle('World','Camera','VmOn','Viewmodel Offset');slider('World','Camera','VmX','Viewmodel X',0,-5,5,1);slider('World','Camera','VmY','Viewmodel Y',0,-5,5,1);slider('World','Camera','VmZ','Viewmodel Z',0,-5,5,1);slider('World','Camera','VmFov','Viewmodel FOV',70,30,120)
+toggle('World','Camera','CamFovOn','Custom Field Of View');slider('World','Camera','CamFov','Field Of View',70,30,120,1);toggle('World','Camera','VmOn','Viewmodel Offset');slider('World','Camera','VmX','Viewmodel X',0,-5,5,1);slider('World','Camera','VmY','Viewmodel Y',0,-5,5,1);slider('World','Camera','VmZ','Viewmodel Z',0,-5,5,1);slider('World','Camera','VmFov','Viewmodel FOV',70,30,120)
 toggle('World','Camera','CinOn','Cinematic Mode');toggle('World','Camera','CinBars','Letterbox Bars',true);toggle('World','Camera','CinGrain','Film Grain',true)
 toggle('World','Camera','PhotoOn','Photo Mode (P)');choice('World','Camera','PhotoFilter','Photo Filter','None',{'None','Noir','Warm','Cold','Vivid','Dream','Horror'})
 
@@ -4362,7 +4364,7 @@ local more={
  EspGapAbove='Space between the box and the stack above it.',EspGapBelow='Space between the box and the stack below it.',EspGapSide='Space beside the box.',
  InspectNow='Plays the Inspect animation. Bind a key to it with the key chip.',EspSeparate='Moves overlapping name and role text of different players apart.',TextScaled='Text shrinks with distance, between the two sizes below.',
  TextMin='Smallest scaled text.',TextMax='Largest scaled text.',EspFade='How quickly players fade in and out. 0 turns fading off.',
- EspSelf='Draws your own ESP too. Uses the Local role style.',BoxAccessories='Counts hats in the box size. Tools are never counted.',
+ EspSelf='Draws your own ESP (box, name, skeleton...) too. Uses the Local role style in the Style tab.',ChamSelf='Chams on your own character, with the material and colors set in this tab. Works without Chams or Self ESP on. In first person only the parts you can see are drawn.',BoxAccessories='Counts hats in the box size. Tools are never counted.',
  PresetName='Name for the preset to save. Presets are plain files in MM2Hub/esp_presets; nothing is uploaded.',PresetList='Saved ESP presets.',
  ChamVisCheck='Parts you can see get the visible color and parts behind walls get the hidden color. Each part is checked with a ray that ignores that player\'s own hair, clothes and items. Draws a copy of the body over the screen, so the material below applies too.',ChamVisColor='Color of the parts in view.',ChamHiddenColor='Color of the parts behind walls.',ChamMaterial='Writes this material onto the target\'s parts and puts the original back afterwards. Texture needs a file or asset below.',
  ChamColorMode='Role uses the role color. Gradient runs down the body. Rainbow cycles.',ChamGradStops='Two or three colors. A preset file holds more.',
@@ -4373,10 +4375,10 @@ local more={
  ArmChams='Colors your own arms.',GunChams='Colors your own gun.',KnifeChams='Colors your own knife.',LocalChamMaterial='Material for your arms, gun and knife.',
  ChamPresetName='Name for the cham preset to save.',ChamPresetList='Saved cham presets.',
  WorldOn='Applies a lighting look.',WorldLook='Hand-tuned lighting look.',WorldStrength='How much of the look is applied.',WorldLookSky='Each look names a sky it was tuned with. On: the look switches the sky to that one and keeps it there, so the Custom Sky controls are overridden while a look is on. Off: the Custom Sky switch and list decide.',SkyOn='Replaces the sky.',SkyName='Skybox to show.',
- WeatherOn='Draws weather around you. Only you see it.',TexMinecraft='Tiles Minecraft block textures over the map near you, picking the block closest to each part\'s colour. Needs the texture files from the repo.',TexMcTile='How many studs one block texture covers. Smaller is finer.',TexOn='Changes the material of the map. Heavy on big maps.',CrossOn='Draws a crosshair.',
+ WeatherOn='Draws weather around you. Only you see it.',TexMaterial='Material the map is changed to. Minecraft tiles block textures instead: each part gets the block named like its own material (Brick gets bricks, Grass gets grass, Wood gets planks...) and plain plastic gets the block nearest its color. Needs Change Map Materials on.',TexMcTile='How many studs one Minecraft block texture covers. Smaller is finer.',TexOn='Changes the material of the map. Heavy on big maps.',CrossOn='Draws a crosshair.',AnimTarget='The color option to animate: any color in the menu. Its animation shows below.',AnimMode='Off keeps the color you picked. Rainbow cycles through every hue. Pulse fades the color you picked up and down. Pick the color again later to change or stop it.',AnimSpeed='How fast it cycles. 1 is about a minute a cycle, 100 about two a second.',BoxColorMode='Role colors: each box takes its role color (Murderer, Sheriff...). Custom: every box uses the color below. This replaces any box color set in the Style tab.',BoxColor='The color every box uses when Box Color is Custom.',CrossReplace='Hides the mouse arrow and the shift lock reticle and puts the crosshair where the mouse is (the center while shift lock or first person holds it there).',
  HitSoundOn='Plays a sound on a hit.',KillSoundOn='Plays a sound on a kill.',KillfeedOn='Shows kills as they happen. Kills are guessed: the nearest tool holder within 60 studs of a death.',
  KillstreakOn='Counts your kills on this client and announces streaks.',DamageOn='Shows health changes. MM2 kills in one hit, so this rarely fires.',
- CamFxOn='Shakes the camera on a kill.',RoundsOn='Banners at round start and end.',VictoryOn='Victory screen.',VmOn='Offsets the first-person view.',CinOn='Letterbox bars and a tighter field of view.',
+ CamFxOn='Shakes the camera on a kill.',CamFovOn='Overrides the camera field of view with the slider below. Off: the game decides.',CamFov='Camera field of view in degrees (Roblox default is 70).',RoundsOn='Banners at round start and end.',VictoryOn='Victory screen.',VmOn='Offsets the first-person view.',CinOn='Letterbox bars and a tighter field of view.',
  PhotoOn='Free camera. P toggles it.',
  SkinSearch='Filters the skin list by name.',SkinPick='Equips the chosen skin. The list shows up to 80 matches: use the search, type and rarity filters to narrow it. Only skins the game itself lists can be equipped.',SkinFavOnly='Shows only favourites.',
  SkinLoadouts='Switches skins when your role changes.',SkinRandom='Picks a random skin at the start of each round (a role change after a lobby counts as a round start).',
@@ -4503,6 +4505,7 @@ function Context.new(Scope,Catalog)
  end
  function h:pack()
   local out={};for k,v in pairs(self.values)do if k~='FloorPlan'then out[k]=typeof(v)=='Color3'and{math.floor(v.R*255+.5),math.floor(v.G*255+.5),math.floor(v.B*255+.5)}or v end end
+  if self.colorAnim then for key,a in pairs(self.colorAnim.anim)do local c=a.base;if c then out[key]={math.floor(c.R*255+.5),math.floor(c.G*255+.5),math.floor(c.B*255+.5)}end end end
   return {version=1,values=out}
  end
  function h:apply(document)
@@ -4522,9 +4525,11 @@ function Context.new(Scope,Catalog)
   local effectiveFly=nextValues.Fly;if effectiveFly==nil then effectiveFly=self.values.Fly end
   if effectiveFarm and effectiveFly then return false,'Coin farm and Fly are mutually exclusive'end
   local before=table.clone(self.values)
+  self.applying=true -- lets controls that only edit something else (the Style tab) know this is a config load, not an edit
   for _,r in ipairs(Catalog.rows)do if nextValues[r.key]~=nil then
    local ok,message=self:set(r.key,nextValues[r.key])
    if not ok then
+    self.applying=false
     for _,previous in ipairs(Catalog.rows)do
      local key=previous.key
      if self.values[key]~=before[key]then
@@ -4535,6 +4540,8 @@ function Context.new(Scope,Catalog)
     return false,'Configuration rolled back: '..tostring(message)
    end
   end end
+  self.applying=false
+  if self.onApplied then pcall(self.onApplied)end
   return true,'Configuration applied'
  end
  function h:saveProfile(name)
@@ -4857,6 +4864,25 @@ function Combat.new(h,Scope)
   local ok,err=pcall(remote.FireServer,remote,CFrame.lookAt(origin,point),CFrame.new(point))
   if not ok then self.shotPending=nil;h:fail('Gun',tostring(err));return false end;return true
  end
+ -- The Shoot Murderer button and Q. One shoot() call fails whenever the shot is blocked or the gun is cooling down at that instant,
+ -- while Auto Shoot simply keeps calling it. So a press does the same: it keeps trying until a shot goes out, for a short window
+ -- (long enough to cover the gun's cooldown, plus .6s for a moving target to clear), then stops. Returns false only when there is
+ -- nothing to shoot at: no murderer or no gun.
+ function self:press(seconds)
+  if self:shoot()then return true end
+  if self.pressing then return true end
+  if not self:findRole('Murderer')or not h:tool('Gun')then return false end
+  self.pressing=true
+  local deadline=os.clock()+(seconds or math.clamp(self.nextShot-os.clock(),0,3.5)+.6)
+  task.spawn(function()
+   while os.clock()<deadline and not h.dead do
+    h.RunService.Heartbeat:Wait()
+    if self:shoot()then break end
+   end
+   self.pressing=false
+  end)
+  return true
+ end
  function self:throw(player)
   local now=os.clock();if now<self.nextThrow then return false end
   player=player or self:selectKnife();if not player then return false end
@@ -4980,7 +5006,7 @@ function Combat.new(h,Scope)
   end
   if started then h:prof('Combat frame',started)end
  end)
- h.scope:connect(h.UserInputService.InputBegan,function(input,processed)if not processed and not h.UserInputService:GetFocusedTextBox()and input.KeyCode==Enum.KeyCode.Q then self:shoot()end end)
+ h.scope:connect(h.UserInputService.InputBegan,function(input,processed)if not processed and not h.UserInputService:GetFocusedTextBox()and input.KeyCode==Enum.KeyCode.Q then self:press()end end)
  h.cleanups[#h.cleanups+1]=function()self:restoreHooks();self.effects:destroy();for _,object in ipairs(drawn)do pcall(function()object:Remove()end)end;drawn={}end
  return self
 end
@@ -7623,7 +7649,7 @@ function Chams.new(h,style)
  end
  local function dropModel(st)
   if st.model then pcall(function()st.model:Destroy()end);st.model=nil end
-  st.pairs,st.modelChar=nil,nil;st.textures=nil
+  st.pairs,st.modelChar=nil,nil;st.textures=nil;st.styleAt=nil
  end
  local function ensureModel(st,t,now)
   local o=ensureOverlay();if not o then return false end
@@ -7641,6 +7667,7 @@ function Chams.new(h,style)
   st.model,st.pairs,st.modelChar,st.modelCount=model,pairsList,t.char,#list
   return true
  end
+ local bulkOK -- nil until BulkMoveTo has been tried; false if this runtime refuses it for parts in a ViewportFrame
  local rayParams=RaycastParams.new();rayParams.FilterType=Enum.RaycastFilterType.Exclude;rayParams.RespectCanCollide=true;rayParams.IgnoreWater=true
  -- A part is visible when nothing but the target's own avatar and yours lies between the camera and it.
  local function updateVisibility(st,t,camera,now)
@@ -7760,23 +7787,46 @@ function Chams.new(h,style)
      if useOverlay and camera and ensureModel(st,t,now)then
       overlayUsed=true
       if st.highlight then st.highlight:Destroy();st.highlight=nil end
-      updateVisibility(st,t,camera,now)
-      local list=stops(v);local minY,maxY=math.huge,-math.huge
-      if mode=='Gradient'then for _,pair in ipairs(st.pairs)do local y=pair.real.Position.Y;if y<minY then minY=y end;if y>maxY then maxY=y end end end
-      local span=math.max(.01,maxY-minY)
-      local scroll=v.ChamAnim~='None'and(v.ChamAnimDirection=='Down'and-1 or 1)*phase/(2*math.pi)*.5 or 0
-      for _,pair in ipairs(st.pairs)do
-       local real,copy=pair.real,pair.copy
-       if real.Parent then
-        local color=base
-        if v.ChamVisCheck then color=pair.visible and v.ChamVisColor or v.ChamHiddenColor
-        elseif mode=='Gradient'then color=Chams.gradient(list,((real.Position.Y-minY)/span+scroll)%1)end
-        copy.CFrame=real.CFrame;copy.Size=real.Size
-        if copy.Color~=color then copy.Color=color end
-        if copy.Material~=enum then copy.Material=enum end
-        local transparency=real.Transparency>=.95 and 1 or fillTransparency
-        if copy.Transparency~=transparency then copy.Transparency=transparency end
+      -- Cost control. A target outside the view is left alone (its copies are off-screen, so the engine culls them), distant ones are
+      -- refreshed every 2nd or 3rd frame, the visibility rays run only when the visible/hidden colors use them, the style (color, material,
+      -- transparency, size) is rewritten only when it can have changed, and all the poses move in one bulk call.
+      local viewport=camera.ViewportSize
+      local screen=camera:WorldToViewportPoint(t.root.Position)
+      local inView=screen.Z>0 and screen.X>-400 and screen.X<viewport.X+400 and screen.Y>-400 and screen.Y<viewport.Y+400
+      st.tick=(st.tick or 0)+1
+      local every=t.range<80 and 1 or t.range<160 and 2 or 3
+      if inView and st.tick%every==0 then
+       if v.ChamVisCheck then updateVisibility(st,t,camera,now)end
+       local animated=mode=='Rainbow'or mode=='Gradient'or v.ChamAnim~='None'
+       if animated or v.ChamVisCheck or now>=(st.styleAt or 0)then
+        st.styleAt=now+.25
+        local list,minY,maxY=nil,math.huge,-math.huge
+        if mode=='Gradient'then
+         list=stops(v)
+         for _,pair in ipairs(st.pairs)do local y=pair.real.Position.Y;if y<minY then minY=y end;if y>maxY then maxY=y end end
+        end
+        local span=math.max(.01,maxY-minY)
+        local scroll=v.ChamAnim~='None'and(v.ChamAnimDirection=='Down'and-1 or 1)*phase/(2*math.pi)*.5 or 0
+        for _,pair in ipairs(st.pairs)do
+         local real,copy=pair.real,pair.copy
+         if real.Parent then
+          local color=base
+          if v.ChamVisCheck then color=pair.visible and v.ChamVisColor or v.ChamHiddenColor
+          elseif list then color=Chams.gradient(list,((real.Position.Y-minY)/span+scroll)%1)end
+          local size=real.Size;if copy.Size~=size then copy.Size=size end
+          if copy.Color~=color then copy.Color=color end
+          if copy.Material~=enum then copy.Material=enum end
+          local transparency=(real.Transparency>=.95 or real.LocalTransparencyModifier>=.95)and 1 or fillTransparency
+          if copy.Transparency~=transparency then copy.Transparency=transparency end
+         end
+        end
        end
+       local copies,frames,count=st.copies,st.frames,0
+       if not copies then copies,frames={},{};st.copies,st.frames=copies,frames end
+       for _,pair in ipairs(st.pairs)do local real=pair.real;if real.Parent then count+=1;copies[count]=pair.copy;frames[count]=real.CFrame end end
+       for i=#copies,count+1,-1 do copies[i]=nil;frames[i]=nil end
+       local moved=bulkOK~=false and pcall(h.world.BulkMoveTo,h.world,copies,frames,Enum.BulkMoveMode.FireCFrameChanged)
+       if not moved then bulkOK=false;for i=1,count do copies[i].CFrame=frames[i]end end
       end
       -- an animated texture on every face of the copies of the nearest few targets
       if materialName=='Texture'then
@@ -8010,6 +8060,7 @@ function ESP.new(h,Style,Chams)
  function self:gather(player,camera,now)
   local v=h.values;local char,root,hum=h:avatar(player);local role,alive=h:role(player)
   local own=player==h.me
+  if own then alive=alive or(hum~=nil and hum.Health>0);role=role or'No Role'end -- no role in the lobby; you are still there
   if not char or not alive or not root or(not own and not v['Show'..tostring(role):gsub(' ','')])then chams:untrack(player);return nil end
   local range=(root.Position-camera.CFrame.Position).Magnitude
   if range>v.ESPRange then chams:untrack(player);return nil end
@@ -8025,7 +8076,8 @@ function ESP.new(h,Style,Chams)
   local dim=not entry.visible and v.DimHidden
   local c=color(role);if dim then c=c:Lerp(DIM,.4)end
   local t={player=player,char=char,root=root,hum=hum,role=role,styleRole=own and'Local'or tostring(role),color=c,opacity=dim and .45 or 1,range=range,dim=dim}
-  if v.Chams then chams:track(player,t)else chams:untrack(player)end
+  if(own and v.ChamSelf)or(not own and v.Chams)then chams:track(player,t)else chams:untrack(player)end
+  if own and(self.selfOnly or not v.EspSelf)then return nil end -- self chams only: nothing else to draw
   local p,onscreen=camera:WorldToViewportPoint(root.Position)
   if not onscreen or p.Z<=0 then t.p=p;return'arrow',t end
   if not entry.parts or now>=(entry.partsAt or 0)or entry.partsAccessories~=v.BoxAccessories then
@@ -8212,7 +8264,8 @@ function ESP.new(h,Style,Chams)
   local v=h.values;local dt=math.min(now-lastFrame,.1);lastFrame=now
   local speed=v.EspFade/100;local list={}
   for _,player in ipairs(h.roster)do
-   if player~=h.me or v.EspSelf then
+   if self.selfOnly and player~=h.me then chams:untrack(player)
+   elseif player~=h.me or v.EspSelf or v.ChamSelf then
     local status,t=self:gather(player,camera,now)
     local entry=self.targets[player];if not entry then entry={alpha=0};self.targets[player]=entry end
     if status then entry.t,entry.status=t,status end
@@ -8220,7 +8273,7 @@ function ESP.new(h,Style,Chams)
     if speed<=0 then entry.alpha=target else entry.alpha+=(target-entry.alpha)*(1-(1-speed)^(dt*60))end
     if target==0 and entry.alpha<.02 then entry.alpha=0;entry.t=nil end
     if entry.t and entry.alpha>0 then list[#list+1]=entry end
-   end
+   elseif player==h.me then chams:untrack(player);local e=self.targets[player];if e then e.alpha=0;e.t=nil end end
   end
   -- far to near: the nearest target gets the last slot, so its drawings end up on top
   table.sort(list,function(a,b)return a.t.range>b.t.range end)
@@ -8388,10 +8441,12 @@ function ESP.new(h,Style,Chams)
  end)
 scope:connect(h.RunService.PreRender,function()
   local camera=h.world.CurrentCamera;if not camera then return end
-  if not h.values.ESP then
+  -- With ESP off, Self Chams still runs on its own: only you are tracked and nothing is drawn.
+  if not h.values.ESP and not h.values.ChamSelf then
    if self.drawing then self.drawing=false;self:hideAll()end
    return
   end
+  self.selfOnly=not h.values.ESP
   self.drawing=true
   local now=os.clock();self.frames+=1
   local ok,err=pcall(self.frame,self,camera,now);if not ok then h:fail('ESP',tostring(err))end
@@ -8469,7 +8524,7 @@ function StyleEditor.new(h,esp)
  end
  for key,m in pairs(MAP)do
   h.setters[key]=function(value)
-   if loading then return true end
+   if loading or h.applying then return true end -- a config load carries the controls' values; it must not write them as overrides
    local ok,why=style:set(role(),h.values.StyleElement,m[1],toStored(key,value));if not ok then return false,why end
    return true
   end
@@ -8493,10 +8548,260 @@ function StyleEditor.new(h,esp)
  function self:loadChamPreset()local n=h.values.ChamPresetList;if n=='None'then h:notify('Pick a preset first');return end;report(chams:loadPreset(n))end
  function self:resetElement()style:clear(role(),h.values.StyleElement);h:notify('Reset '..h.values.StyleElement)end
  function self:resetRole()style:clearRole(role());h:notify('Reset '..h.values.StyleRole)end
+ h.onApplied=function()task.defer(function()if not h.dead then self:loadSelection()end end)end
+ -- Box color: one switch for the color of every role's box. Role colors clears the override, so the box follows the role again.
+ local function boxColor(mode,value)
+  if mode=='Custom'then style:set('All','box','color',value)else style:clear('All','box','color')end
+ end
+ h.setters.BoxColorMode=function(value)boxColor(value,h.values.BoxColor);return true end
+ h.setters.BoxColor=function(value)if h.values.BoxColorMode=='Custom'then boxColor('Custom',value)end;return true end
  self:refreshPresets();task.defer(function()if not h.dead then self:loadSelection()end end)
  return self
 end
 return StyleEditor
+
+end)()
+modules.ColorAnim=(function()
+-- RGB animation for colour options. Pick any colour in the Settings > Color animation group, then give it Rainbow or Pulse
+-- and a speed. An animated colour is written with h:set about 15 times a second, so everything that reads it (boxes, crosshair,
+-- chams, weather...) follows with no change of its own. The colour you chose stays as the base and comes back when the animation
+-- stops; picking a new colour while it animates makes that the new base. Animations are saved to MM2Hub/color_anim.json.
+local ColorAnim={}
+local FILE='MM2Hub/color_anim.json'
+local RATE=1/15
+local CYCLES=1.5 -- cycles per second at speed 100
+
+-- same colour to within one 8-bit step: the menu and config round-trip colours through whole numbers
+local function near(a,b)return math.abs(a.R-b.R)<.012 and math.abs(a.G-b.G)<.012 and math.abs(a.B-b.B)<.012 end
+
+function ColorAnim.new(h)
+ local self={anim={},written={},recent={}} -- recent: the last few colours written per key
+ -- every colour row except the Style tab's editor controls, which stand for whichever element is selected there
+ local keys,labels,seen={}, {'Pick a color'},{}
+ for _,r in ipairs(h.catalog.rows)do
+  if r.kind=='color'and not r.key:find('^Style')then
+   local label=r.tab..': '..r.label;if seen[label]then label=r.tab..': '..r.group..' '..r.label end
+   seen[label]=true;labels[#labels+1]=label;keys[label]=r.key
+  end
+ end
+ h.catalog.byKey.AnimTarget.values=labels
+ local loading=false
+ local function selected()return keys[h.values.AnimTarget]end
+ local function save()
+  local out={};for key,a in pairs(self.anim)do out[key]={mode=a.mode,speed=a.speed}end
+  pcall(function()
+   if not writefile then return end
+   if makefolder and isfolder and not isfolder('MM2Hub')then makefolder('MM2Hub')end
+   writefile(FILE,h.HttpService:JSONEncode(out))
+  end)
+ end
+ local ok,raw=pcall(function()return isfile and isfile(FILE)and readfile(FILE)end)
+ if ok and type(raw)=='string'then
+  local decoded,data=pcall(h.HttpService.JSONDecode,h.HttpService,raw)
+  if decoded and type(data)=='table'then
+   for key,a in pairs(data)do
+    local row=h.catalog.byKey[key]
+    if row and row.kind=='color'and type(a)=='table'and(a.mode=='Rainbow'or a.mode=='Pulse')and type(a.speed)=='number'then self.anim[key]={mode=a.mode,speed=math.clamp(a.speed,1,100)}end
+   end
+  end
+ end
+ -- show the chosen colour's animation in the controls, without writing it back
+ function self:select()
+  local key=selected();local a=key and self.anim[key]
+  loading=true
+  pcall(h.set,h,'AnimMode',a and a.mode or'Off');if a then pcall(h.set,h,'AnimSpeed',a.speed)end
+  loading=false
+ end
+ local function stop(key)
+  local a=self.anim[key];if not a then return end
+  self.anim[key]=nil;self.written[key]=nil;self.recent[key]=nil
+  if a.base then pcall(h.set,h,key,a.base)end
+ end
+ function self:stopAll()for key in pairs(self.anim)do stop(key)end;save();self:select();h:notify('Color animations stopped')end
+ h.setters.AnimTarget=function()task.defer(function()if not h.dead then self:select()end end);return true end
+ h.setters.AnimMode=function(value)
+  if loading then return true end
+  local key=selected()
+  if not key then if value~='Off'then h:notify('Pick a color first')end;return true end
+  if value=='Off'then stop(key)
+  else local a=self.anim[key];if a then a.mode=value else self.anim[key]={mode=value,speed=h.values.AnimSpeed}end end
+  save();return true
+ end
+ h.setters.AnimSpeed=function(value)
+  if loading then return true end
+  local key=selected();local a=key and self.anim[key];if a then a.speed=value;save()end
+  return true
+ end
+
+ local accumulated=0
+ h.scope:connect(h.RunService.Heartbeat,function(dt)
+  accumulated+=dt;if accumulated<RATE then return end;accumulated=0
+  local now=os.clock()
+  for key,a in pairs(self.anim)do
+   local current=h.values[key]
+   -- A value that is none of the colours we wrote lately is a new pick, which becomes the base. (The menu hands our own colours
+   -- back a moment late, so the last ten ticks count as ours too.)
+   local recent=self.recent[key]
+   if a.base==nil then a.base=current
+   elseif recent then
+    local ours=false;for _,c in ipairs(recent)do if near(current,c)then ours=true;break end end
+    if not ours then a.base=current end
+   end
+   local phase=(now*a.speed/100*CYCLES)%1
+   local color
+   if a.mode=='Rainbow'then color=Color3.fromHSV(phase,1,1)
+   else local f=.65+.35*math.sin(phase*2*math.pi);color=Color3.new(a.base.R*f,a.base.G*f,a.base.B*f)end
+   h:set(key,color)
+   self.written[key]=h.values[key] -- read back: the stored colour can be rounded
+   local recent=self.recent[key];if not recent then recent={};self.recent[key]=recent end
+   recent[#recent+1]=self.written[key];if #recent>10 then table.remove(recent,1)end
+  end
+ end)
+ h.cleanups[#h.cleanups+1]=function()for key in pairs(self.anim)do stop(key)end end
+ self:select()
+ return self
+end
+return ColorAnim
+
+end)()
+modules.Search=(function()
+-- Settings search: matches every option whose name, group, tab or key contains all the typed words. The fade-in bar (SearchBar) uses it.
+local Search={}
+
+function Search.new(h)
+ local self={}
+ function self.find(query,limit)
+  local words={}
+  for word in tostring(query or''):lower():gmatch('%S+')do words[#words+1]=word end
+  if #words==0 or #table.concat(words)<2 then return{}end
+  local found={}
+  for _,r in ipairs(h.catalog.rows)do
+   if r.label and #found<(limit or 40)then
+    local hay=(r.label..' '..r.group..' '..r.tab..' '..r.key):lower();local all=true
+    for _,word in ipairs(words)do if not hay:find(word,1,true)then all=false;break end end
+    if all then found[#found+1]=r end
+   end
+  end
+  return found
+ end
+ h.search=self
+ return self
+end
+return Search
+
+end)()
+modules.SearchBar=(function()
+-- The settings search: a bar that fades in when the mouse is near the bottom of the menu window and fades out again when it leaves.
+-- Typing lists the matching options above the bar; picking one (click, or Enter for the first) opens the tab it is on.
+-- While the pointer is over the bar or its list the menu ignores clicks (getgenv().MM2_UI_BLOCK), so nothing underneath is pressed.
+local SearchBar={}
+local WIDTH,BAR_H,ROW_H,MAX_ROWS=460,44,34,8
+local ZONE=90 -- px above the window's bottom edge that wake the bar
+local FONT,FONT_BOLD=Enum.Font.GothamMedium,Enum.Font.GothamBold
+
+function SearchBar.new(h)
+ local self={}
+ local UIS=h.UserInputService
+ local gui=h.scope:own(Instance.new('ScreenGui'));gui.Name='MM2HubSearch';gui.ResetOnSpawn=false;gui.IgnoreGuiInset=true
+ gui.DisplayOrder=3000000;gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
+ gui.Parent=(gethui and gethui())or game:GetService('CoreGui')
+
+ local group=Instance.new('CanvasGroup');group.Name='Group';group.AnchorPoint=Vector2.new(.5,1);group.BackgroundTransparency=1
+ group.Size=UDim2.fromOffset(WIDTH,BAR_H+ROW_H*MAX_ROWS+22);group.GroupTransparency=1;group.Visible=false;group.Parent=gui
+
+ local function round(frame,radius)local c=Instance.new('UICorner');c.CornerRadius=UDim.new(0,radius);c.Parent=frame;return c end
+ local function stroke(frame,thickness)local s=Instance.new('UIStroke');s.Thickness=thickness;s.ApplyStrokeMode=Enum.ApplyStrokeMode.Border;s.Parent=frame;return s end
+ local function label(parent,text,size,font,align)
+  local l=Instance.new('TextLabel');l.BackgroundTransparency=1;l.Text=text;l.TextSize=size;l.Font=font;l.TextXAlignment=align or Enum.TextXAlignment.Left
+  l.TextTruncate=Enum.TextTruncate.AtEnd;l.Parent=parent;return l
+ end
+
+ -- the bar
+ local bar=Instance.new('Frame');bar.AnchorPoint=Vector2.new(0,1);bar.Position=UDim2.new(0,0,1,0);bar.Size=UDim2.new(1,0,0,BAR_H);bar.BorderSizePixel=0;bar.Parent=group
+ round(bar,12);local barStroke=stroke(bar,1.5)
+ local lens=Instance.new('Frame');lens.Size=UDim2.fromOffset(14,14);lens.Position=UDim2.fromOffset(16,12);lens.BackgroundTransparency=1;lens.Parent=bar
+ round(lens,7);local lensStroke=stroke(lens,2)
+ local handle=Instance.new('Frame');handle.Size=UDim2.fromOffset(2,7);handle.Position=UDim2.fromOffset(28,25);handle.Rotation=-45;handle.BorderSizePixel=0;handle.Parent=bar
+ local box=Instance.new('TextBox');box.BackgroundTransparency=1;box.Position=UDim2.fromOffset(46,0);box.Size=UDim2.new(1,-110,1,0);box.Font=FONT;box.TextSize=16
+ box.TextXAlignment=Enum.TextXAlignment.Left;box.ClearTextOnFocus=false;box.PlaceholderText='Search settings...';box.Text='';box.Parent=bar
+ local count=label(bar,'',13,FONT,Enum.TextXAlignment.Right);count.Position=UDim2.new(1,-62,0,0);count.Size=UDim2.fromOffset(48,BAR_H)
+
+ -- the results list, above the bar
+ local list=Instance.new('Frame');list.AnchorPoint=Vector2.new(0,1);list.Position=UDim2.new(0,0,1,-(BAR_H+8));list.Size=UDim2.new(1,0,0,0);list.BorderSizePixel=0
+ list.ClipsDescendants=true;list.Visible=false;list.Parent=group
+ round(list,12);local listStroke=stroke(list,1.5)
+ local rows,results={},{}
+ for i=1,MAX_ROWS do
+  local b=Instance.new('TextButton');b.AutoButtonColor=false;b.Text='';b.BackgroundTransparency=1;b.BorderSizePixel=0
+  b.Position=UDim2.fromOffset(5,5+(i-1)*ROW_H);b.Size=UDim2.new(1,-10,0,ROW_H-2);b.Visible=false;b.Parent=list;round(b,8)
+  local chip=label(b,'',12,FONT_BOLD);chip.Position=UDim2.fromOffset(12,0);chip.Size=UDim2.fromOffset(74,ROW_H-2)
+  local name=label(b,'',15,FONT);name.Position=UDim2.fromOffset(92,0);name.Size=UDim2.new(1,-250,1,0)
+  local where=label(b,'',13,FONT,Enum.TextXAlignment.Right);where.Position=UDim2.new(1,-150,0,0);where.Size=UDim2.new(0,138,1,0)
+  rows[i]={button=b,chip=chip,name=name,where=where}
+  b.MouseEnter:Connect(function()b.BackgroundTransparency=.82 end)
+  b.MouseLeave:Connect(function()b.BackgroundTransparency=1 end)
+  b.MouseButton1Click:Connect(function()self:choose(results[i])end)
+ end
+
+ local theme
+ local function restyle()
+  theme=h.themeColors and h.themeColors()
+  if not theme then return end
+  local a=theme.accent;local accent=Color3.fromRGB(a[1],a[2],a[3])
+  bar.BackgroundColor3=theme.panelDeep;list.BackgroundColor3=theme.panelDeep
+  barStroke.Color=accent;listStroke.Color=accent;listStroke.Transparency=.45;lensStroke.Color=accent;handle.BackgroundColor3=accent
+  box.TextColor3=theme.textBright;box.PlaceholderColor3=theme.textDim;count.TextColor3=theme.textDim
+  for _,r in ipairs(rows)do r.button.BackgroundColor3=accent;r.chip.TextColor3=accent;r.name.TextColor3=theme.textBright;r.where.TextColor3=theme.textDim end
+ end
+
+ local function refresh()
+  results=h.search and h.search.find(box.Text,MAX_ROWS)or{}
+  local n=#results
+  list.Visible=n>0;list.Size=UDim2.new(1,0,0,n>0 and n*ROW_H+10 or 0)
+  for i,r in ipairs(rows)do
+   local row=results[i];r.button.Visible=row~=nil
+   if row then r.chip.Text=row.tab:upper();r.name.Text=row.label;r.where.Text=row.group end
+  end
+  count.Text=#box.Text>=2 and(n==0 and'none'or n>=MAX_ROWS and MAX_ROWS..'+'or tostring(n))or''
+ end
+ function self:choose(row)
+  if not row then return end
+  if h.openTab and h.openTab(row.tab)then h:notify('Opened '..row.tab..': '..row.group)else h:notify(row.tab..' > '..row.group..' > '..row.label)end
+  box.Text='';box:ReleaseFocus()
+ end
+ box:GetPropertyChangedSignal('Text'):Connect(refresh)
+ box.FocusLost:Connect(function(enter)if enter then self:choose(results[1])end end)
+
+ local fade,restyled=1,0
+ local function update(dt)
+  local menu=h.menuState and h.menuState()
+  local open=menu and menu.open==true
+  local mouse=self.mouseOverride or UIS:GetMouseLocation() -- the override is for tests
+  local want,over=false,false
+  if open then
+   local cx,bottom=menu.x+menu.w/2,menu.y+menu.h-14
+   local inZone=mouse.X>=menu.x and mouse.X<=menu.x+menu.w and mouse.Y>=menu.y+menu.h-ZONE and mouse.Y<=menu.y+menu.h+30
+   -- the bar and the open list, in the same screen space as the mouse
+   local top=bottom-BAR_H-(list.Visible and list.Size.Y.Offset+8 or 0)
+   over=fade<.9 and mouse.X>=cx-WIDTH/2 and mouse.X<=cx+WIDTH/2 and mouse.Y>=top and mouse.Y<=bottom
+   want=inZone or over or box:IsFocused()
+   group.Position=UDim2.fromOffset(cx,bottom+fade*10)
+  elseif box:IsFocused()then box:ReleaseFocus()end
+  fade=fade+((want and 0 or 1)-fade)*(1-math.exp(-dt*(want and 16 or 9)))
+  if fade>.995 then fade=1 end
+  group.GroupTransparency=fade;group.Visible=fade<1
+  getgenv().MM2_UI_BLOCK=over or nil
+  restyled-=dt;if restyled<=0 then restyled=.5;restyle()end
+ end
+ h.scope:connect(h.RunService.RenderStepped,function(dt)
+  local ok,err=pcall(update,dt);if not ok then h:fail('Search bar',tostring(err))end
+ end)
+ h.cleanups[#h.cleanups+1]=function()getgenv().MM2_UI_BLOCK=nil end
+ restyle()
+ h.searchBar=self
+ return self
+end
+return SearchBar
 
 end)()
 modules.Visuals=(function()
@@ -8576,10 +8881,10 @@ local CONFIG = {
 		on = false,
 		material = "Plastic",   -- applied to every unanchored-safe BasePart
 		recolor = false, tint = color(0.8, 0.85, 1), blend = 0.35,
-		minecraft = false, mcTile = 4,   -- block textures, studs per tile
+		mcTile = 4,   -- Minecraft material: studs per block texture
 	},
 	crosshair = {
-		on = false, shape = "Cross",  -- Dot Cross Circle T Gap Chevron
+		on = false, replaceCursor = true, shape = "Cross",  -- Dot Cross Circle T Gap Chevron
 		size = 10, gap = 4, thickness = 2,
 		colour = color(0.2, 1, 0.55), outline = true, dot = true,
 		dynamic = true,         -- expands while moving
@@ -8617,6 +8922,7 @@ local CONFIG = {
 		fov = 70, scale = 1,
 		sway = 0.08, bob = 0.04,
 	},
+	fov = { on = false, value = 70 },
 	camera = {
 		on = false,
 		shakeOnKill = true, shakeAmount = 0.6,
@@ -8673,7 +8979,9 @@ local SKIES = {
 	{name = "Cartoon Sky", key = "cartoon", faces = {5333954202, 5333944933, 5333954202, 5333954202, 5333954202, 5333943668}, celestial = true, stars = 3000},
 	{name = "Pastel Sky", key = "pastel", faces = {566605702, 566605472, 566605507, 566605542, 566605588, 566605643}, celestial = false, stars = 3000},
 	{name = "Pink Sky", key = "pinksky", faces = {271042516, 271077243, 271042556, 271042310, 271042467, 271077958}, celestial = false, stars = 1334},
-	{name = "Minecraft Sky", key = "mcsky", faces = {599982473, 599982473, 599982473, 599982473, 599982473, 599982473}, celestial = true, stars = 3000},
+	-- drawn by tools/make_minecraft_sky.py; faces and sun/moon are fetched from the repo (see Assets)
+	{name = "Minecraft Sky", key = "mcsky", mc = "day", celestial = true, stars = 0},
+	{name = "Minecraft Night", key = "mcnight", mc = "night", celestial = true, stars = 3000},
 	{name = "Blood Sky", key = "blood", faces = {108929045660200, 78646480540009, 90546017435179, 109838453114563, 94190734796082, 126944775797063}, celestial = false, stars = 3000},
 	{name = "Moonlit Night", key = "moonlit", faces = {6285719338, 6285721078, 6285722964, 6285724682, 6285726335, 6285730635}, celestial = false, stars = 3000},
 	{name = "Starry Night", key = "starry", faces = {154185004, 154184960, 154185021, 154184943, 154184972, 154185031}, celestial = false, stars = 0},
@@ -8953,13 +9261,64 @@ end
 -- =========================================================================
 -- 1  SKY
 -- =========================================================================
+-- Files from the repo's textures/minecraft folder: fetched once, written to MM2Hub/mc_<name>.png and loaded with
+-- getcustomasset. get() returns the asset url, or nil while it downloads (onReady runs when it arrives).
+local Assets = { cache = {}, waiting = {} }
+Assets.BASE = "https://raw.githubusercontent.com/jugmm/BestMM2script/main/textures/minecraft/"
+
+function Assets.get(name, onReady)
+	local known = Assets.cache[name]
+	if known then return known end
+	if onReady then
+		Assets.waiting[name] = Assets.waiting[name] or {}
+		table.insert(Assets.waiting[name], onReady)
+	end
+	if known == false then return nil end          -- already downloading
+	Assets.cache[name] = false
+	task.spawn(function()
+		local ok, result = pcall(function()
+			local base = getgenv().MM2_TEXTURE_BASE or Assets.BASE
+			local data = game:HttpGet(base .. name .. ".png")
+			assert(data:sub(2, 4) == "PNG", "not a png")
+			local path = "MM2Hub/mc_" .. (name:gsub("/", "_")) .. ".png"
+			writefile(path, data)
+			return getcustomasset(path)
+		end)
+		if ok then
+			Assets.cache[name] = result
+			local callbacks = Assets.waiting[name]
+			Assets.waiting[name] = nil
+			for _, fn in callbacks or {} do pcall(fn) end
+		else
+			task.delay(30, function() Assets.cache[name] = nil end)   -- try again later
+		end
+	end)
+	return nil
+end
+
 Sky = {}
+
+function Sky.refresh()
+	if Sky.live and CONFIG.sky.on then Sky.apply() end
+end
 
 function Sky.apply()
 	local c = CONFIG.sky
 	if not c.on then return Sky.off() end
 	local spec = findSky(c.name)
 	if not spec then return end
+	Sky.live = true
+
+	-- a Minecraft sky needs its files first; until they arrive the current sky stays, and refresh() applies this one
+	local urls = {}
+	if spec.mc then
+		for i, side in { "bk", "dn", "ft", "lf", "rt", "up" } do
+			urls[i] = Assets.get("sky/" .. spec.mc .. "_" .. side, Sky.refresh)
+			if not urls[i] then return end
+		end
+	else
+		for i = 1, 6 do urls[i] = "rbxassetid://" .. tostring(spec.faces[i]) end
+	end
 
 	-- hide the map's own sky rather than destroying it, so unload() is clean
 	for _, child in Lighting:GetChildren() do
@@ -8972,13 +9331,24 @@ function Sky.apply()
 	end
 	local faces = { "SkyboxBk", "SkyboxDn", "SkyboxFt", "SkyboxLf", "SkyboxRt", "SkyboxUp" }
 	for i, prop in faces do
-		sky[prop] = "rbxassetid://" .. tostring(spec.faces[i])
+		sky[prop] = urls[i]
 	end
+	if not Sky.default then
+		local probe = Instance.new("Sky")
+		Sky.default = { sun = probe.SunTextureId, moon = probe.MoonTextureId, sunSize = probe.SunAngularSize, moonSize = probe.MoonAngularSize }
+		probe:Destroy()
+	end
+	local d = Sky.default
+	sky.SunTextureId = spec.mc and Assets.get("sky/sun", Sky.refresh) or d.sun
+	sky.MoonTextureId = spec.mc and Assets.get("sky/moon", Sky.refresh) or d.moon
+	sky.SunAngularSize = spec.mc and 14 or d.sunSize
+	sky.MoonAngularSize = spec.mc and 10 or d.moonSize
 	sky.StarCount = c.stars or spec.stars or 3000
 	sky.CelestialBodiesShown = c.celestial and spec.celestial ~= false
 end
 
 function Sky.off()
+	Sky.live = false
 	if Sky.object then Sky.object.Parent = nil end
 	for _, child in pairs(Util.saved) do
 		if child.o and child.o:IsA("Sky") and child.p == "Parent" then
@@ -9122,8 +9492,7 @@ end
 -- dressed (a map has ~10k and each takes 6 Texture objects); the set follows you as you move.
 -- Files live in the repo's textures/minecraft folder (tools/make_minecraft_textures.py) and are
 -- fetched once each, then loaded with getcustomasset.
-local MC = { active = {}, assets = {}, list = {}, enabled = false, clock = 0, scanned = -1e9 }
-MC.BASE = "https://raw.githubusercontent.com/jugmm/BestMM2script/main/textures/minecraft/"
+local MC = { active = {}, list = {}, enabled = false, clock = 0, scanned = -1e9 }
 MC.PALETTE = {
 	{ "stone", 126, 126, 126 },
 	{ "cobblestone", 128, 127, 128 },
@@ -9144,6 +9513,12 @@ MC.PALETTE = {
 	{ "gold_block", 246, 208, 62 },
 	{ "diamond_block", 98, 237, 228 },
 	{ "oak_leaves", 40, 102, 13 },
+	{ "granite", 149, 103, 86 },
+	{ "quartz_block_side", 236, 230, 223 },
+	{ "deepslate", 80, 80, 83 },
+	{ "diorite", 189, 188, 189 },
+	{ "packed_ice", 142, 180, 250 },
+	{ "mud", 60, 57, 61 },
 	{ "white_wool", 234, 236, 237 },
 	{ "orange_wool", 241, 118, 20 },
 	{ "magenta_wool", 190, 69, 180 },
@@ -9161,25 +9536,21 @@ MC.PALETTE = {
 	{ "red_wool", 161, 39, 35 },
 	{ "black_wool", 21, 21, 26 },
 }
+-- Each Roblox material gets the block of the same name; a part with a plain material (Plastic, SmoothPlastic, Neon, Glass...)
+-- has nothing to match by name, so it gets the block nearest its colour instead.
+MC.BY_MATERIAL = {
+	Grass = "grass_block_top", LeafyGrass = "grass_block_top", Sand = "sand", Sandstone = "sandstone", Brick = "bricks",
+	Cobblestone = "cobblestone", Pebble = "gravel", Rock = "stone", Concrete = "stone", Pavement = "stone", Asphalt = "deepslate",
+	Slate = "deepslate", Basalt = "deepslate", Granite = "granite", Marble = "quartz_block_side", Limestone = "diorite", Salt = "diorite",
+	Ground = "dirt", Mud = "mud", Wood = "oak_planks", WoodPlanks = "spruce_planks", Fabric = "white_wool", Snow = "snow", Ice = "ice",
+	Glacier = "packed_ice", Metal = "iron_block", Foil = "iron_block", CorrodedMetal = "iron_block", DiamondPlate = "iron_block",
+	CrackedLava = "netherrack",
+}
+MC.ENTRY = {}
+for _, e in MC.PALETTE do MC.ENTRY[e[1]] = e end
 local MC_RANGE, MC_MAX = 150, 450
 
-function MC.asset(name)
-	local known = MC.assets[name]
-	if known ~= nil then return known or nil end
-	MC.assets[name] = false
-	task.spawn(function()
-		local ok, result = pcall(function()
-			local base = getgenv().MM2_TEXTURE_BASE or MC.BASE
-			local data = game:HttpGet(base .. name .. ".png")
-			assert(data:sub(2, 4) == "PNG", "not a png")
-			local path = "MM2Hub/mc_" .. name .. ".png"
-			writefile(path, data)
-			return getcustomasset(path)
-		end)
-		if ok then MC.assets[name] = result
-		else task.delay(30, function() MC.assets[name] = nil end) end   -- retry later; the part stays plain meanwhile
-	end)
-end
+function MC.asset(name) return Assets.get(name) end
 
 local function nearestBlock(c)
 	local r, g, b = c.R * 255, c.G * 255, c.B * 255
@@ -9199,7 +9570,7 @@ function MC.strip(part)
 end
 
 function MC.dress(part, tile)
-	local entry = nearestBlock(part.Color)
+	local entry = MC.ENTRY[MC.BY_MATERIAL[part.Material.Name]] or nearestBlock(part.Color)
 	local url = MC.asset(entry[1])
 	if not url then return end
 	local c = part.Color
@@ -9220,10 +9591,31 @@ function MC.dress(part, tile)
 	for _, t in rec.tex do t.Color3, t.StudsPerTileU, t.StudsPerTileV = tint, tile, tile end
 end
 
+-- Weapons, pets, shop displays and anything in the camera keep their own look: only terrain gets blocks.
+MC.WEAPON_WORDS = { "gun", "knife", "weapon", "sword", "blade", "pistol", "bundle", "gamepass" }
+local function isWeaponNode(node, memo)
+	if not node or node == Workspace then return false end
+	if node == Camera then return true end
+	local known = memo[node]
+	if known ~= nil then return known end
+	local result = node:GetAttribute("ItemID") ~= nil
+	if not result then
+		local name = node.Name:lower()
+		for _, word in MC.WEAPON_WORDS do
+			if name:find(word, 1, true) then result = true break end
+		end
+	end
+	if not result then result = isWeaponNode(node.Parent, memo) end
+	memo[node] = result
+	return result
+end
+
 function MC.scan()
 	MC.list = {}
+	local memo = {}
 	for _, part in Workspace:GetDescendants() do
-		if isGameGeometry(part) and not part:IsA("Terrain") and not part:IsA("TrussPart") then
+		if isGameGeometry(part) and not part:IsA("Terrain") and not part:IsA("TrussPart") and not isWeaponNode(part, memo)
+			and not (part:FindFirstChildOfClass("SurfaceAppearance") and math.max(part.Size.X, part.Size.Y, part.Size.Z) < 8) then
 			local s = part.Size
 			if math.max(s.X, s.Y, s.Z) >= 2 and part.Transparency < 0.4 then table.insert(MC.list, part) end   -- skips coins and decor
 		end
@@ -9270,8 +9662,9 @@ end
 
 function Textures.apply()
 	local c = CONFIG.textures
-	if c.minecraft then MC.start() else MC.stop() end
-	if not c.on then return Textures.off() end
+	local blocks = c.on and c.material == "Minecraft"
+	if blocks then MC.start() else MC.stop() end
+	if not c.on or blocks then return Textures.off() end   -- blocks leave the real materials alone
 	local material = Enum.Material[c.material] or Enum.Material.Plastic
 	for _, part in Workspace:GetDescendants() do
 		if isGameGeometry(part) and not Textures.touched[part] then
@@ -9363,17 +9756,49 @@ function Crosshair.draw(widget, spread)
 	end
 end
 
+-- Replace the system cursor (the arrow, and the reticle shift lock sets) with the crosshair: hide it and put the
+-- crosshair where the mouse is. With the mouse locked to the centre the mouse location is the centre, so one rule covers both.
+function Crosshair.cursor(replace)
+	local widget = Crosshair.widget
+	if replace then
+		Crosshair.hiding = true
+		getgenv().MM2_CROSSHAIR_HIDING = true   -- the menu reads this so it does not remember "hidden" as the original
+		UserInputService.MouseIconEnabled = false   -- the game sets this again when shift lock changes, so it is written every frame
+		if widget and widget.holder.Parent then
+			if UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter then
+				-- shift lock and first person pin the mouse to the middle of the view; the reported position can lag behind that,
+				-- so the middle is used directly
+				widget.holder.Position = UDim2.new()
+			else
+				-- the layer ignores the GUI inset, which is the space GetMouseLocation reports in
+				local mouse, size = UserInputService:GetMouseLocation(), widget.holder.Parent.AbsoluteSize
+				widget.holder.Position = UDim2.fromOffset(mouse.X - size.X / 2, mouse.Y - size.Y / 2)
+			end
+		end
+	else
+		if Crosshair.hiding then
+			Crosshair.hiding = false
+			getgenv().MM2_CROSSHAIR_HIDING = nil
+			UserInputService.MouseIconEnabled = true
+		end
+		if widget then widget.holder.Position = UDim2.new() end
+	end
+end
+
 function Crosshair.apply()
 	local c = CONFIG.crosshair
 	if not c.on then
+		Crosshair.cursor(false)
 		if Crosshair.widget then Crosshair.widget.holder.Visible = false end
 		return
 	end
 	if not Crosshair.widget or not Crosshair.widget.holder.Parent then
 		local gui = Util.gui("VS_Crosshair")
+		gui.DisplayOrder = 2000000   -- above the chams overlay (800000) and the ESP layer (900000), or the crosshair is drawn behind them
 		Crosshair.widget = Crosshair.build(gui, 1)
 		Util.connect(RunService.RenderStepped, function(dt)
 			if not CONFIG.crosshair.on then return end
+			Crosshair.cursor(CONFIG.crosshair.replaceCursor)
 			local spread = 0
 			if CONFIG.crosshair.dynamic then
 				local char = LP.Character
@@ -9698,10 +10123,37 @@ function CameraFx.step(dt)
 			math.rad((math.random() - 0.5) * s * 0.5))
 		CameraFx.shake = Util.ease(CameraFx.shake, 0, 0.18, dt)
 	end
-	if CameraFx.punch > 0.01 then
-		Camera.FieldOfView += CameraFx.punch
-		CameraFx.punch = Util.ease(CameraFx.punch, 0, 0.22, dt)
+	if CameraFx.punch > 0.01 then CameraFx.punch = Util.ease(CameraFx.punch, 0, 0.22, dt) else CameraFx.punch = 0 end
+end
+
+-- The one place the camera's field of view is written. The kill punch used to add to it every frame and nothing
+-- took it off again, so each kill left the view wider until it hit the cap. Now: field of view = base + punch, where
+-- base is the slider (when on) or whatever the game/other features last set.
+local Fov = { base = 70, last = nil, wasOn = false }
+
+function Fov.step()
+	local c = CONFIG.fov
+	local cur = Camera.FieldOfView
+	local punch = (CONFIG.camera.on and CameraFx.punch > 0.01) and CameraFx.punch or 0
+	if c.on then
+		if not Fov.wasOn then Fov.base = Fov.last and Fov.base or cur end   -- remember what to go back to
+	else
+		if Fov.wasOn then
+			Fov.wasOn, Fov.last = false, nil
+			Camera.FieldOfView = Fov.base
+			return
+		end
+		if Fov.last == nil or math.abs(cur - Fov.last) > 1e-3 then Fov.base = cur end   -- someone else moved it
 	end
+	Fov.wasOn = c.on
+	local want = math.clamp((c.on and c.value or Fov.base) + punch, 1, 120)
+	if math.abs(want - cur) > 1e-4 then Camera.FieldOfView = want end
+	Fov.last = (c.on or punch > 0) and want or nil
+end
+
+function Fov.off()
+	if Fov.wasOn or Fov.last then pcall(function() Camera.FieldOfView = Fov.base end) end
+	Fov.wasOn, Fov.last = false, nil
 end
 
 -- =========================================================================
@@ -10161,6 +10613,7 @@ function Visuals.init()
 		Photo.step(dt)
 		Cinematic.step(dt)
 		CameraFx.step(dt)
+		Fov.step()
 		Killfeed.step()
 	end)
 	return Visuals
@@ -10169,6 +10622,7 @@ end
 -- convenience setters; each applies immediately
 function Visuals.look(name) CONFIG.world.look = name; CONFIG.world.on = true; World.apply() end
 function Visuals.sky(name) CONFIG.sky.name = name; CONFIG.sky.on = true; Sky.apply() end
+function Visuals.kick(amount) CameraFx.kick(amount) end   -- the kill camera effect, for tests and scripts
 function Visuals.weather(kind, amount)
 	CONFIG.weather.kind = kind or CONFIG.weather.kind
 	CONFIG.weather.amount = amount or CONFIG.weather.amount
@@ -10195,6 +10649,8 @@ function Visuals.unload()
 	Visuals.alive = false
 	Photo.set(false)
 	Cinematic.off()
+	Crosshair.cursor(false)
+	Fov.off()
 	MC.stop()
 	Textures.off()
 	Viewmodel.off()
@@ -10232,11 +10688,11 @@ local MAP={
  WorldFogOn={'world','fogOn'},WorldFogStart={'world','fogStart'},WorldFogEnd={'world','fogEnd'},WorldShadows={'world','shadows'},WorldShadowSoft={'world','shadowSoftness',pct},
  SkyOn={'sky','on'},SkyName={'sky','name'},SkyCelestial={'sky','celestial'},SkyStars={'sky','stars'},
  WeatherOn={'weather','on'},WeatherKind={'weather','kind'},WeatherAmount={'weather','amount'},WeatherWind={'weather','wind'},WeatherSpeed={'weather','speed'},WeatherTint={'weather','tint'},
- TexOn={'textures','on'},TexMaterial={'textures','material'},TexRecolor={'textures','recolor'},TexTint={'textures','tint'},TexBlend={'textures','blend',pct},TexMinecraft={'textures','minecraft'},TexMcTile={'textures','mcTile'},
+ TexOn={'textures','on'},TexMaterial={'textures','material'},TexRecolor={'textures','recolor'},TexTint={'textures','tint'},TexBlend={'textures','blend',pct},TexMcTile={'textures','mcTile'},
  CrossOn={'crosshair','on'},CrossShape={'crosshair','shape'},CrossSize={'crosshair','size'},CrossGap={'crosshair','gap'},CrossThickness={'crosshair','thickness'},
- CrossColor={'crosshair','colour'},CrossOutline={'crosshair','outline'},CrossDot={'crosshair','dot'},CrossDynamic={'crosshair','dynamic'},
+ CrossColor={'crosshair','colour'},CrossOutline={'crosshair','outline'},CrossReplace={'crosshair','replaceCursor'},CrossDot={'crosshair','dot'},CrossDynamic={'crosshair','dynamic'},
  HitSoundOn={'sounds','hitOn'},HitSoundVol={'sounds','hitVolume',pct},KillSoundOn={'sounds','killOn'},KillSoundVol={'sounds','killVolume',pct},
- KillfeedOn={'killfeed','on'},KillstreakOn={'killstreak','on'},DamageOn={'damage','on'},CamFxOn={'camera','on'},
+ KillfeedOn={'killfeed','on'},KillstreakOn={'killstreak','on'},DamageOn={'damage','on'},CamFxOn={'camera','on'},CamFovOn={'fov','on'},CamFov={'fov','value'},
  RoundsOn={'rounds','on'},RoundStartAnim={'rounds','startAnim'},RoundEndAnim={'rounds','endAnim'},VictoryOn={'victory','on'},VictoryStyle={'victory','style'},
  VmOn={'viewmodel','on'},VmX={'viewmodel','x'},VmY={'viewmodel','y'},VmZ={'viewmodel','z'},VmFov={'viewmodel','fov'},
  CinOn={'cinematic','on'},CinBars={'cinematic','bars'},CinGrain={'cinematic','grain'},
@@ -11069,7 +11525,9 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes,tools)
  action('Chams','Cham presets','Load Cham Preset',function()tools.editor:loadChamPreset()end)
  action('Murderer','Melee','Attack selected player',function()local player=selected();if player then combat:killPass(true,player.Name)end end)
  action('Murderer','Throwing','Throw at target',function()if not combat:throw()then h:notify('No target, or the knife is not ready')end end)
- action('Sheriff','Shooting','Shoot murderer (Q)',function()if not combat:shoot()then h:notify('No target, or the gun is not ready')end end)
+ action('Sheriff','Shooting','Shoot murderer (Q)',function()if not combat:press()then h:notify('No murderer to shoot, or you have no gun')end end)
+
+ action('Settings','Color animation','Stop All Animations',function()h.colorAnim:stopAll()end)
 
  -- Config backup. The menu's own Configuration group saves and loads files.
  action('Settings','Backup','Copy config JSON',function()
@@ -11150,6 +11608,9 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes,tools)
   end)
  end
  menu=Snowfall(menutable,THEMES[themeName]);self.menu=menu;attach()
+ h.menuState=function()return menu end
+ h.themeColors=function()return THEMES[themeName]end
+ h.openTab=function(name)if menu and menu.goto_tab then return menu:goto_tab(name)end;return false end
  if overflow>0 then h:notify(overflow..' menu group(s) are taller than the window')end
 
  -- Notifications for modules switched on or off. A config load can flip dozens at once, so those are merged into one card.
@@ -11311,6 +11772,9 @@ function Runtime.start(modules,Library,monitor)
   h.skins=modules.SkinChanger.new(h,modules.SkinDb)
   local esp=modules.ESP.new(h,modules.EspStyle,modules.Chams)
   local editor=modules.StyleEditor.new(h,esp)
+  h.colorAnim=modules.ColorAnim.new(h)
+  modules.Search.new(h)
+  modules.SearchBar.new(h)
   local world=modules.World.new(h,modules.Visuals)
   local extras=modules.SkinExtras.new(h,h.skins,world,h.skins.entries)
   local preview=modules.EspPreview.new(h,esp,modules.EspStyle)
@@ -11983,7 +12447,7 @@ local NETWORK = game:service("NetworkClient")
 local NETWORK_SETTINGS = settings().Network
 NETWORK:SetOutgoingKBPSLimit(0)
 
-setfpscap(maxfps or 144)
+-- the library used to force an FPS cap here (144, or 15 when unfocused); the FPS Unlocker and Background Saver own that now
 
 if not isfolder("MM2Hub") then
 	makefolder("MM2Hub")
@@ -13499,6 +13963,19 @@ function menu.Initialize(menutable)
 	end
 
 	setActiveTab(menu.activetab)
+
+	-- open a tab by name (used by the settings search)
+	function menu:goto_tab(name)
+		for index, tabName in ipairs(menu.tabnames) do
+			if tabName == name then
+				menu.activetab = index
+				setActiveTab(index)
+				menu:SetMenuPos(menu.x, menu.y)
+				return true
+			end
+		end
+		return false
+	end
 
 	local plusminus = {}
 
@@ -16071,10 +16548,6 @@ function menu.Initialize(menutable)
 		-- i wish it showed comment dates that would be cool
 		-- nah that would suck fk u (comment made on 3/4/2021 3:35 pm est by bitch)
 
-		if menu.lastActive ~= menu.windowactive then
-			setfpscap(menu.windowactive and (maxfps or 144) or 15)
-		end
-
 		menu.lastActive = menu.windowactive
 		for button, time in next, buttonsInQue do
 			if time and tick() - time < doubleclickDelay then
@@ -16101,7 +16574,8 @@ function menu.Initialize(menutable)
 				if not menu.tookCursor then
 					menu.tookCursor = true
 					menu.prevMouseBehavior = INPUT_SERVICE.MouseBehavior
-					menu.prevMouseIcon = INPUT_SERVICE.MouseIconEnabled
+					-- the crosshair may be hiding the arrow; that is not the state to hand back
+					menu.prevMouseIcon = INPUT_SERVICE.MouseIconEnabled or getgenv().MM2_CROSSHAIR_HIDING == true
 				end
 				-- re-asserted, because the game competes for both while we hold them
 				if INPUT_SERVICE.MouseBehavior ~= Enum.MouseBehavior.Default then
@@ -16409,11 +16883,11 @@ function menu.Initialize(menutable)
 		if menu then
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 				menu.mousedown = true
-				if menu.open and not menu.fading then
+				if menu.open and not menu.fading and not getgenv().MM2_UI_BLOCK then
 					mousebutton1downfunc()
 				end
 			elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
-				if menu.open and not menu.fading then
+				if menu.open and not menu.fading and not getgenv().MM2_UI_BLOCK then
 					mousebutton2downfunc()
 				end
 			end

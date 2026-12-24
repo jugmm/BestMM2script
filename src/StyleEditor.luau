@@ -59,7 +59,7 @@ function StyleEditor.new(h,esp)
  end
  for key,m in pairs(MAP)do
   h.setters[key]=function(value)
-   if loading then return true end
+   if loading or h.applying then return true end -- a config load carries the controls' values; it must not write them as overrides
    local ok,why=style:set(role(),h.values.StyleElement,m[1],toStored(key,value));if not ok then return false,why end
    return true
   end
@@ -83,6 +83,13 @@ function StyleEditor.new(h,esp)
  function self:loadChamPreset()local n=h.values.ChamPresetList;if n=='None'then h:notify('Pick a preset first');return end;report(chams:loadPreset(n))end
  function self:resetElement()style:clear(role(),h.values.StyleElement);h:notify('Reset '..h.values.StyleElement)end
  function self:resetRole()style:clearRole(role());h:notify('Reset '..h.values.StyleRole)end
+ h.onApplied=function()task.defer(function()if not h.dead then self:loadSelection()end end)end
+ -- Box color: one switch for the color of every role's box. Role colors clears the override, so the box follows the role again.
+ local function boxColor(mode,value)
+  if mode=='Custom'then style:set('All','box','color',value)else style:clear('All','box','color')end
+ end
+ h.setters.BoxColorMode=function(value)boxColor(value,h.values.BoxColor);return true end
+ h.setters.BoxColor=function(value)if h.values.BoxColorMode=='Custom'then boxColor('Custom',value)end;return true end
  self:refreshPresets();task.defer(function()if not h.dead then self:loadSelection()end end)
  return self
 end

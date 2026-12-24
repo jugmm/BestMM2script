@@ -75,8 +75,9 @@ toggle('Murderer','Throwing','Sticky','Sticky Target',true);toggle('Murderer','T
 toggle('Visuals','Player ESP','ESP','Enable ESP')
 for _,role in ipairs({'Murderer','Sheriff','Hero','Innocent','No Role'})do toggle('Visuals','Player ESP','Show'..role:gsub(' ',''),'Show '..role,true)end
 slider('Visuals','Player ESP','ESPRange','Max Distance',1000,50,2000)
-toggle('Visuals','Player ESP','Visibility','Visibility Check');toggle('Visuals','Player ESP','DimHidden','Dim Hidden',true)
+toggle('Visuals','Player ESP','EspSelf','Self ESP');toggle('Visuals','Player ESP','Visibility','Visibility Check');toggle('Visuals','Player ESP','DimHidden','Dim Hidden',true)
 toggle('Visuals','Boxes','Boxes','Player Box',true)
+choice('Visuals','Boxes','BoxColorMode','Box Color','Role colors',{'Role colors','Custom'});color('Visuals','Boxes','BoxColor','Custom Box Color',{255,255,255})
 toggle('Visuals','Boxes','BoxGlow','Box Glow',true)
 choice('Visuals','Boxes','BoxStyle','Frame Style','Corners',{'Corners','Full','Rounded','Gradient'})
 slider('Visuals','Boxes','BoxThickness','Line Thickness',1,.5,5,1)
@@ -113,6 +114,7 @@ slider('Settings','Optimizer','Darken','Darken',45,0,100)
 for _,r in ipairs({{'FPSUnlock','FPS Unlocker (9999)'},{'LowGraphics','Low Graphics'},{'SimplePlayers','Simple Players'},{'StopAnimations','Stop Animations (others)'},{'BackgroundSaver','Background Saver'},{'No3D','Disable 3D Rendering'}})do toggle('Settings','Performance',r[1],r[2])end
 toggle('Settings','Anticheat','GuardGunGrab','Detect gun grabbing',true);toggle('Settings','Anticheat','GuardLeave','Leave when someone cheats',true)
 toggle('Settings','Server hopping','HopAlone','Hop when alone');toggle('Settings','Server hopping','HopRank','Hop for Elite and prestige servers');toggle('Settings','Server hopping','HopMix','Hop for low-level lobbies')
+choice('Settings','Color animation','AnimTarget','Color','Pick a color',{'Pick a color'});choice('Settings','Color animation','AnimMode','Animation','Off',{'Off','Rainbow','Pulse'});slider('Settings','Color animation','AnimSpeed','Speed',30,1,100)
 toggle('Settings','General','AntiAFK','Anti AFK',true);slider('Settings','General','Stretch','Screen Stretch',0,0,100)
 toggle('Settings','General','Trolly','Trolly NPC');toggle('Settings','General','TrollyDance','Trolly Dances');slider('Settings','General','TrollyVolume','Trolly Volume',100,0,100)
 
@@ -143,10 +145,10 @@ slider('Style','Spacing','EspGapAbove','Gap Above Box',2,0,20);slider('Style','S
 toggle('Style','Spacing','EspSeparate','Keep Text From Overlapping')
 toggle('Style','Spacing','TextScaled','Scale Text With Distance');slider('Style','Spacing','TextMin','Smallest Text',9,8,20);slider('Style','Spacing','TextMax','Largest Text',18,10,32)
 slider('Style','Spacing','EspFade','Fade Speed (0 = off)',15,0,100)
-toggle('Style','Spacing','EspSelf','Draw Yourself');toggle('Style','Spacing','BoxAccessories','Include Hats In Box')
+toggle('Style','Spacing','BoxAccessories','Include Hats In Box')
 text('Style','Presets','PresetName','Preset Name','');choice('Style','Presets','PresetList','Presets','None',{'None'})
 -- Chams
-toggle('Chams','Chams','ChamVisCheck','Visible / Hidden Colors');color('Chams','Chams','ChamVisColor','Visible Color',{255,60,60});color('Chams','Chams','ChamHiddenColor','Hidden Color',{60,100,255})
+toggle('Chams','Chams','ChamSelf','Self Chams');toggle('Chams','Chams','ChamVisCheck','Visible / Hidden Colors');color('Chams','Chams','ChamVisColor','Visible Color',{255,60,60});color('Chams','Chams','ChamHiddenColor','Hidden Color',{60,100,255})
 choice('Chams','Chams','ChamMaterial','Material','None',{'None','ForceField','Neon','Glass','Metal','Plastic','Texture'})
 choice('Chams','Chams','ChamColorMode','Color Mode','Role',{'Role','Solid','Gradient','Rainbow'})
 color('Chams','Chams','ChamSolid','Solid Color',{255,80,200})
@@ -163,7 +165,7 @@ toggle('Chams','My weapons','KnifeChams','Knife Chams');color('Chams','My weapon
 choice('Chams','My weapons','LocalChamMaterial','Material','ForceField',{'None','ForceField','Neon','Glass','Metal','Plastic'})
 text('Chams','Cham presets','ChamPresetName','Preset Name','');choice('Chams','Cham presets','ChamPresetList','Presets','None',{'None'})
 -- World: the visual suite
-local SKY_NAMES={'Realistic Sky','Cloudy Day','Mountain Valley','Mirror Clouds','Dark Storm','Rain Sky','Anime Sky','Anime Ocean','Heavenly Clouds','Rainbow Clouds','Violet Dream','Cartoon Sky','Pastel Sky','Pink Sky','Minecraft Sky','Blood Sky','Moonlit Night','Starry Night','Space Sky','Earth Orbit','Pink Nebula','Rainbow Galaxy','Clear Blue','Realistic Day','Cumulus','Golden Clouds','Golden Haze','Sunset','Fiery Sunset','Amber Dusk','Classic Dusk','Rose Dusk','Mountain Sunset','Overcast','Storm','Foggy Sea','Whiteout','Night Mountains','Aurora Fjord','Aurora Lake','Aurora Teal','City Night','Neon Dusk'}
+local SKY_NAMES={'Realistic Sky','Cloudy Day','Mountain Valley','Mirror Clouds','Dark Storm','Rain Sky','Anime Sky','Anime Ocean','Heavenly Clouds','Rainbow Clouds','Violet Dream','Cartoon Sky','Pastel Sky','Pink Sky','Minecraft Sky','Minecraft Night','Blood Sky','Moonlit Night','Starry Night','Space Sky','Earth Orbit','Pink Nebula','Rainbow Galaxy','Clear Blue','Realistic Day','Cumulus','Golden Clouds','Golden Haze','Sunset','Fiery Sunset','Amber Dusk','Classic Dusk','Rose Dusk','Mountain Sunset','Overcast','Storm','Foggy Sea','Whiteout','Night Mountains','Aurora Fjord','Aurora Lake','Aurora Teal','City Night','Neon Dusk'}
 local LOOK_NAMES={'Natural','Cinematic','Golden Hour','Dusk','Night','Moonlight','Dark Fog','Blood Moon','Horror','Vivid','Overcast','Noir','Neon','Competitive','Ultra Realism','Golden Valley','Rainy Night','Neon City','Frostbite','Cinematic Film','Silent Fog'}
 toggle('World','Look','WorldOn','Lighting Look');choice('World','Look','WorldLook','Look','Cinematic',LOOK_NAMES);slider('World','Look','WorldStrength','Strength %',100,0,100)
 toggle('World','Look','WorldLookSky','Use The Look\'s Sky');toggle('World','Look','WorldTimeOn','Set Time Of Day');slider('World','Look','WorldTime','Time Of Day',14,0,24,1)
@@ -173,18 +175,18 @@ toggle('World','Sky','SkyOn','Custom Sky');choice('World','Sky','SkyName','Sky',
 toggle('World','Sky','SkyCelestial','Sun And Moon',true);slider('World','Sky','SkyStars','Stars',3000,0,5000)
 toggle('World','Weather','WeatherOn','Weather');choice('World','Weather','WeatherKind','Kind','Snow',{'Snow','Rain','Leaves','Blossom','Embers','Ash','Mist','Pollen','Fireflies'})
 slider('World','Weather','WeatherAmount','Amount',55,0,100);slider('World','Weather','WeatherWind','Wind',4,0,20);slider('World','Weather','WeatherSpeed','Speed',40,0,100);color('World','Weather','WeatherTint','Tint',{255,255,255})
-toggle('World','Map textures','TexMinecraft','Minecraft Blocks');slider('World','Map textures','TexMcTile','Block Size',4,1,16,1);toggle('World','Map textures','TexOn','Change Map Materials');choice('World','Map textures','TexMaterial','Material','Plastic',{'Plastic','SmoothPlastic','Neon','Glass','Metal','Wood','Marble','Brick','Concrete','Ice'})
+toggle('World','Map textures','TexOn','Change Map Materials');choice('World','Map textures','TexMaterial','Material','Plastic',{'Plastic','SmoothPlastic','Neon','Glass','Metal','Wood','Marble','Brick','Concrete','Ice','Minecraft'});slider('World','Map textures','TexMcTile','Minecraft Block Size',4,1,16,1)
 toggle('World','Map textures','TexRecolor','Tint Map');color('World','Map textures','TexTint','Tint Color',{204,217,255});slider('World','Map textures','TexBlend','Tint Strength %',35,0,100)
 toggle('World','Crosshair','CrossOn','Crosshair');choice('World','Crosshair','CrossShape','Shape','Cross',{'Dot','Cross','Circle','T','Gap','Chevron'})
 slider('World','Crosshair','CrossSize','Size',10,2,40);slider('World','Crosshair','CrossGap','Gap',4,0,20);slider('World','Crosshair','CrossThickness','Thickness',2,1,6)
-color('World','Crosshair','CrossColor','Color',{51,255,140});toggle('World','Crosshair','CrossOutline','Outline',true);toggle('World','Crosshair','CrossDot','Center Dot',true);toggle('World','Crosshair','CrossDynamic','Grows While Moving',true)
+color('World','Crosshair','CrossColor','Color',{51,255,140});toggle('World','Crosshair','CrossOutline','Outline',true);toggle('World','Crosshair','CrossReplace','Replace Mouse / Shift Lock Cursor',true);toggle('World','Crosshair','CrossDot','Center Dot',true);toggle('World','Crosshair','CrossDynamic','Grows While Moving',true)
 toggle('World','Feedback','HitSoundOn','Hit Sound');slider('World','Feedback','HitSoundVol','Hit Volume %',60,0,100)
 toggle('World','Feedback','KillSoundOn','Kill Sound');slider('World','Feedback','KillSoundVol','Kill Volume %',80,0,100)
 toggle('World','Feedback','KillfeedOn','Killfeed');toggle('World','Feedback','KillstreakOn','Killstreak Banner');toggle('World','Feedback','DamageOn','Damage Numbers')
 toggle('World','Feedback','CamFxOn','Camera Shake And Punch On Kill')
 toggle('World','Rounds','RoundsOn','Round Start And End Banners');choice('World','Rounds','RoundStartAnim','Start','Sweep',{'Sweep','Fade','Zoom','Shatter','None'});choice('World','Rounds','RoundEndAnim','End','Fade',{'Sweep','Fade','Zoom','Shatter','None'})
 toggle('World','Rounds','VictoryOn','Victory Screen');choice('World','Rounds','VictoryStyle','Victory Style','Banner',{'Banner','Burst','Minimal'})
-toggle('World','Camera','VmOn','Viewmodel Offset');slider('World','Camera','VmX','Viewmodel X',0,-5,5,1);slider('World','Camera','VmY','Viewmodel Y',0,-5,5,1);slider('World','Camera','VmZ','Viewmodel Z',0,-5,5,1);slider('World','Camera','VmFov','Viewmodel FOV',70,30,120)
+toggle('World','Camera','CamFovOn','Custom Field Of View');slider('World','Camera','CamFov','Field Of View',70,30,120,1);toggle('World','Camera','VmOn','Viewmodel Offset');slider('World','Camera','VmX','Viewmodel X',0,-5,5,1);slider('World','Camera','VmY','Viewmodel Y',0,-5,5,1);slider('World','Camera','VmZ','Viewmodel Z',0,-5,5,1);slider('World','Camera','VmFov','Viewmodel FOV',70,30,120)
 toggle('World','Camera','CinOn','Cinematic Mode');toggle('World','Camera','CinBars','Letterbox Bars',true);toggle('World','Camera','CinGrain','Film Grain',true)
 toggle('World','Camera','PhotoOn','Photo Mode (P)');choice('World','Camera','PhotoFilter','Photo Filter','None',{'None','Noir','Warm','Cold','Vivid','Dream','Horror'})
 
@@ -273,7 +275,7 @@ local more={
  EspGapAbove='Space between the box and the stack above it.',EspGapBelow='Space between the box and the stack below it.',EspGapSide='Space beside the box.',
  InspectNow='Plays the Inspect animation. Bind a key to it with the key chip.',EspSeparate='Moves overlapping name and role text of different players apart.',TextScaled='Text shrinks with distance, between the two sizes below.',
  TextMin='Smallest scaled text.',TextMax='Largest scaled text.',EspFade='How quickly players fade in and out. 0 turns fading off.',
- EspSelf='Draws your own ESP too. Uses the Local role style.',BoxAccessories='Counts hats in the box size. Tools are never counted.',
+ EspSelf='Draws your own ESP (box, name, skeleton...) too. Uses the Local role style in the Style tab.',ChamSelf='Chams on your own character, with the material and colors set in this tab. Works without Chams or Self ESP on. In first person only the parts you can see are drawn.',BoxAccessories='Counts hats in the box size. Tools are never counted.',
  PresetName='Name for the preset to save. Presets are plain files in MM2Hub/esp_presets; nothing is uploaded.',PresetList='Saved ESP presets.',
  ChamVisCheck='Parts you can see get the visible color and parts behind walls get the hidden color. Each part is checked with a ray that ignores that player\'s own hair, clothes and items. Draws a copy of the body over the screen, so the material below applies too.',ChamVisColor='Color of the parts in view.',ChamHiddenColor='Color of the parts behind walls.',ChamMaterial='Writes this material onto the target\'s parts and puts the original back afterwards. Texture needs a file or asset below.',
  ChamColorMode='Role uses the role color. Gradient runs down the body. Rainbow cycles.',ChamGradStops='Two or three colors. A preset file holds more.',
@@ -284,10 +286,10 @@ local more={
  ArmChams='Colors your own arms.',GunChams='Colors your own gun.',KnifeChams='Colors your own knife.',LocalChamMaterial='Material for your arms, gun and knife.',
  ChamPresetName='Name for the cham preset to save.',ChamPresetList='Saved cham presets.',
  WorldOn='Applies a lighting look.',WorldLook='Hand-tuned lighting look.',WorldStrength='How much of the look is applied.',WorldLookSky='Each look names a sky it was tuned with. On: the look switches the sky to that one and keeps it there, so the Custom Sky controls are overridden while a look is on. Off: the Custom Sky switch and list decide.',SkyOn='Replaces the sky.',SkyName='Skybox to show.',
- WeatherOn='Draws weather around you. Only you see it.',TexMinecraft='Tiles Minecraft block textures over the map near you, picking the block closest to each part\'s colour. Needs the texture files from the repo.',TexMcTile='How many studs one block texture covers. Smaller is finer.',TexOn='Changes the material of the map. Heavy on big maps.',CrossOn='Draws a crosshair.',
+ WeatherOn='Draws weather around you. Only you see it.',TexMaterial='Material the map is changed to. Minecraft tiles block textures instead: each part gets the block named like its own material (Brick gets bricks, Grass gets grass, Wood gets planks...) and plain plastic gets the block nearest its color. Needs Change Map Materials on.',TexMcTile='How many studs one Minecraft block texture covers. Smaller is finer.',TexOn='Changes the material of the map. Heavy on big maps.',CrossOn='Draws a crosshair.',AnimTarget='The color option to animate: any color in the menu. Its animation shows below.',AnimMode='Off keeps the color you picked. Rainbow cycles through every hue. Pulse fades the color you picked up and down. Pick the color again later to change or stop it.',AnimSpeed='How fast it cycles. 1 is about a minute a cycle, 100 about two a second.',BoxColorMode='Role colors: each box takes its role color (Murderer, Sheriff...). Custom: every box uses the color below. This replaces any box color set in the Style tab.',BoxColor='The color every box uses when Box Color is Custom.',CrossReplace='Hides the mouse arrow and the shift lock reticle and puts the crosshair where the mouse is (the center while shift lock or first person holds it there).',
  HitSoundOn='Plays a sound on a hit.',KillSoundOn='Plays a sound on a kill.',KillfeedOn='Shows kills as they happen. Kills are guessed: the nearest tool holder within 60 studs of a death.',
  KillstreakOn='Counts your kills on this client and announces streaks.',DamageOn='Shows health changes. MM2 kills in one hit, so this rarely fires.',
- CamFxOn='Shakes the camera on a kill.',RoundsOn='Banners at round start and end.',VictoryOn='Victory screen.',VmOn='Offsets the first-person view.',CinOn='Letterbox bars and a tighter field of view.',
+ CamFxOn='Shakes the camera on a kill.',CamFovOn='Overrides the camera field of view with the slider below. Off: the game decides.',CamFov='Camera field of view in degrees (Roblox default is 70).',RoundsOn='Banners at round start and end.',VictoryOn='Victory screen.',VmOn='Offsets the first-person view.',CinOn='Letterbox bars and a tighter field of view.',
  PhotoOn='Free camera. P toggles it.',
  SkinSearch='Filters the skin list by name.',SkinPick='Equips the chosen skin. The list shows up to 80 matches: use the search, type and rarity filters to narrow it. Only skins the game itself lists can be equipped.',SkinFavOnly='Shows only favourites.',
  SkinLoadouts='Switches skins when your role changes.',SkinRandom='Picks a random skin at the start of each round (a role change after a lobby counts as a round start).',

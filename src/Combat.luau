@@ -210,6 +210,25 @@ function Combat.new(h,Scope)
   local ok,err=pcall(remote.FireServer,remote,CFrame.lookAt(origin,point),CFrame.new(point))
   if not ok then self.shotPending=nil;h:fail('Gun',tostring(err));return false end;return true
  end
+ -- The Shoot Murderer button and Q. One shoot() call fails whenever the shot is blocked or the gun is cooling down at that instant,
+ -- while Auto Shoot simply keeps calling it. So a press does the same: it keeps trying until a shot goes out, for a short window
+ -- (long enough to cover the gun's cooldown, plus .6s for a moving target to clear), then stops. Returns false only when there is
+ -- nothing to shoot at: no murderer or no gun.
+ function self:press(seconds)
+  if self:shoot()then return true end
+  if self.pressing then return true end
+  if not self:findRole('Murderer')or not h:tool('Gun')then return false end
+  self.pressing=true
+  local deadline=os.clock()+(seconds or math.clamp(self.nextShot-os.clock(),0,3.5)+.6)
+  task.spawn(function()
+   while os.clock()<deadline and not h.dead do
+    h.RunService.Heartbeat:Wait()
+    if self:shoot()then break end
+   end
+   self.pressing=false
+  end)
+  return true
+ end
  function self:throw(player)
   local now=os.clock();if now<self.nextThrow then return false end
   player=player or self:selectKnife();if not player then return false end
@@ -333,7 +352,7 @@ function Combat.new(h,Scope)
   end
   if started then h:prof('Combat frame',started)end
  end)
- h.scope:connect(h.UserInputService.InputBegan,function(input,processed)if not processed and not h.UserInputService:GetFocusedTextBox()and input.KeyCode==Enum.KeyCode.Q then self:shoot()end end)
+ h.scope:connect(h.UserInputService.InputBegan,function(input,processed)if not processed and not h.UserInputService:GetFocusedTextBox()and input.KeyCode==Enum.KeyCode.Q then self:press()end end)
  h.cleanups[#h.cleanups+1]=function()self:restoreHooks();self.effects:destroy();for _,object in ipairs(drawn)do pcall(function()object:Remove()end)end;drawn={}end
  return self
 end

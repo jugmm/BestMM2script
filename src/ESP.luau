@@ -124,6 +124,7 @@ function ESP.new(h,Style,Chams)
  function self:gather(player,camera,now)
   local v=h.values;local char,root,hum=h:avatar(player);local role,alive=h:role(player)
   local own=player==h.me
+  if own then alive=alive or(hum~=nil and hum.Health>0);role=role or'No Role'end -- no role in the lobby; you are still there
   if not char or not alive or not root or(not own and not v['Show'..tostring(role):gsub(' ','')])then chams:untrack(player);return nil end
   local range=(root.Position-camera.CFrame.Position).Magnitude
   if range>v.ESPRange then chams:untrack(player);return nil end
@@ -139,7 +140,8 @@ function ESP.new(h,Style,Chams)
   local dim=not entry.visible and v.DimHidden
   local c=color(role);if dim then c=c:Lerp(DIM,.4)end
   local t={player=player,char=char,root=root,hum=hum,role=role,styleRole=own and'Local'or tostring(role),color=c,opacity=dim and .45 or 1,range=range,dim=dim}
-  if v.Chams then chams:track(player,t)else chams:untrack(player)end
+  if(own and v.ChamSelf)or(not own and v.Chams)then chams:track(player,t)else chams:untrack(player)end
+  if own and(self.selfOnly or not v.EspSelf)then return nil end -- self chams only: nothing else to draw
   local p,onscreen=camera:WorldToViewportPoint(root.Position)
   if not onscreen or p.Z<=0 then t.p=p;return'arrow',t end
   if not entry.parts or now>=(entry.partsAt or 0)or entry.partsAccessories~=v.BoxAccessories then
@@ -326,7 +328,8 @@ function ESP.new(h,Style,Chams)
   local v=h.values;local dt=math.min(now-lastFrame,.1);lastFrame=now
   local speed=v.EspFade/100;local list={}
   for _,player in ipairs(h.roster)do
-   if player~=h.me or v.EspSelf then
+   if self.selfOnly and player~=h.me then chams:untrack(player)
+   elseif player~=h.me or v.EspSelf or v.ChamSelf then
     local status,t=self:gather(player,camera,now)
     local entry=self.targets[player];if not entry then entry={alpha=0};self.targets[player]=entry end
     if status then entry.t,entry.status=t,status end
@@ -334,7 +337,7 @@ function ESP.new(h,Style,Chams)
     if speed<=0 then entry.alpha=target else entry.alpha+=(target-entry.alpha)*(1-(1-speed)^(dt*60))end
     if target==0 and entry.alpha<.02 then entry.alpha=0;entry.t=nil end
     if entry.t and entry.alpha>0 then list[#list+1]=entry end
-   end
+   elseif player==h.me then chams:untrack(player);local e=self.targets[player];if e then e.alpha=0;e.t=nil end end
   end
   -- far to near: the nearest target gets the last slot, so its drawings end up on top
   table.sort(list,function(a,b)return a.t.range>b.t.range end)
@@ -502,10 +505,12 @@ function ESP.new(h,Style,Chams)
  end)
 scope:connect(h.RunService.PreRender,function()
   local camera=h.world.CurrentCamera;if not camera then return end
-  if not h.values.ESP then
+  -- With ESP off, Self Chams still runs on its own: only you are tracked and nothing is drawn.
+  if not h.values.ESP and not h.values.ChamSelf then
    if self.drawing then self.drawing=false;self:hideAll()end
    return
   end
+  self.selfOnly=not h.values.ESP
   self.drawing=true
   local now=os.clock();self.frames+=1
   local ok,err=pcall(self.frame,self,camera,now);if not ok then h:fail('ESP',tostring(err))end

@@ -5,7 +5,8 @@ import io, os, sys, zipfile
 from PIL import Image
 
 NAMES = """stone cobblestone stone_bricks dirt grass_block_top sand gravel oak_planks spruce_planks bricks sandstone
-snow ice obsidian netherrack iron_block gold_block diamond_block oak_leaves""".split()
+snow ice obsidian netherrack iron_block gold_block diamond_block oak_leaves
+granite quartz_block_side deepslate diorite packed_ice mud""".split()
 COLOURS = "white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red black".split()
 NAMES += [c + "_wool" for c in COLOURS]
 TINT = {"grass_block_top": (145, 189, 89), "oak_leaves": (72, 181, 24)}  # the game colours these per biome; baked in here

@@ -91,6 +91,7 @@ function Context.new(Scope,Catalog)
  end
  function h:pack()
   local out={};for k,v in pairs(self.values)do if k~='FloorPlan'then out[k]=typeof(v)=='Color3'and{math.floor(v.R*255+.5),math.floor(v.G*255+.5),math.floor(v.B*255+.5)}or v end end
+  if self.colorAnim then for key,a in pairs(self.colorAnim.anim)do local c=a.base;if c then out[key]={math.floor(c.R*255+.5),math.floor(c.G*255+.5),math.floor(c.B*255+.5)}end end end
   return {version=1,values=out}
  end
  function h:apply(document)
@@ -110,9 +111,11 @@ function Context.new(Scope,Catalog)
   local effectiveFly=nextValues.Fly;if effectiveFly==nil then effectiveFly=self.values.Fly end
   if effectiveFarm and effectiveFly then return false,'Coin farm and Fly are mutually exclusive'end
   local before=table.clone(self.values)
+  self.applying=true -- lets controls that only edit something else (the Style tab) know this is a config load, not an edit
   for _,r in ipairs(Catalog.rows)do if nextValues[r.key]~=nil then
    local ok,message=self:set(r.key,nextValues[r.key])
    if not ok then
+    self.applying=false
     for _,previous in ipairs(Catalog.rows)do
      local key=previous.key
      if self.values[key]~=before[key]then
@@ -123,6 +126,8 @@ function Context.new(Scope,Catalog)
     return false,'Configuration rolled back: '..tostring(message)
    end
   end end
+  self.applying=false
+  if self.onApplied then pcall(self.onApplied)end
   return true,'Configuration applied'
  end
  function h:saveProfile(name)

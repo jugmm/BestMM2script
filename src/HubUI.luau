@@ -193,7 +193,9 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes,tools)
  action('Chams','Cham presets','Load Cham Preset',function()tools.editor:loadChamPreset()end)
  action('Murderer','Melee','Attack selected player',function()local player=selected();if player then combat:killPass(true,player.Name)end end)
  action('Murderer','Throwing','Throw at target',function()if not combat:throw()then h:notify('No target, or the knife is not ready')end end)
- action('Sheriff','Shooting','Shoot murderer (Q)',function()if not combat:shoot()then h:notify('No target, or the gun is not ready')end end)
+ action('Sheriff','Shooting','Shoot murderer (Q)',function()if not combat:press()then h:notify('No murderer to shoot, or you have no gun')end end)
+
+ action('Settings','Color animation','Stop All Animations',function()h.colorAnim:stopAll()end)
 
  -- Config backup. The menu's own Configuration group saves and loads files.
  action('Settings','Backup','Copy config JSON',function()
@@ -274,6 +276,9 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes,tools)
   end)
  end
  menu=Snowfall(menutable,THEMES[themeName]);self.menu=menu;attach()
+ h.menuState=function()return menu end
+ h.themeColors=function()return THEMES[themeName]end
+ h.openTab=function(name)if menu and menu.goto_tab then return menu:goto_tab(name)end;return false end
  if overflow>0 then h:notify(overflow..' menu group(s) are taller than the window')end
 
  -- Notifications for modules switched on or off. A config load can flip dozens at once, so those are merged into one card.

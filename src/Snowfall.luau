@@ -632,7 +632,7 @@ local NETWORK = game:service("NetworkClient")
 local NETWORK_SETTINGS = settings().Network
 NETWORK:SetOutgoingKBPSLimit(0)
 
-setfpscap(maxfps or 144)
+-- the library used to force an FPS cap here (144, or 15 when unfocused); the FPS Unlocker and Background Saver own that now
 
 if not isfolder("MM2Hub") then
 	makefolder("MM2Hub")
@@ -2148,6 +2148,19 @@ function menu.Initialize(menutable)
 	end
 
 	setActiveTab(menu.activetab)
+
+	-- open a tab by name (used by the settings search)
+	function menu:goto_tab(name)
+		for index, tabName in ipairs(menu.tabnames) do
+			if tabName == name then
+				menu.activetab = index
+				setActiveTab(index)
+				menu:SetMenuPos(menu.x, menu.y)
+				return true
+			end
+		end
+		return false
+	end
 
 	local plusminus = {}
 
@@ -4720,10 +4733,6 @@ function menu.Initialize(menutable)
 		-- i wish it showed comment dates that would be cool
 		-- nah that would suck fk u (comment made on 3/4/2021 3:35 pm est by bitch)
 
-		if menu.lastActive ~= menu.windowactive then
-			setfpscap(menu.windowactive and (maxfps or 144) or 15)
-		end
-
 		menu.lastActive = menu.windowactive
 		for button, time in next, buttonsInQue do
 			if time and tick() - time < doubleclickDelay then
@@ -4750,7 +4759,8 @@ function menu.Initialize(menutable)
 				if not menu.tookCursor then
 					menu.tookCursor = true
 					menu.prevMouseBehavior = INPUT_SERVICE.MouseBehavior
-					menu.prevMouseIcon = INPUT_SERVICE.MouseIconEnabled
+					-- the crosshair may be hiding the arrow; that is not the state to hand back
+					menu.prevMouseIcon = INPUT_SERVICE.MouseIconEnabled or getgenv().MM2_CROSSHAIR_HIDING == true
 				end
 				-- re-asserted, because the game competes for both while we hold them
 				if INPUT_SERVICE.MouseBehavior ~= Enum.MouseBehavior.Default then
@@ -5058,11 +5068,11 @@ function menu.Initialize(menutable)
 		if menu then
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 				menu.mousedown = true
-				if menu.open and not menu.fading then
+				if menu.open and not menu.fading and not getgenv().MM2_UI_BLOCK then
 					mousebutton1downfunc()
 				end
 			elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
-				if menu.open and not menu.fading then
+				if menu.open and not menu.fading and not getgenv().MM2_UI_BLOCK then
 					mousebutton2downfunc()
 				end
 			end

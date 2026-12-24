@@ -74,10 +74,10 @@ local CONFIG = {
 		on = false,
 		material = "Plastic",   -- applied to every unanchored-safe BasePart
 		recolor = false, tint = color(0.8, 0.85, 1), blend = 0.35,
-		minecraft = false, mcTile = 4,   -- block textures, studs per tile
+		mcTile = 4,   -- Minecraft material: studs per block texture
 	},
 	crosshair = {
-		on = false, shape = "Cross",  -- Dot Cross Circle T Gap Chevron
+		on = false, replaceCursor = true, shape = "Cross",  -- Dot Cross Circle T Gap Chevron
 		size = 10, gap = 4, thickness = 2,
 		colour = color(0.2, 1, 0.55), outline = true, dot = true,
 		dynamic = true,         -- expands while moving
@@ -115,6 +115,7 @@ local CONFIG = {
 		fov = 70, scale = 1,
 		sway = 0.08, bob = 0.04,
 	},
+	fov = { on = false, value = 70 },
 	camera = {
 		on = false,
 		shakeOnKill = true, shakeAmount = 0.6,
@@ -171,7 +172,9 @@ local SKIES = {
 	{name = "Cartoon Sky", key = "cartoon", faces = {5333954202, 5333944933, 5333954202, 5333954202, 5333954202, 5333943668}, celestial = true, stars = 3000},
 	{name = "Pastel Sky", key = "pastel", faces = {566605702, 566605472, 566605507, 566605542, 566605588, 566605643}, celestial = false, stars = 3000},
 	{name = "Pink Sky", key = "pinksky", faces = {271042516, 271077243, 271042556, 271042310, 271042467, 271077958}, celestial = false, stars = 1334},
-	{name = "Minecraft Sky", key = "mcsky", faces = {599982473, 599982473, 599982473, 599982473, 599982473, 599982473}, celestial = true, stars = 3000},
+	-- drawn by tools/make_minecraft_sky.py; faces and sun/moon are fetched from the repo (see Assets)
+	{name = "Minecraft Sky", key = "mcsky", mc = "day", celestial = true, stars = 0},
+	{name = "Minecraft Night", key = "mcnight", mc = "night", celestial = true, stars = 3000},
 	{name = "Blood Sky", key = "blood", faces = {108929045660200, 78646480540009, 90546017435179, 109838453114563, 94190734796082, 126944775797063}, celestial = false, stars = 3000},
 	{name = "Moonlit Night", key = "moonlit", faces = {6285719338, 6285721078, 6285722964, 6285724682, 6285726335, 6285730635}, celestial = false, stars = 3000},
 	{name = "Starry Night", key = "starry", faces = {154185004, 154184960, 154185021, 154184943, 154184972, 154185031}, celestial = false, stars = 0},
@@ -451,13 +454,64 @@ end
 -- =========================================================================
 -- 1  SKY
 -- =========================================================================
+-- Files from the repo's textures/minecraft folder: fetched once, written to MM2Hub/mc_<name>.png and loaded with
+-- getcustomasset. get() returns the asset url, or nil while it downloads (onReady runs when it arrives).
+local Assets = { cache = {}, waiting = {} }
+Assets.BASE = "https://raw.githubusercontent.com/jugmm/BestMM2script/main/textures/minecraft/"
+
+function Assets.get(name, onReady)
+	local known = Assets.cache[name]
+	if known then return known end
+	if onReady then
+		Assets.waiting[name] = Assets.waiting[name] or {}
+		table.insert(Assets.waiting[name], onReady)
+	end
+	if known == false then return nil end          -- already downloading
+	Assets.cache[name] = false
+	task.spawn(function()
+		local ok, result = pcall(function()
+			local base = getgenv().MM2_TEXTURE_BASE or Assets.BASE
+			local data = game:HttpGet(base .. name .. ".png")
+			assert(data:sub(2, 4) == "PNG", "not a png")
+			local path = "MM2Hub/mc_" .. (name:gsub("/", "_")) .. ".png"
+			writefile(path, data)
+			return getcustomasset(path)
+		end)
+		if ok then
+			Assets.cache[name] = result
+			local callbacks = Assets.waiting[name]
+			Assets.waiting[name] = nil
+			for _, fn in callbacks or {} do pcall(fn) end
+		else
+			task.delay(30, function() Assets.cache[name] = nil end)   -- try again later
+		end
+	end)
+	return nil
+end
+
 Sky = {}
+
+function Sky.refresh()
+	if Sky.live and CONFIG.sky.on then Sky.apply() end
+end
 
 function Sky.apply()
 	local c = CONFIG.sky
 	if not c.on then return Sky.off() end
 	local spec = findSky(c.name)
 	if not spec then return end
+	Sky.live = true
+
+	-- a Minecraft sky needs its files first; until they arrive the current sky stays, and refresh() applies this one
+	local urls = {}
+	if spec.mc then
+		for i, side in { "bk", "dn", "ft", "lf", "rt", "up" } do
+			urls[i] = Assets.get("sky/" .. spec.mc .. "_" .. side, Sky.refresh)
+			if not urls[i] then return end
+		end
+	else
+		for i = 1, 6 do urls[i] = "rbxassetid://" .. tostring(spec.faces[i]) end
+	end
 
 	-- hide the map's own sky rather than destroying it, so unload() is clean
 	for _, child in Lighting:GetChildren() do
@@ -470,13 +524,24 @@ function Sky.apply()
 	end
 	local faces = { "SkyboxBk", "SkyboxDn", "SkyboxFt", "SkyboxLf", "SkyboxRt", "SkyboxUp" }
 	for i, prop in faces do
-		sky[prop] = "rbxassetid://" .. tostring(spec.faces[i])
+		sky[prop] = urls[i]
 	end
+	if not Sky.default then
+		local probe = Instance.new("Sky")
+		Sky.default = { sun = probe.SunTextureId, moon = probe.MoonTextureId, sunSize = probe.SunAngularSize, moonSize = probe.MoonAngularSize }
+		probe:Destroy()
+	end
+	local d = Sky.default
+	sky.SunTextureId = spec.mc and Assets.get("sky/sun", Sky.refresh) or d.sun
+	sky.MoonTextureId = spec.mc and Assets.get("sky/moon", Sky.refresh) or d.moon
+	sky.SunAngularSize = spec.mc and 14 or d.sunSize
+	sky.MoonAngularSize = spec.mc and 10 or d.moonSize
 	sky.StarCount = c.stars or spec.stars or 3000
 	sky.CelestialBodiesShown = c.celestial and spec.celestial ~= false
 end
 
 function Sky.off()
+	Sky.live = false
 	if Sky.object then Sky.object.Parent = nil end
 	for _, child in pairs(Util.saved) do
 		if child.o and child.o:IsA("Sky") and child.p == "Parent" then
@@ -620,8 +685,7 @@ end
 -- dressed (a map has ~10k and each takes 6 Texture objects); the set follows you as you move.
 -- Files live in the repo's textures/minecraft folder (tools/make_minecraft_textures.py) and are
 -- fetched once each, then loaded with getcustomasset.
-local MC = { active = {}, assets = {}, list = {}, enabled = false, clock = 0, scanned = -1e9 }
-MC.BASE = "https://raw.githubusercontent.com/jugmm/BestMM2script/main/textures/minecraft/"
+local MC = { active = {}, list = {}, enabled = false, clock = 0, scanned = -1e9 }
 MC.PALETTE = {
 	{ "stone", 126, 126, 126 },
 	{ "cobblestone", 128, 127, 128 },
@@ -642,6 +706,12 @@ MC.PALETTE = {
 	{ "gold_block", 246, 208, 62 },
 	{ "diamond_block", 98, 237, 228 },
 	{ "oak_leaves", 40, 102, 13 },
+	{ "granite", 149, 103, 86 },
+	{ "quartz_block_side", 236, 230, 223 },
+	{ "deepslate", 80, 80, 83 },
+	{ "diorite", 189, 188, 189 },
+	{ "packed_ice", 142, 180, 250 },
+	{ "mud", 60, 57, 61 },
 	{ "white_wool", 234, 236, 237 },
 	{ "orange_wool", 241, 118, 20 },
 	{ "magenta_wool", 190, 69, 180 },
@@ -659,25 +729,21 @@ MC.PALETTE = {
 	{ "red_wool", 161, 39, 35 },
 	{ "black_wool", 21, 21, 26 },
 }
+-- Each Roblox material gets the block of the same name; a part with a plain material (Plastic, SmoothPlastic, Neon, Glass...)
+-- has nothing to match by name, so it gets the block nearest its colour instead.
+MC.BY_MATERIAL = {
+	Grass = "grass_block_top", LeafyGrass = "grass_block_top", Sand = "sand", Sandstone = "sandstone", Brick = "bricks",
+	Cobblestone = "cobblestone", Pebble = "gravel", Rock = "stone", Concrete = "stone", Pavement = "stone", Asphalt = "deepslate",
+	Slate = "deepslate", Basalt = "deepslate", Granite = "granite", Marble = "quartz_block_side", Limestone = "diorite", Salt = "diorite",
+	Ground = "dirt", Mud = "mud", Wood = "oak_planks", WoodPlanks = "spruce_planks", Fabric = "white_wool", Snow = "snow", Ice = "ice",
+	Glacier = "packed_ice", Metal = "iron_block", Foil = "iron_block", CorrodedMetal = "iron_block", DiamondPlate = "iron_block",
+	CrackedLava = "netherrack",
+}
+MC.ENTRY = {}
+for _, e in MC.PALETTE do MC.ENTRY[e[1]] = e end
 local MC_RANGE, MC_MAX = 150, 450
 
-function MC.asset(name)
-	local known = MC.assets[name]
-	if known ~= nil then return known or nil end
-	MC.assets[name] = false
-	task.spawn(function()
-		local ok, result = pcall(function()
-			local base = getgenv().MM2_TEXTURE_BASE or MC.BASE
-			local data = game:HttpGet(base .. name .. ".png")
-			assert(data:sub(2, 4) == "PNG", "not a png")
-			local path = "MM2Hub/mc_" .. name .. ".png"
-			writefile(path, data)
-			return getcustomasset(path)
-		end)
-		if ok then MC.assets[name] = result
-		else task.delay(30, function() MC.assets[name] = nil end) end   -- retry later; the part stays plain meanwhile
-	end)
-end
+function MC.asset(name) return Assets.get(name) end
 
 local function nearestBlock(c)
 	local r, g, b = c.R * 255, c.G * 255, c.B * 255
@@ -697,7 +763,7 @@ function MC.strip(part)
 end
 
 function MC.dress(part, tile)
-	local entry = nearestBlock(part.Color)
+	local entry = MC.ENTRY[MC.BY_MATERIAL[part.Material.Name]] or nearestBlock(part.Color)
 	local url = MC.asset(entry[1])
 	if not url then return end
 	local c = part.Color
@@ -718,10 +784,31 @@ function MC.dress(part, tile)
 	for _, t in rec.tex do t.Color3, t.StudsPerTileU, t.StudsPerTileV = tint, tile, tile end
 end
 
+-- Weapons, pets, shop displays and anything in the camera keep their own look: only terrain gets blocks.
+MC.WEAPON_WORDS = { "gun", "knife", "weapon", "sword", "blade", "pistol", "bundle", "gamepass" }
+local function isWeaponNode(node, memo)
+	if not node or node == Workspace then return false end
+	if node == Camera then return true end
+	local known = memo[node]
+	if known ~= nil then return known end
+	local result = node:GetAttribute("ItemID") ~= nil
+	if not result then
+		local name = node.Name:lower()
+		for _, word in MC.WEAPON_WORDS do
+			if name:find(word, 1, true) then result = true break end
+		end
+	end
+	if not result then result = isWeaponNode(node.Parent, memo) end
+	memo[node] = result
+	return result
+end
+
 function MC.scan()
 	MC.list = {}
+	local memo = {}
 	for _, part in Workspace:GetDescendants() do
-		if isGameGeometry(part) and not part:IsA("Terrain") and not part:IsA("TrussPart") then
+		if isGameGeometry(part) and not part:IsA("Terrain") and not part:IsA("TrussPart") and not isWeaponNode(part, memo)
+			and not (part:FindFirstChildOfClass("SurfaceAppearance") and math.max(part.Size.X, part.Size.Y, part.Size.Z) < 8) then
 			local s = part.Size
 			if math.max(s.X, s.Y, s.Z) >= 2 and part.Transparency < 0.4 then table.insert(MC.list, part) end   -- skips coins and decor
 		end
@@ -768,8 +855,9 @@ end
 
 function Textures.apply()
 	local c = CONFIG.textures
-	if c.minecraft then MC.start() else MC.stop() end
-	if not c.on then return Textures.off() end
+	local blocks = c.on and c.material == "Minecraft"
+	if blocks then MC.start() else MC.stop() end
+	if not c.on or blocks then return Textures.off() end   -- blocks leave the real materials alone
 	local material = Enum.Material[c.material] or Enum.Material.Plastic
 	for _, part in Workspace:GetDescendants() do
 		if isGameGeometry(part) and not Textures.touched[part] then
@@ -861,17 +949,49 @@ function Crosshair.draw(widget, spread)
 	end
 end
 
+-- Replace the system cursor (the arrow, and the reticle shift lock sets) with the crosshair: hide it and put the
+-- crosshair where the mouse is. With the mouse locked to the centre the mouse location is the centre, so one rule covers both.
+function Crosshair.cursor(replace)
+	local widget = Crosshair.widget
+	if replace then
+		Crosshair.hiding = true
+		getgenv().MM2_CROSSHAIR_HIDING = true   -- the menu reads this so it does not remember "hidden" as the original
+		UserInputService.MouseIconEnabled = false   -- the game sets this again when shift lock changes, so it is written every frame
+		if widget and widget.holder.Parent then
+			if UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter then
+				-- shift lock and first person pin the mouse to the middle of the view; the reported position can lag behind that,
+				-- so the middle is used directly
+				widget.holder.Position = UDim2.new()
+			else
+				-- the layer ignores the GUI inset, which is the space GetMouseLocation reports in
+				local mouse, size = UserInputService:GetMouseLocation(), widget.holder.Parent.AbsoluteSize
+				widget.holder.Position = UDim2.fromOffset(mouse.X - size.X / 2, mouse.Y - size.Y / 2)
+			end
+		end
+	else
+		if Crosshair.hiding then
+			Crosshair.hiding = false
+			getgenv().MM2_CROSSHAIR_HIDING = nil
+			UserInputService.MouseIconEnabled = true
+		end
+		if widget then widget.holder.Position = UDim2.new() end
+	end
+end
+
 function Crosshair.apply()
 	local c = CONFIG.crosshair
 	if not c.on then
+		Crosshair.cursor(false)
 		if Crosshair.widget then Crosshair.widget.holder.Visible = false end
 		return
 	end
 	if not Crosshair.widget or not Crosshair.widget.holder.Parent then
 		local gui = Util.gui("VS_Crosshair")
+		gui.DisplayOrder = 2000000   -- above the chams overlay (800000) and the ESP layer (900000), or the crosshair is drawn behind them
 		Crosshair.widget = Crosshair.build(gui, 1)
 		Util.connect(RunService.RenderStepped, function(dt)
 			if not CONFIG.crosshair.on then return end
+			Crosshair.cursor(CONFIG.crosshair.replaceCursor)
 			local spread = 0
 			if CONFIG.crosshair.dynamic then
 				local char = LP.Character
@@ -1196,10 +1316,37 @@ function CameraFx.step(dt)
 			math.rad((math.random() - 0.5) * s * 0.5))
 		CameraFx.shake = Util.ease(CameraFx.shake, 0, 0.18, dt)
 	end
-	if CameraFx.punch > 0.01 then
-		Camera.FieldOfView += CameraFx.punch
-		CameraFx.punch = Util.ease(CameraFx.punch, 0, 0.22, dt)
+	if CameraFx.punch > 0.01 then CameraFx.punch = Util.ease(CameraFx.punch, 0, 0.22, dt) else CameraFx.punch = 0 end
+end
+
+-- The one place the camera's field of view is written. The kill punch used to add to it every frame and nothing
+-- took it off again, so each kill left the view wider until it hit the cap. Now: field of view = base + punch, where
+-- base is the slider (when on) or whatever the game/other features last set.
+local Fov = { base = 70, last = nil, wasOn = false }
+
+function Fov.step()
+	local c = CONFIG.fov
+	local cur = Camera.FieldOfView
+	local punch = (CONFIG.camera.on and CameraFx.punch > 0.01) and CameraFx.punch or 0
+	if c.on then
+		if not Fov.wasOn then Fov.base = Fov.last and Fov.base or cur end   -- remember what to go back to
+	else
+		if Fov.wasOn then
+			Fov.wasOn, Fov.last = false, nil
+			Camera.FieldOfView = Fov.base
+			return
+		end
+		if Fov.last == nil or math.abs(cur - Fov.last) > 1e-3 then Fov.base = cur end   -- someone else moved it
 	end
+	Fov.wasOn = c.on
+	local want = math.clamp((c.on and c.value or Fov.base) + punch, 1, 120)
+	if math.abs(want - cur) > 1e-4 then Camera.FieldOfView = want end
+	Fov.last = (c.on or punch > 0) and want or nil
+end
+
+function Fov.off()
+	if Fov.wasOn or Fov.last then pcall(function() Camera.FieldOfView = Fov.base end) end
+	Fov.wasOn, Fov.last = false, nil
 end
 
 -- =========================================================================
@@ -1659,6 +1806,7 @@ function Visuals.init()
 		Photo.step(dt)
 		Cinematic.step(dt)
 		CameraFx.step(dt)
+		Fov.step()
 		Killfeed.step()
 	end)
 	return Visuals
@@ -1667,6 +1815,7 @@ end
 -- convenience setters; each applies immediately
 function Visuals.look(name) CONFIG.world.look = name; CONFIG.world.on = true; World.apply() end
 function Visuals.sky(name) CONFIG.sky.name = name; CONFIG.sky.on = true; Sky.apply() end
+function Visuals.kick(amount) CameraFx.kick(amount) end   -- the kill camera effect, for tests and scripts
 function Visuals.weather(kind, amount)
 	CONFIG.weather.kind = kind or CONFIG.weather.kind
 	CONFIG.weather.amount = amount or CONFIG.weather.amount
@@ -1693,6 +1842,8 @@ function Visuals.unload()
 	Visuals.alive = false
 	Photo.set(false)
 	Cinematic.off()
+	Crosshair.cursor(false)
+	Fov.off()
 	MC.stop()
 	Textures.off()
 	Viewmodel.off()
