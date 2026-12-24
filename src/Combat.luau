@@ -50,14 +50,75 @@ function Combat.new(h,Scope)
   end
   self.knifeTarget=best;return best
  end
- function self:trace(a,b,knife)
-  if not(knife and h.values.KnifeTracers or not knife and h.values.BulletTracers)then return end
-  local delta=b-a;if delta.Magnitude<.01 then return end
-  local p=Instance.new('Part');p.Name='MM2HubTracer';p.Anchored=true;p.CanCollide=false;p.CanTouch=false;p.CanQuery=false;p.Material=Enum.Material.Neon;p.Color=h.values.TracerColor
-  p.Size=Vector3.new(h.values.TracerWidth,h.values.TracerWidth,delta.Magnitude);p.CFrame=CFrame.lookAt((a+b)/2,b);p.Parent=h.world;h.Debris:AddItem(p,h.values.TracerDuration)
-  self.effects:own(p)
-  -- Expired instances are removed from our ownership list; Debris still enforces a lifetime.
-  if #self.effects.objects>100 then for i=#self.effects.objects,1,-1 do if not self.effects.objects[i].Parent then table.remove(self.effects.objects,i)end end end
+ -- Tracers follow the game's own signals, so manual shots, auto shots and other players' shots all draw:
+ -- WeaponService.GunFired(handle, origin, endPoint, hit) for bullets, the 'ThrowingKnife' tag for knives.
+ local function anchorPoint(position)
+  local part=Instance.new('Part');part.Name='MM2HubTracer';part.Anchored=true;part.CanCollide=false;part.CanQuery=false;part.CanTouch=false;part.Transparency=1;part.Size=Vector3.one*.2
+  part.CFrame=CFrame.new(position);Instance.new('Attachment',part);part.Parent=h.world;return part
+ end
+ local function mineHandle(handle)
+  local character=h.me.Character;return typeof(handle)=='Instance'and character~=nil and handle:IsDescendantOf(character)
+ end
+ local function startBeam(a,b)
+  local v=h.values;local first,second=anchorPoint(a),anchorPoint(b)
+  local beam=Instance.new('Beam');beam.Attachment0=first.Attachment;beam.Attachment1=second.Attachment;beam.FaceCamera=true;beam.LightEmission=1;beam.LightInfluence=0;beam.Segments=1
+  beam.Color=ColorSequence.new(v.TracerColor);beam.Width0=v.TracerWidth;beam.Width1=v.TracerWidth;beam.Parent=first
+  self.effects:own(first);self.effects:own(second)
+  if #self.effects.objects>120 then for i=#self.effects.objects,1,-1 do if not self.effects.objects[i].Parent then table.remove(self.effects.objects,i)end end end
+  return beam,first,second
+ end
+ local function fadeBeam(beam,first,second)
+  local duration=h.values.TracerDuration
+  h.TweenService:Create(beam,TweenInfo.new(duration,Enum.EasingStyle.Linear),{Width0=0,Width1=0}):Play()
+  h.Debris:AddItem(first,duration+.2);h.Debris:AddItem(second,duration+.2)
+ end
+ local lastGun=setmetatable({},{__mode='k'})
+ function self:gunShot(handle,from,to)
+  if h.dead or not h.values.BulletTracers then return end
+  if typeof(from)=='Instance'then from=from:IsA('BasePart')and from.Position or from:IsA('Attachment')and from.WorldPosition or nil end
+  if typeof(from)~='Vector3'or typeof(to)~='Vector3'then return end
+  if not h.values.TracerOthers and not mineHandle(handle)then return end
+  if typeof(handle)=='Instance'then lastGun[handle]=os.clock()end
+  fadeBeam(startBeam(from,to))
+ end
+ self.flights={}
+ function self:knifeThrown(model)
+  if h.dead or not h.values.KnifeTracers then return end
+  local blade=model:WaitForChild('BladePosition',5);if not blade or h.dead or not model.Parent then return end
+  local direction=model:GetAttribute('Direction');local speed=tonumber(model:GetAttribute('ThrowSpeed'))or 96
+  if typeof(direction)~='Vector3'or direction.Magnitude<.01 then return end
+  local origin=blade.Position;local link=model:FindFirstChild('HandleLink');local _,root=h:avatar()
+  local mine=(link and mineHandle(link.Value))or(root~=nil and(root.Position-origin).Magnitude<12)
+  if not h.values.TracerOthers and not mine then return end
+  local beam,first,second=startBeam(origin,origin)
+  self.flights[model]={beam=beam,first=first,second=second,origin=origin,direction=direction.Unit,speed=speed,started=os.clock(),last=origin}
+ end
+ function self:stepFlights()
+  local now=os.clock()
+  for model,f in pairs(self.flights)do
+   if not f.second.Parent then self.flights[model]=nil
+   elseif not model.Parent or now-f.started>8 then fadeBeam(f.beam,f.first,f.second);self.flights[model]=nil
+   else
+    local visual=model:FindFirstChild('KnifeVisual')
+    f.last=visual and visual:IsA('BasePart')and visual.Position or f.origin+f.direction*f.speed*(now-f.started)
+    f.second.CFrame=CFrame.new(f.last)
+   end
+  end
+ end
+ do
+  local services=h.ReplicatedStorage:FindFirstChild('ClientServices');local module=services and services:FindFirstChild('WeaponService')
+  local ok,weapon=false,nil;if module then ok,weapon=pcall(require,module)end
+  local fired=ok and type(weapon)=='table'and weapon.GunFired
+  if fired and fired:IsA('RemoteEvent')then h.scope:connect(fired.OnClientEvent,function(handle,from,to)self:gunShot(handle,from,to)end)
+  else h:fail('Tracers','WeaponService.GunFired is unavailable; bullet tracers are off')end
+  -- Older servers send WeaponEvents.GunBeam(handle, endPoint) instead; skip it when GunFired already drew the same shot.
+  local events=h.ReplicatedStorage:FindFirstChild('WeaponEvents');local beamEvent=events and events:FindFirstChild('GunBeam')
+  if beamEvent and beamEvent:IsA('RemoteEvent')then h.scope:connect(beamEvent.OnClientEvent,function(handle,to)
+   if typeof(handle)~='Instance'or not handle:IsA('BasePart')or os.clock()-(lastGun[handle]or 0)<.15 then return end
+   self:gunShot(handle,handle.Position,to)
+  end)end
+  local collection=game:GetService('CollectionService')
+  h.scope:connect(collection:GetInstanceAddedSignal('ThrowingKnife'),function(model)task.spawn(self.knifeThrown,self,model)end)
  end
  function self:shoot(player)
   local now=os.clock();if now<self.nextShot then return false end
@@ -78,7 +139,7 @@ function Combat.new(h,Scope)
    end
   end
   local ok,err=pcall(remote.FireServer,remote,CFrame.lookAt(origin,point),CFrame.new(point))
-  if not ok then h:fail('Gun',tostring(err));return false end;self:trace(origin,point,false);return true
+  if not ok then h:fail('Gun',tostring(err));return false end;return true
  end
  function self:throw(player)
   local now=os.clock();if now<self.nextThrow then return false end
@@ -86,20 +147,25 @@ function Combat.new(h,Scope)
   local knife=h:tool('Knife',true);local point=self:point(player,true);local events=knife and knife:FindFirstChild('Events');local remote=events and events:FindFirstChild('KnifeThrown');local handle=knife and knife:FindFirstChild('Handle')
   if not remote or not remote:IsA('RemoteEvent')or not handle or not point then return false end
   self.nextThrow=now+.8;local ok,err=pcall(remote.FireServer,remote,handle.CFrame,CFrame.new(point))
-  if not ok then h:fail('Knife',tostring(err));return false end;self:trace(handle.Position,point,true);return true
+  if not ok then h:fail('Knife',tostring(err));return false end;return true
  end
+ -- The knife only reports hits inside the window KnifeStabbed opens (its own client waits 0.85 s between stabs),
+ -- so stab first and report each victim's root through HandleTouched, which is what its Handle.Touched handler sends.
  function self:killPass(all,selected)
-  local now=os.clock();if now<self.nextMelee then return end;self.nextMelee=now+.18
-  local knife=h:tool('Knife',true);local _,own=h:avatar();local handle=knife and knife:FindFirstChild('Handle');if not knife or not handle or not own then return end
-  local hits=0
+  local now=os.clock();if now<self.nextMelee then return end
+  local knife=h:tool('Knife',true);local _,own=h:avatar()
+  local events=knife and knife:FindFirstChild('Events');local stabbed=events and events:FindFirstChild('KnifeStabbed');local touched=events and events:FindFirstChild('HandleTouched')
+  if not own or not stabbed or not touched or knife:GetAttribute('Disabled')==true then return end
+  local victims={}
   for _,p in ipairs(h.roster)do if p~=h.me and(not selected or p.Name==selected)then
-   local role,alive=h:role(p);local char,root=h:avatar(p)
+   local role,alive=h:role(p);local _,root=h:avatar(p)
    local armed=role=='Sheriff'or role=='Hero'
-   if alive and root and(role~='Murderer')and(all or(root.Position-own.Position).Magnitude<=h.values.AuraRadius)and(not h.values.KillGun or armed or h.values.KillAll or selected)then
-    if type(firetouchinterest)=='function'then pcall(firetouchinterest,handle,root,0);pcall(firetouchinterest,handle,root,1)end;hits+=1
-   end
+   if alive and root and role~='Murderer'and(all or(root.Position-own.Position).Magnitude<=h.values.AuraRadius)and(not h.values.KillGun or armed or h.values.KillAll or selected)then victims[#victims+1]=root end
   end end
-  if hits>0 then pcall(knife.Activate,knife)end
+  if #victims==0 then return end
+  self.nextMelee=now+.9
+  pcall(stabbed.FireServer,stabbed)
+  for _,root in ipairs(victims)do pcall(touched.FireServer,touched,root)end
  end
  function self:restoreHooks()
   for _,entry in ipairs(self.hooks)do if entry.module[entry.key]==entry.wrapper then entry.module[entry.key]=entry.original end end;self.hooks={}
@@ -149,6 +215,7 @@ function Combat.new(h,Scope)
  end
  h.scope:connect(h.Players.PlayerRemoving,function(p)self.history[p]=nil end)
  h.scope:connect(h.RunService.PreRender,function(dt)
+  self:stepFlights()
   local v=h.values;local camera=h.world.CurrentCamera;if not camera then return end
   local mouse=h.UserInputService:GetMouseLocation()
   circle.Visible=v.FOV;circle.Position=UDim2.fromOffset(mouse.X,mouse.Y);circle.Size=UDim2.fromOffset(v.FOVSize*2,v.FOVSize*2);circle.BackgroundColor3=v.FOVColor;circle.BackgroundTransparency=v.FOVFilled and 1-v.FOVFill/100 or 1;stroke.Color=v.FOVColor;stroke.Transparency=v.FOVTransparency/100

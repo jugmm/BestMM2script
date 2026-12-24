@@ -21,6 +21,12 @@ function ESP.new(h)
  local self={h=h,pool={},elapsed=0,objectAt=0,frames=0,rays=0}
  local scope=h.scope
  local gui=scope:own(Instance.new('ScreenGui'));gui.Name='MM2HubESP';gui.IgnoreGuiInset=true;gui.ResetOnSpawn=false;gui.DisplayOrder=900000;gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling;gui.Parent=h.me:WaitForChild('PlayerGui')
+ local CoreGui=game:GetService('CoreGui')
+ local function place(instance,fallback)
+  pcall(function()instance.Parent=CoreGui end)
+  if instance.Parent~=CoreGui then pcall(function()instance.Parent=fallback or h.me:FindFirstChildOfClass('PlayerGui')end)end
+  return instance.Parent~=nil
+ end
  local function frame(parent)
   local f=Instance.new('Frame');f.BackgroundTransparency=1;f.BorderSizePixel=0;f.Parent=parent;return f
  end
@@ -58,7 +64,7 @@ function ESP.new(h)
   for _,pair in ipairs(char:FindFirstChild('UpperTorso')and R15 or R6)do
    local a,b=char:FindFirstChild(pair[1]),char:FindFirstChild(pair[2]);if a and b then row.links[#row.links+1]={a,b};row.bones[#row.bones+1]=line(row.root)end
   end
-  row.highlight=Instance.new('Highlight');row.highlight.Name='MM2HubHighlight';row.highlight.Adornee=char;row.highlight.Enabled=false;row.highlight.Parent=gui
+  row.highlight=Instance.new('Highlight');row.highlight.Name='MM2HubHighlight';row.highlight.Adornee=char;row.highlight.Enabled=false;place(row.highlight,gui)
   self.pool[player]=row;return row
  end
  local function remove(player)
@@ -152,12 +158,7 @@ function ESP.new(h)
   if v.Tracers then local view=camera.ViewportSize;local from=Vector2.new(view.X/2,v.TracerFrom=='Top'and 0 or v.TracerFrom=='Center'and view.Y/2 or view.Y);segment(row.trace,from,Vector2.new(x+w/2,y+hh),c,v.LineWidth)end
  end
  -- Dropped gun and coin overlays, parented to CoreGui with PlayerGui as the fallback, as in the working reference version.
- local CoreGui=game:GetService('CoreGui');local CollectionService=game:GetService('CollectionService')
- local function place(instance)
-  pcall(function()instance.Parent=CoreGui end)
-  if instance.Parent~=CoreGui then pcall(function()instance.Parent=h.me:FindFirstChildOfClass('PlayerGui')end)end
-  return instance.Parent~=nil
- end
+ local CollectionService=game:GetService('CollectionService')
  local gunBillboard,gunHighlight
  local function clearGun()
   if gunBillboard then pcall(function()gunBillboard:Destroy()end);gunBillboard=nil end
@@ -220,14 +221,16 @@ function ESP.new(h)
  function self:coinOverlay(now)
   local v=h.values
   if not v.CoinESP then if shown>0 then clearCoins()end;return end
-  local _,root=h:avatar();if not root then clearCoins();return end
+  -- Measured from the camera, so coins still show while you are dead, spectating or waiting in the lobby.
+  local camera=h.world.CurrentCamera;if not camera then clearCoins();return end
+  local origin=camera.CFrame.Position;local limit=v.CoinRange>=2000 and math.huge or v.CoinRange
   local entries={}
   for _,bin in ipairs(coinContainers(now))do if bin.Parent then
    for _,coin in ipairs(bin:GetChildren())do
     if liveCoin(coin)and ESP.matchesFilter(coinId(coin),v.CoinESPFilter)then
-     local d=(coin.Position-root.Position).Magnitude
-     -- NaN fails both comparisons below, and would otherwise poison the sort
-     if d==d and d<=v.CoinRange then entries[#entries+1]={part=coin,distance=d}end
+     local d=(coin.Position-origin).Magnitude
+     -- NaN fails the comparison below, and would otherwise poison the sort
+     if d==d and d<=limit then entries[#entries+1]={part=coin,distance=d}end
     end
    end
   end end

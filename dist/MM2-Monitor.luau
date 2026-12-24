@@ -4135,7 +4135,8 @@ slider('Combat','Aim assistance','FOVTransparency','FOV Transparency',20,0,100)
 toggle('Combat','Aim assistance','FOVFilled','Filled FOV');slider('Combat','Aim assistance','FOVFill','Fill Strength',12,1,60)
 toggle('Combat','Tracers','BulletTracers','Bullet Tracers');toggle('Combat','Tracers','KnifeTracers','Knife Tracers')
 color('Combat','Tracers','TracerColor','Tracer Color',{110,210,255})
-slider('Combat','Tracers','TracerWidth','Tracer Width',.08,.02,.3,2);slider('Combat','Tracers','TracerDuration','Tracer Duration',1.2,.3,4,1)
+toggle('Combat','Tracers','TracerOthers','Show Other Players\' Shots',true)
+slider('Combat','Tracers','TracerWidth','Tracer Width',.15,.02,.5,2);slider('Combat','Tracers','TracerDuration','Tracer Duration',1.2,.3,4,1)
 toggle('Sheriff','Shooting','AutoShoot','Auto Shoot Murder');toggle('Sheriff','Shooting','AutoGun','Auto Pick Up Gun');toggle('Sheriff','Shooting','Wallbang','Wallbang')
 choice('Sheriff','Shooting','ShotTiming','Shot Timing','Accurate',{'Accurate','Instant'})
 choice('Sheriff','Aim','AimType','AimBot Type','Direct',{'Direct','Flick Shot'})
@@ -4209,7 +4210,7 @@ local hints={
  FlySpeed='Studs per second.',SpinSpeed='Degrees per second.',Gravity='Only applies while Custom Gravity is on.',
  AimAssist='Hold right mouse to pull the camera toward the murderer.',AimResponse='How fast the camera follows. Lower is faster.',
  FOV='Shows the aim circle.',FOVSize='Circle radius in pixels.',FOVTransparency='0 is solid, 100 is invisible.',FOVFilled='Fills the aim circle.',FOVFill='Fill opacity, in percent.',
- BulletTracers='Draws a line for your gun shots.',KnifeTracers='Draws a line for your knife throws.',TracerWidth='Line width in studs.',TracerDuration='Seconds the line stays.',
+ BulletTracers='Draws a line for every confirmed gun shot.',KnifeTracers='Draws a line that follows each thrown knife.',TracerOthers='Also draws other players\' shots and throws, not only yours.',TracerWidth='Line width in studs.',TracerDuration='Seconds the line takes to fade.',
  AutoShoot='Shoots the murderer when you hold the gun.',AutoGun='Picks up a dropped gun within 10 studs.',Wallbang='Shoots through walls.',
  ShotTiming='Accurate waits 0.55 s between shots. Instant waits 0.15 s.',AimType='Direct snaps to the target. Flick Shot turns the camera briefly, then back.',
  SilentAim='Aims through the weapon code in the game. Needs a compatible game version.',Resolver='Uses recent movement to work out where the target really is.',
@@ -4227,7 +4228,7 @@ local hints={
  Names='Name above the box.',NameMode='Display name, username or both.',RoleText='Role next to the box.',Distance='Distance under the box.',Weapons='Held tool under the distance.',TextSize='Text size in pixels.',
  Chams='Highlights the whole character.',ChamsThrough='Shows highlights through walls.',ChamAlpha='Fill opacity, in percent.',ChamOutline='Thin outline on the highlight.',
  Tracers='Line from the screen edge to each player.',TracerFrom='Where the lines start.',LineWidth='Line width in pixels.',Offscreen='Arrows for players who are off screen.',
- GunESP='Highlights and labels the dropped gun.',CoinESP='Highlights the nearest coins. Roblox draws at most 31 highlights, so only the 31 nearest are lit.',CoinRange='Coins farther away than this are not highlighted, in studs.',
+ GunESP='Highlights and labels the dropped gun.',CoinESP='Highlights the nearest coins. Roblox draws at most 31 highlights, so only the 31 nearest are lit.',CoinRange='Coins farther from the camera than this are not highlighted, in studs. The top of the slider means no limit.',
  CoinESPFilter='All lights every coin. SnowToken lights only the event coins. Coin lights only regular coins.',CoinESPWalls='Shows coin highlights through walls.',
  CoinESPFill='Fill opacity of the coin highlight, in percent.',CoinESPOutline='Outline opacity of the coin highlight, in percent.',CoinESPColor='Color of the coin highlight.',
  NoShadows='Turns off shadows.',NoLights='Turns off map lights.',NoPost='Turns off post-processing but keeps Anti-Glare.',NoParticles='Turns off particles and trails.',
@@ -4517,14 +4518,75 @@ function Combat.new(h,Scope)
   end
   self.knifeTarget=best;return best
  end
- function self:trace(a,b,knife)
-  if not(knife and h.values.KnifeTracers or not knife and h.values.BulletTracers)then return end
-  local delta=b-a;if delta.Magnitude<.01 then return end
-  local p=Instance.new('Part');p.Name='MM2HubTracer';p.Anchored=true;p.CanCollide=false;p.CanTouch=false;p.CanQuery=false;p.Material=Enum.Material.Neon;p.Color=h.values.TracerColor
-  p.Size=Vector3.new(h.values.TracerWidth,h.values.TracerWidth,delta.Magnitude);p.CFrame=CFrame.lookAt((a+b)/2,b);p.Parent=h.world;h.Debris:AddItem(p,h.values.TracerDuration)
-  self.effects:own(p)
-  -- Expired instances are removed from our ownership list; Debris still enforces a lifetime.
-  if #self.effects.objects>100 then for i=#self.effects.objects,1,-1 do if not self.effects.objects[i].Parent then table.remove(self.effects.objects,i)end end end
+ -- Tracers follow the game's own signals, so manual shots, auto shots and other players' shots all draw:
+ -- WeaponService.GunFired(handle, origin, endPoint, hit) for bullets, the 'ThrowingKnife' tag for knives.
+ local function anchorPoint(position)
+  local part=Instance.new('Part');part.Name='MM2HubTracer';part.Anchored=true;part.CanCollide=false;part.CanQuery=false;part.CanTouch=false;part.Transparency=1;part.Size=Vector3.one*.2
+  part.CFrame=CFrame.new(position);Instance.new('Attachment',part);part.Parent=h.world;return part
+ end
+ local function mineHandle(handle)
+  local character=h.me.Character;return typeof(handle)=='Instance'and character~=nil and handle:IsDescendantOf(character)
+ end
+ local function startBeam(a,b)
+  local v=h.values;local first,second=anchorPoint(a),anchorPoint(b)
+  local beam=Instance.new('Beam');beam.Attachment0=first.Attachment;beam.Attachment1=second.Attachment;beam.FaceCamera=true;beam.LightEmission=1;beam.LightInfluence=0;beam.Segments=1
+  beam.Color=ColorSequence.new(v.TracerColor);beam.Width0=v.TracerWidth;beam.Width1=v.TracerWidth;beam.Parent=first
+  self.effects:own(first);self.effects:own(second)
+  if #self.effects.objects>120 then for i=#self.effects.objects,1,-1 do if not self.effects.objects[i].Parent then table.remove(self.effects.objects,i)end end end
+  return beam,first,second
+ end
+ local function fadeBeam(beam,first,second)
+  local duration=h.values.TracerDuration
+  h.TweenService:Create(beam,TweenInfo.new(duration,Enum.EasingStyle.Linear),{Width0=0,Width1=0}):Play()
+  h.Debris:AddItem(first,duration+.2);h.Debris:AddItem(second,duration+.2)
+ end
+ local lastGun=setmetatable({},{__mode='k'})
+ function self:gunShot(handle,from,to)
+  if h.dead or not h.values.BulletTracers then return end
+  if typeof(from)=='Instance'then from=from:IsA('BasePart')and from.Position or from:IsA('Attachment')and from.WorldPosition or nil end
+  if typeof(from)~='Vector3'or typeof(to)~='Vector3'then return end
+  if not h.values.TracerOthers and not mineHandle(handle)then return end
+  if typeof(handle)=='Instance'then lastGun[handle]=os.clock()end
+  fadeBeam(startBeam(from,to))
+ end
+ self.flights={}
+ function self:knifeThrown(model)
+  if h.dead or not h.values.KnifeTracers then return end
+  local blade=model:WaitForChild('BladePosition',5);if not blade or h.dead or not model.Parent then return end
+  local direction=model:GetAttribute('Direction');local speed=tonumber(model:GetAttribute('ThrowSpeed'))or 96
+  if typeof(direction)~='Vector3'or direction.Magnitude<.01 then return end
+  local origin=blade.Position;local link=model:FindFirstChild('HandleLink');local _,root=h:avatar()
+  local mine=(link and mineHandle(link.Value))or(root~=nil and(root.Position-origin).Magnitude<12)
+  if not h.values.TracerOthers and not mine then return end
+  local beam,first,second=startBeam(origin,origin)
+  self.flights[model]={beam=beam,first=first,second=second,origin=origin,direction=direction.Unit,speed=speed,started=os.clock(),last=origin}
+ end
+ function self:stepFlights()
+  local now=os.clock()
+  for model,f in pairs(self.flights)do
+   if not f.second.Parent then self.flights[model]=nil
+   elseif not model.Parent or now-f.started>8 then fadeBeam(f.beam,f.first,f.second);self.flights[model]=nil
+   else
+    local visual=model:FindFirstChild('KnifeVisual')
+    f.last=visual and visual:IsA('BasePart')and visual.Position or f.origin+f.direction*f.speed*(now-f.started)
+    f.second.CFrame=CFrame.new(f.last)
+   end
+  end
+ end
+ do
+  local services=h.ReplicatedStorage:FindFirstChild('ClientServices');local module=services and services:FindFirstChild('WeaponService')
+  local ok,weapon=false,nil;if module then ok,weapon=pcall(require,module)end
+  local fired=ok and type(weapon)=='table'and weapon.GunFired
+  if fired and fired:IsA('RemoteEvent')then h.scope:connect(fired.OnClientEvent,function(handle,from,to)self:gunShot(handle,from,to)end)
+  else h:fail('Tracers','WeaponService.GunFired is unavailable; bullet tracers are off')end
+  -- Older servers send WeaponEvents.GunBeam(handle, endPoint) instead; skip it when GunFired already drew the same shot.
+  local events=h.ReplicatedStorage:FindFirstChild('WeaponEvents');local beamEvent=events and events:FindFirstChild('GunBeam')
+  if beamEvent and beamEvent:IsA('RemoteEvent')then h.scope:connect(beamEvent.OnClientEvent,function(handle,to)
+   if typeof(handle)~='Instance'or not handle:IsA('BasePart')or os.clock()-(lastGun[handle]or 0)<.15 then return end
+   self:gunShot(handle,handle.Position,to)
+  end)end
+  local collection=game:GetService('CollectionService')
+  h.scope:connect(collection:GetInstanceAddedSignal('ThrowingKnife'),function(model)task.spawn(self.knifeThrown,self,model)end)
  end
  function self:shoot(player)
   local now=os.clock();if now<self.nextShot then return false end
@@ -4545,7 +4607,7 @@ function Combat.new(h,Scope)
    end
   end
   local ok,err=pcall(remote.FireServer,remote,CFrame.lookAt(origin,point),CFrame.new(point))
-  if not ok then h:fail('Gun',tostring(err));return false end;self:trace(origin,point,false);return true
+  if not ok then h:fail('Gun',tostring(err));return false end;return true
  end
  function self:throw(player)
   local now=os.clock();if now<self.nextThrow then return false end
@@ -4553,20 +4615,25 @@ function Combat.new(h,Scope)
   local knife=h:tool('Knife',true);local point=self:point(player,true);local events=knife and knife:FindFirstChild('Events');local remote=events and events:FindFirstChild('KnifeThrown');local handle=knife and knife:FindFirstChild('Handle')
   if not remote or not remote:IsA('RemoteEvent')or not handle or not point then return false end
   self.nextThrow=now+.8;local ok,err=pcall(remote.FireServer,remote,handle.CFrame,CFrame.new(point))
-  if not ok then h:fail('Knife',tostring(err));return false end;self:trace(handle.Position,point,true);return true
+  if not ok then h:fail('Knife',tostring(err));return false end;return true
  end
+ -- The knife only reports hits inside the window KnifeStabbed opens (its own client waits 0.85 s between stabs),
+ -- so stab first and report each victim's root through HandleTouched, which is what its Handle.Touched handler sends.
  function self:killPass(all,selected)
-  local now=os.clock();if now<self.nextMelee then return end;self.nextMelee=now+.18
-  local knife=h:tool('Knife',true);local _,own=h:avatar();local handle=knife and knife:FindFirstChild('Handle');if not knife or not handle or not own then return end
-  local hits=0
+  local now=os.clock();if now<self.nextMelee then return end
+  local knife=h:tool('Knife',true);local _,own=h:avatar()
+  local events=knife and knife:FindFirstChild('Events');local stabbed=events and events:FindFirstChild('KnifeStabbed');local touched=events and events:FindFirstChild('HandleTouched')
+  if not own or not stabbed or not touched or knife:GetAttribute('Disabled')==true then return end
+  local victims={}
   for _,p in ipairs(h.roster)do if p~=h.me and(not selected or p.Name==selected)then
-   local role,alive=h:role(p);local char,root=h:avatar(p)
+   local role,alive=h:role(p);local _,root=h:avatar(p)
    local armed=role=='Sheriff'or role=='Hero'
-   if alive and root and(role~='Murderer')and(all or(root.Position-own.Position).Magnitude<=h.values.AuraRadius)and(not h.values.KillGun or armed or h.values.KillAll or selected)then
-    if type(firetouchinterest)=='function'then pcall(firetouchinterest,handle,root,0);pcall(firetouchinterest,handle,root,1)end;hits+=1
-   end
+   if alive and root and role~='Murderer'and(all or(root.Position-own.Position).Magnitude<=h.values.AuraRadius)and(not h.values.KillGun or armed or h.values.KillAll or selected)then victims[#victims+1]=root end
   end end
-  if hits>0 then pcall(knife.Activate,knife)end
+  if #victims==0 then return end
+  self.nextMelee=now+.9
+  pcall(stabbed.FireServer,stabbed)
+  for _,root in ipairs(victims)do pcall(touched.FireServer,touched,root)end
  end
  function self:restoreHooks()
   for _,entry in ipairs(self.hooks)do if entry.module[entry.key]==entry.wrapper then entry.module[entry.key]=entry.original end end;self.hooks={}
@@ -4616,6 +4683,7 @@ function Combat.new(h,Scope)
  end
  h.scope:connect(h.Players.PlayerRemoving,function(p)self.history[p]=nil end)
  h.scope:connect(h.RunService.PreRender,function(dt)
+  self:stepFlights()
   local v=h.values;local camera=h.world.CurrentCamera;if not camera then return end
   local mouse=h.UserInputService:GetMouseLocation()
   circle.Visible=v.FOV;circle.Position=UDim2.fromOffset(mouse.X,mouse.Y);circle.Size=UDim2.fromOffset(v.FOVSize*2,v.FOVSize*2);circle.BackgroundColor3=v.FOVColor;circle.BackgroundTransparency=v.FOVFilled and 1-v.FOVFill/100 or 1;stroke.Color=v.FOVColor;stroke.Transparency=v.FOVTransparency/100
@@ -5134,6 +5202,12 @@ function ESP.new(h)
  local self={h=h,pool={},elapsed=0,objectAt=0,frames=0,rays=0}
  local scope=h.scope
  local gui=scope:own(Instance.new('ScreenGui'));gui.Name='MM2HubESP';gui.IgnoreGuiInset=true;gui.ResetOnSpawn=false;gui.DisplayOrder=900000;gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling;gui.Parent=h.me:WaitForChild('PlayerGui')
+ local CoreGui=game:GetService('CoreGui')
+ local function place(instance,fallback)
+  pcall(function()instance.Parent=CoreGui end)
+  if instance.Parent~=CoreGui then pcall(function()instance.Parent=fallback or h.me:FindFirstChildOfClass('PlayerGui')end)end
+  return instance.Parent~=nil
+ end
  local function frame(parent)
   local f=Instance.new('Frame');f.BackgroundTransparency=1;f.BorderSizePixel=0;f.Parent=parent;return f
  end
@@ -5171,7 +5245,7 @@ function ESP.new(h)
   for _,pair in ipairs(char:FindFirstChild('UpperTorso')and R15 or R6)do
    local a,b=char:FindFirstChild(pair[1]),char:FindFirstChild(pair[2]);if a and b then row.links[#row.links+1]={a,b};row.bones[#row.bones+1]=line(row.root)end
   end
-  row.highlight=Instance.new('Highlight');row.highlight.Name='MM2HubHighlight';row.highlight.Adornee=char;row.highlight.Enabled=false;row.highlight.Parent=gui
+  row.highlight=Instance.new('Highlight');row.highlight.Name='MM2HubHighlight';row.highlight.Adornee=char;row.highlight.Enabled=false;place(row.highlight,gui)
   self.pool[player]=row;return row
  end
  local function remove(player)
@@ -5265,12 +5339,7 @@ function ESP.new(h)
   if v.Tracers then local view=camera.ViewportSize;local from=Vector2.new(view.X/2,v.TracerFrom=='Top'and 0 or v.TracerFrom=='Center'and view.Y/2 or view.Y);segment(row.trace,from,Vector2.new(x+w/2,y+hh),c,v.LineWidth)end
  end
  -- Dropped gun and coin overlays, parented to CoreGui with PlayerGui as the fallback, as in the working reference version.
- local CoreGui=game:GetService('CoreGui');local CollectionService=game:GetService('CollectionService')
- local function place(instance)
-  pcall(function()instance.Parent=CoreGui end)
-  if instance.Parent~=CoreGui then pcall(function()instance.Parent=h.me:FindFirstChildOfClass('PlayerGui')end)end
-  return instance.Parent~=nil
- end
+ local CollectionService=game:GetService('CollectionService')
  local gunBillboard,gunHighlight
  local function clearGun()
   if gunBillboard then pcall(function()gunBillboard:Destroy()end);gunBillboard=nil end
@@ -5333,14 +5402,16 @@ function ESP.new(h)
  function self:coinOverlay(now)
   local v=h.values
   if not v.CoinESP then if shown>0 then clearCoins()end;return end
-  local _,root=h:avatar();if not root then clearCoins();return end
+  -- Measured from the camera, so coins still show while you are dead, spectating or waiting in the lobby.
+  local camera=h.world.CurrentCamera;if not camera then clearCoins();return end
+  local origin=camera.CFrame.Position;local limit=v.CoinRange>=2000 and math.huge or v.CoinRange
   local entries={}
   for _,bin in ipairs(coinContainers(now))do if bin.Parent then
    for _,coin in ipairs(bin:GetChildren())do
     if liveCoin(coin)and ESP.matchesFilter(coinId(coin),v.CoinESPFilter)then
-     local d=(coin.Position-root.Position).Magnitude
-     -- NaN fails both comparisons below, and would otherwise poison the sort
-     if d==d and d<=v.CoinRange then entries[#entries+1]={part=coin,distance=d}end
+     local d=(coin.Position-origin).Magnitude
+     -- NaN fails the comparison below, and would otherwise poison the sort
+     if d==d and d<=limit then entries[#entries+1]={part=coin,distance=d}end
     end
    end
   end end

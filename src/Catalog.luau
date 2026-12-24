@@ -47,7 +47,8 @@ slider('Combat','Aim assistance','FOVTransparency','FOV Transparency',20,0,100)
 toggle('Combat','Aim assistance','FOVFilled','Filled FOV');slider('Combat','Aim assistance','FOVFill','Fill Strength',12,1,60)
 toggle('Combat','Tracers','BulletTracers','Bullet Tracers');toggle('Combat','Tracers','KnifeTracers','Knife Tracers')
 color('Combat','Tracers','TracerColor','Tracer Color',{110,210,255})
-slider('Combat','Tracers','TracerWidth','Tracer Width',.08,.02,.3,2);slider('Combat','Tracers','TracerDuration','Tracer Duration',1.2,.3,4,1)
+toggle('Combat','Tracers','TracerOthers','Show Other Players\' Shots',true)
+slider('Combat','Tracers','TracerWidth','Tracer Width',.15,.02,.5,2);slider('Combat','Tracers','TracerDuration','Tracer Duration',1.2,.3,4,1)
 toggle('Sheriff','Shooting','AutoShoot','Auto Shoot Murder');toggle('Sheriff','Shooting','AutoGun','Auto Pick Up Gun');toggle('Sheriff','Shooting','Wallbang','Wallbang')
 choice('Sheriff','Shooting','ShotTiming','Shot Timing','Accurate',{'Accurate','Instant'})
 choice('Sheriff','Aim','AimType','AimBot Type','Direct',{'Direct','Flick Shot'})
@@ -121,7 +122,7 @@ local hints={
  FlySpeed='Studs per second.',SpinSpeed='Degrees per second.',Gravity='Only applies while Custom Gravity is on.',
  AimAssist='Hold right mouse to pull the camera toward the murderer.',AimResponse='How fast the camera follows. Lower is faster.',
  FOV='Shows the aim circle.',FOVSize='Circle radius in pixels.',FOVTransparency='0 is solid, 100 is invisible.',FOVFilled='Fills the aim circle.',FOVFill='Fill opacity, in percent.',
- BulletTracers='Draws a line for your gun shots.',KnifeTracers='Draws a line for your knife throws.',TracerWidth='Line width in studs.',TracerDuration='Seconds the line stays.',
+ BulletTracers='Draws a line for every confirmed gun shot.',KnifeTracers='Draws a line that follows each thrown knife.',TracerOthers='Also draws other players\' shots and throws, not only yours.',TracerWidth='Line width in studs.',TracerDuration='Seconds the line takes to fade.',
  AutoShoot='Shoots the murderer when you hold the gun.',AutoGun='Picks up a dropped gun within 10 studs.',Wallbang='Shoots through walls.',
  ShotTiming='Accurate waits 0.55 s between shots. Instant waits 0.15 s.',AimType='Direct snaps to the target. Flick Shot turns the camera briefly, then back.',
  SilentAim='Aims through the weapon code in the game. Needs a compatible game version.',Resolver='Uses recent movement to work out where the target really is.',
@@ -139,7 +140,7 @@ local hints={
  Names='Name above the box.',NameMode='Display name, username or both.',RoleText='Role next to the box.',Distance='Distance under the box.',Weapons='Held tool under the distance.',TextSize='Text size in pixels.',
  Chams='Highlights the whole character.',ChamsThrough='Shows highlights through walls.',ChamAlpha='Fill opacity, in percent.',ChamOutline='Thin outline on the highlight.',
  Tracers='Line from the screen edge to each player.',TracerFrom='Where the lines start.',LineWidth='Line width in pixels.',Offscreen='Arrows for players who are off screen.',
- GunESP='Highlights and labels the dropped gun.',CoinESP='Highlights the nearest coins. Roblox draws at most 31 highlights, so only the 31 nearest are lit.',CoinRange='Coins farther away than this are not highlighted, in studs.',
+ GunESP='Highlights and labels the dropped gun.',CoinESP='Highlights the nearest coins. Roblox draws at most 31 highlights, so only the 31 nearest are lit.',CoinRange='Coins farther from the camera than this are not highlighted, in studs. The top of the slider means no limit.',
  CoinESPFilter='All lights every coin. SnowToken lights only the event coins. Coin lights only regular coins.',CoinESPWalls='Shows coin highlights through walls.',
  CoinESPFill='Fill opacity of the coin highlight, in percent.',CoinESPOutline='Outline opacity of the coin highlight, in percent.',CoinESPColor='Color of the coin highlight.',
  NoShadows='Turns off shadows.',NoLights='Turns off map lights.',NoPost='Turns off post-processing but keeps Anti-Glare.',NoParticles='Turns off particles and trails.',
