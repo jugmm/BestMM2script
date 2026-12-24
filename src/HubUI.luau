@@ -188,6 +188,8 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes,tools)
  action('Style','Presets','Delete Preset',function()tools.editor:deletePreset()end).doubleclick=true
  action('Style','Presets','Reset This Element',function()tools.editor:resetElement()end)
  action('Style','Presets','Reset This Role',function()tools.editor:resetRole()end).doubleclick=true
+ action('World','Feedback','Preview Hit Sound',function()h.previewSound('hit')end)
+ action('World','Feedback','Preview Kill Sound',function()h.previewSound('kill')end)
  action('Style','Presets','Open Preview',function()tools.preview:toggle()end)
  action('Chams','Cham presets','Save Cham Preset',function()tools.editor:saveChamPreset()end)
  action('Chams','Cham presets','Load Cham Preset',function()tools.editor:loadChamPreset()end)

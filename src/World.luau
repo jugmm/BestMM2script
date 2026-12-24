@@ -14,8 +14,8 @@ local MAP={
  TexOn={'textures','on'},TexMaterial={'textures','material'},TexRecolor={'textures','recolor'},TexTint={'textures','tint'},TexBlend={'textures','blend',pct},TexMcTile={'textures','mcTile'},
  CrossOn={'crosshair','on'},CrossShape={'crosshair','shape'},CrossSize={'crosshair','size'},CrossGap={'crosshair','gap'},CrossThickness={'crosshair','thickness'},
  CrossColor={'crosshair','colour'},CrossOutline={'crosshair','outline'},CrossReplace={'crosshair','replaceCursor'},CrossDot={'crosshair','dot'},CrossDynamic={'crosshair','dynamic'},
- HitSoundOn={'sounds','hitOn'},HitSoundVol={'sounds','hitVolume',pct},KillSoundOn={'sounds','killOn'},KillSoundVol={'sounds','killVolume',pct},
- KillfeedOn={'killfeed','on'},KillstreakOn={'killstreak','on'},DamageOn={'damage','on'},CamFxOn={'camera','on'},CamFovOn={'fov','on'},CamFov={'fov','value'},
+ HitSoundOn={'sounds','hitOn'},HitSoundName={'sounds','hitName'},KillSoundName={'sounds','killName'},HitSoundVol={'sounds','hitVolume',pct},KillSoundOn={'sounds','killOn'},KillSoundVol={'sounds','killVolume',pct},
+ KillfeedOn={'killfeed','on'},KillfeedIcons={'killfeed','showIcons'},KillstreakOn={'killstreak','on'},DamageOn={'damage','on'},CamFxOn={'camera','on'},CamFovOn={'fov','on'},CamFov={'fov','value'},
  RoundsOn={'rounds','on'},RoundStartAnim={'rounds','startAnim'},RoundEndAnim={'rounds','endAnim'},VictoryOn={'victory','on'},VictoryStyle={'victory','style'},
  VmOn={'viewmodel','on'},VmX={'viewmodel','x'},VmY={'viewmodel','y'},VmZ={'viewmodel','z'},VmFov={'viewmodel','fov'},
  CinOn={'cinematic','on'},CinBars={'cinematic','bars'},CinGrain={'cinematic','grain'},
@@ -32,6 +32,7 @@ function World.new(h,Visuals)
   Visuals.setRoleProvider(function(player)local role=h:role(player);return role end)
   Visuals.init()
  end
+ h.previewSound=function(which)start()Visuals.previewSound(which)end
  for key,m in pairs(MAP)do
   h.setters[key]=function(value)
    local section=Visuals.CONFIG[m[1]]
@@ -39,6 +40,7 @@ function World.new(h,Visuals)
    start()
    section[m[2]]=(m[3]or same)(value)
    if m[1]=='cinematic'and m[2]=='on'then Visuals.cinematic(value)
+   elseif m[1]=='sounds'and(m[2]=='hitName'or m[2]=='killName')then Visuals.prefetchSounds()
    elseif APPLIED[m[1]]then Visuals.applyAll()end
    return true
   end

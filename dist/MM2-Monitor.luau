@@ -4270,9 +4270,10 @@ toggle('World','Map textures','TexRecolor','Tint Map');color('World','Map textur
 toggle('World','Crosshair','CrossOn','Crosshair');choice('World','Crosshair','CrossShape','Shape','Cross',{'Dot','Cross','Circle','T','Gap','Chevron'})
 slider('World','Crosshair','CrossSize','Size',10,2,40);slider('World','Crosshair','CrossGap','Gap',4,0,20);slider('World','Crosshair','CrossThickness','Thickness',2,1,6)
 color('World','Crosshair','CrossColor','Color',{51,255,140});toggle('World','Crosshair','CrossOutline','Outline',true);toggle('World','Crosshair','CrossReplace','Replace Mouse / Shift Lock Cursor',true);toggle('World','Crosshair','CrossDot','Center Dot',true);toggle('World','Crosshair','CrossDynamic','Grows While Moving',true)
-toggle('World','Feedback','HitSoundOn','Hit Sound');slider('World','Feedback','HitSoundVol','Hit Volume %',60,0,100)
-toggle('World','Feedback','KillSoundOn','Kill Sound');slider('World','Feedback','KillSoundVol','Kill Volume %',80,0,100)
-toggle('World','Feedback','KillfeedOn','Killfeed');toggle('World','Feedback','KillstreakOn','Killstreak Banner');toggle('World','Feedback','DamageOn','Damage Numbers')
+local HITSOUNDS={'Default','agpa1','agpa2','aimbooster','applepay','bameware','ben','bonk','brotato','click','grenade_jumpthrow','kick','minecraft_bow_ding','minecraft_button','minecraft_egg_throw','minecraft_hit','minecraft_hit_new','minecraft_hit_old','minecraft_xp_gain','money_claim','mouthsound','pop','pubg_pan','quaver','regulus','satisfying_click','spiral_knight','tavern_misc1c','ting','trident_pierce','water_drop','zelda'}
+toggle('World','Feedback','HitSoundOn','Hit Sound');choice('World','Feedback','HitSoundName','Hit Sound File','Default',HITSOUNDS);slider('World','Feedback','HitSoundVol','Hit Volume %',60,0,100)
+toggle('World','Feedback','KillSoundOn','Kill Sound');choice('World','Feedback','KillSoundName','Kill Sound File','Default',HITSOUNDS);slider('World','Feedback','KillSoundVol','Kill Volume %',80,0,100)
+toggle('World','Feedback','KillfeedOn','Killfeed');toggle('World','Feedback','KillfeedIcons','Killfeed Weapon Icons',true);toggle('World','Feedback','KillstreakOn','Killstreak Banner');toggle('World','Feedback','DamageOn','Damage Numbers')
 toggle('World','Feedback','CamFxOn','Camera Shake And Punch On Kill')
 toggle('World','Rounds','RoundsOn','Round Start And End Banners');choice('World','Rounds','RoundStartAnim','Start','Sweep',{'Sweep','Fade','Zoom','Shatter','None'});choice('World','Rounds','RoundEndAnim','End','Fade',{'Sweep','Fade','Zoom','Shatter','None'})
 toggle('World','Rounds','VictoryOn','Victory Screen');choice('World','Rounds','VictoryStyle','Victory Style','Banner',{'Banner','Burst','Minimal'})
@@ -4376,8 +4377,8 @@ local more={
  ArmChams='Colors your own arms.',GunChams='Colors your own gun.',KnifeChams='Colors your own knife.',LocalChamMaterial='Material for your arms, gun and knife.',
  ChamPresetName='Name for the cham preset to save.',ChamPresetList='Saved cham presets.',
  WorldOn='Applies a lighting look.',WorldLook='Hand-tuned lighting look.',WorldStrength='How much of the look is applied.',WorldLookSky='Each look names a sky it was tuned with. On: the look switches the sky to that one and keeps it there, so the Custom Sky controls are overridden while a look is on. Off: the Custom Sky switch and list decide.',SkyOn='Replaces the sky.',SkyName='Skybox to show.',
- WeatherOn='Draws weather around you. Only you see it.',TexMaterial='Material the map is changed to. Minecraft tiles block textures instead: each part gets the block named like its own material (Brick gets bricks, Grass gets grass, Wood gets planks...) and plain plastic gets the block nearest its color. Needs Change Map Materials on.',TexMcTile='How many studs one Minecraft block texture covers. Smaller is finer.',TexOn='Changes the material of the map. Heavy on big maps.',CrossOn='Draws a crosshair.',Blink='Holds your position on the server while you keep moving on your screen; turn it off to send it all at once. Only what you send is held, so you still see everyone move. Needs a key bind or this switch.',BlinkMethod='Sender rate slows how often your position is sent; Bandwidth limit caps what you send; Both does both. If other players still see you moving, try another method. The effect can only be confirmed from another account.',BlinkMax='It lets go by itself after this long, because a position held too long can get you corrected or kicked.',BlinkGhost='A marker where the server last saw you.',AnimTarget='The color option to animate: any color in the menu. Its animation shows below.',AnimMode='Off keeps the color you picked. Rainbow cycles through every hue. Pulse fades the color you picked up and down. Pick the color again later to change or stop it.',AnimSpeed='How fast it cycles. 1 is about a minute a cycle, 100 about two a second.',BoxColorMode='Role colors: each box takes its role color (Murderer, Sheriff...). Custom: every box uses the color below. This replaces any box color set in the Style tab.',BoxColor='The color every box uses when Box Color is Custom.',CrossReplace='Hides the mouse arrow and the shift lock reticle and puts the crosshair where the mouse is (the center while shift lock or first person holds it there).',
- HitSoundOn='Plays a sound on a hit.',KillSoundOn='Plays a sound on a kill.',KillfeedOn='Shows kills as they happen. Kills are guessed: the nearest tool holder within 60 studs of a death.',
+ WeatherOn='Draws weather around you. Only you see it.',TexMaterial='Material the map is changed to. Minecraft tiles block textures instead: each part gets the block named like its own material (Brick gets bricks, Grass gets grass, Wood gets planks...) and plain plastic gets the block nearest its color. Needs Change Map Materials on.',TexMcTile='How many studs one Minecraft block texture covers. Smaller is finer.',TexOn='Changes the material of the map. Heavy on big maps.',CrossOn='Draws a crosshair.',HitSoundName='Which sound plays on a hit: the game default or one of the collected hitsounds. It downloads once, then plays from a local copy. Use Preview to hear it.',KillSoundName='Which sound plays on a kill.',KillfeedOn='A CS:GO style feed at the top right: killer, weapon icon, small icons for thrown, airborne and wallbang kills, victim, with a red outline on kills you are in. Killers are found from the round roles; deaths outside a round are ignored. Common, Uncommon and Rare weapons get the default knife or gun icon; Legendary and above get a silhouette of their own model.',KillfeedIcons='The weapon icon between the names.',Blink='Holds your position on the server while you keep moving on your screen; turn it off to send it all at once. Only what you send is held, so you still see everyone move. Needs a key bind or this switch.',BlinkMethod='Sender rate slows how often your position is sent; Bandwidth limit caps what you send; Both does both. If other players still see you moving, try another method. The effect can only be confirmed from another account.',BlinkMax='It lets go by itself after this long, because a position held too long can get you corrected or kicked.',BlinkGhost='A marker where the server last saw you.',AnimTarget='The color option to animate: any color in the menu. Its animation shows below.',AnimMode='Off keeps the color you picked. Rainbow cycles through every hue. Pulse fades the color you picked up and down. Pick the color again later to change or stop it.',AnimSpeed='How fast it cycles. 1 is about a minute a cycle, 100 about two a second.',BoxColorMode='Role colors: each box takes its role color (Murderer, Sheriff...). Custom: every box uses the color below. This replaces any box color set in the Style tab.',BoxColor='The color every box uses when Box Color is Custom.',CrossReplace='Hides the mouse arrow and the shift lock reticle and puts the crosshair where the mouse is (the center while shift lock or first person holds it there).',
+ HitSoundOn='Plays a sound on a hit.',KillSoundOn='Plays a sound on a kill.',
  KillstreakOn='Counts your kills on this client and announces streaks.',DamageOn='Shows health changes. MM2 kills in one hit, so this rarely fires.',
  CamFxOn='Shakes the camera on a kill.',CamFovOn='Overrides the camera field of view with the slider below. Off: the game decides.',CamFov='Camera field of view in degrees (Roblox default is 70).',RoundsOn='Banners at round start and end.',VictoryOn='Victory screen.',VmOn='Offsets the first-person view.',CinOn='Letterbox bars and a tighter field of view.',
  PhotoOn='Free camera. P toggles it.',
@@ -8966,6 +8967,7 @@ local CONFIG = {
 		killOn = false, killId = "rbxassetid://9120658649", killVolume = 0.8, killPitch = 1,
 		-- a local file works too: sounds.killFile = "mysound.mp3" next to the script
 		hitFile = nil, killFile = nil,
+		hitName = "Default", killName = "Default",   -- a file from sounds/hitsounds, by name
 	},
 	killfeed = {
 		on = false, max = 5, life = 5,
@@ -9337,6 +9339,7 @@ end
 -- getcustomasset. get() returns the asset url, or nil while it downloads (onReady runs when it arrives).
 local Assets = { cache = {}, waiting = {} }
 Assets.BASE = "https://raw.githubusercontent.com/jugmm/BestMM2script/main/textures/minecraft/"
+Assets.SOUND_BASE = "https://raw.githubusercontent.com/jugmm/BestMM2script/main/sounds/hitsounds/"   -- names starting "sounds/" come from here
 
 function Assets.get(name, onReady)
 	local known = Assets.cache[name]
@@ -9349,10 +9352,12 @@ function Assets.get(name, onReady)
 	Assets.cache[name] = false
 	task.spawn(function()
 		local ok, result = pcall(function()
-			local base = getgenv().MM2_TEXTURE_BASE or Assets.BASE
-			local data = game:HttpGet(base .. name .. ".png")
-			assert(data:sub(2, 4) == "PNG", "not a png")
-			local path = "MM2Hub/mc_" .. (name:gsub("/", "_")) .. ".png"
+			local isSound = name:sub(1, 7) == "sounds/"
+			local base = isSound and (getgenv().MM2_SOUND_BASE or Assets.SOUND_BASE) or (getgenv().MM2_TEXTURE_BASE or Assets.BASE)
+			local file = isSound and name:sub(8) or (name .. ".png")
+			local data = game:HttpGet(base .. file)
+			if isSound then assert(data:sub(1, 4) == "OggS", "not an ogg") else assert(data:sub(2, 4) == "PNG", "not a png") end
+			local path = "MM2Hub/mc_" .. (name:gsub("[/%.]", "_")) .. (isSound and ".ogg" or ".png")
 			writefile(path, data)
 			return getcustomasset(path)
 		end)
@@ -9918,16 +9923,33 @@ function Sounds.resolve(id, file)
 	return id
 end
 
-function Sounds.hit()
-	local c = CONFIG.sounds
-	if not c.hitOn then return end
-	Util.sound(Sounds.resolve(c.hitId, c.hitFile), c.hitVolume, c.hitPitch)
+-- A chosen hitsound (sounds/hitsounds in the repo) is downloaded once and cached; until it has arrived the default plays.
+function Sounds.choice(name, id, file)
+	if name and name ~= "Default" then
+		local url = Assets.get("sounds/" .. name .. ".ogg")
+		if url then return url end
+	end
+	return Sounds.resolve(id, file)
 end
 
-function Sounds.kill()
+function Sounds.hit(force)
 	local c = CONFIG.sounds
-	if not c.killOn then return end
-	Util.sound(Sounds.resolve(c.killId, c.killFile), c.killVolume, c.killPitch)
+	if not c.hitOn and not force then return end
+	Util.sound(Sounds.choice(c.hitName, c.hitId, c.hitFile), c.hitVolume, c.hitPitch)
+end
+
+function Sounds.kill(force)
+	local c = CONFIG.sounds
+	if not c.killOn and not force then return end
+	Util.sound(Sounds.choice(c.killName, c.killId, c.killFile), c.killVolume, c.killPitch)
+end
+
+-- start the downloads for what is selected, so the first hit already has its sound
+function Sounds.prefetch()
+	local c = CONFIG.sounds
+	for _, name in { c.hitName, c.killName } do
+		if name and name ~= "Default" then Assets.get("sounds/" .. name .. ".ogg") end
+	end
 end
 
 -- =========================================================================
@@ -9936,7 +9958,10 @@ end
 -- does not allocate, and a stale row can never outlive its tween.
 -- =========================================================================
 local Killfeed = {}
-Killfeed.rows = {}
+Killfeed.rows = {}   -- oldest first: the newest kill is the bottom row, like CS:GO
+local TextService = game:GetService("TextService")
+local ROW_H, ICON_W, ICON_H, GAP = 30, 66, 22, 4
+local WHITE = color(1, 1, 1)
 
 function Killfeed.ensure()
 	if Killfeed.gui and Killfeed.gui.Parent then return end
@@ -9945,31 +9970,9 @@ function Killfeed.ensure()
 	Killfeed.holder = Util.new("Frame", {
 		Name = "Feed", BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.fromScale(CONFIG.killfeed.x, CONFIG.killfeed.y),
-		Size = UDim2.fromOffset(340, 200),
+		Position = UDim2.new(CONFIG.killfeed.x, -12, CONFIG.killfeed.y, 0),
+		Size = UDim2.fromOffset(520, 240),
 	}, gui)
-end
-
-function Killfeed.row(index)
-	local c = CONFIG.killfeed
-	local row = Killfeed.rows[index]
-	if row and row.frame.Parent then return row end
-	local frame = Util.new("Frame", {
-		Name = "Row" .. index, BackgroundColor3 = color(0, 0, 0),
-		BackgroundTransparency = 0.45, BorderSizePixel = 0,
-		AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(330, c.spacing),
-		Visible = false,
-	}, Killfeed.holder)
-	Util.new("UICorner", { CornerRadius = UDim.new(0, 4) }, frame)
-	local text = Util.new("TextLabel", {
-		BackgroundTransparency = 1, Size = UDim2.new(1, -12, 1, 0),
-		Position = UDim2.fromOffset(6, 0), Font = Enum.Font.GothamMedium,
-		TextSize = c.size, TextXAlignment = Enum.TextXAlignment.Right,
-		RichText = true, TextColor3 = color(1, 1, 1),
-	}, frame)
-	row = { frame = frame, text = text, until_ = 0 }
-	Killfeed.rows[index] = row
-	return row
 end
 
 local function roleColour(role)
@@ -9980,56 +9983,233 @@ local function roleColour(role)
 	return c.innocentColour
 end
 
-local function hex(colour)
-	return string.format("#%02X%02X%02X", colour.R * 255, colour.G * 255, colour.B * 255)
+-- The icon for a default weapon: a flat, blocky shape drawn from rectangles (x, y, width, height in a 64x22 box, pointing left).
+local GLYPHS = {
+	Knife = { {2, 5, 4, 2}, {6, 5, 8, 4}, {14, 5, 12, 6}, {26, 5, 8, 8}, {34, 3, 3, 13}, {37, 7, 17, 6}, {54, 6, 4, 8} },
+	Gun = { {4, 5, 38, 7}, {4, 3, 4, 2}, {42, 5, 6, 10}, {28, 12, 16, 4}, {40, 12, 9, 10}, {26, 12, 2, 6}, {26, 18, 10, 2} },
+}
+
+-- The icons are real anti-aliased textures (tools/make_killfeed_icons.py), written to MM2Hub/kf_<name>.png once and loaded with
+-- getcustomasset. Without file support the rectangle shapes below are drawn instead.
+Killfeed.ICON_DATA = {
+	knife = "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",
+	gun = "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",
+	skull = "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",
+	thrown = "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAIMUlEQVR42u2abYycVRXHf+fe+8zO7G4pC3R5URKjQmJtiVJKF0G6BaMJokB0iCIC20JBMPpF5Is63RCjQTAmJoJLl22MCu5+UKIWY0i6VUmBtiAvKUjSgDEEaZHSpduZnefee/zwzGx3+7LsdmZLCfNPNpnJPHvnnnP/55z/OXeghRZaaKGFFlpooYUWWmihhfcfpP5Ch4uWRbuE3m496tVGa/8vI1FAW+59LzBAFRFB9R83XAHajZjX0GBQM/sTlCjZ89KFiUr1Qw+yqj+IoMc7D9wB4xlBpYwqYOa2ipp6QEVUTiR55TSBn2gsWpGRcFw7IDNAFuIkIcR9qLoG1lOsgRBPeq+EgFNFGNn3EGd0ngwsRUwVVI4mmiAmhPgqqf5UQWAkHrUnFYGiYXSxNM3aXqJIfzyuT0QV0U0r3TEtgwqCFg0jTVhx0S6hd3OWAOdieKlk6B01smqzzxxRcjz73ysJYTmpGtAIYiDW1jWSvTaCqKCioBYkoNFMstKIoOppTwqk4Rk++YEh6Nf6/uTdP/GSYWSHyNVZstQdt51MdeIaUl1LYpdgGtxiiNCRg7fKY+TdCpYO/It1JZH+LBRcs2jL6ErL7m6tGzJzpqwxbt1ircekPnXzWRDXsK98HfnkdPAwNhExxKMmd9RImzX4yhsYf5Gc88BOLZVM3fiGGVBPVFNLXV1XzOSoOs0zw2/6FFFvIcQvUUjaGU/BhwAIIqaBzUWcERJTxsul0rP+cdVDy3JTQkC3rT2FhM8yke6S84cePdjLh43vf776BYLeSuQz5CyMV0HVo2KRBvelqlhR2lzEc5WsWP8n3bTSTXV8Qw6YVI9P9S1CkzsI/lpy7lQSA29X75SeB36gw0VLcbFOi+/n15xEar9KGm4mMUtRYLyqIBHBNOVAFMUSKCSOCX+j9AwN6ra1iZw3kB5BCmdJiOLi2WXtkR3Cni7DhXuEfZ0bOan9UnbvhxhTrLGIVEnch/nj6a/XWaDb13wUZDVBryfvzmDCQ9lHjChgm5xWUxbmE8ard0jP0F0zGd9QCOgLqxfwpr4BaogYBIOq58S8o+K/J8sHf6hP33whMdyE1y9TcB3sTyFtQnwfmZopXYWE8fRuWTF4+5FoP50Bj113MWo6IeyBBEhneLz2ebAnkEjA8GOsPZdKqogYFCUxEONrGPMcVj5HzsK+Jsb3kY33dBUc5XSDLB/s000r3Wz0iOjfb3gYsIjGuSh+RMZx0oGYy6j6LCvUahxOoM3BeAoQmhbfMxm/MO+opBtZfuYVQJwqdmZCRt3MeJnDn0f1ZIL+mRBfIO/IlFr9U1X2p6H2tJ1n4wOdOUc53Uqu62qkP7AOZqtEHfBrVM7EqifOQnaZqARxiO6lLbeBkJ5Awf2ICR8m++iM5pb5hhIoJJYQX8JXL5cV94yrlsxcGh5pWMY+++oZ7I8votpOUOYtxg8ndHLOIOymml4gF/1qpw4X7WyU6PQcUK/Xs577jRoWdRtZMlKd3MuWvrvoyN3OWMWDuGNgvMcZS2LKiFwsy9Zv19JKJ/0zZ/yGGKBaMrBD6lJSX74+z//spRhzGkELRO4hDcm8xbuiiAZUHAtykIaIj5fLBUOPzKbczTwRmul7h4sWQKS/puZuPY1qei1vxJtw5myMAe+h6uNkJWiu5RGIWOPoyDkqIRD0EdTcLRcMbq7pe0+jY/EjnfqUbm0x6tfi9WsUklOoeJjwEZGYlcUmn7xqBJSctRQSKKd7SeyDGDsgn7jv6YP319hM8PD9hIhI1G2rVyH2FqrplbQnOapV2FsJyKSaM001XQmgQiExJBaq/mWiDtHetkGW3vufaTOEGiub7gAtlYyIRH2872ck7ttEBR9hrFJTc2KbHt8QAUtnYrN3cSsh/JJOHZaPDbydGV60cGCG0NSboSmtbcKyAc8Tq/tYkBvkzUq19qRF5zgsfUe9X4tvYxwdCVR8xMlGnPkF59z/l7qYyWTtaBARnbersUO29njfc3TklrA/BWPmdJxI7WJsws8uvit+DCsPAQOybP32A48VLYzEuc4XG2PA6A1nkbNdEO7EyCJ8rFk0u0FBNoRkvDa37EHVHrL9vKMW369gZQMaN8iyB/59uBnhsZkK1yY4+revn421V4F6lLFaohPeaSwXJWbW1+WyAQ0TYL5Czl1GxccD3aJ4jHmORO6jo/A7OfvnY/MV30eRBCWf3QzFFGO6iIwRo2KBg8/DiNaoDKIdQH56k2V2keo4bZPkCXQkFh//KucPXj5Jmk0rHaO9sRkZveEQ0OGi5YOFZXjtJpFANF/EmYQ0CFq7ABRRlIBiMLKAxAgxbAd9hlCb0RM92EvIudtIfYGAARQnILxFIksY27lrtlPkY8aA2maenKLxL+HUzu/w+vgBhluBzlxWFit+K87ey77KH+TTv90zzZlPrBES813KGmuzfSFEz8JCF+MT35BVm7+vm0oOjpMfSEyb4K6rzf6Kw5GtN96N8C0S40Cg6ssY8zBG7pNz7988VTiBwLqS8PEsieljfU+Qt8sp+1hrjwN5q6T6Ej2DS+ajrM1LM6RPrl6CleXZG7tFzht4cdoF5kGlSjeVnKzq97ptzTXk3G/YW5lAxKIK3R2OPeWN0jP0+aNpX+c5CR6xH3geeP6Q6ywZCXAYA1b1B1WELWO/p9q5k1PaP8JEgGqAt6uPkrffVEVYt/g9wgAtGUZHsyTY2zurK+bJ0pqNxG8nAm1mg5wzsIX3C/RwOUZVVFU4rn4hMn/00vq1GAC7u1VEAi200EILLbTQQgsttNDCu43/AxvzFI5JulH+AAAAAElFTkSuQmCC",
+	air = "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",
+	wall = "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",
+}
+Killfeed.assets = {}
+function Killfeed.iconAsset(name)
+	local known = Killfeed.assets[name]
+	if known ~= nil then return known or nil end
+	local url = false
+	local decode = (crypt and crypt.base64decode) or base64decode or base64_decode
+	if decode and writefile and getcustomasset and Killfeed.ICON_DATA[name] then
+		pcall(function()
+			if isfolder and makefolder and not isfolder("MM2Hub") then makefolder("MM2Hub") end
+			local path = "MM2Hub/kf_" .. name .. ".png"
+			writefile(path, decode(Killfeed.ICON_DATA[name]))
+			url = getcustomasset(path)
+		end)
+	end
+	Killfeed.assets[name] = url
+	return url or nil
 end
 
--- killer / victim are names; killerRole / victimRole tint them.
-function Killfeed.push(killer, victim, killerRole, victimRole, weapon)
+function Killfeed.picture(name, parent, width, height, position)
+	local url = Killfeed.iconAsset(name)
+	if not url then return nil end
+	return Util.new("ImageLabel", {
+		Name = "Icon_" .. name, BackgroundTransparency = 1, Image = url, ScaleType = Enum.ScaleType.Fit,
+		Size = UDim2.fromOffset(width, height), Position = position or UDim2.new(),
+	}, parent)
+end
+
+function Killfeed.glyph(kind, parent)
+	local holder = Util.new("Frame", { Name = "Icon", BackgroundTransparency = 1, Size = UDim2.fromOffset(ICON_W, ICON_H) }, parent)
+	if Killfeed.picture(kind == "Gun" and "gun" or "knife", holder, ICON_W, ICON_H) then return holder end
+	for _, r in GLYPHS[kind] or GLYPHS.Knife do
+		Util.new("Frame", {
+			BackgroundColor3 = WHITE, BorderSizePixel = 0,
+			Position = UDim2.fromOffset(r[1], r[2]), Size = UDim2.fromOffset(r[3], r[4]),
+		}, holder)
+	end
+	return holder
+end
+
+-- A weapon model drawn flat and white from the side: lit by ambient light only, so it is a pure silhouette. The long axis runs left to right
+-- with the handle end (the grip point, else the heavier end) on the right and hanging down, so weapons face left the way CS:GO icons do.
+function Killfeed.silhouette(model, parent)
+	local center, size = model:GetBoundingBox()
+	local axes = { { center.RightVector, size.X }, { center.UpVector, size.Y }, { center.LookVector, size.Z } }
+	table.sort(axes, function(a, b) return a[2] > b[2] end)
+	local long, mid, short = axes[1], axes[2], axes[3]
+	local alongLong, alongMid, volume = 0, 0, 0
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			local v = part.Size.X * part.Size.Y * part.Size.Z
+			local offset = part.Position - center.Position
+			alongLong += v * offset:Dot(long[1]); alongMid += v * offset:Dot(mid[1]); volume += v
+		end
+	end
+	-- a weapon is usually one mesh, so its parts say nothing about which end is the handle; the grip point does
+	local grip = model:GetAttribute("grip")
+	if typeof(grip) == "Vector3" then
+		local offset = grip - center.Position
+		alongLong, alongMid = offset:Dot(long[1]), offset:Dot(mid[1])
+	end
+	local up = (alongMid > 0 and -mid[1] or mid[1])            -- the handle hangs down
+	local side = short[1]
+	local right = (-side):Cross(up)
+	if (right:Dot(long[1]) * alongLong) < 0 then side = -side end   -- handle end to the right
+	local fov = 12
+	local t = math.tan(math.rad(fov / 2))
+	local aspect = ICON_W / ICON_H
+	local dist = math.max(long[2] / 2 * 1.1 / (t * aspect), mid[2] / 2 * 1.1 / t) + short[2] / 2
+	local view = Util.new("ViewportFrame", {
+		Name = "Icon", BackgroundTransparency = 1, Size = UDim2.fromOffset(ICON_W, ICON_H),
+		Ambient = WHITE, LightColor = color(0, 0, 0), LightDirection = Vector3.new(0, -1, 0),
+	}, parent)
+	local camera = Util.new("Camera", { FieldOfView = fov }, view)
+	camera.CFrame = CFrame.lookAt(center.Position + side * dist, center.Position, up)
+	view.CurrentCamera = camera
+	model.Parent = view
+	return view
+end
+
+-- Small flat icons for how a kill happened, drawn from rectangles in a 14x14 box: {x, y, w, h [, colour]}.
+local CONDITIONS = {
+	{ key = "thrown", tint = color(1, 0.74, 0.35), rects = { {0, 4, 4, 1}, {0, 8, 5, 1}, {1, 6, 3, 1}, {6, 5, 6, 3}, {11, 3, 2, 7}, {13, 5, 1, 3} } },
+	{ key = "air", tint = color(0.48, 0.82, 1), rects = { {6, 1, 2, 1}, {5, 2, 4, 1}, {4, 3, 6, 1}, {3, 4, 8, 1}, {6, 5, 2, 8} } },
+	{ key = "wall", tint = color(0.82, 0.82, 0.86), rects = { {0, 1, 14, 3}, {0, 5, 6, 3}, {7, 5, 7, 3}, {0, 9, 14, 3}, {3, 6, 9, 1, color(1, 0.55, 0.2)} } },
+}
+local COND_SIZE = 16
+local SKULL = { {3, 1, 8, 6}, {2, 3, 10, 5}, {4, 8, 6, 4}, {4, 5, 2, 2, color(0.05, 0.05, 0.05)}, {8, 5, 2, 2, color(0.05, 0.05, 0.05)}, {6, 9, 1, 3, color(0.05, 0.05, 0.05)}, {8, 9, 1, 3, color(0.05, 0.05, 0.05)} }
+local COND_STEP = COND_SIZE + 4
+
+local function shorten(name)
+	name = tostring(name)
+	return #name > 18 and name:sub(1, 17) .. "~" or name
+end
+
+-- killer / victim are names; killerRole / victimRole tint them; weapon is "Knife" or "Gun"; key is the weapon's skin key if known.
+-- tool is the killer's weapon at the moment of the kill: when the skin has no model of its own the icon is made from it.
+-- conditions: { thrown = bool, air = bool, wall = bool } -- how it happened, drawn as small icons after the weapon.
+function Killfeed.push(killer, victim, killerRole, victimRole, weapon, key, tool, conditions)
 	local c = CONFIG.killfeed
 	if not c.on then return end
 	Killfeed.ensure()
+	local kind = weapon == "Gun" and "Gun" or "Knife"
+	if not key and Killfeed.resolveKey then
+		local player = Players:FindFirstChild(tostring(killer))
+		if player then key = Killfeed.resolveKey(player, kind) end
+	end
+	local mine = (not solo and tostring(killer) == LP.Name) or tostring(victim) == LP.Name
+	local font, size = Enum.Font.GothamBold, c.size + 1
+	local solo = killer == nil -- the killer is not known: skull and victim only
+	local killerText, victimText = solo and "" or shorten(killer), shorten(victim)
+	local function measure(text) return TextService:GetTextSize(text, size, font, Vector2.new(400, 100)).X end
+	local kw, vw = solo and 0 or measure(killerText), measure(victimText)
+	local pad = 10
+	local shown = {}
+	for _, cond in CONDITIONS do if conditions and conditions[cond.key] then table.insert(shown, cond) end end
+	local gap = solo and 22 or (c.showIcons and (8 + ICON_W + 8) or 14) + (#shown > 0 and #shown * COND_STEP - 3 + (c.showIcons and 0 or 6) or 0)
+	if solo then gap += #shown * COND_STEP end
+	local width = pad + kw + gap + vw + pad
 
-	-- shift everything down one slot, oldest falls off the end
-	for i = math.min(#Killfeed.rows + 1, c.max), 2, -1 do
-		local from, to = Killfeed.rows[i - 1], Killfeed.row(i)
-		if from and from.frame.Visible then
-			to.text.Text = from.text.Text
-			to.until_ = from.until_
-			to.frame.Visible = true
+	local frame = Util.new("CanvasGroup", {
+		Name = "Row", BackgroundColor3 = color(0, 0, 0), BackgroundTransparency = 0.38, BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(width, ROW_H), GroupTransparency = 1,
+	}, Killfeed.holder)
+	Util.new("UICorner", { CornerRadius = UDim.new(0, 5) }, frame)
+	if mine then
+		Util.new("UIStroke", { Color = color(0.92, 0.26, 0.26), Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, frame)
+	end
+	local function name(text, x, w, role, align)
+		Util.new("TextLabel", {
+			BackgroundTransparency = 1, Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(w, ROW_H),
+			Font = font, TextSize = size, Text = text, TextColor3 = roleColour(role), TextXAlignment = align,
+			TextStrokeTransparency = 0.75, TextStrokeColor3 = color(0, 0, 0),
+		}, frame)
+	end
+	if not solo then name(killerText, pad, kw, killerRole, Enum.TextXAlignment.Left) end
+	name(victimText, pad + kw + gap, vw, victimRole, Enum.TextXAlignment.Left)
+
+	local now = os.clock()
+	local row = { frame = frame, born = now, until_ = now + c.life, alive = true }
+	if solo then
+		local skull = Util.new("Frame", { Name = "Skull", BackgroundTransparency = 1, Position = UDim2.fromOffset(pad, (ROW_H - COND_SIZE) / 2), Size = UDim2.fromOffset(COND_SIZE, COND_SIZE) }, frame)
+		if not Killfeed.picture("skull", skull, COND_SIZE, COND_SIZE) then
+			for _, r in SKULL do
+				Util.new("Frame", { BackgroundColor3 = r[5] or color(0.92, 0.92, 0.92), BorderSizePixel = 0, Position = UDim2.fromOffset(r[1] * COND_SIZE / 14, r[2] * COND_SIZE / 14), Size = UDim2.fromOffset(r[3] * COND_SIZE / 14, r[4] * COND_SIZE / 14) }, skull)
+			end
+		end
+	elseif c.showIcons then
+		local slot = Util.new("Frame", {
+			Name = "Slot", BackgroundTransparency = 1, Position = UDim2.fromOffset(pad + kw + 8, (ROW_H - ICON_H) / 2),
+			Size = UDim2.fromOffset(ICON_W, ICON_H),
+		}, frame)
+		row.slot = slot
+		Killfeed.glyph(kind, slot)
+		-- the real silhouette arrives a moment later (the model has to be built once); the default icon shows until then
+		if key and Killfeed.iconProvider then   -- no key: the game did not say which weapon, so the default icon stands
+			task.spawn(function()
+				local ok, model = pcall(Killfeed.iconProvider, key, kind, tool)
+				if ok and model then
+					if row.alive and slot.Parent then
+						for _, child in slot:GetChildren() do child:Destroy() end
+						Killfeed.silhouette(model, slot)
+					else
+						model:Destroy()
+					end
+				end
+			end)
 		end
 	end
-
-	local row = Killfeed.row(1)
-	local icon = c.showIcons and (weapon == "Gun" and " [gun] " or " [knife] ") or "  "
-	row.text.Text = string.format('<font color="%s">%s</font>%s<font color="%s">%s</font>',
-		hex(roleColour(killerRole)), tostring(killer), icon,
-		hex(roleColour(victimRole)), tostring(victim))
-	row.until_ = os.clock() + c.life
-	row.frame.Visible = true
-
-	for i, r in Killfeed.rows do
-		r.frame.Position = UDim2.fromOffset(330, (i - 1) * (c.spacing + 4))
+	local conditionX = solo and (pad + 20) or (pad + kw + (c.showIcons and (8 + ICON_W + 5) or 8))
+	for i, cond in shown do
+		local holder = Util.new("Frame", {
+			Name = "Cond_" .. cond.key, BackgroundTransparency = 1,
+			Position = UDim2.fromOffset(conditionX + (i - 1) * COND_STEP, (ROW_H - COND_SIZE) / 2), Size = UDim2.fromOffset(COND_SIZE, COND_SIZE),
+		}, frame)
+		if not Killfeed.picture(cond.key, holder, COND_SIZE, COND_SIZE) then
+			for _, r in cond.rects do
+				Util.new("Frame", {
+					BackgroundColor3 = r[5] or cond.tint, BorderSizePixel = 0,
+					Position = UDim2.fromOffset(r[1] * COND_SIZE / 14, r[2] * COND_SIZE / 14), Size = UDim2.fromOffset(r[3] * COND_SIZE / 14, r[4] * COND_SIZE / 14),
+				}, holder)
+			end
+		end
+	end
+	table.insert(Killfeed.rows, row)
+	while #Killfeed.rows > c.max do
+		local oldest = table.remove(Killfeed.rows, 1)
+		oldest.alive = false
+		oldest.frame:Destroy()
 	end
 end
 
-function Killfeed.step()
+function Killfeed.step(dt)
 	local c = CONFIG.killfeed
 	local now = os.clock()
-	for _, row in Killfeed.rows do
-		if row.frame.Visible then
-			local left = row.until_ - now
-			if left <= 0 then
-				row.frame.Visible = false
-			elseif c.fadeOut and left < 0.6 then
-				local a = left / 0.6
-				row.frame.BackgroundTransparency = 1 - (0.55 * a)
-				row.text.TextTransparency = 1 - a
-			else
-				row.frame.BackgroundTransparency = 0.45
-				row.text.TextTransparency = 0
-			end
+	for i = #Killfeed.rows, 1, -1 do
+		local row = Killfeed.rows[i]
+		if now >= row.until_ then
+			row.alive = false
+			row.frame:Destroy()
+			table.remove(Killfeed.rows, i)
 		end
+	end
+	if not Killfeed.holder then return end
+	local ease = 1 - math.exp(-(dt or 1 / 60) * 14)
+	for i, row in Killfeed.rows do
+		local fadeIn = math.clamp((now - row.born) / 0.18, 0, 1)
+		local fadeOut = c.fadeOut and math.clamp((row.until_ - now) / 0.5, 0, 1) or 1
+		row.frame.GroupTransparency = 1 - math.min(fadeIn, fadeOut)
+		local target = (i - 1) * (ROW_H + GAP)
+		row.y = row.y and row.y + (target - row.y) * ease or target
+		row.frame.Position = UDim2.fromOffset(Killfeed.holder.Size.X.Offset + (1 - fadeIn) ^ 2 * 40, row.y)
 	end
 end
 
@@ -10590,24 +10770,110 @@ function Events.roleOf(player)
 	return "Innocent"
 end
 
-function Events.guessKiller(victimChar)
+-- The skin key of the weapon a player has equipped: the game keeps it on the player as EquippedKnife / EquippedGun. A host can override
+-- this per player (the skin changer does for you, since what you equip is not what you show).
+function Events.weaponKey(player, kind)
+	if Events.weaponResolver then
+		local ok, key = pcall(Events.weaponResolver, player, kind)
+		if ok and key then return key end
+	end
+	return player:GetAttribute(kind == "Gun" and "EquippedGun" or "EquippedKnife")
+end
+Killfeed.resolveKey = Events.weaponKey
+
+-- The role the host reports for a player, or nil when it does not know (lobby, no provider): "No Role" counts as unknown.
+function Events.rawRole(player)
+	if not Events.roleProvider then return nil end
+	local ok, role = pcall(Events.roleProvider, player)
+	if ok and role and role ~= "No Role" then return role end
+	return nil
+end
+
+-- Who killed the victim, found from roles: the murderer killed most people, and the sheriff or hero killed the murderer. The nearest
+-- of those holding a weapon wins (up to 300 studs: guns are long range); with nobody holding one, the murderer if there is exactly one.
+-- Without role information it falls back to the nearest weapon holder within CONFIG.events.radius.
+function Events.guessKiller(victimChar, victim)
 	local root = victimChar:FindFirstChild("HumanoidRootPart")
 	if not root then return nil, nil end
-	local best, bestDist, weapon
+	local victimRole = victim and Events.rawRole(victim)
+	local hasRoles = victimRole ~= nil
+	local best, bestDist, weapon, bestTool
+	local murderers = {}
 	for _, player in Players:GetPlayers() do
-		if player ~= Players:GetPlayerFromCharacter(victimChar) then
+		if player ~= victim then
+			local role = hasRoles and Events.rawRole(player) or nil
+			local plausible
+			if not hasRoles then plausible = true
+			elseif victimRole == "Murderer" then plausible = role == "Sheriff" or role == "Hero"
+			else plausible = role == "Murderer" or role == "Sheriff" or role == "Hero" end
+			if role == "Murderer" then table.insert(murderers, player) end
 			local char = player.Character
 			local tool = char and char:FindFirstChildOfClass("Tool")
 			local theirRoot = char and char:FindFirstChild("HumanoidRootPart")
-			if tool and theirRoot then
+			if plausible and tool and theirRoot then
 				local d = (theirRoot.Position - root.Position).Magnitude
-				if d <= CONFIG.events.radius and (not bestDist or d < bestDist) then
-					best, bestDist, weapon = player, d, tool.Name
+				local limit = hasRoles and 300 or CONFIG.events.radius
+				if d <= limit and (not bestDist or d < bestDist) then
+					best, bestDist, weapon, bestTool = player, d, tool.Name, tool
 				end
 			end
 		end
 	end
-	return best, weapon
+	if not best and hasRoles and victimRole ~= "Murderer" and #murderers == 1 then best, weapon = murderers[1], "Knife" end
+	return best, weapon, bestTool
+end
+
+-- Thrown knives carry the CollectionService tag "ThrowingKnife"; each has a HandleLink pointing at the thrower's knife handle. They are
+-- remembered with their last position for a few seconds, because the knife is gone by the time Died fires.
+Events.knives = {}
+local function ownerOfTool(tool)
+	local parent = tool and tool.Parent
+	if not parent then return nil end
+	return Players:GetPlayerFromCharacter(parent) or (parent:IsA("Backpack") and parent.Parent) or nil
+end
+function Events.trackKnife(model)
+	local link = model:WaitForChild("HandleLink", 3)
+	local handle = link and link.Value
+	local tool = handle and handle:FindFirstAncestorOfClass("Tool")
+	Events.knives[model] = { thrower = ownerOfTool(tool), tool = tool, seen = os.clock() }
+end
+function Events.stepKnives()
+	local now = os.clock()
+	for model, rec in Events.knives do
+		local visual = model.Parent and (model:FindFirstChild("KnifeVisual") or model:FindFirstChild("BladePosition"))
+		if visual and visual:IsA("BasePart") then rec.last, rec.seen = visual.Position, now end
+		if now - rec.seen > 4 then Events.knives[model] = nil end
+	end
+end
+-- a knife that was in flight within a second of the death and within 14 studs of the victim
+function Events.knifeNear(position)
+	local now = os.clock()
+	for _, rec in Events.knives do
+		if rec.last and now - rec.seen < 1.2 and (rec.last - position).Magnitude < 14 then return rec end
+	end
+	return nil
+end
+-- in the air: nothing solid within 4.6 studs under the root (standing it is about 3)
+function Events.airborne(char, root)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { char }
+	return Workspace:Raycast(root.Position, Vector3.new(0, -4.6, 0), params) == nil
+end
+-- a solid, visible part between the killer's head and the victim: the shot went through something
+function Events.throughWall(killer, victimChar)
+	local killerChar = killer and killer.Character
+	local from = killerChar and (killerChar:FindFirstChild("Head") or killerChar:FindFirstChild("HumanoidRootPart"))
+	local to = victimChar:FindFirstChild("HumanoidRootPart")
+	if not from or not to then return false end
+	local ignore = { killerChar, victimChar }
+	local ok, passthrough = pcall(game:GetService("CollectionService").GetTagged, game:GetService("CollectionService"), "WeaponPassthrough")
+	if ok then for _, part in passthrough do table.insert(ignore, part) end end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignore
+	local hit = Workspace:Raycast(from.Position, to.Position - from.Position, params)
+	return hit ~= nil and hit.Instance.CanCollide and hit.Instance.Transparency < 0.9
 end
 
 function Events.watch(player)
@@ -10617,10 +10883,21 @@ function Events.watch(player)
 
 		Util.connect(humanoid.Died, function()
 			if not CONFIG.events.auto then return end
-			local killer, weapon = Events.guessKiller(char)
+			-- with a role source, a death of someone without a round role is the lobby or a round reset, not a kill
+			if Events.roleProvider and not Events.rawRole(player) then return end
+			local killer, weapon, tool = Events.guessKiller(char, player)
+			local root = char:FindFirstChild("HumanoidRootPart")
+			local conditions = {}
+			local knife = root and Events.knifeNear(root.Position)
+			if knife then
+				conditions.thrown = true
+				if knife.thrower then killer, weapon, tool = knife.thrower, "Knife", knife.tool or tool end
+			end
+			if root then conditions.air = Events.airborne(char, root) end
+			conditions.wall = weapon == "Gun" and not conditions.thrown and killer ~= nil and Events.throughWall(killer, char)
 			Killfeed.push(
-				killer and killer.Name or "?", player.Name,
-				killer and Events.roleOf(killer) or "Innocent", Events.roleOf(player), weapon)
+				killer and killer.Name or nil, player.Name,
+				killer and Events.roleOf(killer) or "Innocent", Events.roleOf(player), weapon, nil, tool, conditions)
 			if killer == LP then
 				Killstreak.add()
 				Sounds.kill()
@@ -10648,6 +10925,10 @@ function Events.watch(player)
 end
 
 function Events.install()
+	local collection = game:GetService("CollectionService")
+	for _, model in collection:GetTagged("ThrowingKnife") do task.spawn(Events.trackKnife, model) end
+	Util.connect(collection:GetInstanceAddedSignal("ThrowingKnife"), function(model) task.spawn(Events.trackKnife, model) end)
+	Util.connect(RunService.Heartbeat, Events.stepKnives)
 	for _, player in Players:GetPlayers() do Events.watch(player) end
 	Util.connect(Players.PlayerAdded, Events.watch)
 end
@@ -10686,7 +10967,7 @@ function Visuals.init()
 		Cinematic.step(dt)
 		CameraFx.step(dt)
 		Fov.step()
-		Killfeed.step()
+		Killfeed.step(dt)
 	end)
 	return Visuals
 end
@@ -10706,8 +10987,8 @@ function Visuals.cinematic(on) CONFIG.cinematic.on = on and true or false; Cinem
 function Visuals.filter(name) CONFIG.photo.filter = name; Photo.filter() end
 
 -- feed real events in if you have a better source than the heuristic
-function Visuals.onKill(killer, victim, killerRole, victimRole, weapon)
-	Killfeed.push(killer, victim, killerRole, victimRole, weapon)
+function Visuals.onKill(killer, victim, killerRole, victimRole, weapon, key, tool, conditions)
+	Killfeed.push(killer, victim, killerRole, victimRole, weapon, key, tool, conditions)
 	if killer == LP.Name then Killstreak.add(); Sounds.kill(); CameraFx.kick() end
 end
 function Visuals.onDamage(worldPosition, amount) Damage.show(worldPosition, amount) end
@@ -10715,6 +10996,11 @@ function Visuals.onRoundStart(text, sub) Rounds.play("start", text or "ROUND STA
 function Visuals.onRoundEnd(text, sub) Rounds.play("end", text or "ROUND OVER", sub) end
 function Visuals.onVictory(text, sub, tint) Victory.show(text, sub, tint) end
 function Visuals.setRoleProvider(fn) Events.roleProvider = fn end
+Visuals.detect = { airborne = Events.airborne, throughWall = Events.throughWall, knifeNear = Events.knifeNear, trackKnife = Events.trackKnife, guessKiller = Events.guessKiller, rawRole = Events.rawRole }
+function Visuals.prefetchSounds() Sounds.prefetch() end
+function Visuals.previewSound(which) if which == "kill" then Sounds.kill(true) else Sounds.hit(true) end end
+function Visuals.setWeaponIcons(fn) Killfeed.iconProvider = fn end       -- fn(key, kind) -> a flat model to draw as the icon, or nil for the default icon
+function Visuals.setWeaponResolver(fn) Events.weaponResolver = fn end   -- fn(player, kind) -> skin key or nil
 function Visuals.crosshairPreview(parent, scale) return Crosshair.preview(parent, scale) end
 
 function Visuals.unload()
@@ -10763,8 +11049,8 @@ local MAP={
  TexOn={'textures','on'},TexMaterial={'textures','material'},TexRecolor={'textures','recolor'},TexTint={'textures','tint'},TexBlend={'textures','blend',pct},TexMcTile={'textures','mcTile'},
  CrossOn={'crosshair','on'},CrossShape={'crosshair','shape'},CrossSize={'crosshair','size'},CrossGap={'crosshair','gap'},CrossThickness={'crosshair','thickness'},
  CrossColor={'crosshair','colour'},CrossOutline={'crosshair','outline'},CrossReplace={'crosshair','replaceCursor'},CrossDot={'crosshair','dot'},CrossDynamic={'crosshair','dynamic'},
- HitSoundOn={'sounds','hitOn'},HitSoundVol={'sounds','hitVolume',pct},KillSoundOn={'sounds','killOn'},KillSoundVol={'sounds','killVolume',pct},
- KillfeedOn={'killfeed','on'},KillstreakOn={'killstreak','on'},DamageOn={'damage','on'},CamFxOn={'camera','on'},CamFovOn={'fov','on'},CamFov={'fov','value'},
+ HitSoundOn={'sounds','hitOn'},HitSoundName={'sounds','hitName'},KillSoundName={'sounds','killName'},HitSoundVol={'sounds','hitVolume',pct},KillSoundOn={'sounds','killOn'},KillSoundVol={'sounds','killVolume',pct},
+ KillfeedOn={'killfeed','on'},KillfeedIcons={'killfeed','showIcons'},KillstreakOn={'killstreak','on'},DamageOn={'damage','on'},CamFxOn={'camera','on'},CamFovOn={'fov','on'},CamFov={'fov','value'},
  RoundsOn={'rounds','on'},RoundStartAnim={'rounds','startAnim'},RoundEndAnim={'rounds','endAnim'},VictoryOn={'victory','on'},VictoryStyle={'victory','style'},
  VmOn={'viewmodel','on'},VmX={'viewmodel','x'},VmY={'viewmodel','y'},VmZ={'viewmodel','z'},VmFov={'viewmodel','fov'},
  CinOn={'cinematic','on'},CinBars={'cinematic','bars'},CinGrain={'cinematic','grain'},
@@ -10781,6 +11067,7 @@ function World.new(h,Visuals)
   Visuals.setRoleProvider(function(player)local role=h:role(player);return role end)
   Visuals.init()
  end
+ h.previewSound=function(which)start()Visuals.previewSound(which)end
  for key,m in pairs(MAP)do
   h.setters[key]=function(value)
    local section=Visuals.CONFIG[m[1]]
@@ -10788,6 +11075,7 @@ function World.new(h,Visuals)
    start()
    section[m[2]]=(m[3]or same)(value)
    if m[1]=='cinematic'and m[2]=='on'then Visuals.cinematic(value)
+   elseif m[1]=='sounds'and(m[2]=='hitName'or m[2]=='killName')then Visuals.prefetchSounds()
    elseif APPLIED[m[1]]then Visuals.applyAll()end
    return true
   end
@@ -10823,6 +11111,87 @@ function World.new(h,Visuals)
  return self
 end
 return World
+
+end)()
+modules.KillIcons=(function()
+-- Weapon icons for the kill feed. A player's equipped weapon is a skin key (EquippedKnife / EquippedGun). Common, Uncommon and Rare
+-- skins get the feed's default knife or gun icon; Legendary and above (Godly, Ancient, Unique, Classic, events...) get a flat white
+-- silhouette of their own model, built once with the skin changer's model builder and cached.
+local KillIcons={}
+local PLAIN={Common=true,Uncommon=true,Rare=true}
+
+function KillIcons.new(h,Visuals,SkinChanger)
+ local self={templates={},cache={}}
+ local sync;pcall(function()sync=require(h.ReplicatedStorage.Database.Sync)end)
+ local byKey,byName={},{}
+ for _,e in ipairs(h.skins.entries)do byKey[e.key]=e;byName[e.t..'|'..tostring(e.nm):lower()]=e end
+
+ -- Everything that would colour or light the model is removed: it must read as a shape, not as a picture.
+ local function flatten(model)
+  for _,d in ipairs(model:GetDescendants())do
+   if d:IsA('BasePart')then
+    if d.Transparency>=.9 then d:Destroy()
+    else d.Color=Color3.new(1,1,1);d.Material=Enum.Material.SmoothPlastic;d.Reflectance=0;d.CastShadow=false;if d:IsA('MeshPart')then pcall(function()d.TextureID=''end)end end
+   elseif d:IsA('SpecialMesh')then d.TextureId=''
+   elseif d:IsA('SurfaceAppearance')or d:IsA('Decal')or d:IsA('Texture')or d:IsA('ParticleEmitter')or d:IsA('Light')or d:IsA('Beam')or d:IsA('Trail')
+    or d:IsA('Sound')or d:IsA('Fire')or d:IsA('Smoke')or d:IsA('Sparkles')then d:Destroy()end
+  end
+ end
+
+ -- A model of the killer's real tool at the moment of the kill, for skins the database has no model of (new events, anything missing).
+ -- Parts keep their world positions, so the grip point is the hand's position: handle * Grip^-1.
+ local function fromTool(tool)
+  local handle=tool:FindFirstChild('Handle');if not handle or not handle:IsA('BasePart')then return nil end
+  local model=Instance.new('Model')
+  for _,d in ipairs(tool:GetDescendants())do
+   if d:IsA('BasePart')and d.Transparency<.9 then
+    local ok,copy=pcall(d.Clone,d)
+    if ok and copy then
+     for _,child in ipairs(copy:GetChildren())do if not child:IsA('DataModelMesh')then child:Destroy()end end -- scripts, welds, effects, attachments go
+     copy.Anchored=true;copy.CFrame=d.CFrame;copy.Parent=model
+    end
+   end
+  end
+  if #model:GetChildren()==0 then model:Destroy();return nil end
+  local ok,hand=pcall(function()return(handle.CFrame*tool.Grip:Inverse()).Position end)
+  if ok then model:SetAttribute('grip',hand)end
+  return model
+ end
+
+ Visuals.setWeaponIcons(function(key,_kind,tool)
+  local entry=byKey[key]
+  local rarity=sync and sync.Weapons and sync.Weapons[key]and sync.Weapons[key].Rarity or entry and entry.rarity
+  if PLAIN[rarity]or key=='DefaultKnife'or key=='DefaultGun'then return nil end
+  local template=self.templates[key]
+  if template==nil then
+   self.templates[key]=false -- being built; a second request meanwhile just keeps the default icon
+   local model
+   if entry then
+    model=SkinChanger.preview(self.cache,entry)
+    if model then
+     -- where the hand holds it, in the model's own space: that is the handle end, which the icon puts on the right
+     local g=entry.raw and entry.raw.g;if type(g)=='table'and #g>=3 then model:SetAttribute('grip',Vector3.new(g[1],g[2],g[3]))end
+    end
+   end
+   if not model and tool and tool.Parent then model=fromTool(tool)end
+   if model then flatten(model);self.templates[key]=model else self.templates[key]=nil end -- nil: try again with the next kill
+   template=self.templates[key]
+  end
+  return template and template:Clone()or nil
+ end)
+ -- What you show is what you chose in the skin changer, not what the game has you equipped.
+ Visuals.setWeaponResolver(function(player,kind)
+  if player~=h.me or not h.values.SkinChanger then return nil end
+  local label=h.values[kind=='Gun'and'SkinGun'or'SkinKnife']
+  if not label or label==''or label=='Real'then return nil end
+  local entry=byKey[label]or byName[kind..'|'..tostring(label):lower()]
+  return entry and entry.t==kind and entry.key or nil
+ end)
+ h.cleanups[#h.cleanups+1]=function()for _,model in pairs(self.templates)do if model then pcall(function()model:Destroy()end)end end end
+ h.killIcons=self
+ return self
+end
+return KillIcons
 
 end)()
 modules.SkinExtras=(function()
@@ -11592,6 +11961,8 @@ function HubUI.new(h,Snowfall,combat,farm,esp,boxes,tools)
  action('Style','Presets','Delete Preset',function()tools.editor:deletePreset()end).doubleclick=true
  action('Style','Presets','Reset This Element',function()tools.editor:resetElement()end)
  action('Style','Presets','Reset This Role',function()tools.editor:resetRole()end).doubleclick=true
+ action('World','Feedback','Preview Hit Sound',function()h.previewSound('hit')end)
+ action('World','Feedback','Preview Kill Sound',function()h.previewSound('kill')end)
  action('Style','Presets','Open Preview',function()tools.preview:toggle()end)
  action('Chams','Cham presets','Save Cham Preset',function()tools.editor:saveChamPreset()end)
  action('Chams','Cham presets','Load Cham Preset',function()tools.editor:loadChamPreset()end)
@@ -11849,6 +12220,7 @@ function Runtime.start(modules,Library,monitor)
   modules.Search.new(h)
   modules.SearchBar.new(h)
   local world=modules.World.new(h,modules.Visuals)
+  modules.KillIcons.new(h,modules.Visuals,modules.SkinChanger)
   local extras=modules.SkinExtras.new(h,h.skins,world,h.skins.entries)
   local preview=modules.EspPreview.new(h,esp,modules.EspStyle)
   local skinPreview=modules.SkinPreview.new(h,extras,modules.SkinChanger,h.skins.entries)
