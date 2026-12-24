@@ -1,0 +1,83 @@
+{
+  "permission": "User confirmed redistribution permission in the task conversation.",
+  "pack": "Classic DotA announcer responses, as hosted by DotAWiki.",
+  "files": [
+    {
+      "key": "double",
+      "page": "https://dotawiki.de/index.php?title=Datei:DoubleKill.ogg",
+      "url": "https://dotawiki.de/images/e/e0/DoubleKill.ogg",
+      "seconds": 2.0,
+      "bytes": 20551
+    },
+    {
+      "key": "triple",
+      "page": "https://dotawiki.de/index.php?title=Datei:TripleKill.ogg",
+      "url": "https://dotawiki.de/images/a/a6/TripleKill.ogg",
+      "seconds": 1.72,
+      "bytes": 19497
+    },
+    {
+      "key": "ultra",
+      "page": "https://dotawiki.de/index.php?title=Datei:UltraKill.ogg",
+      "url": "https://dotawiki.de/images/5/54/UltraKill.ogg",
+      "seconds": 2.48,
+      "bytes": 23486
+    },
+    {
+      "key": "rampage",
+      "page": "https://dotawiki.de/index.php?title=Datei:Rampage.ogg",
+      "url": "https://dotawiki.de/images/a/aa/Rampage.ogg",
+      "seconds": 1.73,
+      "bytes": 19205
+    },
+    {
+      "key": "spree",
+      "page": "https://dotawiki.de/index.php?title=Datei:KillingSpree.ogg",
+      "url": "https://dotawiki.de/images/0/0f/KillingSpree.ogg",
+      "seconds": 2.0,
+      "bytes": 20757
+    },
+    {
+      "key": "dominating",
+      "page": "https://dotawiki.de/index.php?title=Datei:Dominating.ogg",
+      "url": "https://dotawiki.de/images/b/b2/Dominating.ogg",
+      "seconds": 1.51,
+      "bytes": 18690
+    },
+    {
+      "key": "mega",
+      "page": "https://dotawiki.de/index.php?title=Datei:MegaKill.ogg",
+      "url": "https://dotawiki.de/images/5/51/MegaKill.ogg",
+      "seconds": 2.06,
+      "bytes": 21112
+    },
+    {
+      "key": "unstoppable",
+      "page": "https://dotawiki.de/index.php?title=Datei:Unstopable.ogg",
+      "url": "https://dotawiki.de/images/3/33/Unstopable.ogg",
+      "seconds": 1.86,
+      "bytes": 19849
+    },
+    {
+      "key": "wicked",
+      "page": "https://dotawiki.de/index.php?title=Datei:WickedSick.ogg",
+      "url": "https://dotawiki.de/images/a/a1/WickedSick.ogg",
+      "seconds": 2.14,
+      "bytes": 23368
+    },
+    {
+      "key": "monster",
+      "page": "https://dotawiki.de/index.php?title=Datei:MonsterKill.ogg",
+      "url": "https://dotawiki.de/images/7/7b/MonsterKill.ogg",
+      "seconds": 3.032667,
+      "bytes": 29693
+    },
+    {
+      "key": "godlike",
+      "page": "https://dotawiki.de/index.php?title=Datei:Godlike.ogg",
+      "url": "https://dotawiki.de/images/3/30/Godlike.ogg",
+      "seconds": 1.72,
+      "bytes": 19003
+    }
+  ]
+}
