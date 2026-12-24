@@ -1,7 +1,8 @@
 # Visual sources
 
-- Burning RAMPAGE: generated with https://cooltext.com/Logo-Design-Burning, text RAMPAGE, size 60. The original five-frame transparent GIF is retained; FFmpeg converted it to a 5x1 PNG sprite sheet (512x128 cells).
-- Fortnite Victory Royale visual reference and video-only animation: https://www.youtube.com/watch?v=mX7QXdRk7iI (GreenScreenEffects, Fortnite Victory Royale | Green Screen). Downloaded with yt-dlp using a format constrained to acodec=none. FFprobe verified that the downloaded file has no audio stream. The upper banner was chroma-keyed and sampled at 20 FPS into four 5x4 sheets, 512x128 per cell. The original music/jingle is deliberately absent.
+- Burning RAMPAGE: generated with https://cooltext.com/Logo-Design-Burning, text RAMPAGE, size 60. The original five-frame transparent GIF is retained; FFmpeg converted it to a 2x3 PNG sprite sheet, 1024x384 (512x128 cells; sixth cell unused).
+- Fortnite Victory Royale visual reference and video-only animation: https://www.youtube.com/watch?v=mX7QXdRk7iI (GreenScreenEffects, Fortnite Victory Royale | Green Screen). Downloaded with yt-dlp using a format constrained to acodec=none. FFprobe verified that the downloaded file has no audio stream. The upper banner was chroma-keyed, sampled at 20 FPS, and packed into five 2x8 sheets, each exactly 1024x1024, with 512x128 cells. The blank lead-in is trimmed and the final frame is held. The original music/jingle is deliberately absent.
 - The UI only displays the banner over gameplay. It adds no dark full-screen backdrop and no confetti.
+- All runtime PNGs stay within 1024x1024, avoiding client texture downscaling that would invalidate pixel offsets. Versioned filenames prevent reuse of the previous oversized sprites in caches.
 
 These source/game graphics remain the property of their respective creators. Generating or converting an asset does not transfer its copyright.
