@@ -42,3 +42,11 @@ None of this has been run in Roblox or compiled with the Luau CLI. `docs/control
 - **Coin ESP** distance is measured from the camera, and the top of the slider means no limit.
 
 Verified on a live client: the dropped gun is `Workspace.<Map>.GunDrop`; coins carry `CoinID` and a `TouchInterest`; `PlayerData` rows use `Role`, `Dead` and `Killed`; every remote and module the Boxes and Prestige code touches exists; the gun and knife remotes match what the code sends. A synthetic `GunFired` and a synthetic `ThrowingKnife` each drew a beam and were cleaned up. Not verified: a real knife kill, Kill All range, Auto Open boxes, aim features against a live target.
+
+## Snowfall UI replaces Quartz
+
+The menu is now the Drawing-based Snowfall UI (`src/Snowfall.luau`, generated from `snowfall-ui.lua`: library only, with the demo menu removed and a few patches: its two dead imgur fetches, the demo button and Home-key blocks, folder names, a 560x720 window, and `unload` now also removes the cursor image and the loading text, which used to stay on screen). Open and close with RightShift. `src/HubUI.luau` builds the menu from the catalog (colors are an extra on a toggle because the library has no standalone color picker), packs each tab into two columns and folds groups into tabbed boxes when a column would overflow, and keeps the menu and `h.values` in step with a 10 Hz poll in both directions. Live readouts (farm, stats, round, boxes) are buttons whose text is rewritten, because the library has no label. The player list, spectate, teleport and the config save/load use the library's own elements; "Import config JSON" now reads the clipboard because its text boxes hold 28 characters.
+
+Player ESP, the aim circle and the target marker are Drawing objects in the same style (black outlined boxes, left health bar, Plex text, filled arrows). Gun and coin ESP are Highlight chams.
+
+Checked on a live client: the bundle loads, every tab fits the window, menu to code and code to menu sync for toggles, sliders, dropdowns and colors, keybind flips, the library's config save and load round trip, buttons, the player list, unload leaves no Drawing images behind. Not checked: how it looks on screen (no screenshots were possible), and mouse clicks on the menu.

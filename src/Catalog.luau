@@ -50,8 +50,11 @@ color('Combat','Tracers','TracerColor','Tracer Color',{110,210,255})
 toggle('Combat','Tracers','TracerOthers','Show Other Players\' Shots',true)
 slider('Combat','Tracers','TracerWidth','Tracer Width',.15,.02,.5,2);slider('Combat','Tracers','TracerDuration','Tracer Duration',1.2,.3,4,1)
 toggle('Sheriff','Shooting','AutoShoot','Auto Shoot Murder');toggle('Sheriff','Shooting','AutoGun','Auto Pick Up Gun');toggle('Sheriff','Shooting','Wallbang','Wallbang')
+slider('Sheriff','Shooting','AutoGunDistance','Pickup Distance',1000,10,1000)
+toggle('Sheriff','Shooting','GrabGun','Pick Up Gun Now')
 choice('Sheriff','Shooting','ShotTiming','Shot Timing','Accurate',{'Accurate','Instant'})
 choice('Sheriff','Aim','AimType','AimBot Type','Direct',{'Direct','Flick Shot'})
+choice('Sheriff','Aim','AimPart','Aim Point','Torso',{'Torso','Head'})
 toggle('Sheriff','Aim','SilentAim','Silent Aim');toggle('Sheriff','Aim','Resolver','Resolver',true)
 slider('Sheriff','Aim','Prediction','Prediction (ms)',60,0,200)
 slider('Sheriff','Aim','FlickSpeed','Flick Speed',5,1,10)
@@ -69,7 +72,6 @@ slider('Murderer','Throwing','AutoRange','Auto Range',70,20,200)
 toggle('Visuals','Player ESP','ESP','Enable ESP')
 for _,role in ipairs({'Murderer','Sheriff','Hero','Innocent','No Role'})do toggle('Visuals','Player ESP','Show'..role:gsub(' ',''),'Show '..role,true)end
 slider('Visuals','Player ESP','ESPRange','Max Distance',1000,50,2000)
-slider('Visuals','Player ESP','ESPHertz','ESP refresh rate',60,15,120)
 toggle('Visuals','Player ESP','Visibility','Visibility Check');toggle('Visuals','Player ESP','DimHidden','Dim Hidden',true)
 toggle('Visuals','Boxes','Boxes','Player Box',true)
 toggle('Visuals','Boxes','BoxGlow','Box Glow',true)
@@ -89,12 +91,15 @@ toggle('Visuals','Chams and lines','Tracers','Tracers');choice('Visuals','Chams 
 slider('Visuals','Chams and lines','LineWidth','Tracer Thickness',1,1,4)
 toggle('Visuals','Chams and lines','Offscreen','Offscreen Arrows')
 toggle('Visuals','Objects','GunESP','Dropped Gun ESP');toggle('Visuals','Objects','CoinESP','Coin ESP')
-slider('Visuals','Objects','CoinRange','Coin Distance',300,20,2000)
+slider('Visuals','Objects','CoinRange','Coin Distance',2000,20,2000)
+choice('Visuals','Objects','CoinESPStyle','Coin Style','Highlight',{'Highlight','Marker','Both'})
 choice('Visuals','Objects','CoinESPFilter','Coin Filter','All',{'All','SnowToken','Coin'})
 toggle('Visuals','Objects','CoinESPWalls','Coin Through Walls',true)
 slider('Visuals','Objects','CoinESPFill','Coin Fill Strength',35,0,100)
 slider('Visuals','Objects','CoinESPOutline','Coin Outline Strength',100,0,100)
 color('Visuals','Objects','CoinESPColor','Coin Color',{255,200,60})
+color('Visuals','Objects','CoinEventColor','Event Coin Color',{110,210,255})
+color('Visuals','Objects','GunESPColor','Gun Color',{80,230,110})
 for _,r in ipairs({{'MurdererColor','Murderer Color',{255,64,64}},{'SheriffColor','Sheriff Color',{80,150,255}},{'HeroColor','Hero Color',{255,210,60}},{'InnocentColor','Innocent Color',{90,230,130}},{'UnknownColor','No Role Color',{176,182,204}}})do color('Visuals','Role colors',r[1],r[2],r[3])end
 for _,r in ipairs({{'NoShadows','No Shadows'},{'NoLights','No Map Lights'},{'NoPost','No Post Effects'},{'NoParticles','No Particles'},{'NoTextures','No Textures'},{'Plastic','Plastic Materials'},{'AntiGlare','Anti-Glare'}})do toggle('Settings','Optimizer',r[1],r[2])end
 slider('Settings','Optimizer','Darken','Darken',45,0,100)
@@ -123,8 +128,8 @@ local hints={
  AimAssist='Hold right mouse to pull the camera toward the murderer.',AimResponse='How fast the camera follows. Lower is faster.',
  FOV='Shows the aim circle.',FOVSize='Circle radius in pixels.',FOVTransparency='0 is solid, 100 is invisible.',FOVFilled='Fills the aim circle.',FOVFill='Fill opacity, in percent.',
  BulletTracers='Draws a line for every confirmed gun shot.',KnifeTracers='Draws a line that follows each thrown knife.',TracerOthers='Also draws other players\' shots and throws, not only yours.',TracerWidth='Line width in studs.',TracerDuration='Seconds the line takes to fade.',
- AutoShoot='Shoots the murderer when you hold the gun.',AutoGun='Picks up a dropped gun within 10 studs.',Wallbang='Shoots through walls.',
- ShotTiming='Accurate waits 0.55 s between shots. Instant waits 0.15 s.',AimType='Direct snaps to the target. Flick Shot turns the camera briefly, then back.',
+ AutoShoot='Shoots the murderer when you hold the gun.',AutoGun='Grabs a dropped gun by touching it, from any distance up to Pickup Distance. Only works while you are a living innocent.',AutoGunDistance='Farthest drop Auto Pick Up Gun will go for. The top of the slider means no limit.',GrabGun='Grabs the dropped gun now. Bind a key to it.',AimPoint='Torso is the biggest target. Head is smaller but can be worth more.',Wallbang='Shoots through walls.',
+ ShotTiming='The gun can only fire about every 3 s, and the script learns the exact gap from the server. Accurate only shoots a murderer within 150 studs. Instant shoots as soon as the gun is ready.',AimType='Direct snaps to the target. Flick Shot turns the camera briefly, then back.',
  SilentAim='Aims through the weapon code in the game. Needs a compatible game version.',Resolver='Uses recent movement to work out where the target really is.',
  Prediction='How far ahead to aim, in milliseconds.',FlickSpeed='How quick the flick is.',FlickReturn='How much of the flick turns back, in percent.',
  KillAura='Attacks players inside the radius.',AuraRadius='Radius in studs.',KillAll='Attacks everyone at any distance.',KillGun='Targets players holding the gun.',
@@ -132,7 +137,7 @@ local hints={
  KnifeMode='Smart favors players with guns. Nearest is closest to you. Crosshair is closest to your cursor.',KnifeDistance='Farthest target, in studs.',KnifeFOV='Widest angle a target can be at.',
  KnifeWall='Skips targets behind walls.',KnifePredict='Leads the target using its movement.',KnifeLead='Scales the lead. 100 is normal.',Sticky='Keeps the same target until it is gone.',
  TargetMarker='Marks the current target.',AutoRange='Auto Throw only fires inside this many studs.',
- ESP='Draws boxes and info on players. The preview window shows the layout.',ESPRange='Hides players farther away than this, in studs.',ESPHertz='Updates per second.',
+ ESP='Draws boxes and info on players. Redraws every frame.',ESPRange='Hides players farther away than this, in studs.',
  Visibility='Checks if each player is in line of sight.',DimHidden='Dims players behind walls instead of hiding them.',
  Boxes='Box around each player.',BoxGlow='Soft glow around full boxes.',BoxStyle='Corners draws the corners only. Full draws the whole box.',BoxThickness='Line width in pixels.',
  CornerLength='Corner size, in percent of the box.',BoxFill='Fills the box.',FillAlpha='Fill opacity, in percent.',Outline='Dark outline on text and bars.',
@@ -140,9 +145,9 @@ local hints={
  Names='Name above the box.',NameMode='Display name, username or both.',RoleText='Role next to the box.',Distance='Distance under the box.',Weapons='Held tool under the distance.',TextSize='Text size in pixels.',
  Chams='Highlights the whole character.',ChamsThrough='Shows highlights through walls.',ChamAlpha='Fill opacity, in percent.',ChamOutline='Thin outline on the highlight.',
  Tracers='Line from the screen edge to each player.',TracerFrom='Where the lines start.',LineWidth='Line width in pixels.',Offscreen='Arrows for players who are off screen.',
- GunESP='Highlights and labels the dropped gun.',CoinESP='Highlights the nearest coins. Roblox draws at most 31 highlights, so only the 31 nearest are lit.',CoinRange='Coins farther from the camera than this are not highlighted, in studs. The top of the slider means no limit.',
+ GunESP='Chams on the dropped gun, in the same style as the player chams.',GunESPColor='Color of the dropped gun chams.',CoinESP='Highlights the nearest coins. Roblox draws at most 31 highlights, so only the 31 nearest are lit.',CoinRange='Coins farther from the camera than this are not shown, in studs. The top of the slider means no limit.',CoinESPStyle='Highlight outlines the nearest coins (Roblox draws 31 highlights at most, shared with player chams). Marker draws a dot on every coin. Both does both.',
  CoinESPFilter='All lights every coin. SnowToken lights only the event coins. Coin lights only regular coins.',CoinESPWalls='Shows coin highlights through walls.',
- CoinESPFill='Fill opacity of the coin highlight, in percent.',CoinESPOutline='Outline opacity of the coin highlight, in percent.',CoinESPColor='Color of the coin highlight.',
+ CoinESPFill='Fill opacity of the coin highlight, in percent.',CoinESPOutline='Outline opacity of the coin highlight, in percent.',CoinESPColor='Color of regular coins.',CoinEventColor='Color of event coins (the Snow Tokens now; whatever the event coin is called next). Any coin that is not a plain Coin uses it.',
  NoShadows='Turns off shadows.',NoLights='Turns off map lights.',NoPost='Turns off post-processing but keeps Anti-Glare.',NoParticles='Turns off particles and trails.',
  NoTextures='Strips textures.',Plastic='Swaps materials for plastic.',Darken='How dark Optimizer makes the world, in percent.',
  FPSUnlock='Raises the FPS cap to 9999 if your executor can.',LowGraphics='Drops graphics quality and simplifies materials.',SimplePlayers='Simplifies other players.',

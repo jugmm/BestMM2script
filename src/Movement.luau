@@ -38,10 +38,15 @@ function Movement.new(h,Scope)
  function self:step(dt)
   local v=h.values;local char,root,hum=h:avatar();self:partsFor(char);if not char then return end
   local noclip=v.NoClip or v.Fly or self.farming
-  for part in pairs(self.parts)do
-   if not part.Parent then self.parts[part]=nil
-   elseif noclip then self.motion:patch(part,'CanCollide',false)else self.motion:restore(part,'CanCollide')end
+  -- Only parts that still collide are touched while noclip is on, and nothing is touched while it is off.
+  if noclip then
+   for part in pairs(self.parts)do
+    if not part.Parent then self.parts[part]=nil elseif part.CanCollide then self.motion:patch(part,'CanCollide',false)end
+   end
+  elseif self.noclipWas then
+   for part in pairs(self.parts)do self.motion:restore(part,'CanCollide')end
   end
+  self.noclipWas=noclip
   if v.Speed and v.SpeedMethod=='WalkSpeed'then self.motion:patch(hum,'WalkSpeed',v.WalkSpeed)else self.motion:restore(hum,'WalkSpeed')end
   if v.Speed and v.SpeedMethod=='CFrame'and not v.Fly and not self.farming then root.CFrame+=hum.MoveDirection*math.max(0,v.WalkSpeed-hum.WalkSpeed)*math.min(dt,.05)end
   if v.Jump then self.motion:patch(hum,'UseJumpPower',true);self.motion:patch(hum,'JumpPower',v.JumpPower)else self.motion:restore(hum,'JumpPower');self.motion:restore(hum,'UseJumpPower')end

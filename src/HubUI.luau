@@ -1,53 +1,167 @@
--- Builds the menu on Quartz. Every catalog row becomes one element whose flag is the row key.
+-- Builds the menu on Snowfall UI (Drawing based). Every catalog row becomes one option; a poll keeps the menu and h.values in step,
+-- so config loads, key presses and code that calls h:set all end up on screen and the other way round.
 local HubUI={}
-function HubUI.new(h,Library,combat,farm,esp,boxes)
- local self={controls={},groups={},tabs={},syncing=false,nextStats=0}
- local rgb=Color3.fromRGB
- -- Colors are Quartz theme keys. Christmas is the default while the event runs; Classic is Quartz's own palette.
- local THEMES={
-  ['Teal Glass']={Accent=rgb(84,222,204),Background=rgb(20,68,68),PageHolder=rgb(14,54,56),PageBackground=rgb(22,76,76),ElementBackground=rgb(17,62,62),
-   Outline=rgb(70,160,152),SelectedText=rgb(255,255,255),UnselectedText=rgb(176,214,208),UpperGradient=rgb(24,80,80),LowerGradient=rgb(16,58,58)},
-  Christmas={Accent=rgb(230,66,78),Background=rgb(17,23,36),PageHolder=rgb(11,15,25),PageBackground=rgb(17,24,38),ElementBackground=rgb(13,18,30),
-   Outline=rgb(36,52,80),SelectedText=rgb(255,255,255),UnselectedText=rgb(176,194,218),UpperGradient=rgb(17,24,38),LowerGradient=rgb(13,18,30)},
-  Classic={Accent=rgb(197,199,255),Background=rgb(22,21,28),PageHolder=rgb(16,15,22),PageBackground=rgb(22,21,28),ElementBackground=rgb(18,17,24),
-   Outline=rgb(32,31,38),SelectedText=rgb(255,255,255),UnselectedText=rgb(180,180,184),UpperGradient=rgb(22,21,28),LowerGradient=rgb(18,17,24)},
- }
- for key,color in pairs(THEMES['Teal Glass'])do Library.Theme[key]=color end
- local window=Library:CreateWindow({Title='MM2 Monitor',Size=Vector2.new(601,802),ToggleKey='Home',ConfigFolder='MM2 Monitor'})
- self.window=window
- local names={'Auto Farm','Combat','Player','Visuals','Murderer','Sheriff','Settings'}
- local sides={}
- for _,name in ipairs(names)do self.tabs[name]=window:AddTab(name);sides[name]=0 end
- -- Toggles that get a key chip. Everything else is menu-only.
- local keyed={Farm=true,Fly=true,NoClip=true,Speed=true,Jump=true,ESP=true,KillAura=true,AutoShoot=true,AimAssist=true,Chams=true}
- for _,row in ipairs(h.catalog.rows)do
-  local groupKey=row.tab..'/'..row.group;local group=self.groups[groupKey]
-  if not group then
-   sides[row.tab]+=1
-   group=sides[row.tab]%2==1 and self.tabs[row.tab]:AddLeftGroupbox(row.group)or self.tabs[row.tab]:AddRightGroupbox(row.group)
-   self.groups[groupKey]=group
-  end
-  local info={Text=row.label,Default=h.values[row.key],Tooltip=row.help}
-  local control
-  if row.kind=='toggle'then
-   control=group:AddToggle(row.key,info)
-   if keyed[row.key]then control:AddKeybind(row.key..'Key',{Text=row.label,Default='None',Mode='Toggle'})end
-  elseif row.kind=='slider'then info.Min=row.min;info.Max=row.max;info.Increment=10^-(row.round or 0);control=group:AddSlider(row.key,info)
-  elseif row.kind=='dropdown'then info.Values=row.values;info.Search=#row.values>8;control=group:AddDropdown(row.key,info)
-  elseif row.kind=='color'then control=group:AddColorPicker(row.key,info)end
-  self.controls[row.key]=control
-  control:OnChanged(function(value)
-   if self.syncing or h.dead or value==nil then return end
-   local ok,message=h:set(row.key,value)
-   if not ok then
-    self.syncing=true;control:Set(h.values[row.key]);self.syncing=false;h:notify(message)
-   end
-  end)
+local COLUMN=635 -- usable height of one column, in pixels, with the 720 px window
+local HEADER=250 -- width available for the tab names of one tabbed box
+local TABS={'Auto Farm','Combat','Player','Visuals','Murderer','Sheriff','Settings'}
+local SHORT={['Skeleton and health']='Skeleton',['Chams and lines']='Chams',['Player ESP']='Players',['Role colors']='Colors',['Aim assistance']='Aim assist',
+ ['Session monitor']='Session',['Movement values']='Values',['World physics']='World',['Full bag and pickup']='Full bag'}
+local NO_LIMIT={CoinRange={[2000]='No limit'},AutoGunDistance={[1000]='No limit'},MaxCoinDistance={[0]='Any'}}
+-- Toggles that get a key chip: the key flips the control.
+local KEYED={GrabGun=true,Farm=true,Fly=true,NoClip=true,Speed=true,Jump=true,ESP=true,KillAura=true,AutoShoot=true,AimAssist=true,Chams=true}
+local DANGER={'invalid','not available','failed','rolled back','over 256','no target','not valid'}
+
+local function wrap(text,width)
+ if not text then return nil end
+ local lines,line={},''
+ for word in tostring(text):gmatch('%S+')do
+  if #line+#word+1>width and #line>0 then lines[#lines+1]=line;line=word else line=#line>0 and line..' '..word or word end
  end
- h.scope:connect(h.changed.Event,function(key,value)
-  local c=self.controls[key];if not c then return end
-  self.syncing=true;c:Set(value);self.syncing=false
+ if #line>0 then lines[#lines+1]=line end
+ return table.concat(lines,'\n')
+end
+local function heightOf(option)
+ local kind=option.type
+ if kind=='slider'then return 30 elseif kind=='dropbox'or kind=='combobox'then return 40
+ elseif kind=='button'or kind=='textbox'then return 28 elseif kind=='list'then return 22+22*option.size end
+ return 18
+end
+local function fit(text,limit)text=tostring(text);return #text>limit and text:sub(1,limit-1)..'~'or text end
+
+-- Packs the groups of one tab into two columns. A group that no longer fits becomes another tab of a tabbed box,
+-- so nothing can run off the bottom of the window. Returns the menu table entries and how many groups overflowed anyway.
+function HubUI.layout(groups)
+ for _,g in ipairs(groups)do
+  local sum=0;for _,o in ipairs(g.options)do sum+=heightOf(o)end
+  g.plain=24+sum+2;g.multi=28+sum+2
+ end
+ local columns={{h=0,boxes={}},{h=0,boxes={}}}
+ local function push(col,box)col.boxes[#col.boxes+1]=box;col.h+=box.h+6 end
+ local function header(box,extra)local w=extra and #extra*7+10 or 0;for _,g in ipairs(box.groups)do w+=#g.name*7+10 end;return w end
+ local overflow=0
+ for _,g in ipairs(groups)do
+  local col=columns[1].h<=columns[2].h and columns[1]or columns[2]
+  if col.h+g.plain<=COLUMN then push(col,{groups={g},h=g.plain})
+  else
+   local best,bestCol,bestH,bestTotal
+   for _,c in ipairs(columns)do for _,box in ipairs(c.boxes)do
+    local newH=g.multi;for _,m in ipairs(box.groups)do newH=math.max(newH,m.multi)end
+    local total=c.h-box.h+newH
+    if header(box,g.name)<=HEADER and total<=COLUMN+6 and(not bestTotal or total<bestTotal)then best,bestCol,bestH,bestTotal=box,c,newH,total end
+   end end
+   if best then best.groups[#best.groups+1]=g;bestCol.h+=bestH-best.h;best.h=bestH
+   else overflow+=1;push(col,{groups={g},h=g.plain})end
+  end
+ end
+ local entries={}
+ for index,col in ipairs(columns)do
+  local side=index==1 and'left'or'right'
+  for _,box in ipairs(col.boxes)do
+   if #box.groups==1 then entries[#entries+1]={name=box.groups[1].name,autopos=side,content=box.groups[1].options}
+   else
+    local names,entry={},{autopos=side,size=box.h}
+    for i,g in ipairs(box.groups)do names[i]=g.name;entry[i]={content=g.options}end
+    entry.name=names;entries[#entries+1]=entry
+   end
+  end
+ end
+ return entries,overflow
+end
+
+function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
+ local self={bindings={},byKey={},last={},actions={},nextPoll=0,nextStats=0,nextRoster=0,rosterKey=''}
+ local rgb=Color3.fromRGB
+ local tabs={}
+ for _,name in ipairs(TABS)do tabs[name]={order={},byName={}}end
+ local function group(tab,catalogName)
+  local t=tabs[tab];local g=t.byName[catalogName]
+  if not g then g={name=SHORT[catalogName]or catalogName,catalog=catalogName,options={},used={}};t.byName[catalogName]=g;t.order[#t.order+1]=g end
+  return g
+ end
+ local function add(tab,catalogName,option)
+  local g=group(tab,catalogName)
+  while g.used[option.name]do option.name=option.name..' 'end
+  g.used[option.name]=true;g.options[#g.options+1]=option;return option
+ end
+ local function action(tab,catalogName,name,callback)
+  local option=add(tab,catalogName,{type='button',name=name})
+  self.actions[tab..'|'..group(tab,catalogName).name..'|'..option.name]=callback
+  return option
+ end
+
+ for _,row in ipairs(h.catalog.rows)do
+  local value=h.values[row.key];local option
+  if row.kind=='toggle'then
+   option={type='toggle',name=row.label,value=value==true,tooltip=wrap(row.help,46)}
+   if KEYED[row.key]then option.extra={type='keybind',toggletype=2}end
+  elseif row.kind=='slider'then
+   local places=row.round or 0
+   option={type='slider',name=row.label,value=value,minvalue=row.min,maxvalue=row.max,decimal=places>0 and 10^-places or nil,custom=NO_LIMIT[row.key]}
+  elseif row.kind=='dropdown'then
+   option={type='dropbox',name=row.label,value=table.find(row.values,value)or 1,values=row.values}
+  elseif row.kind=='color'then
+   -- Colors only exist as an extra on a toggle in this library; the toggle itself does nothing.
+   option={type='toggle',name=row.label,value=true,extra={type='single colorpicker',name=row.label,color={math.floor(value.R*255+.5),math.floor(value.G*255+.5),math.floor(value.B*255+.5)}}}
+  end
+  add(row.tab,row.group,option)
+  local binding={key=row.key,tab=row.tab,group=group(row.tab,row.group).name,name=option.name,kind=row.kind,row=row}
+  self.bindings[#self.bindings+1]=binding;self.byKey[row.key]=binding
+ end
+
+ -- Live readouts. They are buttons whose text is rewritten, because this library has no label element.
+ action('Auto Farm','Boxes','Open once',function()boxes:request();h:notify(boxes.status)end)
+ add('Auto Farm','Boxes',{type='button',name='Boxes'})
+ for _,name in ipairs({'Farm','Stats','Round','Currency','Monitor'})do add('Auto Farm','Session monitor',{type='button',name=name})end
+ action('Auto Farm','Session monitor','Stop farming',function()for _,key in ipairs({'Farm','WinInnocent','WinSheriff','WinMurder','FarmEXP'})do h:set(key,false)end;h:notify('Farming stopped')end)
+ action('Auto Farm','Session monitor','Reset stats',function()farm:resetStats()end)
+
+ -- Player list. Actions use the selected player.
+ local spectate
+ local function endSpectate()if spectate then spectate:destroy();spectate=nil end end
+ add('Player','Players',{type='list',name='Players',multiname={'Player'},size=6,columns=1})
+ local function selected()
+  local name=self.menu and self.menu.options.Player.Players.Players[1]
+  local player=name and h.Players:FindFirstChild(name)
+  if not player or player==h.me then h:notify('Pick another player in the list');return nil end
+  return player
+ end
+ action('Player','Players','Spectate',function()
+  local player=selected();if not player then return end
+  endSpectate();local _,_,hum=h:avatar(player);local camera=h.world.CurrentCamera
+  if not hum or not camera then h:notify('That player has no character');return end
+  spectate=h.Scope.new();spectate:patch(camera,'CameraSubject',hum);h:notify('Spectating '..player.Name)
  end)
+ action('Player','Players','Stop spectating',endSpectate)
+ action('Player','Players','Teleport to',function()
+  local player=selected();if not player then return end
+  local _,own=h:avatar();local _,theirs=h:avatar(player)
+  if own and theirs then own.CFrame=theirs.CFrame*CFrame.new(0,0,3)else h:notify('Both players need a character')end
+ end)
+ action('Player','Players','Copy name',function()
+  local player=selected();if not player then return end
+  if type(setclipboard)=='function'then setclipboard(player.Name);h:notify('Copied '..player.Name)else h:notify('No clipboard here')end
+ end)
+ h.cleanups[#h.cleanups+1]=endSpectate
+
+ action('Murderer','Melee','Attack selected player',function()local player=selected();if player then combat:killPass(true,player.Name)end end)
+ action('Murderer','Throwing','Throw at target',function()if not combat:throw()then h:notify('No target, or the knife is not ready')end end)
+ action('Sheriff','Shooting','Shoot murderer (Q)',function()if not combat:shoot()then h:notify('No target, or the gun is not ready')end end)
+
+ -- Config backup. The menu's own Configuration group saves and loads files.
+ action('Settings','Backup','Copy config JSON',function()
+  if type(setclipboard)~='function'then h:notify('No clipboard here');return end
+  setclipboard(h.HttpService:JSONEncode(h:pack()));h:notify('Config copied')
+ end)
+ action('Settings','Backup','Paste config JSON',function()
+  if type(getclipboard)~='function'then h:notify('No clipboard here');return end
+  local ok,body=pcall(getclipboard);if not ok or type(body)~='string'or body==''then h:notify('Clipboard is empty');return end
+  if #body>262144 then h:notify('Config is over 256 KB');return end
+  local parsed,data=pcall(h.HttpService.JSONDecode,h.HttpService,body);if not parsed then h:notify('That is not valid JSON');return end
+  local _,message=h:apply(data);h:notify(message)
+ end)
+ local reset=action('Settings','Backup','Reset all settings',function()local _,message=h:apply({version=1,values=h.catalog.values()});h:notify(message)end)
+ reset.doubleclick=true
+ add('Settings','Backup',{type='button',name='Diagnostics'})
 
  -- Floor plan: the toggle drives the monitor, and F8 on the monitor side flips the toggle back.
  h.setters.FloorPlan=function(on)
@@ -56,194 +170,138 @@ function HubUI.new(h,Library,combat,farm,esp,boxes)
   if on and m.OpenMap then m.OpenMap()elseif not on and m.CloseMap then m.CloseMap()end
   return true
  end
+
+ -- Entries the library looks up by name.
+ add('Visuals','Keybinds',{type='toggle',name='Log Keybinds',value=false,tooltip='Notify when a key flips a control.'})
+ add('Settings','Cheat Settings',{type='toggle',name='Menu Accent',value=false,extra={type='single colorpicker',name='Accent Color',color={86,186,255}}})
+ add('Settings','Cheat Settings',{type='toggle',name='Watermark',value=true})
+ add('Settings','Cheat Settings',{type='toggle',name='Custom Menu Name',value=false})
+ add('Settings','Cheat Settings',{type='textbox',name='MenuName',text='MM2 Monitor'})
+ add('Settings','Cheat Settings',{type='button',name='Set Clipboard Game ID'})
+ add('Settings','Cheat Settings',{type='button',name='Unload Cheat',doubleclick=true})
+ add('Settings','Cheat Settings',{type='toggle',name='Allow Unsafe Features',value=false})
+ add('Settings','Configuration',{type='textbox',name='ConfigName',file=true,text=''})
+ add('Settings','Configuration',{type='dropbox',name='Configs',value=1,values={'Default'}})
+ add('Settings','Configuration',{type='button',name='Load Config',doubleclick=true})
+ add('Settings','Configuration',{type='button',name='Save Config',doubleclick=true})
+ add('Settings','Configuration',{type='button',name='Delete Config',doubleclick=true})
+
+ local menutable,overflow={},0
+ for _,name in ipairs(TABS)do
+  local entries,over=HubUI.layout(tabs[name].order);overflow+=over
+  menutable[#menutable+1]={name=name,content=entries}
+ end
+ self.overflow=overflow
+ local menu=Snowfall(menutable);self.menu=menu
+
+ -- Values the library does not own are mirrored once the menu exists.
+ for _,binding in ipairs(self.bindings)do self.last[binding.key]=h.values[binding.key]end
+ for key in pairs(KEYED)do
+  local binding=self.byKey[key]
+  if binding then menu.options[binding.tab][binding.group][binding.name][5].event:connect(function()
+   if not h.dead then h:set(key,not h.values[key])end
+  end)end
+ end
+ menu.ButtonPressed:connect(function(tab,groupName,name)
+  if h.dead then return end
+  if name=='Unload Cheat'then self.libraryUnload=true;h:destroy();return end
+  local callback=self.actions[tab..'|'..groupName..'|'..name]
+  if callback then local ok,message=pcall(callback);if not ok then h:fail('Menu',message)end end
+ end)
+ if overflow>0 then h:notify(overflow..' menu group(s) are taller than the window')end
+
  if h.monitor then
   h.monitor.MapToggled=function(open)if not h.dead then h:set('FloorPlan',open)end end
-  local kinds={review='Danger',confirmed='Danger',cleared='Info'}
   h.monitor.HubNotify=function(kind,title,body)
    if h.dead then return false end
-   Library:Notify({Title=title,Content=body,Type=kinds[kind]or'Info',Duration=kind=='review'and 7 or 5});return true
+   local danger=kind=='review'or kind=='confirmed'
+   pcall(menu.notify,tostring(title)..': '..tostring(body),danger and rgb(230,70,80)or nil);return true
   end
   h.cleanups[#h.cleanups+1]=function()if h.monitor then h.monitor.MapToggled=nil;h.monitor.HubNotify=nil end end
  end
-
- -- ESP preview window: follows the ESP toggles and the innocent role color.
- local preview=window:AddPreview({Title='ESP Preview'})
- local partFor={Boxes='Box',Names='Name',Health='Health',Distance='Distance',Weapons='Tool',RoleText='Flags'}
- local function syncPreview(key,value)
-  if partFor[key]then preview:Set(partFor[key],value==true)
-  elseif key=='InnocentColor'and typeof(value)=='Color3'then for _,part in ipairs({'Box','Name','Flags'})do preview:SetColor(part,value)end end
- end
- for key in pairs(partFor)do syncPreview(key,h.values[key])end
- syncPreview('InnocentColor',h.values.InnocentColor)
- h.scope:connect(h.changed.Event,syncPreview)
-
- -- Boxes and session groups
- local boxGroup=self.groups['Auto Farm/Boxes']
- self.boxLabel=boxGroup:AddLabel('Boxes: off')
- boxGroup:AddButton({Text='Open once',Callback=function()boxes:request();h:notify(boxes.status)end})
- local session=self.groups['Auto Farm/Session monitor']
- self.farmLabel=session:AddLabel('Farm: off')
- self.statsLabel=session:AddLabel('Farmed: 0 coins | 0.0/min')
- self.roundLabel=session:AddLabel('Round: resolving...')
- self.currencyLabel=session:AddLabel('Currency: waiting for a counter')
- self.monitorLabel=session:AddLabel('Server monitor: connecting...')
- session:AddButtons({
-  {Text='Stop farming',Callback=function()for _,key in ipairs({'Farm','WinInnocent','WinSheriff','WinMurder','FarmEXP'})do h:set(key,false)end;h:notify('Farming stopped')end},
-  {Text='Reset stats',Callback=function()farm:resetStats()end},
- })
-
- -- Player list window. Actions use the selected player.
- local spectate
- local function endSpectate()if spectate then spectate:destroy();spectate=nil end end
- local function target(player)
-  if player==h.me then h:notify('Pick another player');return nil end
-  return player
- end
- window:AddPlayerList({
-  Title='Players',
-  OnSelect=function(player)h.selected=player~=h.me and player.Name or nil end,
-  Buttons={
-   {Text='Spectate',Callback=function(player)
-    if not target(player)then return end
-    endSpectate();local _,_,hum=h:avatar(player);local camera=h.world.CurrentCamera
-    if not hum or not camera then h:notify('That player has no character');return end
-    spectate=h.Scope.new();spectate:patch(camera,'CameraSubject',hum);h:notify('Spectating '..player.Name)
-   end},
-   {Text='Stop spectating',Callback=endSpectate},
-   {Text='Teleport to',Callback=function(player)
-    if not target(player)then return end
-    local _,own=h:avatar();local _,theirs=h:avatar(player)
-    if own and theirs then own.CFrame=theirs.CFrame*CFrame.new(0,0,3)else h:notify('Both players need a character')end
-   end},
-   {Text='Copy name',Callback=function(player)if type(setclipboard)=='function'then setclipboard(player.Name);h:notify('Copied '..player.Name)else h:notify('No clipboard here')end end},
-  },
- })
- h.cleanups[#h.cleanups+1]=endSpectate
-
- self.groups['Murderer/Melee']:AddButton({Text='Attack selected player',Callback=function()if h.selected then combat:killPass(true,h.selected)else h:notify('Pick a player in the player list first')end end})
- self.groups['Murderer/Throwing']:AddButton({Text='Throw at target',Callback=function()if not combat:throw()then h:notify('No target, or the knife is not ready')end end})
- self.groups['Sheriff/Shooting']:AddButton({Text='Shoot murderer (Q)',Callback=function()if not combat:shoot()then h:notify('No target, or the gun is not ready')end end})
-
- -- Config backup. Saving and loading configs lives on the Menu tab.
- local backup=self.tabs.Settings:AddRightGroupbox('Backup')
- backup:AddButton({Text='Copy config JSON',Callback=function()
-  if type(setclipboard)~='function'then h:notify('No clipboard here');return end
-  setclipboard(h.HttpService:JSONEncode(h:pack()));h:notify('Config copied')
- end})
- backup:AddInput('ImportJSON',{Text='Import config JSON',Placeholder='Paste JSON, then click away',NoSave=true,Callback=function(body)
-  if body==''then return end
-  if #body>262144 then h:notify('Config is over 256 KB');return end
-  local ok,data=pcall(h.HttpService.JSONDecode,h.HttpService,body);if not ok then h:notify('That is not valid JSON');return end
-  local _,message=h:apply(data);h:notify(message)
- end})
- backup:AddButton({Text='Reset all settings',Confirm=true,Callback=function()
-  local _,message=h:apply({version=1,values=h.catalog.values()});h:notify(message)
- end})
- self.healthLabel=backup:AddLabel('ESP diagnostics will show here.')
- -- Season: theme switch and a light snowfall inside the window.
- local season=self.tabs.Settings:AddLeftGroupbox('Season')
- local snowOn=true
- season:AddDropdown('ThemePreset',{Text='Theme',Values={'Teal Glass','Christmas','Classic'},Default='Teal Glass',Callback=function(name)
-  for key,color in pairs(THEMES[name]or{})do Library:SetColor(key,color)end
- end})
- -- Glass: translucent panels with rounded corners. The amount is the window's transparency; inner panels scale from it.
- local glassFactor={}
- local theme=Library.Theme
- local function round(inst,radius)local c=Instance.new('UICorner');c.CornerRadius=UDim.new(0,radius);c.Parent=inst end
- local frame0=window.Window.Frame
- local glassAmount=22
- local function collect()
- glassFactor[frame0]=1;round(frame0,12)
- for _,d in ipairs(frame0:GetDescendants())do
-  if d:IsA('Frame')then
-   if d.BackgroundColor3==theme.PageHolder then glassFactor[d]=1.2;round(d,10)
-   elseif d.BackgroundColor3==theme.PageBackground and d.Name~='Decor'then glassFactor[d]=1.4;round(d,8)
-   elseif d.BackgroundColor3==theme.ElementBackground then glassFactor[d]=1.8;round(d,8)
-   elseif d.BackgroundColor3==Color3.new(1,1,1)and d:FindFirstChildOfClass('UIGradient')and d:FindFirstChildOfClass('UIStroke')then glassFactor[d]=1.4;round(d,5)end
-  end
- end
- end
- local function applyGlass(percent)
-  glassAmount=percent
-  for inst,factor in pairs(glassFactor)do if inst.Parent then inst.BackgroundTransparency=math.clamp(percent/100*factor,0,.92)end end
- end
- season:AddSlider('GlassAmount',{Text='Glass',Min=0,Max=60,Default=22,Suffix='%',Tooltip='How see-through the menu is. 0 is solid.',Callback=applyGlass})
- season:AddToggle('Snowfall',{Text='Decorations',Default=true,Tooltip='Snow, string lights and a tree on the menu.',Callback=function(on)snowOn=on end})
- local frame=window.Window.Frame
- local snow=Instance.new('Frame');snow.Name='Snow';snow.BackgroundTransparency=1;snow.Size=UDim2.fromScale(1,1);snow.ClipsDescendants=true;snow.ZIndex=30;snow.Active=false;snow.Parent=frame
- local flakes={}
- for i=1,30 do
-  local size=math.random(2,3)
-  local flake=Instance.new('Frame');flake.BorderSizePixel=0;flake.BackgroundColor3=Color3.new(1,1,1);flake.BackgroundTransparency=math.random(25,60)/100
-  flake.Size=UDim2.fromOffset(size,size);flake.Active=false;flake.Parent=snow
-  flakes[i]={frame=flake,x=math.random(),y=math.random(),speed=math.random(18,42),sway=math.random(4,12),phase=math.random()*6.28}
- end
- -- Decorations: a string of blinking lights along the top edge and a small pixel tree beside the title.
- local decor=Instance.new('Frame');decor.Name='Decor';decor.BackgroundTransparency=1;decor.Size=UDim2.fromScale(1,1);decor.ZIndex=31;decor.Active=false;decor.Parent=frame
- local wire=Instance.new('Frame');wire.BorderSizePixel=0;wire.BackgroundColor3=Color3.fromRGB(70,86,118);wire.Position=UDim2.fromOffset(0,2);wire.Size=UDim2.new(1,0,0,1);wire.Active=false;wire.Parent=decor
- local bulbColors={rgb(232,64,76),rgb(70,205,115),rgb(250,202,72),rgb(120,190,255)}
- local bulbs,bulbCount={},0
- local function rebuildLights(width)
-  for _,b in ipairs(bulbs)do b:Destroy()end;bulbs={};bulbCount=math.floor(width/16)
-  for i=1,bulbCount do
-   local bulb=Instance.new('Frame');bulb.BorderSizePixel=0;bulb.BackgroundColor3=bulbColors[(i-1)%#bulbColors+1];bulb.Active=false
-   bulb.Size=UDim2.fromOffset(4,5);bulb.Position=UDim2.fromOffset(math.floor((i-.5)*width/bulbCount)-2,3);bulb.Parent=decor;bulbs[i]=bulb
-  end
- end
- local TREE={'....y....','...ggg...','..gggrg..','...ggg...','..grgggg.','.ggggbggg','...ggg...','.gbgggrgg','ggggggggg','....t....','....t....'}
- local treeColors={y=rgb(250,214,86),g=rgb(52,160,86),r=rgb(232,64,76),b=rgb(120,190,255),t=rgb(130,88,52)}
- local tree=Instance.new('Frame');tree.Name='Tree';tree.BackgroundTransparency=1;tree.Size=UDim2.fromOffset(18,22);tree.AnchorPoint=Vector2.new(1,0);tree.Position=UDim2.new(1,-10,0,6);tree.Active=false;tree.Parent=decor
- for y,row in ipairs(TREE)do for x=1,#row do
-  local color=treeColors[row:sub(x,x)]
-  if color then local px=Instance.new('Frame');px.BorderSizePixel=0;px.BackgroundColor3=color;px.Active=false;px.Size=UDim2.fromOffset(2,2);px.Position=UDim2.fromOffset((x-1)*2,(y-1)*2);px.Parent=tree end
- end end
- h.scope:connect(h.RunService.Heartbeat,function(dt)
-  decor.Visible=snowOn and frame.Visible
-  snow.Visible=snowOn and frame.Visible
-  if not snow.Visible then return end
-  local area=snow.AbsoluteSize;if area.Y<=0 then return end
-  local t=os.clock()
-  if math.floor(area.X/16)~=bulbCount then rebuildLights(area.X)end
-  for i,b in ipairs(bulbs)do b.BackgroundTransparency=.5+.5*math.sin(t*2.2+i*1.3)*.9 end
-  for _,f in ipairs(flakes)do
-   f.y+=f.speed*dt/area.Y
-   if f.y>1.02 then f.y=-.02;f.x=math.random()end
-   f.frame.Position=UDim2.fromOffset(math.floor(f.x*area.X+math.sin(t+f.phase)*f.sway),math.floor(f.y*area.Y))
-  end
- end)
- window:AddSettingsTab('Menu')
- -- Quartz's opening fade restores the original opacities when it ends, so glass is applied after it.
- task.delay(.7,function()if not h.dead then collect();applyGlass(glassAmount)end end)
- Library:OnUnload(function()h:destroy()end)
-
- local function classify(message)
-  local m=string.lower(message)
-  if m:find('invalid')or m:find('not available')or m:find('failed')or m:find('rolled back')or m:find('over 256')or m:find('no target')or m:find('not valid')then return'Danger'end
-  return'Info'
- end
  h.notification=function(message)
-  if not h.dead then Library:Notify({Content=message,Type=classify(message),Duration=4})end
+  if h.dead then return end
+  local lower=string.lower(message);local danger=false
+  for _,word in ipairs(DANGER)do if lower:find(word,1,true)then danger=true;break end end
+  pcall(menu.notify,message,danger and rgb(230,70,80)or nil)
+ end
+
+ local function read(binding,option)
+  local kind,row=binding.kind,binding.row
+  if kind=='toggle'then return option[1]
+  elseif kind=='slider'then
+   local v=option[1];if row.round and row.round>0 then local m=10^row.round;v=math.floor(v*m+.5)/m end
+   return math.clamp(v,row.min,row.max)
+  elseif kind=='dropdown'then return option[6][option[1]]
+  elseif kind=='color'then local c=option[5][1];return rgb(c[1],c[2],c[3])end
+ end
+ local function write(binding,option,value)
+  local kind=binding.kind
+  if kind=='toggle'or kind=='slider'then option[1]=value
+  elseif kind=='dropdown'then option[1]=table.find(option[6],value)or 1
+  elseif kind=='color'then local c=option[5][1];c[1],c[2],c[3]=math.floor(value.R*255+.5),math.floor(value.G*255+.5),math.floor(value.B*255+.5)end
+  menu:refresh_option(binding.tab,binding.group,binding.name)
+ end
+
+ function self:poll()
+  for _,binding in ipairs(self.bindings)do
+   local option=menu.options[binding.tab][binding.group][binding.name]
+   -- the box and currency lists are replaced while the game runs
+   if binding.kind=='dropdown'and option[6]~=binding.row.values then
+    option[6]=binding.row.values;option[1]=table.find(option[6],h.values[binding.key])or 1;menu:refresh_option(binding.tab,binding.group,binding.name)
+   end
+   local ui,last,live=read(binding,option),self.last[binding.key],h.values[binding.key]
+   if ui~=nil then
+    if ui~=last then
+     self.last[binding.key]=ui
+     if ui~=live then
+      local ok,message=h:set(binding.key,ui)
+      if not ok then write(binding,option,h.values[binding.key]);self.last[binding.key]=h.values[binding.key];if message then h:notify(message)end end
+     end
+    elseif live~=ui then write(binding,option,live);self.last[binding.key]=live end
+   end
+  end
+ end
+
+ local function text(tab,groupName,name,value)
+  local option=menu.options[tab][groupName][name]
+  if option and option[4]and option[4].text then option[4].text.Text=fit(value,36)end
+ end
+ function self:refreshRoster(now)
+  local names={};for _,player in ipairs(h.roster)do if player~=h.me then names[#names+1]=player.Name end end
+  table.sort(names);local key=table.concat(names,'\0')
+  if key==self.rosterKey then return end
+  self.rosterKey=key
+  local list=menu.options.Player.Players.Players;menu.list.removeall(list)
+  for _,name in ipairs(names)do menu.list.addval(list,{{name,Color3.new(1,1,1)}})end
+  if list[1]and not table.find(names,list[1])then list[1]=nil end
  end
 
  function self:step(now)
+  if now>=self.nextPoll then self.nextPoll=now+.1;local t=h.profile and os.clock();self:poll();if t then h:prof('UI poll',t)end end
   if now<self.nextStats then return end;self.nextStats=now+.5
-  self.farmLabel:SetText('Farm: '..string.lower(h.farmStatus))
+  local statsStart=h.profile and os.clock()
   local rate=farm.activeTime>5 and farm.collected/(farm.activeTime/60)or 0
-  self.statsLabel:SetText(string.format('Farmed: %d coins | %.1f/min | %dm %02ds',farm.collected,rate,math.floor(farm.activeTime/60),math.floor(farm.activeTime%60)))
-  local boxValues=h.catalog.byKey.BoxID.values;local boxKey=table.concat(boxValues,'\0')
-  if boxKey~=self.boxKey then self.boxKey=boxKey;self.controls.BoxID:SetValues(boxValues)end
-  local payValues=h.catalog.byKey.BoxCurrency.values;local payKey=table.concat(payValues,'\0')
-  if payKey~=self.payKey then self.payKey=payKey;self.controls.BoxCurrency:SetValues(payValues)end
-  self.boxLabel:SetText('Boxes: '..boxes.status..' | opened '..boxes.opened..'\nLast drop: '..boxes.lastDrop)
+  text('Auto Farm','Session','Farm','Farm: '..string.lower(h.farmStatus))
+  text('Auto Farm','Session','Stats',string.format('%d coins | %.1f/min | %dm%02ds',farm.collected,rate,math.floor(farm.activeTime/60),math.floor(farm.activeTime%60)))
   local map=h:map();local role,alive=h:role(h.me)
-  self.roundLabel:SetText('Map: '..(map and map.Name or'lobby')..' | '..tostring(role or'dead')..(alive and''or' | inactive'))
-  local monitor=h.monitor;self.monitorLabel:SetText('Server monitor: '..string.lower(tostring(monitor and monitor.Status or'unavailable')))
+  text('Auto Farm','Session','Round',(map and map.Name or'Lobby')..' | '..tostring(role or'dead')..(alive and''or' (inactive)'))
+  local monitor=h.monitor;text('Auto Farm','Session','Monitor','Monitor: '..string.lower(tostring(monitor and monitor.Status or'unavailable')))
   local snapshot=monitor and monitor.GetCoinSnapshot and monitor.GetCoinSnapshot();local totals={}
-  if snapshot then for kind,row in pairs(snapshot.rows or{})do if row.active then totals[#totals+1]=kind..': '..tostring(row.value)..(row.limit and' / '..row.limit or'')end end end
-  self.currencyLabel:SetText(#totals>0 and table.concat(totals,'\n')or'Currency: waiting for a round counter')
+  if snapshot then for kind,row in pairs(snapshot.rows or{})do if row.active then totals[#totals+1]=kind..' '..tostring(row.value)..(row.limit and'/'..row.limit or'')end end end
+  text('Auto Farm','Session','Currency',#totals>0 and table.concat(totals,' | ')or'Waiting for a round counter')
+  text('Auto Farm','Boxes','Boxes',boxes.status..' | opened '..boxes.opened..' | '..boxes.lastDrop)
   local count=0;for _ in pairs(esp.pool)do count+=1 end
-  self.healthLabel:SetText('ESP: '..count..' players | '..esp.frames..' frames | '..esp.rays..' rays\nCoins tracked: '..tostring(farm.bin and #farm.bin:GetChildren()or 0))
+  text('Settings','Backup','Diagnostics','ESP: '..count..' players | '..#esp.coinList..' coins')
+  self:refreshRoster(now)
+  if statsStart then h:prof('UI status',statsStart)end
  end
+
+ function self:unload()
+  if self.libraryUnload or menu.unloaded then return end
+  pcall(menu.unload,menu)
+ end
+ h.cleanups[#h.cleanups+1]=function()self:unload()end
  return self
 end
 return HubUI

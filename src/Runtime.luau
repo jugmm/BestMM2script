@@ -2,7 +2,6 @@
 local Runtime={}
 function Runtime.start(modules,Library,monitor)
  local h=modules.Context.new(modules.Scope,modules.Catalog);h.Scope=modules.Scope;h.monitor=monitor
- h.font=Library and Library.Font
  local env=type(getgenv)=='function'and getgenv()or _G
  local previous=env.MM2_MONITOR_HUB;if previous and previous.Destroy then previous.Destroy()end
  local oldStop=monitor and monitor.Stop
@@ -10,6 +9,7 @@ function Runtime.start(modules,Library,monitor)
   if env.MM2_MONITOR_HUB and env.MM2_MONITOR_HUB.Context==h then env.MM2_MONITOR_HUB=nil end
   if oldStop then oldStop()end
  end
+ local ui
  local ok,result=xpcall(function()
   local movement=modules.Movement.new(h,modules.Scope)
   local combat=modules.Combat.new(h,modules.Scope)
@@ -17,10 +17,10 @@ function Runtime.start(modules,Library,monitor)
   local boxes=modules.Boxes.new(h)
   local optimizer=modules.Optimizer.new(h,modules.Scope)
   local esp=modules.ESP.new(h)
-  local ui=modules.HubUI.new(h,Library,combat,farm,esp,boxes)
+  ui=modules.HubUI.new(h,Library,combat,farm,esp,boxes)
   local nextRoles,nextCombat=0,0
   local function guarded(name,fn,...)
-   local success,message=pcall(fn,...);if not success then h:fail(name,tostring(message))end
+   local t=h.profile and os.clock();local success,message=pcall(fn,...);if t then h:prof(name,t)end;if not success then h:fail(name,tostring(message))end
   end
   h.scope:connect(h.RunService.Heartbeat,function(dt)
    local now=os.clock();dt=math.min(dt,.1)
@@ -32,9 +32,9 @@ function Runtime.start(modules,Library,monitor)
    if now>=nextCombat then nextCombat=now+.1;guarded('Combat',combat.step,combat,now)end
    guarded('UI',ui.step,ui,now)
   end)
-  return {Context=h,Destroy=function()Library:Unload();h:destroy()end,Set=function(key,value)return h:set(key,value)end,Get=function()return h:pack()end}
+  return {Context=h,UI=ui,Destroy=function()if ui then ui:unload()end;h:destroy()end,Set=function(key,value)return h:set(key,value)end,Get=function()return h:pack()end}
  end,debug.traceback)
- if not ok then pcall(Library.Unload,Library);h:destroy();error(result,0)end
+ if not ok then pcall(function()if ui then ui:unload()end end);h:destroy();error(result,0)end
  env.MM2_MONITOR_HUB=result
  if monitor then monitor.Stop=result.Destroy end
  h:notify('Loaded. Everything starts off.')

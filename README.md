@@ -17,7 +17,7 @@ The URL follows `main`, so updates to the bundle are picked up on the next load.
 | Path | Purpose |
 | --- | --- |
 | `dist/MM2-Monitor.luau` | Complete public bundle fetched by the loader. No local checkout is needed to use it. |
-| `src/*.luau` | Feature, state, and lifetime modules. `Quartz.luau` is the UI library. |
+| `src/*.luau` | Feature, state, and lifetime modules. `Snowfall.luau` is the UI library (Drawing based). |
 | `src/monitor/` | Retained detector, map, session, and accounting modules used by the offline tests. |
 | `baseline/monitor-v5.2.luau` | Sanitized baseline used by the builder; no personal exact-name blocklist. |
 | `tools/build.py` | Deterministic UTF-8/LF bundle builder. |
@@ -46,7 +46,7 @@ The tests compile the bundle, run synthetic schema/lifetime/configuration fixtur
 
 The seven tabs are Auto Farm, Combat, Player, Visuals, Murderer, Sheriff, and Settings. [All controls and defaults](docs/CONTROL_REFERENCE.md) are documented individually. Settings excludes Interface and Behavior groups. All gameplay automation switches start off; explicitly loading a saved profile can enable its saved switches.
 
-Home toggles the menu. F8 opens the retained floor plan. End stops coin farming. Q attempts a shot at the currently known murderer when a gun is ready. The retained server monitor can still hop when only one player remains, along with its other existing hop policies.
+RightShift toggles the menu. F8 opens the retained floor plan. End stops coin farming. Q attempts a shot at the currently known murderer when a gun is ready. The retained server monitor can still hop when only one player remains, along with its other existing hop policies.
 
 The ESP implementation pools overlays, caches rig links, throttles visibility checks, and caps pickup labels. Optimizer and movement changes track ownership for restoration on disable or unload. These are implementation properties, not measured performance guarantees.
 

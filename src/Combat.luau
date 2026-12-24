@@ -1,12 +1,22 @@
 local Combat={}
 function Combat.new(h,Scope)
- local self={nextShot=0,nextThrow=0,nextMelee=0,targets={},history={},hooks={},effects=Scope.new()}
+ local self={cooldown=3.2,nextShot=0,nextThrow=0,nextMelee=0,targets={},history={},hooks={},effects=Scope.new()}
  local gui=h.scope:own(Instance.new('ScreenGui'));gui.Name='MM2HubAim';gui.IgnoreGuiInset=true;gui.ResetOnSpawn=false;gui.DisplayOrder=900001;gui.Parent=h.me:WaitForChild('PlayerGui')
- local circle=Instance.new('Frame');circle.AnchorPoint=Vector2.new(.5,.5);circle.BorderSizePixel=0;circle.Parent=gui
- local corner=Instance.new('UICorner');corner.CornerRadius=UDim.new(1,0);corner.Parent=circle
- local stroke=Instance.new('UIStroke');stroke.Thickness=1;stroke.Parent=circle
- local marker=Instance.new('BillboardGui');marker.Size=UDim2.fromOffset(100,24);marker.AlwaysOnTop=true;marker.StudsOffsetWorldSpace=Vector3.new(0,3.5,0);marker.Enabled=false;marker.Parent=gui
- local label=Instance.new('TextLabel');label.Size=UDim2.fromScale(1,1);label.BackgroundTransparency=1;label.Text='TARGET';label.Font=Enum.Font.GothamBold;label.TextSize=12;label.TextColor3=Color3.fromRGB(240,95,115);label.TextStrokeTransparency=.3;label.Parent=marker
+ -- The aim circle and the target marker are Drawing objects, in the same style as the menu and the ESP.
+ local DrawingLib=type(getgenv)=='function'and getgenv().Drawing or nil
+ local drawn={}
+ local function drawing(kind,props)
+  if not DrawingLib or not DrawingLib.new then return nil end
+  local ok,object=pcall(DrawingLib.new,kind);if not ok or not object then return nil end
+  for key,value in pairs(props)do pcall(function()object[key]=value end)end
+  drawn[#drawn+1]=object;return object
+ end
+ local BLACK=Color3.new(0,0,0)
+ local fovBack=drawing('Circle',{NumSides=64,Thickness=3,Color=BLACK,Filled=false,Visible=false})
+ local fovFill=drawing('Circle',{NumSides=64,Thickness=1,Filled=true,Visible=false})
+ local fovRing=drawing('Circle',{NumSides=64,Thickness=1,Filled=false,Visible=false})
+ local markerText=drawing('Text',{Text='TARGET',Size=13,Center=true,Outline=true,OutlineColor=BLACK,Font=2,Color=Color3.fromRGB(240,95,115),Visible=false})
+ local markerRoot,fovOn,markerOn
  local ray=RaycastParams.new();ray.FilterType=Enum.RaycastFilterType.Exclude;ray.RespectCanCollide=true
  function self:findRole(name)
   for _,p in ipairs(h.roster)do if p~=h.me then local role,alive=h:role(p);if alive and role==name then return p end end end
@@ -18,7 +28,7 @@ function Combat.new(h,Scope)
  end
  function self:point(player,knife)
   local char,root=h:avatar(player);if not char then return nil end
-  local part=char:FindFirstChild('Head')or root;local velocity=root.AssemblyLinearVelocity
+  local part=h.values.AimPart=='Head'and char:FindFirstChild('Head')or root;local velocity=root.AssemblyLinearVelocity
   local old=self.history[player];local now=os.clock()
   if h.values.Resolver and old and now-old.time>.025 and now-old.time<.5 then
    local measured=(root.Position-old.position)/(now-old.time)
@@ -73,8 +83,20 @@ function Combat.new(h,Scope)
   h.Debris:AddItem(first,duration+.2);h.Debris:AddItem(second,duration+.2)
  end
  local lastGun=setmetatable({},{__mode='k'})
+ -- The gun fires about every 3 s (the server drops anything sooner). An echo from our own gun is the proof a shot was accepted:
+ -- the next shot waits one cooldown after it, and two echoes in a row teach the real gap.
+ function self:echoed(now)
+  local previous=self.lastEcho;self.shotPending=nil
+  if previous then
+   local gap=now-previous
+   if gap>2.4 and gap<self.cooldown+.25 then self.cooldown=math.clamp(math.min(self.cooldown,gap)-.04,2.6,5.5)end
+  end
+  self.lastEcho=now;self.nextShot=math.max(self.nextShot,now+self.cooldown+.05)
+ end
  function self:gunShot(handle,from,to)
-  if h.dead or not h.values.BulletTracers then return end
+  if h.dead then return end
+  if mineHandle(handle)then self:echoed(os.clock())end
+  if not h.values.BulletTracers then return end
   if typeof(from)=='Instance'then from=from:IsA('BasePart')and from.Position or from:IsA('Attachment')and from.WorldPosition or nil end
   if typeof(from)~='Vector3'or typeof(to)~='Vector3'then return end
   if not h.values.TracerOthers and not mineHandle(handle)then return end
@@ -120,15 +142,39 @@ function Combat.new(h,Scope)
   local collection=game:GetService('CollectionService')
   h.scope:connect(collection:GetInstanceAddedSignal('ThrowingKnife'),function(model)task.spawn(self.knifeThrown,self,model)end)
  end
+ -- Shots start at the muzzle the server uses (the root's GunRaycastAttachment, else the head), not at the gun in the hand.
+ function self:muzzle()
+  local character=h.me.Character;local root=character and character:FindFirstChild('HumanoidRootPart')
+  local attachment=root and root:FindFirstChild('GunRaycastAttachment');if attachment then return attachment.WorldPosition end
+  local head=character and character:FindFirstChild('Head');return head and head.Position or root and root.Position
+ end
+ local weaponRay=RaycastParams.new();weaponRay.FilterType=Enum.RaycastFilterType.Exclude;weaponRay.IgnoreWater=true
+ local collection=game:GetService('CollectionService')
+ -- The server ray is blind to nothing but our own body, the target and WeaponPassthrough parts; invisible barriers such as GlitchProof
+ -- stop it even though they do not collide, so CanCollide is deliberately not respected here.
+ function self:clearShot(player,origin,point)
+  local ignored={}
+  if h.me.Character then ignored[#ignored+1]=h.me.Character end
+  if player.Character then ignored[#ignored+1]=player.Character end
+  local ok,tagged=pcall(collection.GetTagged,collection,'WeaponPassthrough');if ok then for _,object in ipairs(tagged)do ignored[#ignored+1]=object end end
+  weaponRay.FilterDescendantsInstances=ignored
+  return h.world:Raycast(origin,point-origin,weaponRay)==nil
+ end
  function self:shoot(player)
   local now=os.clock();if now<self.nextShot then return false end
+  if self.shotPending and now-self.shotPending>.8 then
+   -- No echo: the server dropped that shot, so we fired too early. Widen the gap and wait for it.
+   self.shotPending=nil;self.cooldown=math.min(self.cooldown+.15,5.5)
+   self.nextShot=math.max(now+.25,(self.lastEcho or-math.huge)+self.cooldown+.05)
+   if now<self.nextShot then return false end
+  end
   player=player or self:findRole('Murderer');if not player then return false end
-  local gun=h:tool('Gun',true);local _,own=h:avatar();local point=self:point(player,false)
-  if not gun or not own or not point then return false end
-  if not h.values.Wallbang and not self:visible(player,point)then return false end
+  local gun=h:tool('Gun',true);local origin=self:muzzle();local point=self:point(player,false)
+  if not gun or not origin or not point then return false end
+  if h.values.ShotTiming=='Accurate'and(point-origin).Magnitude>150 then return false end
+  if not h.values.Wallbang and not self:clearShot(player,origin,point)then return false end
   local remote=gun:FindFirstChild('Shoot');if not remote or not remote:IsA('RemoteEvent')then h:fail('Gun','Shoot remote is unavailable');return false end
-  self.nextShot=now+(h.values.ShotTiming=='Instant'and .15 or .55)
-  local handle=gun:FindFirstChild('Handle');local origin=handle and handle.Position or own.Position
+  self.nextShot=now+self.cooldown+.05;self.shotPending=now
   if h.values.AimType=='Flick Shot'then
    local camera=h.world.CurrentCamera
    if camera then
@@ -139,7 +185,7 @@ function Combat.new(h,Scope)
    end
   end
   local ok,err=pcall(remote.FireServer,remote,CFrame.lookAt(origin,point),CFrame.new(point))
-  if not ok then h:fail('Gun',tostring(err));return false end;return true
+  if not ok then self.shotPending=nil;h:fail('Gun',tostring(err));return false end;return true
  end
  function self:throw(player)
   local now=os.clock();if now<self.nextThrow then return false end
@@ -194,11 +240,32 @@ function Combat.new(h,Scope)
   return #self.hooks>0,'This WeaponService has no supported aim functions'
  end
  for _,key in ipairs({'SilentAim','KnifeAim'})do h.setters[key]=function(value)if value then return self:installHooks()end;return true end end
- function self:pickup()
-  if h:tool('Gun')then return end
-  local char,root=h:avatar();if not root then return end
-  local _,part=h:gunDrop()
-  if part and(root.Position-part.Position).Magnitude<10 and type(firetouchinterest)=='function'then pcall(firetouchinterest,root,part,0);pcall(firetouchinterest,root,part,1)end
+ -- Touching the drop is enough, so this works from any distance and does not move the character. Only a living innocent can take the gun.
+ self.grabFull=0
+ function self:grabGun(force)
+  if type(firetouchinterest)~='function'or h:tool('Gun')then return false end
+  local role,alive=h:role(h.me)
+  if not alive or role=='Murderer'or role=='Sheriff'or role=='Hero'then return false end
+  local character,root=h:avatar();local _,part=h:gunDrop();if not root or not part then return false end
+  local limit=h.values.AutoGunDistance
+  if not force and limit<1000 and(root.Position-part.Position).Magnitude>limit then return false end
+  local function fire(first)pcall(firetouchinterest,first,part,0);pcall(firetouchinterest,first,part,1)end
+  fire(root)
+  local now=os.clock()
+  if now-self.grabFull>.12 then
+   self.grabFull=now
+   for _,child in ipairs(character:GetChildren())do if child:IsA('BasePart')and child~=root then fire(child)end end
+  end
+  return true
+ end
+ function self:pickup()self:grabGun(false)end
+ h.setters.GrabGun=function(value)
+  if value then task.spawn(function()
+   local started=os.clock()
+   while not h.dead and os.clock()-started<2 and not h:tool('Gun')do self:grabGun(true);h.RunService.Heartbeat:Wait()end
+   if not h.dead then h:set('GrabGun',false)end
+  end)end
+  return true
  end
  function self:step(now)
   local v=h.values
@@ -206,7 +273,7 @@ function Combat.new(h,Scope)
   if v.KnifeAim or v.AutoThrow then self:selectKnife()else self.knifeTarget=nil end
   local point,root
   if self.knifeTarget then point,root=self:point(self.knifeTarget,true)end
-  marker.Enabled=v.TargetMarker and(v.KnifeAim or v.AutoThrow)and root~=nil;marker.Adornee=root
+  markerRoot=v.TargetMarker and(v.KnifeAim or v.AutoThrow)and root or nil
   if v.AutoThrow and root then local _,own=h:avatar();if own and(root.Position-own.Position).Magnitude<=v.AutoRange then self:throw(self.knifeTarget)end end
   if v.AutoShoot then self:shoot()end
   if v.AutoGun then self:pickup()end
@@ -215,19 +282,36 @@ function Combat.new(h,Scope)
  end
  h.scope:connect(h.Players.PlayerRemoving,function(p)self.history[p]=nil end)
  h.scope:connect(h.RunService.PreRender,function(dt)
+  local started=h.profile and os.clock()
   self:stepFlights()
   local v=h.values;local camera=h.world.CurrentCamera;if not camera then return end
-  local mouse=h.UserInputService:GetMouseLocation()
-  circle.Visible=v.FOV;circle.Position=UDim2.fromOffset(mouse.X,mouse.Y);circle.Size=UDim2.fromOffset(v.FOVSize*2,v.FOVSize*2);circle.BackgroundColor3=v.FOVColor;circle.BackgroundTransparency=v.FOVFilled and 1-v.FOVFill/100 or 1;stroke.Color=v.FOVColor;stroke.Transparency=v.FOVTransparency/100
+  local mouse=(v.FOV or v.AimAssist)and h.UserInputService:GetMouseLocation()or nil
+  if fovRing and(v.FOV or fovOn)then
+   fovOn=v.FOV
+   local center=Vector2.new(mouse and mouse.X or 0,mouse and mouse.Y or 0);local radius=v.FOVSize;local ringAlpha=1-v.FOVTransparency/100
+   fovBack.Visible=v.FOV;fovRing.Visible=v.FOV;fovFill.Visible=v.FOV and v.FOVFilled
+   for _,ring in ipairs({fovBack,fovRing,fovFill})do ring.Position=center;ring.Radius=radius end
+   fovBack.Transparency=ringAlpha;fovRing.Color=v.FOVColor;fovRing.Transparency=ringAlpha
+   fovFill.Color=v.FOVColor;fovFill.Transparency=v.FOVFill/100
+  end
+  if markerText and(markerRoot or markerOn)then
+   local on=false
+   if markerRoot and markerRoot.Parent then
+    local point,visible=camera:WorldToViewportPoint(markerRoot.Position+Vector3.new(0,3.5,0))
+    if visible and point.Z>0 then on=true;markerText.Position=Vector2.new(point.X,point.Y) end
+   end
+   markerText.Visible=on;markerOn=on
+  end
   if v.AimAssist and h.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2)and not h.UserInputService:GetFocusedTextBox()then
    local target=self:findRole('Murderer');local point=target and self:point(target,false)
    if point then local screen,visible=camera:WorldToViewportPoint(point)
     if visible and(Vector2.new(screen.X,screen.Y)-mouse).Magnitude<=v.FOVSize and self:visible(target,point)then camera.CFrame=camera.CFrame:Lerp(CFrame.lookAt(camera.CFrame.Position,point),1-math.exp(-math.min(dt,.1)/v.AimResponse))end
    end
   end
+  if started then h:prof('Combat frame',started)end
  end)
  h.scope:connect(h.UserInputService.InputBegan,function(input,processed)if not processed and not h.UserInputService:GetFocusedTextBox()and input.KeyCode==Enum.KeyCode.Q then self:shoot()end end)
- h.cleanups[#h.cleanups+1]=function()self:restoreHooks();self.effects:destroy()end
+ h.cleanups[#h.cleanups+1]=function()self:restoreHooks();self.effects:destroy();for _,object in ipairs(drawn)do pcall(function()object:Remove()end)end;drawn={}end
  return self
 end
 return Combat

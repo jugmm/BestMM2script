@@ -70,7 +70,7 @@ def main():
     (ROOT / 'docs/CONTROL_REFERENCE.md').write_text('\n'.join(reference) + '\n', encoding='utf-8', newline='\n')
     checks = {
         'Artifact hashes match written bytes': all(hashlib.sha256(p.read_bytes()).hexdigest() == json.loads((ROOT / 'dist/build.json').read_text(encoding='utf-8'))['artifacts']['public']['sha256'] for p in artifacts),
-        'No downloaded executable dependency in UI': 'loadstring(' not in (ROOT / 'src/Quartz.luau').read_text(encoding='utf-8'),
+        'No downloaded executable dependency in UI': 'loadstring(' not in (ROOT / 'src/Snowfall.luau').read_text(encoding='utf-8'),
         'No archived references embedded': all('alt.gg' not in p.read_text(encoding='utf-8') and 'SiroccoHub' not in p.read_text(encoding='utf-8') for p in artifacts),
         'No old settings panel': all('SettingsOverlay' not in p.read_text(encoding='utf-8') for p in artifacts),
         'Solo hop threshold retained': all('LowPopulationMax = 1' in p.read_text(encoding='utf-8') for p in artifacts),

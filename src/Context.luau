@@ -16,7 +16,13 @@ function Context.new(Scope,Catalog)
   local c=(player or self.me).Character;local root=c and c:FindFirstChild('HumanoidRootPart');local hum=c and c:FindFirstChildOfClass('Humanoid')
   if not root or not hum or hum.Health<=0 then return nil,nil,nil end;return c,root,hum
  end
+ local roleMemo=setmetatable({},{__mode='k'})
  function h:role(player)
+  local now=os.clock();local memo=roleMemo[player]
+  if memo and now-memo[1]<.1 then return memo[2],memo[3]end
+  local role,alive=self:computeRole(player);roleMemo[player]={now,role,alive};return role,alive
+ end
+ function h:computeRole(player)
   local row=self.roles[player.Name]
   if row and(row.Dead==true or row.Killed==true)then return nil,false end
   local c,r,hum=self:avatar(player);if not c then return nil,false end
@@ -30,7 +36,13 @@ function Context.new(Scope,Catalog)
   local t=c:FindFirstChild(name);if not t then local bp=self.me:FindFirstChildOfClass('Backpack');t=bp and bp:FindFirstChild(name);if t and equip then hum:EquipTool(t)end end
   return t
  end
+ -- The round map changes a few times an hour, so the child scan is done at most four times a second.
  function h:map()
+  local now=os.clock();local memo=self.mapMemo
+  if memo and now-memo[1]<.25 and(memo[2]==nil or memo[2].Parent)then return memo[2],memo[3],memo[4]end
+  local found,geometry,bin=self:scanMap();self.mapMemo={now,found,geometry,bin};return found,geometry,bin
+ end
+ function h:scanMap()
   local found,geometry,bin
   for _,m in ipairs(self.world:GetChildren())do
    if m.Name~='Lobby'and(m:IsA('Model')or m:IsA('Folder'))and(m:FindFirstChild('Spawns')or m:FindFirstChild('CoinContainer'))then
@@ -58,6 +70,12 @@ function Context.new(Scope,Catalog)
     local part=o:FindFirstChild('Handle')or o:FindFirstChildWhichIsA('BasePart');if part then return o,part end
    end
   end
+ end
+ -- Optional profiler: set h.profile={} and read it back; costs one nil check per call otherwise.
+ function h:prof(name,started)
+  local p=self.profile;if not p then return end
+  local e=p[name];if not e then e={t=0,n=0,max=0};p[name]=e end
+  local d=os.clock()-started;e.t+=d;e.n+=1;if d>e.max then e.max=d end
  end
  function h:set(key,value)
   if not Catalog.valid(key,value)then return false,'Invalid setting: '..tostring(key)end

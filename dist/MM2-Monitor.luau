@@ -4138,8 +4138,11 @@ color('Combat','Tracers','TracerColor','Tracer Color',{110,210,255})
 toggle('Combat','Tracers','TracerOthers','Show Other Players\' Shots',true)
 slider('Combat','Tracers','TracerWidth','Tracer Width',.15,.02,.5,2);slider('Combat','Tracers','TracerDuration','Tracer Duration',1.2,.3,4,1)
 toggle('Sheriff','Shooting','AutoShoot','Auto Shoot Murder');toggle('Sheriff','Shooting','AutoGun','Auto Pick Up Gun');toggle('Sheriff','Shooting','Wallbang','Wallbang')
+slider('Sheriff','Shooting','AutoGunDistance','Pickup Distance',1000,10,1000)
+toggle('Sheriff','Shooting','GrabGun','Pick Up Gun Now')
 choice('Sheriff','Shooting','ShotTiming','Shot Timing','Accurate',{'Accurate','Instant'})
 choice('Sheriff','Aim','AimType','AimBot Type','Direct',{'Direct','Flick Shot'})
+choice('Sheriff','Aim','AimPart','Aim Point','Torso',{'Torso','Head'})
 toggle('Sheriff','Aim','SilentAim','Silent Aim');toggle('Sheriff','Aim','Resolver','Resolver',true)
 slider('Sheriff','Aim','Prediction','Prediction (ms)',60,0,200)
 slider('Sheriff','Aim','FlickSpeed','Flick Speed',5,1,10)
@@ -4157,7 +4160,6 @@ slider('Murderer','Throwing','AutoRange','Auto Range',70,20,200)
 toggle('Visuals','Player ESP','ESP','Enable ESP')
 for _,role in ipairs({'Murderer','Sheriff','Hero','Innocent','No Role'})do toggle('Visuals','Player ESP','Show'..role:gsub(' ',''),'Show '..role,true)end
 slider('Visuals','Player ESP','ESPRange','Max Distance',1000,50,2000)
-slider('Visuals','Player ESP','ESPHertz','ESP refresh rate',60,15,120)
 toggle('Visuals','Player ESP','Visibility','Visibility Check');toggle('Visuals','Player ESP','DimHidden','Dim Hidden',true)
 toggle('Visuals','Boxes','Boxes','Player Box',true)
 toggle('Visuals','Boxes','BoxGlow','Box Glow',true)
@@ -4177,12 +4179,15 @@ toggle('Visuals','Chams and lines','Tracers','Tracers');choice('Visuals','Chams 
 slider('Visuals','Chams and lines','LineWidth','Tracer Thickness',1,1,4)
 toggle('Visuals','Chams and lines','Offscreen','Offscreen Arrows')
 toggle('Visuals','Objects','GunESP','Dropped Gun ESP');toggle('Visuals','Objects','CoinESP','Coin ESP')
-slider('Visuals','Objects','CoinRange','Coin Distance',300,20,2000)
+slider('Visuals','Objects','CoinRange','Coin Distance',2000,20,2000)
+choice('Visuals','Objects','CoinESPStyle','Coin Style','Highlight',{'Highlight','Marker','Both'})
 choice('Visuals','Objects','CoinESPFilter','Coin Filter','All',{'All','SnowToken','Coin'})
 toggle('Visuals','Objects','CoinESPWalls','Coin Through Walls',true)
 slider('Visuals','Objects','CoinESPFill','Coin Fill Strength',35,0,100)
 slider('Visuals','Objects','CoinESPOutline','Coin Outline Strength',100,0,100)
 color('Visuals','Objects','CoinESPColor','Coin Color',{255,200,60})
+color('Visuals','Objects','CoinEventColor','Event Coin Color',{110,210,255})
+color('Visuals','Objects','GunESPColor','Gun Color',{80,230,110})
 for _,r in ipairs({{'MurdererColor','Murderer Color',{255,64,64}},{'SheriffColor','Sheriff Color',{80,150,255}},{'HeroColor','Hero Color',{255,210,60}},{'InnocentColor','Innocent Color',{90,230,130}},{'UnknownColor','No Role Color',{176,182,204}}})do color('Visuals','Role colors',r[1],r[2],r[3])end
 for _,r in ipairs({{'NoShadows','No Shadows'},{'NoLights','No Map Lights'},{'NoPost','No Post Effects'},{'NoParticles','No Particles'},{'NoTextures','No Textures'},{'Plastic','Plastic Materials'},{'AntiGlare','Anti-Glare'}})do toggle('Settings','Optimizer',r[1],r[2])end
 slider('Settings','Optimizer','Darken','Darken',45,0,100)
@@ -4211,8 +4216,8 @@ local hints={
  AimAssist='Hold right mouse to pull the camera toward the murderer.',AimResponse='How fast the camera follows. Lower is faster.',
  FOV='Shows the aim circle.',FOVSize='Circle radius in pixels.',FOVTransparency='0 is solid, 100 is invisible.',FOVFilled='Fills the aim circle.',FOVFill='Fill opacity, in percent.',
  BulletTracers='Draws a line for every confirmed gun shot.',KnifeTracers='Draws a line that follows each thrown knife.',TracerOthers='Also draws other players\' shots and throws, not only yours.',TracerWidth='Line width in studs.',TracerDuration='Seconds the line takes to fade.',
- AutoShoot='Shoots the murderer when you hold the gun.',AutoGun='Picks up a dropped gun within 10 studs.',Wallbang='Shoots through walls.',
- ShotTiming='Accurate waits 0.55 s between shots. Instant waits 0.15 s.',AimType='Direct snaps to the target. Flick Shot turns the camera briefly, then back.',
+ AutoShoot='Shoots the murderer when you hold the gun.',AutoGun='Grabs a dropped gun by touching it, from any distance up to Pickup Distance. Only works while you are a living innocent.',AutoGunDistance='Farthest drop Auto Pick Up Gun will go for. The top of the slider means no limit.',GrabGun='Grabs the dropped gun now. Bind a key to it.',AimPoint='Torso is the biggest target. Head is smaller but can be worth more.',Wallbang='Shoots through walls.',
+ ShotTiming='The gun can only fire about every 3 s, and the script learns the exact gap from the server. Accurate only shoots a murderer within 150 studs. Instant shoots as soon as the gun is ready.',AimType='Direct snaps to the target. Flick Shot turns the camera briefly, then back.',
  SilentAim='Aims through the weapon code in the game. Needs a compatible game version.',Resolver='Uses recent movement to work out where the target really is.',
  Prediction='How far ahead to aim, in milliseconds.',FlickSpeed='How quick the flick is.',FlickReturn='How much of the flick turns back, in percent.',
  KillAura='Attacks players inside the radius.',AuraRadius='Radius in studs.',KillAll='Attacks everyone at any distance.',KillGun='Targets players holding the gun.',
@@ -4220,7 +4225,7 @@ local hints={
  KnifeMode='Smart favors players with guns. Nearest is closest to you. Crosshair is closest to your cursor.',KnifeDistance='Farthest target, in studs.',KnifeFOV='Widest angle a target can be at.',
  KnifeWall='Skips targets behind walls.',KnifePredict='Leads the target using its movement.',KnifeLead='Scales the lead. 100 is normal.',Sticky='Keeps the same target until it is gone.',
  TargetMarker='Marks the current target.',AutoRange='Auto Throw only fires inside this many studs.',
- ESP='Draws boxes and info on players. The preview window shows the layout.',ESPRange='Hides players farther away than this, in studs.',ESPHertz='Updates per second.',
+ ESP='Draws boxes and info on players. Redraws every frame.',ESPRange='Hides players farther away than this, in studs.',
  Visibility='Checks if each player is in line of sight.',DimHidden='Dims players behind walls instead of hiding them.',
  Boxes='Box around each player.',BoxGlow='Soft glow around full boxes.',BoxStyle='Corners draws the corners only. Full draws the whole box.',BoxThickness='Line width in pixels.',
  CornerLength='Corner size, in percent of the box.',BoxFill='Fills the box.',FillAlpha='Fill opacity, in percent.',Outline='Dark outline on text and bars.',
@@ -4228,9 +4233,9 @@ local hints={
  Names='Name above the box.',NameMode='Display name, username or both.',RoleText='Role next to the box.',Distance='Distance under the box.',Weapons='Held tool under the distance.',TextSize='Text size in pixels.',
  Chams='Highlights the whole character.',ChamsThrough='Shows highlights through walls.',ChamAlpha='Fill opacity, in percent.',ChamOutline='Thin outline on the highlight.',
  Tracers='Line from the screen edge to each player.',TracerFrom='Where the lines start.',LineWidth='Line width in pixels.',Offscreen='Arrows for players who are off screen.',
- GunESP='Highlights and labels the dropped gun.',CoinESP='Highlights the nearest coins. Roblox draws at most 31 highlights, so only the 31 nearest are lit.',CoinRange='Coins farther from the camera than this are not highlighted, in studs. The top of the slider means no limit.',
+ GunESP='Chams on the dropped gun, in the same style as the player chams.',GunESPColor='Color of the dropped gun chams.',CoinESP='Highlights the nearest coins. Roblox draws at most 31 highlights, so only the 31 nearest are lit.',CoinRange='Coins farther from the camera than this are not shown, in studs. The top of the slider means no limit.',CoinESPStyle='Highlight outlines the nearest coins (Roblox draws 31 highlights at most, shared with player chams). Marker draws a dot on every coin. Both does both.',
  CoinESPFilter='All lights every coin. SnowToken lights only the event coins. Coin lights only regular coins.',CoinESPWalls='Shows coin highlights through walls.',
- CoinESPFill='Fill opacity of the coin highlight, in percent.',CoinESPOutline='Outline opacity of the coin highlight, in percent.',CoinESPColor='Color of the coin highlight.',
+ CoinESPFill='Fill opacity of the coin highlight, in percent.',CoinESPOutline='Outline opacity of the coin highlight, in percent.',CoinESPColor='Color of regular coins.',CoinEventColor='Color of event coins (the Snow Tokens now; whatever the event coin is called next). Any coin that is not a plain Coin uses it.',
  NoShadows='Turns off shadows.',NoLights='Turns off map lights.',NoPost='Turns off post-processing but keeps Anti-Glare.',NoParticles='Turns off particles and trails.',
  NoTextures='Strips textures.',Plastic='Swaps materials for plastic.',Darken='How dark Optimizer makes the world, in percent.',
  FPSUnlock='Raises the FPS cap to 9999 if your executor can.',LowGraphics='Drops graphics quality and simplifies materials.',SimplePlayers='Simplifies other players.',
@@ -4272,7 +4277,13 @@ function Context.new(Scope,Catalog)
   local c=(player or self.me).Character;local root=c and c:FindFirstChild('HumanoidRootPart');local hum=c and c:FindFirstChildOfClass('Humanoid')
   if not root or not hum or hum.Health<=0 then return nil,nil,nil end;return c,root,hum
  end
+ local roleMemo=setmetatable({},{__mode='k'})
  function h:role(player)
+  local now=os.clock();local memo=roleMemo[player]
+  if memo and now-memo[1]<.1 then return memo[2],memo[3]end
+  local role,alive=self:computeRole(player);roleMemo[player]={now,role,alive};return role,alive
+ end
+ function h:computeRole(player)
   local row=self.roles[player.Name]
   if row and(row.Dead==true or row.Killed==true)then return nil,false end
   local c,r,hum=self:avatar(player);if not c then return nil,false end
@@ -4286,7 +4297,13 @@ function Context.new(Scope,Catalog)
   local t=c:FindFirstChild(name);if not t then local bp=self.me:FindFirstChildOfClass('Backpack');t=bp and bp:FindFirstChild(name);if t and equip then hum:EquipTool(t)end end
   return t
  end
+ -- The round map changes a few times an hour, so the child scan is done at most four times a second.
  function h:map()
+  local now=os.clock();local memo=self.mapMemo
+  if memo and now-memo[1]<.25 and(memo[2]==nil or memo[2].Parent)then return memo[2],memo[3],memo[4]end
+  local found,geometry,bin=self:scanMap();self.mapMemo={now,found,geometry,bin};return found,geometry,bin
+ end
+ function h:scanMap()
   local found,geometry,bin
   for _,m in ipairs(self.world:GetChildren())do
    if m.Name~='Lobby'and(m:IsA('Model')or m:IsA('Folder'))and(m:FindFirstChild('Spawns')or m:FindFirstChild('CoinContainer'))then
@@ -4314,6 +4331,12 @@ function Context.new(Scope,Catalog)
     local part=o:FindFirstChild('Handle')or o:FindFirstChildWhichIsA('BasePart');if part then return o,part end
    end
   end
+ end
+ -- Optional profiler: set h.profile={} and read it back; costs one nil check per call otherwise.
+ function h:prof(name,started)
+  local p=self.profile;if not p then return end
+  local e=p[name];if not e then e={t=0,n=0,max=0};p[name]=e end
+  local d=os.clock()-started;e.t+=d;e.n+=1;if d>e.max then e.max=d end
  end
  function h:set(key,value)
   if not Catalog.valid(key,value)then return false,'Invalid setting: '..tostring(key)end
@@ -4433,10 +4456,15 @@ function Movement.new(h,Scope)
  function self:step(dt)
   local v=h.values;local char,root,hum=h:avatar();self:partsFor(char);if not char then return end
   local noclip=v.NoClip or v.Fly or self.farming
-  for part in pairs(self.parts)do
-   if not part.Parent then self.parts[part]=nil
-   elseif noclip then self.motion:patch(part,'CanCollide',false)else self.motion:restore(part,'CanCollide')end
+  -- Only parts that still collide are touched while noclip is on, and nothing is touched while it is off.
+  if noclip then
+   for part in pairs(self.parts)do
+    if not part.Parent then self.parts[part]=nil elseif part.CanCollide then self.motion:patch(part,'CanCollide',false)end
+   end
+  elseif self.noclipWas then
+   for part in pairs(self.parts)do self.motion:restore(part,'CanCollide')end
   end
+  self.noclipWas=noclip
   if v.Speed and v.SpeedMethod=='WalkSpeed'then self.motion:patch(hum,'WalkSpeed',v.WalkSpeed)else self.motion:restore(hum,'WalkSpeed')end
   if v.Speed and v.SpeedMethod=='CFrame'and not v.Fly and not self.farming then root.CFrame+=hum.MoveDirection*math.max(0,v.WalkSpeed-hum.WalkSpeed)*math.min(dt,.05)end
   if v.Jump then self.motion:patch(hum,'UseJumpPower',true);self.motion:patch(hum,'JumpPower',v.JumpPower)else self.motion:restore(hum,'JumpPower');self.motion:restore(hum,'UseJumpPower')end
@@ -4468,13 +4496,23 @@ end)()
 modules.Combat=(function()
 local Combat={}
 function Combat.new(h,Scope)
- local self={nextShot=0,nextThrow=0,nextMelee=0,targets={},history={},hooks={},effects=Scope.new()}
+ local self={cooldown=3.2,nextShot=0,nextThrow=0,nextMelee=0,targets={},history={},hooks={},effects=Scope.new()}
  local gui=h.scope:own(Instance.new('ScreenGui'));gui.Name='MM2HubAim';gui.IgnoreGuiInset=true;gui.ResetOnSpawn=false;gui.DisplayOrder=900001;gui.Parent=h.me:WaitForChild('PlayerGui')
- local circle=Instance.new('Frame');circle.AnchorPoint=Vector2.new(.5,.5);circle.BorderSizePixel=0;circle.Parent=gui
- local corner=Instance.new('UICorner');corner.CornerRadius=UDim.new(1,0);corner.Parent=circle
- local stroke=Instance.new('UIStroke');stroke.Thickness=1;stroke.Parent=circle
- local marker=Instance.new('BillboardGui');marker.Size=UDim2.fromOffset(100,24);marker.AlwaysOnTop=true;marker.StudsOffsetWorldSpace=Vector3.new(0,3.5,0);marker.Enabled=false;marker.Parent=gui
- local label=Instance.new('TextLabel');label.Size=UDim2.fromScale(1,1);label.BackgroundTransparency=1;label.Text='TARGET';label.Font=Enum.Font.GothamBold;label.TextSize=12;label.TextColor3=Color3.fromRGB(240,95,115);label.TextStrokeTransparency=.3;label.Parent=marker
+ -- The aim circle and the target marker are Drawing objects, in the same style as the menu and the ESP.
+ local DrawingLib=type(getgenv)=='function'and getgenv().Drawing or nil
+ local drawn={}
+ local function drawing(kind,props)
+  if not DrawingLib or not DrawingLib.new then return nil end
+  local ok,object=pcall(DrawingLib.new,kind);if not ok or not object then return nil end
+  for key,value in pairs(props)do pcall(function()object[key]=value end)end
+  drawn[#drawn+1]=object;return object
+ end
+ local BLACK=Color3.new(0,0,0)
+ local fovBack=drawing('Circle',{NumSides=64,Thickness=3,Color=BLACK,Filled=false,Visible=false})
+ local fovFill=drawing('Circle',{NumSides=64,Thickness=1,Filled=true,Visible=false})
+ local fovRing=drawing('Circle',{NumSides=64,Thickness=1,Filled=false,Visible=false})
+ local markerText=drawing('Text',{Text='TARGET',Size=13,Center=true,Outline=true,OutlineColor=BLACK,Font=2,Color=Color3.fromRGB(240,95,115),Visible=false})
+ local markerRoot,fovOn,markerOn
  local ray=RaycastParams.new();ray.FilterType=Enum.RaycastFilterType.Exclude;ray.RespectCanCollide=true
  function self:findRole(name)
   for _,p in ipairs(h.roster)do if p~=h.me then local role,alive=h:role(p);if alive and role==name then return p end end end
@@ -4486,7 +4524,7 @@ function Combat.new(h,Scope)
  end
  function self:point(player,knife)
   local char,root=h:avatar(player);if not char then return nil end
-  local part=char:FindFirstChild('Head')or root;local velocity=root.AssemblyLinearVelocity
+  local part=h.values.AimPart=='Head'and char:FindFirstChild('Head')or root;local velocity=root.AssemblyLinearVelocity
   local old=self.history[player];local now=os.clock()
   if h.values.Resolver and old and now-old.time>.025 and now-old.time<.5 then
    local measured=(root.Position-old.position)/(now-old.time)
@@ -4541,8 +4579,20 @@ function Combat.new(h,Scope)
   h.Debris:AddItem(first,duration+.2);h.Debris:AddItem(second,duration+.2)
  end
  local lastGun=setmetatable({},{__mode='k'})
+ -- The gun fires about every 3 s (the server drops anything sooner). An echo from our own gun is the proof a shot was accepted:
+ -- the next shot waits one cooldown after it, and two echoes in a row teach the real gap.
+ function self:echoed(now)
+  local previous=self.lastEcho;self.shotPending=nil
+  if previous then
+   local gap=now-previous
+   if gap>2.4 and gap<self.cooldown+.25 then self.cooldown=math.clamp(math.min(self.cooldown,gap)-.04,2.6,5.5)end
+  end
+  self.lastEcho=now;self.nextShot=math.max(self.nextShot,now+self.cooldown+.05)
+ end
  function self:gunShot(handle,from,to)
-  if h.dead or not h.values.BulletTracers then return end
+  if h.dead then return end
+  if mineHandle(handle)then self:echoed(os.clock())end
+  if not h.values.BulletTracers then return end
   if typeof(from)=='Instance'then from=from:IsA('BasePart')and from.Position or from:IsA('Attachment')and from.WorldPosition or nil end
   if typeof(from)~='Vector3'or typeof(to)~='Vector3'then return end
   if not h.values.TracerOthers and not mineHandle(handle)then return end
@@ -4588,15 +4638,39 @@ function Combat.new(h,Scope)
   local collection=game:GetService('CollectionService')
   h.scope:connect(collection:GetInstanceAddedSignal('ThrowingKnife'),function(model)task.spawn(self.knifeThrown,self,model)end)
  end
+ -- Shots start at the muzzle the server uses (the root's GunRaycastAttachment, else the head), not at the gun in the hand.
+ function self:muzzle()
+  local character=h.me.Character;local root=character and character:FindFirstChild('HumanoidRootPart')
+  local attachment=root and root:FindFirstChild('GunRaycastAttachment');if attachment then return attachment.WorldPosition end
+  local head=character and character:FindFirstChild('Head');return head and head.Position or root and root.Position
+ end
+ local weaponRay=RaycastParams.new();weaponRay.FilterType=Enum.RaycastFilterType.Exclude;weaponRay.IgnoreWater=true
+ local collection=game:GetService('CollectionService')
+ -- The server ray is blind to nothing but our own body, the target and WeaponPassthrough parts; invisible barriers such as GlitchProof
+ -- stop it even though they do not collide, so CanCollide is deliberately not respected here.
+ function self:clearShot(player,origin,point)
+  local ignored={}
+  if h.me.Character then ignored[#ignored+1]=h.me.Character end
+  if player.Character then ignored[#ignored+1]=player.Character end
+  local ok,tagged=pcall(collection.GetTagged,collection,'WeaponPassthrough');if ok then for _,object in ipairs(tagged)do ignored[#ignored+1]=object end end
+  weaponRay.FilterDescendantsInstances=ignored
+  return h.world:Raycast(origin,point-origin,weaponRay)==nil
+ end
  function self:shoot(player)
   local now=os.clock();if now<self.nextShot then return false end
+  if self.shotPending and now-self.shotPending>.8 then
+   -- No echo: the server dropped that shot, so we fired too early. Widen the gap and wait for it.
+   self.shotPending=nil;self.cooldown=math.min(self.cooldown+.15,5.5)
+   self.nextShot=math.max(now+.25,(self.lastEcho or-math.huge)+self.cooldown+.05)
+   if now<self.nextShot then return false end
+  end
   player=player or self:findRole('Murderer');if not player then return false end
-  local gun=h:tool('Gun',true);local _,own=h:avatar();local point=self:point(player,false)
-  if not gun or not own or not point then return false end
-  if not h.values.Wallbang and not self:visible(player,point)then return false end
+  local gun=h:tool('Gun',true);local origin=self:muzzle();local point=self:point(player,false)
+  if not gun or not origin or not point then return false end
+  if h.values.ShotTiming=='Accurate'and(point-origin).Magnitude>150 then return false end
+  if not h.values.Wallbang and not self:clearShot(player,origin,point)then return false end
   local remote=gun:FindFirstChild('Shoot');if not remote or not remote:IsA('RemoteEvent')then h:fail('Gun','Shoot remote is unavailable');return false end
-  self.nextShot=now+(h.values.ShotTiming=='Instant'and .15 or .55)
-  local handle=gun:FindFirstChild('Handle');local origin=handle and handle.Position or own.Position
+  self.nextShot=now+self.cooldown+.05;self.shotPending=now
   if h.values.AimType=='Flick Shot'then
    local camera=h.world.CurrentCamera
    if camera then
@@ -4607,7 +4681,7 @@ function Combat.new(h,Scope)
    end
   end
   local ok,err=pcall(remote.FireServer,remote,CFrame.lookAt(origin,point),CFrame.new(point))
-  if not ok then h:fail('Gun',tostring(err));return false end;return true
+  if not ok then self.shotPending=nil;h:fail('Gun',tostring(err));return false end;return true
  end
  function self:throw(player)
   local now=os.clock();if now<self.nextThrow then return false end
@@ -4662,11 +4736,32 @@ function Combat.new(h,Scope)
   return #self.hooks>0,'This WeaponService has no supported aim functions'
  end
  for _,key in ipairs({'SilentAim','KnifeAim'})do h.setters[key]=function(value)if value then return self:installHooks()end;return true end end
- function self:pickup()
-  if h:tool('Gun')then return end
-  local char,root=h:avatar();if not root then return end
-  local _,part=h:gunDrop()
-  if part and(root.Position-part.Position).Magnitude<10 and type(firetouchinterest)=='function'then pcall(firetouchinterest,root,part,0);pcall(firetouchinterest,root,part,1)end
+ -- Touching the drop is enough, so this works from any distance and does not move the character. Only a living innocent can take the gun.
+ self.grabFull=0
+ function self:grabGun(force)
+  if type(firetouchinterest)~='function'or h:tool('Gun')then return false end
+  local role,alive=h:role(h.me)
+  if not alive or role=='Murderer'or role=='Sheriff'or role=='Hero'then return false end
+  local character,root=h:avatar();local _,part=h:gunDrop();if not root or not part then return false end
+  local limit=h.values.AutoGunDistance
+  if not force and limit<1000 and(root.Position-part.Position).Magnitude>limit then return false end
+  local function fire(first)pcall(firetouchinterest,first,part,0);pcall(firetouchinterest,first,part,1)end
+  fire(root)
+  local now=os.clock()
+  if now-self.grabFull>.12 then
+   self.grabFull=now
+   for _,child in ipairs(character:GetChildren())do if child:IsA('BasePart')and child~=root then fire(child)end end
+  end
+  return true
+ end
+ function self:pickup()self:grabGun(false)end
+ h.setters.GrabGun=function(value)
+  if value then task.spawn(function()
+   local started=os.clock()
+   while not h.dead and os.clock()-started<2 and not h:tool('Gun')do self:grabGun(true);h.RunService.Heartbeat:Wait()end
+   if not h.dead then h:set('GrabGun',false)end
+  end)end
+  return true
  end
  function self:step(now)
   local v=h.values
@@ -4674,7 +4769,7 @@ function Combat.new(h,Scope)
   if v.KnifeAim or v.AutoThrow then self:selectKnife()else self.knifeTarget=nil end
   local point,root
   if self.knifeTarget then point,root=self:point(self.knifeTarget,true)end
-  marker.Enabled=v.TargetMarker and(v.KnifeAim or v.AutoThrow)and root~=nil;marker.Adornee=root
+  markerRoot=v.TargetMarker and(v.KnifeAim or v.AutoThrow)and root or nil
   if v.AutoThrow and root then local _,own=h:avatar();if own and(root.Position-own.Position).Magnitude<=v.AutoRange then self:throw(self.knifeTarget)end end
   if v.AutoShoot then self:shoot()end
   if v.AutoGun then self:pickup()end
@@ -4683,19 +4778,36 @@ function Combat.new(h,Scope)
  end
  h.scope:connect(h.Players.PlayerRemoving,function(p)self.history[p]=nil end)
  h.scope:connect(h.RunService.PreRender,function(dt)
+  local started=h.profile and os.clock()
   self:stepFlights()
   local v=h.values;local camera=h.world.CurrentCamera;if not camera then return end
-  local mouse=h.UserInputService:GetMouseLocation()
-  circle.Visible=v.FOV;circle.Position=UDim2.fromOffset(mouse.X,mouse.Y);circle.Size=UDim2.fromOffset(v.FOVSize*2,v.FOVSize*2);circle.BackgroundColor3=v.FOVColor;circle.BackgroundTransparency=v.FOVFilled and 1-v.FOVFill/100 or 1;stroke.Color=v.FOVColor;stroke.Transparency=v.FOVTransparency/100
+  local mouse=(v.FOV or v.AimAssist)and h.UserInputService:GetMouseLocation()or nil
+  if fovRing and(v.FOV or fovOn)then
+   fovOn=v.FOV
+   local center=Vector2.new(mouse and mouse.X or 0,mouse and mouse.Y or 0);local radius=v.FOVSize;local ringAlpha=1-v.FOVTransparency/100
+   fovBack.Visible=v.FOV;fovRing.Visible=v.FOV;fovFill.Visible=v.FOV and v.FOVFilled
+   for _,ring in ipairs({fovBack,fovRing,fovFill})do ring.Position=center;ring.Radius=radius end
+   fovBack.Transparency=ringAlpha;fovRing.Color=v.FOVColor;fovRing.Transparency=ringAlpha
+   fovFill.Color=v.FOVColor;fovFill.Transparency=v.FOVFill/100
+  end
+  if markerText and(markerRoot or markerOn)then
+   local on=false
+   if markerRoot and markerRoot.Parent then
+    local point,visible=camera:WorldToViewportPoint(markerRoot.Position+Vector3.new(0,3.5,0))
+    if visible and point.Z>0 then on=true;markerText.Position=Vector2.new(point.X,point.Y) end
+   end
+   markerText.Visible=on;markerOn=on
+  end
   if v.AimAssist and h.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2)and not h.UserInputService:GetFocusedTextBox()then
    local target=self:findRole('Murderer');local point=target and self:point(target,false)
    if point then local screen,visible=camera:WorldToViewportPoint(point)
     if visible and(Vector2.new(screen.X,screen.Y)-mouse).Magnitude<=v.FOVSize and self:visible(target,point)then camera.CFrame=camera.CFrame:Lerp(CFrame.lookAt(camera.CFrame.Position,point),1-math.exp(-math.min(dt,.1)/v.AimResponse))end
    end
   end
+  if started then h:prof('Combat frame',started)end
  end)
  h.scope:connect(h.UserInputService.InputBegan,function(input,processed)if not processed and not h.UserInputService:GetFocusedTextBox()and input.KeyCode==Enum.KeyCode.Q then self:shoot()end end)
- h.cleanups[#h.cleanups+1]=function()self:restoreHooks();self.effects:destroy()end
+ h.cleanups[#h.cleanups+1]=function()self:restoreHooks();self.effects:destroy();for _,object in ipairs(drawn)do pcall(function()object:Remove()end)end;drawn={}end
  return self
 end
 return Combat
@@ -5199,7 +5311,7 @@ local R15={{'Head','UpperTorso'},{'UpperTorso','LowerTorso'},{'UpperTorso','Left
  {'UpperTorso','RightUpperArm'},{'RightUpperArm','RightLowerArm'},{'RightLowerArm','RightHand'},{'LowerTorso','LeftUpperLeg'},{'LeftUpperLeg','LeftLowerLeg'},
  {'LeftLowerLeg','LeftFoot'},{'LowerTorso','RightUpperLeg'},{'RightUpperLeg','RightLowerLeg'},{'RightLowerLeg','RightFoot'}}
 function ESP.new(h)
- local self={h=h,pool={},elapsed=0,objectAt=0,frames=0,rays=0}
+ local self={h=h,pool={},objectAt=0,frames=0,rays=0}
  local scope=h.scope
  local gui=scope:own(Instance.new('ScreenGui'));gui.Name='MM2HubESP';gui.IgnoreGuiInset=true;gui.ResetOnSpawn=false;gui.DisplayOrder=900000;gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling;gui.Parent=h.me:WaitForChild('PlayerGui')
  local CoreGui=game:GetService('CoreGui')
@@ -5208,164 +5320,193 @@ function ESP.new(h)
   if instance.Parent~=CoreGui then pcall(function()instance.Parent=fallback or h.me:FindFirstChildOfClass('PlayerGui')end)end
   return instance.Parent~=nil
  end
- local function frame(parent)
-  local f=Instance.new('Frame');f.BackgroundTransparency=1;f.BorderSizePixel=0;f.Parent=parent;return f
+ -- Everything on screen for a player is a Drawing object in the same style as the menu: black outlined boxes, a health bar on the left,
+ -- Plex text with a black outline, thin skeleton lines and filled arrows. Objects are created once per player and reused.
+ local DrawingLib=type(getgenv)=='function'and getgenv().Drawing or nil
+ local drawn={}
+ local function drawing(kind,props)
+  if not DrawingLib or not DrawingLib.new then return nil end
+  local ok,object=pcall(DrawingLib.new,kind);if not ok or not object then return nil end
+  for key,value in pairs(props)do pcall(function()object[key]=value end)end
+  drawn[#drawn+1]=object;return object
  end
- local function line(parent)
-  local f=frame(parent);f.BackgroundTransparency=0;f.AnchorPoint=Vector2.new(.5,.5)
-  local outline=Instance.new('UIStroke');outline.Name='DarkOutline';outline.Color=Color3.new();outline.Thickness=1;outline.Enabled=false;outline.Parent=f
-  return f
- end
- local function label(parent,align)
-  local f=Instance.new('TextLabel');f.BackgroundTransparency=1;f.TextWrapped=false;f.TextXAlignment=align or Enum.TextXAlignment.Left
-  if h.font then f.FontFace=h.font.Regular else f.Font=Enum.Font.GothamMedium end
-  f.Parent=parent;return f
- end
- local function segment(f,a,b,color,width)
-  local d=b-a;f.Position=UDim2.fromOffset((a.X+b.X)/2,(a.Y+b.Y)/2);f.Size=UDim2.fromOffset(d.Magnitude,width);f.Rotation=math.deg(math.atan2(d.Y,d.X));f.BackgroundColor3=color;f.Visible=true
- end
+ local BLACK,WHITE,RED,GREEN=Color3.new(0,0,0),Color3.new(1,1,1),Color3.fromRGB(255,0,0),Color3.fromRGB(0,255,0)
+ local function text(centered)return drawing('Text',{Size=13,Center=centered~=false,Outline=true,OutlineColor=BLACK,Font=2,Color=WHITE,Visible=false})end
  local function build(player,char)
-  local row={character=char,links={},visibleAt=0,visible=true}
-  row.root=frame(gui)
-  row.fill=frame(row.root);row.fill.BackgroundTransparency=1
-  row.stroke=Instance.new('UIStroke');row.stroke.Parent=row.fill
-  row.glow=Instance.new('UIShadow');row.glow.BlurRadius=UDim.new(0,18);row.glow.Parent=row.fill
-  local middle=Enum.TextXAlignment.Center
-  row.name=label(row.root,middle);row.flags=label(row.root);row.dist=label(row.root,middle);row.tool=label(row.root,middle)
-  row.healthNumber=label(row.root,Enum.TextXAlignment.Right)
-  row.healthTrack=frame(row.root);row.healthTrack.BackgroundTransparency=.4;row.healthTrack.BackgroundColor3=Color3.new()
-  local trackStroke=Instance.new('UIStroke');trackStroke.Color=Color3.new();trackStroke.Parent=row.healthTrack
-  row.healthClip=frame(row.root);row.healthClip.AnchorPoint=Vector2.new(0,1);row.healthClip.ClipsDescendants=true
-  row.healthFill=frame(row.healthClip);row.healthFill.AnchorPoint=Vector2.new(0,1);row.healthFill.Position=UDim2.fromScale(0,1);row.healthFill.BackgroundTransparency=0;row.healthFill.BackgroundColor3=Color3.new(1,1,1)
-  local ramp=Instance.new('UIGradient');ramp.Rotation=90
-  ramp.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(0,255,0)),ColorSequenceKeypoint.new(.5,Color3.fromRGB(255,165,0)),ColorSequenceKeypoint.new(1,Color3.fromRGB(255,0,0))});ramp.Parent=row.healthFill
-  row.arrow=label(row.root);row.arrow.Text='^';row.arrow.TextSize=20;row.arrow.Size=UDim2.fromOffset(24,24);row.arrow.AnchorPoint=Vector2.new(.5,.5)
-  row.lines={};row.bones={};for i=1,8 do row.lines[i]=line(row.root)end
-  row.trace=line(row.root)
+  local row={character=char,links={},bones={},all={},on={},mark={},frame=0,visibleAt=0,visible=true,cornerBack={},corner={}}
+  local function mk(object)row.all[#row.all+1]=object;return object end
+  row.fill=mk(drawing('Square',{Filled=true,Thickness=0,Visible=false}))
+  row.outer=mk(drawing('Square',{Filled=false,Thickness=1,Color=BLACK,Visible=false}))
+  row.box=mk(drawing('Square',{Filled=false,Thickness=1,Visible=false}))
+  row.inner=mk(drawing('Square',{Filled=false,Thickness=1,Color=BLACK,Visible=false}))
+  for i=1,8 do
+   row.cornerBack[i]=mk(drawing('Line',{Thickness=3,Color=BLACK,Visible=false}));row.corner[i]=mk(drawing('Line',{Thickness=1,Visible=false}))
+  end
+  row.barBack=mk(drawing('Square',{Filled=true,Thickness=0,Color=BLACK,Visible=false}))
+  row.bar=mk(drawing('Square',{Filled=true,Thickness=0,Visible=false}))
+  row.name,row.dist,row.tool,row.hp=mk(text()),mk(text()),mk(text()),mk(text());row.flag=mk(text(false))
+  row.trace=mk(drawing('Line',{Thickness=1,Visible=false}))
+  row.arrowBack=mk(drawing('Triangle',{Filled=false,Thickness=2,Color=BLACK,Visible=false}))
+  row.arrow=mk(drawing('Triangle',{Filled=true,Thickness=1,Visible=false}))
   for _,pair in ipairs(char:FindFirstChild('UpperTorso')and R15 or R6)do
-   local a,b=char:FindFirstChild(pair[1]),char:FindFirstChild(pair[2]);if a and b then row.links[#row.links+1]={a,b};row.bones[#row.bones+1]=line(row.root)end
+   local a,b=char:FindFirstChild(pair[1]),char:FindFirstChild(pair[2])
+   if a and b then row.links[#row.links+1]={a,b};row.bones[#row.bones+1]=mk(drawing('Line',{Thickness=1,Visible=false}))end
   end
   row.highlight=Instance.new('Highlight');row.highlight.Name='MM2HubHighlight';row.highlight.Adornee=char;row.highlight.Enabled=false;place(row.highlight,gui)
   self.pool[player]=row;return row
  end
+ -- A frame marks what it uses; finish() hides the rest. Visible is only written when it changes.
+ local function begin(row)row.frame+=1 end
+ local function use(row,object)
+  row.mark[object]=row.frame
+  if not row.on[object]then row.on[object]=true;object.Visible=true end
+  return object
+ end
+ local function finish(row)
+  for _,object in ipairs(row.all)do if row.on[object]and row.mark[object]~=row.frame then row.on[object]=false;object.Visible=false end end
+ end
  local function remove(player)
-  local r=self.pool[player];if r then r.highlight:Destroy();r.root:Destroy();self.pool[player]=nil end
+  local r=self.pool[player];if not r then return end
+  r.highlight:Destroy()
+  for _,object in ipairs(r.all)do pcall(function()object:Remove()end)end
+  self.pool[player]=nil
  end
  scope:connect(h.Players.PlayerRemoving,remove)
  local function color(role)
   local v=h.values;return role=='Murderer'and v.MurdererColor or role=='Sheriff'and v.SheriffColor or role=='Hero'and v.HeroColor or role=='Innocent'and v.InnocentColor or v.UnknownColor
  end
  local ray=RaycastParams.new();ray.FilterType=Enum.RaycastFilterType.Exclude;ray.RespectCanCollide=true
- local corners={Vector3.new(-1,-1,-1),Vector3.new(-1,-1,1),Vector3.new(-1,1,-1),Vector3.new(-1,1,1),Vector3.new(1,-1,-1),Vector3.new(1,-1,1),Vector3.new(1,1,-1),Vector3.new(1,1,1)}
  function self:draw(player,camera,now)
+  if not DrawingLib then h:fail('ESP','This executor has no Drawing API');return end
   local v=h.values;local char,root,hum=h:avatar(player);local role,alive=h:role(player)
   local row=self.pool[player]
   if row and row.character~=char then remove(player);row=nil end
   local range=root and(root.Position-camera.CFrame.Position).Magnitude or math.huge
   if not char or not alive or not v.ESP or range>v.ESPRange or not v['Show'..tostring(role):gsub(' ','')]then
-   if row then row.root.Visible=false;row.highlight.Enabled=false end;return
+   if row then begin(row);finish(row);row.highlight.Enabled=false end;return
   end
-  row=row or build(player,char);row.root.Visible=true
+  row=row or build(player,char);begin(row)
   local c=color(role)
   if v.Visibility and now>=row.visibleAt then
-   row.visibleAt=now+.2;ray.FilterDescendantsInstances={h.me.Character,gui}
+   row.visibleAt=now+.2;ray.FilterDescendantsInstances={h.me.Character}
    local target=char:FindFirstChild('Head')or root
    local hit=h.world:Raycast(camera.CFrame.Position,target.Position-camera.CFrame.Position,ray);self.rays+=1
    row.visible=not hit or hit.Instance:IsDescendantOf(char)
   elseif not v.Visibility then row.visible=true end
-  if v.Visibility and not v.DimHidden and not row.visible then row.root.Visible=false;row.highlight.Enabled=false;return end
-  local alpha=not row.visible and v.DimHidden and .55 or 0
-  if alpha>0 then c=c:Lerp(Color3.fromRGB(120,125,140),.4)end
+  if v.Visibility and not v.DimHidden and not row.visible then finish(row);row.highlight.Enabled=false;return end
+  local dim=not row.visible and v.DimHidden
+  if dim then c=c:Lerp(Color3.fromRGB(120,125,140),.4)end
+  local opacity=dim and .45 or 1
   row.highlight.Enabled=v.Chams
   row.highlight.FillColor=c;row.highlight.OutlineColor=c
   row.highlight.FillTransparency=1-v.ChamAlpha/100
   row.highlight.OutlineTransparency=v.ChamOutline and .1 or 1
   row.highlight.DepthMode=v.ChamsThrough and Enum.HighlightDepthMode.AlwaysOnTop or Enum.HighlightDepthMode.Occluded
   local p,onscreen=camera:WorldToViewportPoint(root.Position)
-  for _,f in ipairs(row.lines)do f.Visible=false end
-  for _,f in ipairs(row.bones)do f.Visible=false end
-  row.fill.Visible=false;row.name.Visible=false;row.flags.Visible=false;row.dist.Visible=false;row.tool.Visible=false;row.healthTrack.Visible=false;row.healthClip.Visible=false;row.healthNumber.Visible=false;row.trace.Visible=false;row.arrow.Visible=false
   if not onscreen or p.Z<=0 then
    if v.Offscreen then
-    local view=camera.ViewportSize;local delta=Vector2.new(p.X-view.X/2,p.Y-view.Y/2);if p.Z<=0 then delta=-delta end
-    if delta.Magnitude>.01 then local unit=delta.Unit;local radius=math.max(20,math.min(view.X,view.Y)/2-40);row.arrow.Position=UDim2.fromOffset(view.X/2+unit.X*radius,view.Y/2+unit.Y*radius);row.arrow.Rotation=math.deg(math.atan2(unit.Y,unit.X))+90;row.arrow.TextColor3=c;row.arrow.Visible=true end
-   end;return
+    local view=camera.ViewportSize;local middle=Vector2.new(view.X/2,view.Y/2);local delta=Vector2.new(p.X,p.Y)-middle;if p.Z<=0 then delta=-delta end
+    if delta.Magnitude>.01 then
+     local u=delta.Unit;local center=middle+u*math.max(40,math.min(view.X,view.Y)/2-50);local side=Vector2.new(-u.Y,u.X)
+     local tip,left,right=center+u*13,center-u*7+side*10,center-u*7-side*10
+     for _,object in ipairs({row.arrowBack,row.arrow})do
+      use(row,object);object.PointA=tip;object.PointB=left;object.PointC=right;object.Transparency=opacity
+     end
+     row.arrow.Color=c
+    end
+   end
+   finish(row);return
   end
+  -- An upright box from the head and feet points: two projections instead of eight, and the width follows from the height.
   local height=math.clamp(hum.HipHeight*2+root.Size.Y+2,5,10)
-  local minimum,maximum=Vector2.new(math.huge,math.huge),Vector2.new(-math.huge,-math.huge)
-  for _,offset in ipairs(corners)do
-   local point=root.CFrame:PointToWorldSpace(Vector3.new(offset.X*2,offset.Y*height/2,offset.Z*1.5));local projected=camera:WorldToViewportPoint(point)
-   if projected.Z<=.1 then return end
-   minimum=Vector2.new(math.min(minimum.X,projected.X),math.min(minimum.Y,projected.Y));maximum=Vector2.new(math.max(maximum.X,projected.X),math.max(maximum.Y,projected.Y))
+  local top=camera:WorldToViewportPoint(root.Position+Vector3.new(0,height/2,0));local bottom=camera:WorldToViewportPoint(root.Position-Vector3.new(0,height/2,0))
+  if top.Z<=.1 or bottom.Z<=.1 then finish(row);return end
+  local hh=math.floor(bottom.Y-top.Y);local w=math.floor(hh*(4/height));local x,y=math.floor(p.X-w/2),math.floor(top.Y)
+  if hh<=0 then finish(row);return end
+  local outline=v.Outline
+  if v.BoxFill then
+   local fill=use(row,row.fill);fill.Position=Vector2.new(x,y);fill.Size=Vector2.new(w,hh);fill.Color=c;fill.Transparency=v.FillAlpha/100*opacity
   end
-  local x,y,w,hh=minimum.X,minimum.Y,maximum.X-minimum.X,maximum.Y-minimum.Y
-  local full=v.Boxes and v.BoxStyle=='Full'
-  row.fill.Position=UDim2.fromOffset(x,y);row.fill.Size=UDim2.fromOffset(w,hh);row.fill.BackgroundColor3=c
-  row.fill.BackgroundTransparency=v.BoxFill and 1-v.FillAlpha/100 or 1
-  row.fill.Visible=v.Boxes or v.BoxFill
-  row.stroke.Enabled=full;row.stroke.Color=c;row.stroke.Thickness=v.BoxThickness;row.stroke.Transparency=alpha
-  row.glow.Color=c;row.glow.Transparency=(full and v.BoxGlow)and .75+alpha*.25 or 1
-  local function drawLine(i,a,b)segment(row.lines[i],a,b,c,v.BoxThickness);row.lines[i].BackgroundTransparency=alpha;row.lines[i].DarkOutline.Enabled=v.Outline;row.lines[i].DarkOutline.Transparency=alpha end
-  if v.Boxes and v.BoxStyle=='Corners'then
+  if v.Boxes and v.BoxStyle=='Full'then
+   if outline then
+    local outer,inner=use(row,row.outer),use(row,row.inner)
+    outer.Position=Vector2.new(x-1,y-1);outer.Size=Vector2.new(w+2,hh+2);outer.Transparency=opacity
+    inner.Position=Vector2.new(x+1,y+1);inner.Size=Vector2.new(w-2,hh-2);inner.Transparency=opacity
+   end
+   local box=use(row,row.box);box.Position=Vector2.new(x,y);box.Size=Vector2.new(w,hh);box.Color=c;box.Thickness=v.BoxThickness;box.Transparency=opacity
+  elseif v.Boxes then
    local xx,yy=w*v.CornerLength/100,hh*v.CornerLength/100
-   drawLine(1,minimum,minimum+Vector2.new(xx,0));drawLine(2,minimum,minimum+Vector2.new(0,yy))
-   drawLine(3,Vector2.new(x+w,y),Vector2.new(x+w-xx,y));drawLine(4,Vector2.new(x+w,y),Vector2.new(x+w,y+yy))
-   drawLine(5,Vector2.new(x,y+hh),Vector2.new(x+xx,y+hh));drawLine(6,Vector2.new(x,y+hh),Vector2.new(x,y+hh-yy))
-   drawLine(7,maximum,maximum-Vector2.new(xx,0));drawLine(8,maximum,maximum-Vector2.new(0,yy))
+   local segments={{x,y,x+xx,y},{x,y,x,y+yy},{x+w,y,x+w-xx,y},{x+w,y,x+w,y+yy},{x,y+hh,x+xx,y+hh},{x,y+hh,x,y+hh-yy},{x+w,y+hh,x+w-xx,y+hh},{x+w,y+hh,x+w,y+hh-yy}}
+   for i,seg in ipairs(segments)do
+    if outline then local back=use(row,row.cornerBack[i]);back.From=Vector2.new(seg[1],seg[2]);back.To=Vector2.new(seg[3],seg[4]);back.Thickness=v.BoxThickness+2;back.Transparency=opacity end
+    local line=use(row,row.corner[i]);line.From=Vector2.new(seg[1],seg[2]);line.To=Vector2.new(seg[3],seg[4]);line.Color=c;line.Thickness=v.BoxThickness;line.Transparency=opacity
+   end
   end
-  -- Same layout as the menu preview: name above, role flag to the right, distance and tool underneath, health bar on the left.
-  for _,f in ipairs({row.name,row.flags,row.dist,row.tool,row.healthNumber})do f.TextSize=v.TextSize;f.TextStrokeTransparency=v.Outline and 0 or 1;f.TextTransparency=alpha end
-  row.name.TextColor3=c;row.flags.TextColor3=c;row.dist.TextColor3=Color3.new(1,1,1);row.tool.TextColor3=Color3.new(1,1,1);row.healthNumber.TextColor3=Color3.new(1,1,1)
-  row.name.Visible=v.Names;row.name.Position=UDim2.fromOffset(x+w/2-140,y-17);row.name.Size=UDim2.fromOffset(280,12)
-  row.name.Text=v.NameMode=='Username'and player.Name or v.NameMode=='Both'and(player.DisplayName..' (@'..player.Name..')')or player.DisplayName
-  row.flags.Visible=v.RoleText;row.flags.Text=tostring(role);row.flags.Position=UDim2.fromOffset(x+w+6,y-2);row.flags.Size=UDim2.fromOffset(90,12)
-  local below=y+hh+4
-  row.dist.Visible=v.Distance;row.dist.Text=math.floor(range)..'st';row.dist.Position=UDim2.fromOffset(x+w/2-70,below);row.dist.Size=UDim2.fromOffset(140,12)
-  if v.Distance then below+=15 end
-  local tool=v.Weapons and char:FindFirstChildOfClass('Tool')
-  row.tool.Visible=v.Weapons==true;row.tool.Text=tool and tool.Name or'none';row.tool.Position=UDim2.fromOffset(x+w/2-70,below);row.tool.Size=UDim2.fromOffset(140,12)
-  if v.Health then
-   local ratio=math.clamp(hum.Health/math.max(1,hum.MaxHealth),0,1)
-   row.healthTrack.Visible=true;row.healthTrack.Position=UDim2.fromOffset(x-7,y);row.healthTrack.Size=UDim2.fromOffset(2,hh);row.healthTrack.BackgroundTransparency=.4+alpha*.6
-   row.healthClip.Visible=ratio>0;row.healthClip.Position=UDim2.fromOffset(x-7,y+hh);row.healthClip.Size=UDim2.fromOffset(2,math.max(1,hh*ratio));row.healthFill.Size=UDim2.new(1,0,0,hh)
+  local size=v.TextSize+2
+  local function put(object,value,px,py,tint)
+   use(row,object);object.Text=value;object.Size=size;object.Position=Vector2.new(px,py);object.Color=tint or WHITE;object.Outline=outline;object.Transparency=opacity
   end
-  row.healthNumber.Visible=v.HealthNumber;row.healthNumber.Text=tostring(math.ceil(hum.Health));row.healthNumber.Position=UDim2.fromOffset(x-48,y-2);row.healthNumber.Size=UDim2.fromOffset(34,12)
+  if v.Names then
+   put(row.name,v.NameMode=='Username'and player.Name or v.NameMode=='Both'and(player.DisplayName..' (@'..player.Name..')')or player.DisplayName,x+w/2,y-size-3)
+  end
+  if v.RoleText then put(row.flag,tostring(role),x+w+5,y-1,c)end
+  local below=y+hh+2
+  if v.Distance then put(row.dist,math.floor(range)..'st',x+w/2,below);below+=size end
+  if v.Weapons then local tool=char:FindFirstChildOfClass('Tool');put(row.tool,tool and tool.Name or'none',x+w/2,below)end
+  if v.Health or v.HealthNumber then
+   local ratio=math.clamp(hum.Health/math.max(1,hum.MaxHealth),0,1);local fillHeight=math.max(1,math.floor(hh*ratio));local top=y+hh-fillHeight
+   if v.Health then
+    if outline then local back=use(row,row.barBack);back.Position=Vector2.new(x-8,y-1);back.Size=Vector2.new(5,hh+2);back.Transparency=opacity end
+    local bar=use(row,row.bar);bar.Position=Vector2.new(x-7,top);bar.Size=Vector2.new(3,fillHeight);bar.Color=RED:Lerp(GREEN,ratio);bar.Transparency=opacity
+   end
+   if v.HealthNumber then
+    local object=use(row,row.hp);object.Text=tostring(math.ceil(hum.Health));object.Size=math.max(8,size-3);object.Position=Vector2.new(x-(v.Health and 18 or 10),top-6)
+    object.Color=WHITE;object.Outline=outline;object.Transparency=opacity
+   end
+  end
   if v.Skeleton then
    for i,pair in ipairs(row.links)do if pair[1].Parent and pair[2].Parent then
     local a,va=camera:WorldToViewportPoint(pair[1].Position);local b,vb=camera:WorldToViewportPoint(pair[2].Position)
-    if va and vb then segment(row.bones[i],Vector2.new(a.X,a.Y),Vector2.new(b.X,b.Y),c,v.BoneWidth)end
+    if va and vb then
+     local bone=use(row,row.bones[i]);bone.From=Vector2.new(a.X,a.Y);bone.To=Vector2.new(b.X,b.Y);bone.Color=c;bone.Thickness=v.BoneWidth;bone.Transparency=opacity
+    end
    end end
   end
-  if v.Tracers then local view=camera.ViewportSize;local from=Vector2.new(view.X/2,v.TracerFrom=='Top'and 0 or v.TracerFrom=='Center'and view.Y/2 or view.Y);segment(row.trace,from,Vector2.new(x+w/2,y+hh),c,v.LineWidth)end
+  if v.Tracers then
+   local view=camera.ViewportSize;local from=Vector2.new(view.X/2,v.TracerFrom=='Top'and 0 or v.TracerFrom=='Center'and view.Y/2 or view.Y)
+   local trace=use(row,row.trace);trace.From=from;trace.To=Vector2.new(x+w/2,y+hh);trace.Color=c;trace.Thickness=v.LineWidth;trace.Transparency=opacity
+  end
+  finish(row)
  end
- -- Dropped gun and coin overlays, parented to CoreGui with PlayerGui as the fallback, as in the working reference version.
+ -- Dropped gun and coin overlays. Highlights and billboards sit in CoreGui (PlayerGui as fallback). Roblox draws at most 31
+ -- Highlights at once, shared with the player chams, so the coin pool only gets what chams and the gun leave free.
+ -- Screen-space Drawing markers do not depend on any of that and are always on top.
  local CollectionService=game:GetService('CollectionService')
- local gunBillboard,gunHighlight
+ local gunHighlight,gunPart
  local function clearGun()
-  if gunBillboard then pcall(function()gunBillboard:Destroy()end);gunBillboard=nil end
+  gunPart=nil
   if gunHighlight then pcall(function()gunHighlight:Destroy()end);gunHighlight=nil end
  end
  function self:gunOverlay()
   if not h.values.GunESP then clearGun();return end
   local _,part=h:gunDrop()
   if not part or not part.Parent then clearGun();return end
-  local gold=Color3.fromRGB(255,210,60)
-  if not gunBillboard or not gunBillboard.Parent then
-   gunBillboard=Instance.new('BillboardGui');gunBillboard.Name='MM2HubGunESP';gunBillboard.Size=UDim2.fromOffset(120,28);gunBillboard.StudsOffsetWorldSpace=Vector3.new(0,2,0);gunBillboard.AlwaysOnTop=true
-   local text=label(gunBillboard,Enum.TextXAlignment.Center);text.Size=UDim2.fromScale(1,1);text.Text='GUN';text.TextSize=14;text.TextColor3=gold;text.TextStrokeTransparency=.4
-   if not place(gunBillboard)then gunBillboard:Destroy();gunBillboard=nil;return end
-  end
-  gunBillboard.Adornee=part
+  gunPart=part
+  local v=h.values;local tint=v.GunESPColor
   if not gunHighlight or not gunHighlight.Parent then
-   gunHighlight=Instance.new('Highlight');gunHighlight.Name='MM2HubGunHighlight';gunHighlight.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
-   gunHighlight.FillColor=gold;gunHighlight.OutlineColor=gold;gunHighlight.FillTransparency=.4;gunHighlight.OutlineTransparency=0
-   if not place(gunHighlight)then gunHighlight:Destroy();gunHighlight=nil;return end
+   gunHighlight=Instance.new('Highlight');gunHighlight.Name='MM2HubGunHighlight'
+   if not place(gunHighlight)then gunHighlight:Destroy();gunHighlight=nil end
   end
-  if gunHighlight.Adornee~=part then gunHighlight.Adornee=part end
+  if gunHighlight then
+   -- same look as the player chams
+   gunHighlight.FillColor=tint;gunHighlight.OutlineColor=tint;gunHighlight.FillTransparency=1-v.ChamAlpha/100;gunHighlight.OutlineTransparency=v.ChamOutline and .1 or 1
+   gunHighlight.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
+   if gunHighlight.Adornee~=part then gunHighlight.Adornee=part end
+  end
  end
 
- -- Roblox draws at most 31 Highlights, so the 31 nearest coins get one each. Adornee follows its part, so no per-frame work.
  local pool,containers,containersAt,shown={},{},0,0
+ self.coinList={}
  local function coinId(coin)
   local id=coin:GetAttribute('CoinID');if id~=nil then return id end
   local visual=coin:FindFirstChild('CoinVisual');return visual and visual:GetAttribute('CoinID')or nil
@@ -5391,7 +5532,7 @@ function ESP.new(h)
  end
  local function clearCoins()
   for _,hl in pairs(pool)do if hl.Parent then hl.Enabled=false;hl.Adornee=nil end end
-  shown=0
+  shown=0;self.coinList={}
  end
  local function coinHighlight(index)
   local existing=pool[index];if existing and existing.Parent then return existing end
@@ -5401,48 +5542,97 @@ function ESP.new(h)
  end
  function self:coinOverlay(now)
   local v=h.values
-  if not v.CoinESP then if shown>0 then clearCoins()end;return end
+  if not v.CoinESP then if shown>0 or #self.coinList>0 then clearCoins()end;return end
   -- Measured from the camera, so coins still show while you are dead, spectating or waiting in the lobby.
   local camera=h.world.CurrentCamera;if not camera then clearCoins();return end
   local origin=camera.CFrame.Position;local limit=v.CoinRange>=2000 and math.huge or v.CoinRange
+  -- Distance first (one property read per coin), liveness only for the coins that can make the cut.
   local entries={}
   for _,bin in ipairs(coinContainers(now))do if bin.Parent then
    for _,coin in ipairs(bin:GetChildren())do
-    if liveCoin(coin)and ESP.matchesFilter(coinId(coin),v.CoinESPFilter)then
+    if coin:IsA('BasePart')then
      local d=(coin.Position-origin).Magnitude
      -- NaN fails the comparison below, and would otherwise poison the sort
      if d==d and d<=limit then entries[#entries+1]={part=coin,distance=d}end
     end
    end
   end end
-  local coins=ESP.nearest(entries,ESP.MAX_HIGHLIGHTS);shown=#coins
-  local color=v.CoinESPColor;local fill=1-v.CoinESPFill/100;local outline=1-v.CoinESPOutline/100
+  table.sort(entries,function(a,b)return a.distance<b.distance end)
+  local list=table.create(60)
+  for _,entry in ipairs(entries)do
+   if liveCoin(entry.part)and ESP.matchesFilter(coinId(entry.part),v.CoinESPFilter)then list[#list+1]=entry;if #list>=60 then break end end
+  end
+  self.coinList=list
+  local style=v.CoinESPStyle;local useHighlights=style~='Marker'
+  local used=gunHighlight and 1 or 0
+  for _,row in pairs(self.pool)do if row.highlight.Enabled then used+=1 end end
+  local budget=useHighlights and math.max(0,ESP.MAX_HIGHLIGHTS-used)or 0
+  local fill=1-v.CoinESPFill/100;local outline=1-v.CoinESPOutline/100
   local depth=v.CoinESPWalls and Enum.HighlightDepthMode.AlwaysOnTop or Enum.HighlightDepthMode.Occluded
+  shown=0
   for index=1,ESP.MAX_HIGHLIGHTS do
-   local entry=coins[index]
+   local entry=index<=budget and self.coinList[index]or nil
    if entry then
     local hl=coinHighlight(index)
     if hl then
+     -- event coins carry another CoinID than 'Coin'
+     local id=coinId(entry.part);local color=id~=nil and id~='Coin'and v.CoinEventColor or v.CoinESPColor
      hl.FillColor=color;hl.OutlineColor=color;hl.FillTransparency=fill;hl.OutlineTransparency=outline;hl.DepthMode=depth
-     if hl.Adornee~=entry.part then hl.Adornee=entry.part end
-     hl.Enabled=true
+     local visual=entry.part:FindFirstChild('CoinVisual');local target=visual and visual:IsA('BasePart')and visual or entry.part
+     if hl.Adornee~=target then hl.Adornee=target end
+     hl.Enabled=true;shown+=1
     end
    else
     local hl=pool[index];if hl and hl.Parent and hl.Enabled then hl.Enabled=false;hl.Adornee=nil end
    end
   end
  end
- function self:objects(now)self:gunOverlay();self:coinOverlay(now)end
- scope:connect(h.RunService.PreRender,function(dt)
-  self.elapsed+=dt;if self.elapsed<1/h.values.ESPHertz then return end;self.elapsed=0
+
+ local markers={}
+ function self:drawMarkers()
+  local camera=h.world.CurrentCamera;local v=h.values
+  local wantMarkers=v.CoinESP and v.CoinESPStyle~='Highlight'and camera~=nil
+  local count=0
+  if wantMarkers then
+   for _,entry in ipairs(self.coinList)do
+    local part=entry.part;if not part.Parent then continue end
+    local point=camera:WorldToViewportPoint(part.Position)
+    if point.Z>0 then
+     count+=1;local dot=markers[count]
+     if not dot then dot=drawing('Circle',{Radius=5,Filled=true,NumSides=16,Thickness=1});markers[count]=dot end
+     if dot then dot.Position=Vector2.new(point.X,point.Y);local id=coinId(part);dot.Color=id~=nil and id~='Coin'and v.CoinEventColor or v.CoinESPColor;dot.Transparency=math.max(.25,v.CoinESPFill/100);dot.Visible=true end
+    end
+   end
+  end
+  for index=count+1,#markers do if markers[index]then markers[index].Visible=false end end
+ end
+ function self:objects(now)
+  local ok,err=pcall(self.gunOverlay,self);if not ok then h:fail('Gun ESP',err)end
+  if now>=(self.coinAt or 0)then self.coinAt=now+.2;ok,err=pcall(self.coinOverlay,self,now);if not ok then h:fail('Coin ESP',err)end end
+ end
+ -- Own connections: an error while drawing players must never stop the gun and coin overlays.
+ scope:connect(h.RunService.Heartbeat,function()
+  local now=os.clock();if now<self.objectAt then return end
+  self.objectAt=now+.1;self:objects(now);if h.profile then h:prof('ESP objects',now)end
+ end)
+ scope:connect(h.RunService.PreRender,function()
+  local ok,err=pcall(self.drawMarkers,self);if not ok then h:fail('ESP markers',err)end
+ end)
+ scope:connect(h.RunService.PreRender,function()
   local camera=h.world.CurrentCamera;if not camera then return end
+  if not h.values.ESP then
+   if self.drawing then self.drawing=false;for _,row in pairs(self.pool)do begin(row);finish(row);row.highlight.Enabled=false end end
+   return
+  end
+  self.drawing=true
   local now=os.clock();self.frames+=1
   for _,player in ipairs(h.roster)do if player~=h.me then self:draw(player,camera,now)end end
-  if now>=self.objectAt then self.objectAt=now+.1;self:objects(now)end
+  if h.profile then h:prof('ESP draw',now)end
  end)
  h.cleanups[#h.cleanups+1]=function()
   for player in pairs(self.pool)do remove(player)end
   clearGun();for i,hl in pairs(pool)do pcall(function()hl:Destroy()end);pool[i]=nil end
+  for _,object in ipairs(drawn)do pcall(function()object:Remove()end)end;drawn={}
  end
  return self
 end
@@ -5450,56 +5640,170 @@ return ESP
 
 end)()
 modules.HubUI=(function()
--- Builds the menu on Quartz. Every catalog row becomes one element whose flag is the row key.
+-- Builds the menu on Snowfall UI (Drawing based). Every catalog row becomes one option; a poll keeps the menu and h.values in step,
+-- so config loads, key presses and code that calls h:set all end up on screen and the other way round.
 local HubUI={}
-function HubUI.new(h,Library,combat,farm,esp,boxes)
- local self={controls={},groups={},tabs={},syncing=false,nextStats=0}
- local rgb=Color3.fromRGB
- -- Colors are Quartz theme keys. Christmas is the default while the event runs; Classic is Quartz's own palette.
- local THEMES={
-  ['Teal Glass']={Accent=rgb(84,222,204),Background=rgb(20,68,68),PageHolder=rgb(14,54,56),PageBackground=rgb(22,76,76),ElementBackground=rgb(17,62,62),
-   Outline=rgb(70,160,152),SelectedText=rgb(255,255,255),UnselectedText=rgb(176,214,208),UpperGradient=rgb(24,80,80),LowerGradient=rgb(16,58,58)},
-  Christmas={Accent=rgb(230,66,78),Background=rgb(17,23,36),PageHolder=rgb(11,15,25),PageBackground=rgb(17,24,38),ElementBackground=rgb(13,18,30),
-   Outline=rgb(36,52,80),SelectedText=rgb(255,255,255),UnselectedText=rgb(176,194,218),UpperGradient=rgb(17,24,38),LowerGradient=rgb(13,18,30)},
-  Classic={Accent=rgb(197,199,255),Background=rgb(22,21,28),PageHolder=rgb(16,15,22),PageBackground=rgb(22,21,28),ElementBackground=rgb(18,17,24),
-   Outline=rgb(32,31,38),SelectedText=rgb(255,255,255),UnselectedText=rgb(180,180,184),UpperGradient=rgb(22,21,28),LowerGradient=rgb(18,17,24)},
- }
- for key,color in pairs(THEMES['Teal Glass'])do Library.Theme[key]=color end
- local window=Library:CreateWindow({Title='MM2 Monitor',Size=Vector2.new(601,802),ToggleKey='Home',ConfigFolder='MM2 Monitor'})
- self.window=window
- local names={'Auto Farm','Combat','Player','Visuals','Murderer','Sheriff','Settings'}
- local sides={}
- for _,name in ipairs(names)do self.tabs[name]=window:AddTab(name);sides[name]=0 end
- -- Toggles that get a key chip. Everything else is menu-only.
- local keyed={Farm=true,Fly=true,NoClip=true,Speed=true,Jump=true,ESP=true,KillAura=true,AutoShoot=true,AimAssist=true,Chams=true}
- for _,row in ipairs(h.catalog.rows)do
-  local groupKey=row.tab..'/'..row.group;local group=self.groups[groupKey]
-  if not group then
-   sides[row.tab]+=1
-   group=sides[row.tab]%2==1 and self.tabs[row.tab]:AddLeftGroupbox(row.group)or self.tabs[row.tab]:AddRightGroupbox(row.group)
-   self.groups[groupKey]=group
-  end
-  local info={Text=row.label,Default=h.values[row.key],Tooltip=row.help}
-  local control
-  if row.kind=='toggle'then
-   control=group:AddToggle(row.key,info)
-   if keyed[row.key]then control:AddKeybind(row.key..'Key',{Text=row.label,Default='None',Mode='Toggle'})end
-  elseif row.kind=='slider'then info.Min=row.min;info.Max=row.max;info.Increment=10^-(row.round or 0);control=group:AddSlider(row.key,info)
-  elseif row.kind=='dropdown'then info.Values=row.values;info.Search=#row.values>8;control=group:AddDropdown(row.key,info)
-  elseif row.kind=='color'then control=group:AddColorPicker(row.key,info)end
-  self.controls[row.key]=control
-  control:OnChanged(function(value)
-   if self.syncing or h.dead or value==nil then return end
-   local ok,message=h:set(row.key,value)
-   if not ok then
-    self.syncing=true;control:Set(h.values[row.key]);self.syncing=false;h:notify(message)
-   end
-  end)
+local COLUMN=635 -- usable height of one column, in pixels, with the 720 px window
+local HEADER=250 -- width available for the tab names of one tabbed box
+local TABS={'Auto Farm','Combat','Player','Visuals','Murderer','Sheriff','Settings'}
+local SHORT={['Skeleton and health']='Skeleton',['Chams and lines']='Chams',['Player ESP']='Players',['Role colors']='Colors',['Aim assistance']='Aim assist',
+ ['Session monitor']='Session',['Movement values']='Values',['World physics']='World',['Full bag and pickup']='Full bag'}
+local NO_LIMIT={CoinRange={[2000]='No limit'},AutoGunDistance={[1000]='No limit'},MaxCoinDistance={[0]='Any'}}
+-- Toggles that get a key chip: the key flips the control.
+local KEYED={GrabGun=true,Farm=true,Fly=true,NoClip=true,Speed=true,Jump=true,ESP=true,KillAura=true,AutoShoot=true,AimAssist=true,Chams=true}
+local DANGER={'invalid','not available','failed','rolled back','over 256','no target','not valid'}
+
+local function wrap(text,width)
+ if not text then return nil end
+ local lines,line={},''
+ for word in tostring(text):gmatch('%S+')do
+  if #line+#word+1>width and #line>0 then lines[#lines+1]=line;line=word else line=#line>0 and line..' '..word or word end
  end
- h.scope:connect(h.changed.Event,function(key,value)
-  local c=self.controls[key];if not c then return end
-  self.syncing=true;c:Set(value);self.syncing=false
+ if #line>0 then lines[#lines+1]=line end
+ return table.concat(lines,'\n')
+end
+local function heightOf(option)
+ local kind=option.type
+ if kind=='slider'then return 30 elseif kind=='dropbox'or kind=='combobox'then return 40
+ elseif kind=='button'or kind=='textbox'then return 28 elseif kind=='list'then return 22+22*option.size end
+ return 18
+end
+local function fit(text,limit)text=tostring(text);return #text>limit and text:sub(1,limit-1)..'~'or text end
+
+-- Packs the groups of one tab into two columns. A group that no longer fits becomes another tab of a tabbed box,
+-- so nothing can run off the bottom of the window. Returns the menu table entries and how many groups overflowed anyway.
+function HubUI.layout(groups)
+ for _,g in ipairs(groups)do
+  local sum=0;for _,o in ipairs(g.options)do sum+=heightOf(o)end
+  g.plain=24+sum+2;g.multi=28+sum+2
+ end
+ local columns={{h=0,boxes={}},{h=0,boxes={}}}
+ local function push(col,box)col.boxes[#col.boxes+1]=box;col.h+=box.h+6 end
+ local function header(box,extra)local w=extra and #extra*7+10 or 0;for _,g in ipairs(box.groups)do w+=#g.name*7+10 end;return w end
+ local overflow=0
+ for _,g in ipairs(groups)do
+  local col=columns[1].h<=columns[2].h and columns[1]or columns[2]
+  if col.h+g.plain<=COLUMN then push(col,{groups={g},h=g.plain})
+  else
+   local best,bestCol,bestH,bestTotal
+   for _,c in ipairs(columns)do for _,box in ipairs(c.boxes)do
+    local newH=g.multi;for _,m in ipairs(box.groups)do newH=math.max(newH,m.multi)end
+    local total=c.h-box.h+newH
+    if header(box,g.name)<=HEADER and total<=COLUMN+6 and(not bestTotal or total<bestTotal)then best,bestCol,bestH,bestTotal=box,c,newH,total end
+   end end
+   if best then best.groups[#best.groups+1]=g;bestCol.h+=bestH-best.h;best.h=bestH
+   else overflow+=1;push(col,{groups={g},h=g.plain})end
+  end
+ end
+ local entries={}
+ for index,col in ipairs(columns)do
+  local side=index==1 and'left'or'right'
+  for _,box in ipairs(col.boxes)do
+   if #box.groups==1 then entries[#entries+1]={name=box.groups[1].name,autopos=side,content=box.groups[1].options}
+   else
+    local names,entry={},{autopos=side,size=box.h}
+    for i,g in ipairs(box.groups)do names[i]=g.name;entry[i]={content=g.options}end
+    entry.name=names;entries[#entries+1]=entry
+   end
+  end
+ end
+ return entries,overflow
+end
+
+function HubUI.new(h,Snowfall,combat,farm,esp,boxes)
+ local self={bindings={},byKey={},last={},actions={},nextPoll=0,nextStats=0,nextRoster=0,rosterKey=''}
+ local rgb=Color3.fromRGB
+ local tabs={}
+ for _,name in ipairs(TABS)do tabs[name]={order={},byName={}}end
+ local function group(tab,catalogName)
+  local t=tabs[tab];local g=t.byName[catalogName]
+  if not g then g={name=SHORT[catalogName]or catalogName,catalog=catalogName,options={},used={}};t.byName[catalogName]=g;t.order[#t.order+1]=g end
+  return g
+ end
+ local function add(tab,catalogName,option)
+  local g=group(tab,catalogName)
+  while g.used[option.name]do option.name=option.name..' 'end
+  g.used[option.name]=true;g.options[#g.options+1]=option;return option
+ end
+ local function action(tab,catalogName,name,callback)
+  local option=add(tab,catalogName,{type='button',name=name})
+  self.actions[tab..'|'..group(tab,catalogName).name..'|'..option.name]=callback
+  return option
+ end
+
+ for _,row in ipairs(h.catalog.rows)do
+  local value=h.values[row.key];local option
+  if row.kind=='toggle'then
+   option={type='toggle',name=row.label,value=value==true,tooltip=wrap(row.help,46)}
+   if KEYED[row.key]then option.extra={type='keybind',toggletype=2}end
+  elseif row.kind=='slider'then
+   local places=row.round or 0
+   option={type='slider',name=row.label,value=value,minvalue=row.min,maxvalue=row.max,decimal=places>0 and 10^-places or nil,custom=NO_LIMIT[row.key]}
+  elseif row.kind=='dropdown'then
+   option={type='dropbox',name=row.label,value=table.find(row.values,value)or 1,values=row.values}
+  elseif row.kind=='color'then
+   -- Colors only exist as an extra on a toggle in this library; the toggle itself does nothing.
+   option={type='toggle',name=row.label,value=true,extra={type='single colorpicker',name=row.label,color={math.floor(value.R*255+.5),math.floor(value.G*255+.5),math.floor(value.B*255+.5)}}}
+  end
+  add(row.tab,row.group,option)
+  local binding={key=row.key,tab=row.tab,group=group(row.tab,row.group).name,name=option.name,kind=row.kind,row=row}
+  self.bindings[#self.bindings+1]=binding;self.byKey[row.key]=binding
+ end
+
+ -- Live readouts. They are buttons whose text is rewritten, because this library has no label element.
+ action('Auto Farm','Boxes','Open once',function()boxes:request();h:notify(boxes.status)end)
+ add('Auto Farm','Boxes',{type='button',name='Boxes'})
+ for _,name in ipairs({'Farm','Stats','Round','Currency','Monitor'})do add('Auto Farm','Session monitor',{type='button',name=name})end
+ action('Auto Farm','Session monitor','Stop farming',function()for _,key in ipairs({'Farm','WinInnocent','WinSheriff','WinMurder','FarmEXP'})do h:set(key,false)end;h:notify('Farming stopped')end)
+ action('Auto Farm','Session monitor','Reset stats',function()farm:resetStats()end)
+
+ -- Player list. Actions use the selected player.
+ local spectate
+ local function endSpectate()if spectate then spectate:destroy();spectate=nil end end
+ add('Player','Players',{type='list',name='Players',multiname={'Player'},size=6,columns=1})
+ local function selected()
+  local name=self.menu and self.menu.options.Player.Players.Players[1]
+  local player=name and h.Players:FindFirstChild(name)
+  if not player or player==h.me then h:notify('Pick another player in the list');return nil end
+  return player
+ end
+ action('Player','Players','Spectate',function()
+  local player=selected();if not player then return end
+  endSpectate();local _,_,hum=h:avatar(player);local camera=h.world.CurrentCamera
+  if not hum or not camera then h:notify('That player has no character');return end
+  spectate=h.Scope.new();spectate:patch(camera,'CameraSubject',hum);h:notify('Spectating '..player.Name)
  end)
+ action('Player','Players','Stop spectating',endSpectate)
+ action('Player','Players','Teleport to',function()
+  local player=selected();if not player then return end
+  local _,own=h:avatar();local _,theirs=h:avatar(player)
+  if own and theirs then own.CFrame=theirs.CFrame*CFrame.new(0,0,3)else h:notify('Both players need a character')end
+ end)
+ action('Player','Players','Copy name',function()
+  local player=selected();if not player then return end
+  if type(setclipboard)=='function'then setclipboard(player.Name);h:notify('Copied '..player.Name)else h:notify('No clipboard here')end
+ end)
+ h.cleanups[#h.cleanups+1]=endSpectate
+
+ action('Murderer','Melee','Attack selected player',function()local player=selected();if player then combat:killPass(true,player.Name)end end)
+ action('Murderer','Throwing','Throw at target',function()if not combat:throw()then h:notify('No target, or the knife is not ready')end end)
+ action('Sheriff','Shooting','Shoot murderer (Q)',function()if not combat:shoot()then h:notify('No target, or the gun is not ready')end end)
+
+ -- Config backup. The menu's own Configuration group saves and loads files.
+ action('Settings','Backup','Copy config JSON',function()
+  if type(setclipboard)~='function'then h:notify('No clipboard here');return end
+  setclipboard(h.HttpService:JSONEncode(h:pack()));h:notify('Config copied')
+ end)
+ action('Settings','Backup','Paste config JSON',function()
+  if type(getclipboard)~='function'then h:notify('No clipboard here');return end
+  local ok,body=pcall(getclipboard);if not ok or type(body)~='string'or body==''then h:notify('Clipboard is empty');return end
+  if #body>262144 then h:notify('Config is over 256 KB');return end
+  local parsed,data=pcall(h.HttpService.JSONDecode,h.HttpService,body);if not parsed then h:notify('That is not valid JSON');return end
+  local _,message=h:apply(data);h:notify(message)
+ end)
+ local reset=action('Settings','Backup','Reset all settings',function()local _,message=h:apply({version=1,values=h.catalog.values()});h:notify(message)end)
+ reset.doubleclick=true
+ add('Settings','Backup',{type='button',name='Diagnostics'})
 
  -- Floor plan: the toggle drives the monitor, and F8 on the monitor side flips the toggle back.
  h.setters.FloorPlan=function(on)
@@ -5508,194 +5812,138 @@ function HubUI.new(h,Library,combat,farm,esp,boxes)
   if on and m.OpenMap then m.OpenMap()elseif not on and m.CloseMap then m.CloseMap()end
   return true
  end
+
+ -- Entries the library looks up by name.
+ add('Visuals','Keybinds',{type='toggle',name='Log Keybinds',value=false,tooltip='Notify when a key flips a control.'})
+ add('Settings','Cheat Settings',{type='toggle',name='Menu Accent',value=false,extra={type='single colorpicker',name='Accent Color',color={86,186,255}}})
+ add('Settings','Cheat Settings',{type='toggle',name='Watermark',value=true})
+ add('Settings','Cheat Settings',{type='toggle',name='Custom Menu Name',value=false})
+ add('Settings','Cheat Settings',{type='textbox',name='MenuName',text='MM2 Monitor'})
+ add('Settings','Cheat Settings',{type='button',name='Set Clipboard Game ID'})
+ add('Settings','Cheat Settings',{type='button',name='Unload Cheat',doubleclick=true})
+ add('Settings','Cheat Settings',{type='toggle',name='Allow Unsafe Features',value=false})
+ add('Settings','Configuration',{type='textbox',name='ConfigName',file=true,text=''})
+ add('Settings','Configuration',{type='dropbox',name='Configs',value=1,values={'Default'}})
+ add('Settings','Configuration',{type='button',name='Load Config',doubleclick=true})
+ add('Settings','Configuration',{type='button',name='Save Config',doubleclick=true})
+ add('Settings','Configuration',{type='button',name='Delete Config',doubleclick=true})
+
+ local menutable,overflow={},0
+ for _,name in ipairs(TABS)do
+  local entries,over=HubUI.layout(tabs[name].order);overflow+=over
+  menutable[#menutable+1]={name=name,content=entries}
+ end
+ self.overflow=overflow
+ local menu=Snowfall(menutable);self.menu=menu
+
+ -- Values the library does not own are mirrored once the menu exists.
+ for _,binding in ipairs(self.bindings)do self.last[binding.key]=h.values[binding.key]end
+ for key in pairs(KEYED)do
+  local binding=self.byKey[key]
+  if binding then menu.options[binding.tab][binding.group][binding.name][5].event:connect(function()
+   if not h.dead then h:set(key,not h.values[key])end
+  end)end
+ end
+ menu.ButtonPressed:connect(function(tab,groupName,name)
+  if h.dead then return end
+  if name=='Unload Cheat'then self.libraryUnload=true;h:destroy();return end
+  local callback=self.actions[tab..'|'..groupName..'|'..name]
+  if callback then local ok,message=pcall(callback);if not ok then h:fail('Menu',message)end end
+ end)
+ if overflow>0 then h:notify(overflow..' menu group(s) are taller than the window')end
+
  if h.monitor then
   h.monitor.MapToggled=function(open)if not h.dead then h:set('FloorPlan',open)end end
-  local kinds={review='Danger',confirmed='Danger',cleared='Info'}
   h.monitor.HubNotify=function(kind,title,body)
    if h.dead then return false end
-   Library:Notify({Title=title,Content=body,Type=kinds[kind]or'Info',Duration=kind=='review'and 7 or 5});return true
+   local danger=kind=='review'or kind=='confirmed'
+   pcall(menu.notify,tostring(title)..': '..tostring(body),danger and rgb(230,70,80)or nil);return true
   end
   h.cleanups[#h.cleanups+1]=function()if h.monitor then h.monitor.MapToggled=nil;h.monitor.HubNotify=nil end end
  end
-
- -- ESP preview window: follows the ESP toggles and the innocent role color.
- local preview=window:AddPreview({Title='ESP Preview'})
- local partFor={Boxes='Box',Names='Name',Health='Health',Distance='Distance',Weapons='Tool',RoleText='Flags'}
- local function syncPreview(key,value)
-  if partFor[key]then preview:Set(partFor[key],value==true)
-  elseif key=='InnocentColor'and typeof(value)=='Color3'then for _,part in ipairs({'Box','Name','Flags'})do preview:SetColor(part,value)end end
- end
- for key in pairs(partFor)do syncPreview(key,h.values[key])end
- syncPreview('InnocentColor',h.values.InnocentColor)
- h.scope:connect(h.changed.Event,syncPreview)
-
- -- Boxes and session groups
- local boxGroup=self.groups['Auto Farm/Boxes']
- self.boxLabel=boxGroup:AddLabel('Boxes: off')
- boxGroup:AddButton({Text='Open once',Callback=function()boxes:request();h:notify(boxes.status)end})
- local session=self.groups['Auto Farm/Session monitor']
- self.farmLabel=session:AddLabel('Farm: off')
- self.statsLabel=session:AddLabel('Farmed: 0 coins | 0.0/min')
- self.roundLabel=session:AddLabel('Round: resolving...')
- self.currencyLabel=session:AddLabel('Currency: waiting for a counter')
- self.monitorLabel=session:AddLabel('Server monitor: connecting...')
- session:AddButtons({
-  {Text='Stop farming',Callback=function()for _,key in ipairs({'Farm','WinInnocent','WinSheriff','WinMurder','FarmEXP'})do h:set(key,false)end;h:notify('Farming stopped')end},
-  {Text='Reset stats',Callback=function()farm:resetStats()end},
- })
-
- -- Player list window. Actions use the selected player.
- local spectate
- local function endSpectate()if spectate then spectate:destroy();spectate=nil end end
- local function target(player)
-  if player==h.me then h:notify('Pick another player');return nil end
-  return player
- end
- window:AddPlayerList({
-  Title='Players',
-  OnSelect=function(player)h.selected=player~=h.me and player.Name or nil end,
-  Buttons={
-   {Text='Spectate',Callback=function(player)
-    if not target(player)then return end
-    endSpectate();local _,_,hum=h:avatar(player);local camera=h.world.CurrentCamera
-    if not hum or not camera then h:notify('That player has no character');return end
-    spectate=h.Scope.new();spectate:patch(camera,'CameraSubject',hum);h:notify('Spectating '..player.Name)
-   end},
-   {Text='Stop spectating',Callback=endSpectate},
-   {Text='Teleport to',Callback=function(player)
-    if not target(player)then return end
-    local _,own=h:avatar();local _,theirs=h:avatar(player)
-    if own and theirs then own.CFrame=theirs.CFrame*CFrame.new(0,0,3)else h:notify('Both players need a character')end
-   end},
-   {Text='Copy name',Callback=function(player)if type(setclipboard)=='function'then setclipboard(player.Name);h:notify('Copied '..player.Name)else h:notify('No clipboard here')end end},
-  },
- })
- h.cleanups[#h.cleanups+1]=endSpectate
-
- self.groups['Murderer/Melee']:AddButton({Text='Attack selected player',Callback=function()if h.selected then combat:killPass(true,h.selected)else h:notify('Pick a player in the player list first')end end})
- self.groups['Murderer/Throwing']:AddButton({Text='Throw at target',Callback=function()if not combat:throw()then h:notify('No target, or the knife is not ready')end end})
- self.groups['Sheriff/Shooting']:AddButton({Text='Shoot murderer (Q)',Callback=function()if not combat:shoot()then h:notify('No target, or the gun is not ready')end end})
-
- -- Config backup. Saving and loading configs lives on the Menu tab.
- local backup=self.tabs.Settings:AddRightGroupbox('Backup')
- backup:AddButton({Text='Copy config JSON',Callback=function()
-  if type(setclipboard)~='function'then h:notify('No clipboard here');return end
-  setclipboard(h.HttpService:JSONEncode(h:pack()));h:notify('Config copied')
- end})
- backup:AddInput('ImportJSON',{Text='Import config JSON',Placeholder='Paste JSON, then click away',NoSave=true,Callback=function(body)
-  if body==''then return end
-  if #body>262144 then h:notify('Config is over 256 KB');return end
-  local ok,data=pcall(h.HttpService.JSONDecode,h.HttpService,body);if not ok then h:notify('That is not valid JSON');return end
-  local _,message=h:apply(data);h:notify(message)
- end})
- backup:AddButton({Text='Reset all settings',Confirm=true,Callback=function()
-  local _,message=h:apply({version=1,values=h.catalog.values()});h:notify(message)
- end})
- self.healthLabel=backup:AddLabel('ESP diagnostics will show here.')
- -- Season: theme switch and a light snowfall inside the window.
- local season=self.tabs.Settings:AddLeftGroupbox('Season')
- local snowOn=true
- season:AddDropdown('ThemePreset',{Text='Theme',Values={'Teal Glass','Christmas','Classic'},Default='Teal Glass',Callback=function(name)
-  for key,color in pairs(THEMES[name]or{})do Library:SetColor(key,color)end
- end})
- -- Glass: translucent panels with rounded corners. The amount is the window's transparency; inner panels scale from it.
- local glassFactor={}
- local theme=Library.Theme
- local function round(inst,radius)local c=Instance.new('UICorner');c.CornerRadius=UDim.new(0,radius);c.Parent=inst end
- local frame0=window.Window.Frame
- local glassAmount=22
- local function collect()
- glassFactor[frame0]=1;round(frame0,12)
- for _,d in ipairs(frame0:GetDescendants())do
-  if d:IsA('Frame')then
-   if d.BackgroundColor3==theme.PageHolder then glassFactor[d]=1.2;round(d,10)
-   elseif d.BackgroundColor3==theme.PageBackground and d.Name~='Decor'then glassFactor[d]=1.4;round(d,8)
-   elseif d.BackgroundColor3==theme.ElementBackground then glassFactor[d]=1.8;round(d,8)
-   elseif d.BackgroundColor3==Color3.new(1,1,1)and d:FindFirstChildOfClass('UIGradient')and d:FindFirstChildOfClass('UIStroke')then glassFactor[d]=1.4;round(d,5)end
-  end
- end
- end
- local function applyGlass(percent)
-  glassAmount=percent
-  for inst,factor in pairs(glassFactor)do if inst.Parent then inst.BackgroundTransparency=math.clamp(percent/100*factor,0,.92)end end
- end
- season:AddSlider('GlassAmount',{Text='Glass',Min=0,Max=60,Default=22,Suffix='%',Tooltip='How see-through the menu is. 0 is solid.',Callback=applyGlass})
- season:AddToggle('Snowfall',{Text='Decorations',Default=true,Tooltip='Snow, string lights and a tree on the menu.',Callback=function(on)snowOn=on end})
- local frame=window.Window.Frame
- local snow=Instance.new('Frame');snow.Name='Snow';snow.BackgroundTransparency=1;snow.Size=UDim2.fromScale(1,1);snow.ClipsDescendants=true;snow.ZIndex=30;snow.Active=false;snow.Parent=frame
- local flakes={}
- for i=1,30 do
-  local size=math.random(2,3)
-  local flake=Instance.new('Frame');flake.BorderSizePixel=0;flake.BackgroundColor3=Color3.new(1,1,1);flake.BackgroundTransparency=math.random(25,60)/100
-  flake.Size=UDim2.fromOffset(size,size);flake.Active=false;flake.Parent=snow
-  flakes[i]={frame=flake,x=math.random(),y=math.random(),speed=math.random(18,42),sway=math.random(4,12),phase=math.random()*6.28}
- end
- -- Decorations: a string of blinking lights along the top edge and a small pixel tree beside the title.
- local decor=Instance.new('Frame');decor.Name='Decor';decor.BackgroundTransparency=1;decor.Size=UDim2.fromScale(1,1);decor.ZIndex=31;decor.Active=false;decor.Parent=frame
- local wire=Instance.new('Frame');wire.BorderSizePixel=0;wire.BackgroundColor3=Color3.fromRGB(70,86,118);wire.Position=UDim2.fromOffset(0,2);wire.Size=UDim2.new(1,0,0,1);wire.Active=false;wire.Parent=decor
- local bulbColors={rgb(232,64,76),rgb(70,205,115),rgb(250,202,72),rgb(120,190,255)}
- local bulbs,bulbCount={},0
- local function rebuildLights(width)
-  for _,b in ipairs(bulbs)do b:Destroy()end;bulbs={};bulbCount=math.floor(width/16)
-  for i=1,bulbCount do
-   local bulb=Instance.new('Frame');bulb.BorderSizePixel=0;bulb.BackgroundColor3=bulbColors[(i-1)%#bulbColors+1];bulb.Active=false
-   bulb.Size=UDim2.fromOffset(4,5);bulb.Position=UDim2.fromOffset(math.floor((i-.5)*width/bulbCount)-2,3);bulb.Parent=decor;bulbs[i]=bulb
-  end
- end
- local TREE={'....y....','...ggg...','..gggrg..','...ggg...','..grgggg.','.ggggbggg','...ggg...','.gbgggrgg','ggggggggg','....t....','....t....'}
- local treeColors={y=rgb(250,214,86),g=rgb(52,160,86),r=rgb(232,64,76),b=rgb(120,190,255),t=rgb(130,88,52)}
- local tree=Instance.new('Frame');tree.Name='Tree';tree.BackgroundTransparency=1;tree.Size=UDim2.fromOffset(18,22);tree.AnchorPoint=Vector2.new(1,0);tree.Position=UDim2.new(1,-10,0,6);tree.Active=false;tree.Parent=decor
- for y,row in ipairs(TREE)do for x=1,#row do
-  local color=treeColors[row:sub(x,x)]
-  if color then local px=Instance.new('Frame');px.BorderSizePixel=0;px.BackgroundColor3=color;px.Active=false;px.Size=UDim2.fromOffset(2,2);px.Position=UDim2.fromOffset((x-1)*2,(y-1)*2);px.Parent=tree end
- end end
- h.scope:connect(h.RunService.Heartbeat,function(dt)
-  decor.Visible=snowOn and frame.Visible
-  snow.Visible=snowOn and frame.Visible
-  if not snow.Visible then return end
-  local area=snow.AbsoluteSize;if area.Y<=0 then return end
-  local t=os.clock()
-  if math.floor(area.X/16)~=bulbCount then rebuildLights(area.X)end
-  for i,b in ipairs(bulbs)do b.BackgroundTransparency=.5+.5*math.sin(t*2.2+i*1.3)*.9 end
-  for _,f in ipairs(flakes)do
-   f.y+=f.speed*dt/area.Y
-   if f.y>1.02 then f.y=-.02;f.x=math.random()end
-   f.frame.Position=UDim2.fromOffset(math.floor(f.x*area.X+math.sin(t+f.phase)*f.sway),math.floor(f.y*area.Y))
-  end
- end)
- window:AddSettingsTab('Menu')
- -- Quartz's opening fade restores the original opacities when it ends, so glass is applied after it.
- task.delay(.7,function()if not h.dead then collect();applyGlass(glassAmount)end end)
- Library:OnUnload(function()h:destroy()end)
-
- local function classify(message)
-  local m=string.lower(message)
-  if m:find('invalid')or m:find('not available')or m:find('failed')or m:find('rolled back')or m:find('over 256')or m:find('no target')or m:find('not valid')then return'Danger'end
-  return'Info'
- end
  h.notification=function(message)
-  if not h.dead then Library:Notify({Content=message,Type=classify(message),Duration=4})end
+  if h.dead then return end
+  local lower=string.lower(message);local danger=false
+  for _,word in ipairs(DANGER)do if lower:find(word,1,true)then danger=true;break end end
+  pcall(menu.notify,message,danger and rgb(230,70,80)or nil)
+ end
+
+ local function read(binding,option)
+  local kind,row=binding.kind,binding.row
+  if kind=='toggle'then return option[1]
+  elseif kind=='slider'then
+   local v=option[1];if row.round and row.round>0 then local m=10^row.round;v=math.floor(v*m+.5)/m end
+   return math.clamp(v,row.min,row.max)
+  elseif kind=='dropdown'then return option[6][option[1]]
+  elseif kind=='color'then local c=option[5][1];return rgb(c[1],c[2],c[3])end
+ end
+ local function write(binding,option,value)
+  local kind=binding.kind
+  if kind=='toggle'or kind=='slider'then option[1]=value
+  elseif kind=='dropdown'then option[1]=table.find(option[6],value)or 1
+  elseif kind=='color'then local c=option[5][1];c[1],c[2],c[3]=math.floor(value.R*255+.5),math.floor(value.G*255+.5),math.floor(value.B*255+.5)end
+  menu:refresh_option(binding.tab,binding.group,binding.name)
+ end
+
+ function self:poll()
+  for _,binding in ipairs(self.bindings)do
+   local option=menu.options[binding.tab][binding.group][binding.name]
+   -- the box and currency lists are replaced while the game runs
+   if binding.kind=='dropdown'and option[6]~=binding.row.values then
+    option[6]=binding.row.values;option[1]=table.find(option[6],h.values[binding.key])or 1;menu:refresh_option(binding.tab,binding.group,binding.name)
+   end
+   local ui,last,live=read(binding,option),self.last[binding.key],h.values[binding.key]
+   if ui~=nil then
+    if ui~=last then
+     self.last[binding.key]=ui
+     if ui~=live then
+      local ok,message=h:set(binding.key,ui)
+      if not ok then write(binding,option,h.values[binding.key]);self.last[binding.key]=h.values[binding.key];if message then h:notify(message)end end
+     end
+    elseif live~=ui then write(binding,option,live);self.last[binding.key]=live end
+   end
+  end
+ end
+
+ local function text(tab,groupName,name,value)
+  local option=menu.options[tab][groupName][name]
+  if option and option[4]and option[4].text then option[4].text.Text=fit(value,36)end
+ end
+ function self:refreshRoster(now)
+  local names={};for _,player in ipairs(h.roster)do if player~=h.me then names[#names+1]=player.Name end end
+  table.sort(names);local key=table.concat(names,'\0')
+  if key==self.rosterKey then return end
+  self.rosterKey=key
+  local list=menu.options.Player.Players.Players;menu.list.removeall(list)
+  for _,name in ipairs(names)do menu.list.addval(list,{{name,Color3.new(1,1,1)}})end
+  if list[1]and not table.find(names,list[1])then list[1]=nil end
  end
 
  function self:step(now)
+  if now>=self.nextPoll then self.nextPoll=now+.1;local t=h.profile and os.clock();self:poll();if t then h:prof('UI poll',t)end end
   if now<self.nextStats then return end;self.nextStats=now+.5
-  self.farmLabel:SetText('Farm: '..string.lower(h.farmStatus))
+  local statsStart=h.profile and os.clock()
   local rate=farm.activeTime>5 and farm.collected/(farm.activeTime/60)or 0
-  self.statsLabel:SetText(string.format('Farmed: %d coins | %.1f/min | %dm %02ds',farm.collected,rate,math.floor(farm.activeTime/60),math.floor(farm.activeTime%60)))
-  local boxValues=h.catalog.byKey.BoxID.values;local boxKey=table.concat(boxValues,'\0')
-  if boxKey~=self.boxKey then self.boxKey=boxKey;self.controls.BoxID:SetValues(boxValues)end
-  local payValues=h.catalog.byKey.BoxCurrency.values;local payKey=table.concat(payValues,'\0')
-  if payKey~=self.payKey then self.payKey=payKey;self.controls.BoxCurrency:SetValues(payValues)end
-  self.boxLabel:SetText('Boxes: '..boxes.status..' | opened '..boxes.opened..'\nLast drop: '..boxes.lastDrop)
+  text('Auto Farm','Session','Farm','Farm: '..string.lower(h.farmStatus))
+  text('Auto Farm','Session','Stats',string.format('%d coins | %.1f/min | %dm%02ds',farm.collected,rate,math.floor(farm.activeTime/60),math.floor(farm.activeTime%60)))
   local map=h:map();local role,alive=h:role(h.me)
-  self.roundLabel:SetText('Map: '..(map and map.Name or'lobby')..' | '..tostring(role or'dead')..(alive and''or' | inactive'))
-  local monitor=h.monitor;self.monitorLabel:SetText('Server monitor: '..string.lower(tostring(monitor and monitor.Status or'unavailable')))
+  text('Auto Farm','Session','Round',(map and map.Name or'Lobby')..' | '..tostring(role or'dead')..(alive and''or' (inactive)'))
+  local monitor=h.monitor;text('Auto Farm','Session','Monitor','Monitor: '..string.lower(tostring(monitor and monitor.Status or'unavailable')))
   local snapshot=monitor and monitor.GetCoinSnapshot and monitor.GetCoinSnapshot();local totals={}
-  if snapshot then for kind,row in pairs(snapshot.rows or{})do if row.active then totals[#totals+1]=kind..': '..tostring(row.value)..(row.limit and' / '..row.limit or'')end end end
-  self.currencyLabel:SetText(#totals>0 and table.concat(totals,'\n')or'Currency: waiting for a round counter')
+  if snapshot then for kind,row in pairs(snapshot.rows or{})do if row.active then totals[#totals+1]=kind..' '..tostring(row.value)..(row.limit and'/'..row.limit or'')end end end
+  text('Auto Farm','Session','Currency',#totals>0 and table.concat(totals,' | ')or'Waiting for a round counter')
+  text('Auto Farm','Boxes','Boxes',boxes.status..' | opened '..boxes.opened..' | '..boxes.lastDrop)
   local count=0;for _ in pairs(esp.pool)do count+=1 end
-  self.healthLabel:SetText('ESP: '..count..' players | '..esp.frames..' frames | '..esp.rays..' rays\nCoins tracked: '..tostring(farm.bin and #farm.bin:GetChildren()or 0))
+  text('Settings','Backup','Diagnostics','ESP: '..count..' players | '..#esp.coinList..' coins')
+  self:refreshRoster(now)
+  if statsStart then h:prof('UI status',statsStart)end
  end
+
+ function self:unload()
+  if self.libraryUnload or menu.unloaded then return end
+  pcall(menu.unload,menu)
+ end
+ h.cleanups[#h.cleanups+1]=function()self:unload()end
  return self
 end
 return HubUI
@@ -5706,7 +5954,6 @@ modules.Runtime=(function()
 local Runtime={}
 function Runtime.start(modules,Library,monitor)
  local h=modules.Context.new(modules.Scope,modules.Catalog);h.Scope=modules.Scope;h.monitor=monitor
- h.font=Library and Library.Font
  local env=type(getgenv)=='function'and getgenv()or _G
  local previous=env.MM2_MONITOR_HUB;if previous and previous.Destroy then previous.Destroy()end
  local oldStop=monitor and monitor.Stop
@@ -5714,6 +5961,7 @@ function Runtime.start(modules,Library,monitor)
   if env.MM2_MONITOR_HUB and env.MM2_MONITOR_HUB.Context==h then env.MM2_MONITOR_HUB=nil end
   if oldStop then oldStop()end
  end
+ local ui
  local ok,result=xpcall(function()
   local movement=modules.Movement.new(h,modules.Scope)
   local combat=modules.Combat.new(h,modules.Scope)
@@ -5721,10 +5969,10 @@ function Runtime.start(modules,Library,monitor)
   local boxes=modules.Boxes.new(h)
   local optimizer=modules.Optimizer.new(h,modules.Scope)
   local esp=modules.ESP.new(h)
-  local ui=modules.HubUI.new(h,Library,combat,farm,esp,boxes)
+  ui=modules.HubUI.new(h,Library,combat,farm,esp,boxes)
   local nextRoles,nextCombat=0,0
   local function guarded(name,fn,...)
-   local success,message=pcall(fn,...);if not success then h:fail(name,tostring(message))end
+   local t=h.profile and os.clock();local success,message=pcall(fn,...);if t then h:prof(name,t)end;if not success then h:fail(name,tostring(message))end
   end
   h.scope:connect(h.RunService.Heartbeat,function(dt)
    local now=os.clock();dt=math.min(dt,.1)
@@ -5736,9 +5984,9 @@ function Runtime.start(modules,Library,monitor)
    if now>=nextCombat then nextCombat=now+.1;guarded('Combat',combat.step,combat,now)end
    guarded('UI',ui.step,ui,now)
   end)
-  return {Context=h,Destroy=function()Library:Unload();h:destroy()end,Set=function(key,value)return h:set(key,value)end,Get=function()return h:pack()end}
+  return {Context=h,UI=ui,Destroy=function()if ui then ui:unload()end;h:destroy()end,Set=function(key,value)return h:set(key,value)end,Get=function()return h:pack()end}
  end,debug.traceback)
- if not ok then pcall(Library.Unload,Library);h:destroy();error(result,0)end
+ if not ok then pcall(function()if ui then ui:unload()end end);h:destroy();error(result,0)end
  env.MM2_MONITOR_HUB=result
  if monitor then monitor.Stop=result.Destroy end
  h:notify('Loaded. Everything starts off.')
@@ -5748,2494 +5996,5347 @@ return Runtime
 
 end)()
  local Library=(function()
--- Quartz: a UI library for Roblox Luau. See README.md for the API.
+-- Snowfall UI (Drawing based), adapted for MM2 Monitor. The library is unchanged except for: folder names, the
+-- Home-key overlay and the demo button branch removed, menu size, and the hooks at the bottom of this function.
+-- Build with: local menu = require(Snowfall)(menutable)
+return function(menutable_in)
+local menu
+local MenuName = isfile("MM2Hub/menuname.txt") and readfile("MM2Hub/menuname.txt") or nil
+local loadstart = tick()
 
-local UIS = game:GetService("UserInputService")
-local TweenService = game:GetService("TweenService")
-local HttpService = game:GetService("HttpService")
-local RunService = game:GetService("RunService")
-local Players = game:GetService("Players")
-
-local rgb = Color3.fromRGB
-local Library = {
-	Flags = {},
-	ToggleKey = "RightShift",
-	Visible = true,
-	Unloaded = false,
-	EasingStyle = "Exponential",
-	EasingDirection = "Out",
-	TweenSpeed = 0.3,
-	Theme = {
-		Accent = rgb(197, 199, 255),
-		Background = rgb(22, 21, 28),
-		PageHolder = rgb(16, 15, 22),
-		PageBackground = rgb(22, 21, 28),
-		ElementBackground = rgb(18, 17, 24),
-		Outline = rgb(32, 31, 38),
-		SelectedText = rgb(255, 255, 255),
-		UnselectedText = rgb(180, 180, 184),
-		UpperGradient = rgb(22, 21, 28),
-		LowerGradient = rgb(18, 17, 24),
+-- ---------------------------------------------------------------------------
+-- MM2 Christmas event theme -- "Snowfall".
+-- Cold end of the event: Snow Tokens, the snowed-in lobby, ice over gingerbread.
+-- Ice-blue accent on deep blue-grey panels, snow-white text, and soft falling
+-- snow inside the window. Every colour the menu chrome draws comes from this one
+-- table -- nothing else in the file holds a menu colour, so this is the only
+-- block to touch.
+--   accent    127,72,163  -> 86,186,255     panelTop   50,50,50 -> 40,50,66
+--   panelMid  45,45,45    -> 34,43,58       panelBody  35,35,35 -> 25,32,45
+--   panelDeep 30,30,30    -> 18,24,35       outline    20,20,20 -> 8,11,18
+--   textDim   90,90,90    -> 104,118,140    text     170,170,170 -> 198,212,232
+--   textBright 225,225,225 -> 242,248,255
+-- Not touched: the in-game feature colours (chams, tracers, ESP highlights) under
+-- Visuals. Those decide what the cheat paints on players, not how the menu looks.
+-- THEME.snow.on = false turns the snow off; count/speed/sway tune it.
+-- ---------------------------------------------------------------------------
+local THEME = {
+	name = "MM2 Monitor",
+	accent = { 86, 186, 255 },
+	accentDim = { 44, 104, 156 },
+	ice = { 222, 238, 253 },
+	panelTop = Color3.fromRGB(46, 58, 76),
+	panelMid = Color3.fromRGB(40, 50, 66),
+	panelBody = Color3.fromRGB(24, 31, 44),
+	panelDeep = Color3.fromRGB(16, 21, 31),
+	outline = Color3.fromRGB(6, 9, 15),
+	textDim = Color3.fromRGB(122, 136, 158),
+	text = Color3.fromRGB(208, 221, 238),
+	textBright = Color3.fromRGB(242, 248, 255),
+	snow = { on = true, count = 72, speed = 15, sway = 8 },
+	-- Touch devices: an on-screen button to open the menu (there is no
+	-- RightShift on a phone) and half the snow, because they are drawing it on
+	-- a much smaller GPU. buttonSize is the tap target in pixels.
+	mobile = { toggleButton = true, buttonSize = 58, halveSnow = true },
+	-- Cursor motion. smoothing is how much the drawn shard trails the real
+	-- pointer: 0 is locked to it exactly, 0.6 is a visible glide. Keep it low --
+	-- hit tests use the REAL pointer, so anything you can see lagging is the
+	-- drawn cursor lying to you about where a click will land.
+	cursor = {
+		smoothing = 0.35,
+		fill = "accent", -- or { 0, 0, 0 } to match the reference exactly
+		stroke = { 255, 255, 255 }, -- the thick outline, as in the reference
+		-- the cursor dips while a button is held, like a real press
+		pressScale = 0.86,
+		pressSpeed = 0.45,
 	},
 }
-local theme = Library.Theme
+THEME.accentC = Color3.fromRGB(THEME.accent[1], THEME.accent[2], THEME.accent[3])
 
--- Executor functions; all nil in Studio, where saving and the pixel font are turned off.
-local env = {
-	writefile = writefile, readfile = readfile, isfile = isfile, isfolder = isfolder,
-	makefolder = makefolder, listfiles = listfiles, delfile = delfile, getcustomasset = getcustomasset,
-}
-local hasFiles = env.writefile and env.readfile and env.isfile and env.isfolder and env.makefolder and env.listfiles and env.delfile and true or false
-
-local connections, elements, keybinds, windows, unloadCallbacks, popups, animated = {}, {}, {}, {}, {}, {}, {}
-local gui, layer, overlay, main, tooltip, notifyHolder, dock, openButton, hud
-local drag, capture
-
-local function bind(signal, fn)
-	table.insert(connections, signal:Connect(fn))
+-- Accent as the {r, g, b[, a]} array the Draw helpers take.
+local function A(alpha)
+	local accent = THEME.accent
+	if alpha then
+		return { accent[1], accent[2], accent[3], alpha }
+	end
+	return { accent[1], accent[2], accent[3] }
 end
 
-----------------------------------------------------------------------
--- Pixel font, generated and embedded by build_font.py
-----------------------------------------------------------------------
+local function map(X, A, B, C, D)
+	return (X - A) / (B - A) * (D - C) + C
+end
 
-local FONT_ID = "e3c72994"
-local REGULAR_TTF = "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"
-local BOLD_TTF = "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"
+local clearNotes
+do
+	local notes = {}
+	local function DrawingObject(t, col)
+		local d = Drawing.new(t)
 
-local function decode64(text)
-	local alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-	local value = {}
-	for i = 1, 64 do
-		value[string.byte(alphabet, i)] = i - 1
+		d.Visible = true
+		d.Transparency = 1
+		d.Color = col
+
+		return d
 	end
-	local out = {}
-	for i = 1, #text, 4 do
-		local a, b, c, d = string.byte(text, i, i + 3)
-		local n = value[a] * 262144 + value[b] * 4096 + (value[c] or 0) * 64 + (value[d] or 0)
-		local bytes = string.char(n // 65536, n // 256 % 256, n % 256)
-		table.insert(out, c == 61 and string.sub(bytes, 1, 1) or d == 61 and string.sub(bytes, 1, 2) or bytes)
+
+	local function Rectangle(sizex, sizey, fill, col)
+		local s = DrawingObject("Square", col)
+
+		s.Filled = fill
+		s.Thickness = 1
+		s.Position = Vector2.new()
+		s.Size = Vector2.new(sizex, sizey)
+
+		return s
+	end
+
+	local function Text(text)
+		local s = DrawingObject("Text", Color3.new(1, 1, 1))
+
+		s.Text = text
+		s.Size = 13
+		s.Center = false
+		s.Outline = true
+		s.Position = Vector2.new()
+		s.Font = 2
+
+		return s
+	end
+
+	function CreateNotification(t, customcolor) -- TODO i want some kind of prioritized message to the notification list, like a warning or something. warnings have icons too maybe? idk??
+		local gap = 25
+		local width = 18
+
+		local alpha = 255
+		local time = 0
+		local estep = 0
+		local eestep = 0.02
+
+		local insety = 0
+
+		local Note = {
+
+			enabled = true,
+
+			targetPos = Vector2.new(50, 33),
+
+			size = Vector2.new(200, width),
+
+			drawings = {
+				outline = Rectangle(202, width + 2, false, Color3.new(0, 0, 0)),
+				fade = Rectangle(202, width + 2, false, Color3.new(0, 0, 0)),
+			},
+
+			Remove = function(self, d)
+				if d.Position.x < d.Size.x then
+					for k, drawing in pairs(self.drawings) do
+						drawing:Remove()
+						drawing = false
+					end
+					self.enabled = false
+				end
+			end,
+
+			Update = function(self, num, listLength, dt)
+				local pos = self.targetPos
+
+				local indexOffset = (listLength - num) * gap
+				if insety < indexOffset then
+					insety -= (insety - indexOffset) * 0.2
+				else
+					insety = indexOffset
+				end
+				local size = self.size
+
+				local tpos = Vector2.new(pos.x - size.x / time - map(alpha, 0, 255, size.x, 0), pos.y + insety)
+				self.pos = tpos
+
+				local locRect = {
+					x = math.ceil(tpos.x),
+					y = math.ceil(tpos.y),
+					w = math.floor(size.x - map(255 - alpha, 0, 255, 0, 70)),
+					h = size.y,
+				}
+				--pos.set(-size.x / fc - map(alpha, 0, 255, size.x, 0), pos.y)
+
+				local fade = math.min(time * 12, alpha)
+				fade = fade > 255 and 255 or fade < 0 and 0 or fade
+
+				if self.enabled then
+					local linenum = 1
+					for i, drawing in pairs(self.drawings) do
+						drawing.Transparency = fade / 255
+
+						if type(i) == "number" then
+							drawing.Position = Vector2.new(locRect.x + 1, locRect.y + i)
+							drawing.Size = Vector2.new(locRect.w - 2, 1)
+						elseif i == "text" then
+							drawing.Position = tpos + Vector2.new(6, 2)
+						elseif i == "outline" then
+							drawing.Position = Vector2.new(locRect.x, locRect.y)
+							drawing.Size = Vector2.new(locRect.w, locRect.h)
+						elseif i == "fade" then
+							drawing.Position = Vector2.new(locRect.x - 1, locRect.y - 1)
+							drawing.Size = Vector2.new(locRect.w + 2, locRect.h + 2)
+							local t = (200 - fade) / 255 / 3
+							drawing.Transparency = t < 0.4 and 0.4 or t
+						elseif i:find("line") then
+							drawing.Position = Vector2.new(locRect.x + linenum, locRect.y + 1)
+							if menu then
+								local mencol = customcolor or (
+										THEME.accentC
+									)
+								local color = linenum == 1 and mencol or Color3.fromRGB(mencol.R * 255 - 40, mencol.G * 255 - 40, mencol.B * 255 - 40) -- super shit
+								if drawing.Color ~= color then
+									drawing.Color = color
+								end
+							end
+							linenum += 1
+						end
+					end
+
+					time += estep * dt * 128 -- TODO need to do the duration
+					estep += eestep * dt * 64
+				end
+			end,
+
+			Fade = function(self, num, len, dt)
+				if self.pos.x > self.targetPos.x - 0.2 * len or self.fading then
+					if not self.fading then
+						estep = 0
+					end
+					self.fading = true
+					alpha -= estep / 4 * len * dt * 50
+					eestep += 0.01 * dt * 100
+				end
+				if alpha <= 0 then
+					self:Remove(self.drawings[1])
+				end
+			end,
+		}
+
+		for i = 1, Note.size.y - 2 do
+			local c = 0.28 - i / 80
+			Note.drawings[i] = Rectangle(200, 1, true, Color3.new(c, c, c))
+		end
+		local color =  THEME.accentC
+
+		Note.drawings.text = Text(t)
+		if Note.drawings.text.TextBounds.x + 7 > Note.size.x then -- expand the note size to fit if it's less than the default size
+			Note.size = Vector2.new(Note.drawings.text.TextBounds.x + 7, Note.size.y)
+		end
+		Note.drawings.line = Rectangle(1, Note.size.y - 2, true, color)
+		Note.drawings.line1 = Rectangle(1, Note.size.y - 2, true, color)
+
+		notes[#notes + 1] = Note
+	end
+
+	clearNotes = function()
+		for i = #notes, 1, -1 do
+			for _, drawing in pairs(notes[i].drawings) do
+				pcall(function() drawing:Remove() end)
+			end
+			notes[i].enabled = false
+			table.remove(notes, i)
+		end
+	end
+
+	renderStepped = game.RunService.RenderStepped:Connect(function(dt)
+		Camera = workspace.CurrentCamera
+		local smallest = math.huge
+		for k = 1, #notes do
+			local v = notes[k]
+			if v and v.enabled then
+				smallest = k < smallest and k or smallest
+			else
+				table.remove(notes, k)
+			end
+		end
+		local length = #notes
+		for k = 1, #notes do
+			local note = notes[k]
+			note:Update(k, length, dt)
+			if k <= math.ceil(length / 10) or note.fading then
+				note:Fade(k, length, dt)
+			end
+		end
+	end)
+	--ANCHOR how to create notification
+	--CreateNotification("Loading...")
+end
+
+--!SECTION
+
+local function labelWidth(option)
+	local width = option.labelWidth
+	if not width then
+		width = option[4][5].TextBounds.x
+		option.labelWidth = width
+	end
+	return width
+end
+
+local menuWidth, menuHeight = 560, 720
+menu = { -- this is for menu stuffs n shi
+	w = menuWidth,
+	h = menuHeight,
+	x = 0,
+	y = 0,
+	columns = {
+		width = (menuWidth - 40) / 2,
+		left = 17,
+		right = (menuWidth - 20) / 2 + 13,
+	},
+	activetab = 1,
+	open = true,
+	fadestart = 0,
+	fading = false,
+	mousedown = false,
+	postable = {},
+	options = {},
+	clrs = {
+		norm = {},
+		dark = {},
+		togz = {},
+		-- lit facets: the accent pulled toward white, for the cursor crystal
+		bright = {},
+	},
+	mc = A(),
+	watermark = {},
+	connections = {},
+	list = {},
+	unloaded = false,
+	copied_clr = nil,
+	game = "uni",
+	tabnames = {}, -- its used to change the tab num to the string (did it like this so its dynamic if u add or remove tabs or whatever :D)
+	friends = {},
+	priority = {},
+	muted = {},
+	spectating = false,
+	stat_menu = false,
+	load_time = 0,
+	log_multi = nil,
+	mgrouptabz = {},
+	backspaceheld = false,
+	backspacetime = -1,
+	backspaceflags = 0,
+	selectall = false,
+	modkeys = {
+		alt = {
+			direction = nil,
+		},
+		shift = {
+			direction = nil,
+		},
+	},
+	modkeydown = function(self, key, direction)
+		local keydata = self.modkeys[key]
+		return keydata.direction and keydata.direction == direction or false
+	end,
+	keybinds = {},
+	values = {}
+}
+
+local function round(num, numDecimalPlaces)
+	local mult = 10 ^ (numDecimalPlaces or 0)
+	return math.floor(num * mult + 0.5) / mult
+end
+
+local function average(t)
+	local sum = 0
+	for _, v in pairs(t) do -- Get the sum of all numbers in t
+		sum = sum + v
+	end
+	return sum / #t
+end
+
+local function clamp(a, lowerNum, higher) -- DONT REMOVE this clamp is better then roblox's because it doesnt error when its not lower or heigher
+	if a > higher then
+		return higher
+	elseif a < lowerNum then
+		return lowerNum
+	else
+		return a
+	end
+end
+
+local function CreateThread(func, ...) -- improved... yay.
+	local thread = coroutine.create(func)
+	coroutine.resume(thread, ...)
+	return thread
+end
+
+local function MultiThreadList(obj, ...)
+	local n = #obj
+	if n > 0 then
+		for i = 1, n do
+			local t = obj[i]
+			if type(t) == "table" then
+				local d = #t
+				assert(d ~= 0, "table inserted was not an array or was empty")
+				assert(d < 3, ("invalid number of arguments (%d)"):format(d))
+				local thetype = type(t[1])
+				assert(
+					thetype == "function",
+					("invalid argument #1: expected 'function', got '%s'"):format(tostring(thetype))
+				)
+
+				CreateThread(t[1], unpack(t[2]))
+			else
+				CreateThread(t, ...)
+			end
+		end
+	else
+		for i, v in pairs(obj) do
+			CreateThread(v, ...)
+		end
+	end
+end
+
+local DeepRestoreTableFunctions, DeepCleanupTable
+
+DeepRestoreTableFunctions = function(tbl)
+	for k, v in next, tbl do
+		if type(v) == "function" and is_synapse_function(v) then
+			for k1, v1 in next, getupvalues(v) do
+				if type(v1) == "function" and islclosure(v1) and not is_synapse_function(v1) then
+					tbl[k] = v1
+				end
+			end
+		end
+
+		if type(v) == "table" then
+			DeepRestoreTableFunctions(v)
+		end
+	end
+end
+
+DeepCleanupTable = function(tbl)
+	local numTable = #tbl
+	local isTableArray = numTable > 0
+	if isTableArray then
+		for i = 1, numTable do
+			local entry = tbl[i]
+			local entryType = type(entry)
+
+			if entryType == "table" then
+				DeepCleanupTable(tbl)
+			end
+
+			tbl[i] = nil
+			entry = nil
+			entryType = nil
+		end
+	else
+		for k, v in next, tbl do
+			if type(v) == "table" then
+				DeepCleanupTable(tbl)
+			end
+		end
+
+		tbl[k] = nil
+	end
+
+	numTable = nil
+	isTableArray = nil
+end
+
+local event = {}
+
+local allevent = {}
+
+function event.new(eventname, eventtable, requirename) -- fyi you can put in a table of choice to make the table you want an "event" pretty cool its like doing & in c lol!
+	if eventname then
+		assert(
+			allevent[eventname] == nil,
+			("the event '%s' already exists in the event table"):format(eventname)
+		)
+	end
+	local newevent = eventtable or {}
+	local funcs = {}
+	local disconnectlist = {}
+	function newevent:fire(...)
+		allevent[eventname].fire(...)
+	end
+	function newevent:connect(func)
+		funcs[#funcs + 1] = func
+		local disconnected = false
+		local function disconnect()
+			if not disconnected then
+				disconnected = true
+				disconnectlist[func] = true
+			end
+		end
+		return disconnect
+	end
+
+	local function fire(...)
+		local n = #funcs
+		local j = 0
+		for i = 1, n do
+			local func = funcs[i]
+			if disconnectlist[func] then
+				disconnectlist[func] = nil
+			else
+				j = j + 1
+				funcs[j] = func
+			end
+		end
+		for i = j + 1, n do
+			funcs[i] = nil
+		end
+		for i = 1, j do
+			CreateThread(function(...)
+				pcall(funcs[i], ...)
+			end, ...)
+		end
+	end
+
+	if eventname then
+		allevent[eventname] = {
+			event = newevent,
+			fire = fire,
+		}
+	end
+
+	return newevent, fire
+end
+
+local function FireEvent(eventname, ...)
+	if allevent[eventname] then
+		return allevent[eventname].fire(...)
+	else
+		--warn(("Event %s does not exist!"):format(eventname))
+	end
+end
+
+local function GetEvent(eventname)
+	return allevent[eventname]
+end
+
+-- ---------------------------------------------------------------------------
+-- Colour picker artwork.
+--
+-- The picker used to fetch five PNGs from imgur at load. Those links are dead --
+-- they answer with 0 bytes -- so the saturation square rendered as a flat block
+-- of the current hue, the hue strip rendered as nothing, and the alpha swatches
+-- lost their chequerboard. Nothing errored, because an empty image just draws
+-- nothing.
+--
+-- The four the picker needs are now generated and embedded, so the picker works
+-- with no network at all:
+--   1  156x156  white->clear left to right, clear->black top to bottom, over the
+--               solid hue square. Matches the drag handler, which reads
+--               s = x/156 and v = 1 - y/156.
+--   2  159x10   chequerboard behind the alpha slider
+--   3  10x156   hue ramp; the handler is h = 1 - y/155, so hue 1 at the top
+--   4  71x36    chequerboard behind the New/Old colour swatches
+-- Images 5 and 6 are still fetched and still dead; 5 is a menu icon whose
+-- original artwork is gone, and 6 is never drawn.
+-- ---------------------------------------------------------------------------
+local BBOT_EMBEDDED = {
+	[1] = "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",
+	[2] = "iVBORw0KGgoAAAANSUhEUgAAAJ8AAAAKCAYAAACqsIwQAAAATUlEQVR42u3WsQ3AIAxFQZNpvP8MHsJDsAP01FGQorsS/fIJGFW14pCZ51F0d9jZvbl7Ai4RH+JDfPCZMedcPsd2N3ZuPjy7iA/Ex/9t2xdkIVYgnUkAAAAASUVORK5CYII=",
+	[3] = "iVBORw0KGgoAAAANSUhEUgAAAAoAAACcCAYAAABGDTrjAAABoElEQVR42tXZwWeCYRwH8OdtjMaIDjFih4gdxhgdIjqMiA4jdojoPxtjhzFih4gOER0ixg4RHSKiwxiNkXfvf7BPLLPX+3tOH8/D9/D8nvd5oziE5P35ieKQVphVmFdYVHilsKzwRmFD4Z3CDsFUCCdB6p/AdJBK4nnUHLsK+wpHCqcKZwqXCjcKtwZ3ITb4oXCtcKHwTeFE4VBhT+GzwgeEqW0ySB0AfiaD1O8vHbU1x6bCusKqwpLCS4UFhWcKMwqPFYYjhacKcwrPFV4ovFZYUVhTeKuwhTsFduEEWhfeZ8Y/g1G41xyfFL4oHCgcK3xVOFe4Uviu8Eth/KXwXeFK4Vzhq8KxwoHCF4VPCu/1o8Ia8T+Bdk5J4mlpjrcKaworCq8VXig8V5hTeKrwCA8fMd5TZBSeKSwovFRYUlhVWFfYVNhGmMIufAiIh5QDLB09aI7PCnsKhwonCt8ULhSuFX4o3CmMtwo3CpcKZwqnCkcK+wq7Ch9xA8AunEC8Ldhjxj+DUdzRHO8UNhTeKCwrvFJYVJhXmFWY5j8VBr8B5fjekjot/SUAAAAASUVORK5CYII=",
+	[4] = "iVBORw0KGgoAAAANSUhEUgAAAEcAAAAkCAYAAADb0CfrAAAAdElEQVR42u3WsQnAMAxEUTnTaP8ZPISG0A5Ob5IuBELeleaqj0/8MedcsSUz96eoqvhb7wi5DTjggPN4Rncvx/e65+eYFTjgvHqQGTJDNitwwGHIDNmswAFHGDJDNitwwGHIDNmswAFHGDJDNitwwGHIn+2dODrEeRDGHZgAAAAASUVORK5CYII=",
+}
+
+local function DecodeBase64(data)
+	-- executors ship this natively and it is far quicker on the 7KB one
+	local native = (crypt and crypt.base64decode)
+		or (crypt and crypt.base64 and crypt.base64.decode)
+		or base64_decode
+		or base64decode
+	if native then
+		local ok, out = pcall(native, data)
+		if ok and type(out) == "string" and #out > 0 then
+			return out
+		end
+	end
+
+	local chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+	local lookup = {}
+	for i = 1, 64 do
+		lookup[chars:sub(i, i)] = i - 1
+	end
+
+	local out, bits, count = {}, 0, 0
+	for i = 1, #data do
+		local c = data:sub(i, i)
+		local v = lookup[c]
+		if v then
+			bits = bits * 64 + v
+			count = count + 6
+			if count >= 8 then
+				count = count - 8
+				local byte = math.floor(bits / 2 ^ count)
+				bits = bits - byte * 2 ^ count
+				out[#out + 1] = string.char(byte)
+			end
+		end
 	end
 	return table.concat(out)
 end
 
-local function ensureFolder(path)
-	local built = ""
-	for part in string.gmatch(path, "[^/]+") do
-		built ..= part
-		if not env.isfolder(built) then
-			env.makefolder(built)
-		end
-		built ..= "/"
-	end
-end
+local BBOT_IMAGES = {}
+MultiThreadList({
+	function()
+		BBOT_IMAGES[1] = DecodeBase64(BBOT_EMBEDDED[1])
+	end,
+	function()
+		BBOT_IMAGES[2] = DecodeBase64(BBOT_EMBEDDED[2])
+	end,
+	function()
+		BBOT_IMAGES[3] = DecodeBase64(BBOT_EMBEDDED[3])
+	end,
+	function()
+		BBOT_IMAGES[4] = DecodeBase64(BBOT_EMBEDDED[4])
+	end,
+	function()
+		BBOT_IMAGES[5] = ""
+	end,
+	function()
+		BBOT_IMAGES[6] = ""
+	end,
+})
 
-local function loadFont()
-	if not (hasFiles and env.getcustomasset) then
-		return nil
-	end
-	local ok, result = pcall(function()
-		ensureFolder("Quartz/fonts")
-		-- The id changes with the font, so an old cached file is never reused.
-		local stem = "Quartz/fonts/pixel-" .. FONT_ID
-		local family = stem .. ".json"
-		if not env.isfile(family) then
-			env.writefile(stem .. "-regular.ttf", decode64(REGULAR_TTF))
-			env.writefile(stem .. "-bold.ttf", decode64(BOLD_TTF))
-			env.writefile(family, HttpService:JSONEncode({ name = "Quartz Pixel", faces = {
-				{ name = "Regular", weight = 400, style = "normal", assetId = env.getcustomasset(stem .. "-regular.ttf") },
-				{ name = "Bold", weight = 700, style = "normal", assetId = env.getcustomasset(stem .. "-bold.ttf") },
-			} }))
-		end
-		return env.getcustomasset(family)
-	end)
-	return ok and result or nil
-end
-
-local pixelFont = loadFont()
-local family = pixelFont or "rbxasset://fonts/families/RobotoMono.json"
-local REGULAR = Font.new(family, Enum.FontWeight.Regular)
-local BOLD = Font.new(family, Enum.FontWeight.Bold)
--- Exposed so overlays drawn outside the menu (ESP) can use the same face.
-Library.Font = { Regular = REGULAR, Bold = BOLD }
--- Icons are glyphs in the pixel font, with plain letters as the fallback.
-local ICONS = pixelFont and { home = "\u{2460}", players = "\u{2461}", brush = "\u{2462}", person = "\u{2463}", add = "\u{2464}", checker = "\u{2465}" }
-	or { home = "H", players = "L", brush = "S", person = "P", add = "+", checker = "" }
-
-----------------------------------------------------------------------
--- Theming and instance creation
-----------------------------------------------------------------------
-
--- Strong keys on purpose: weak keys drop instances that only the DataModel still references.
-local painted, gradients = {}, {}
-
-local function tween(inst, props, seconds)
-	local info = TweenInfo.new(seconds or Library.TweenSpeed, Enum.EasingStyle[Library.EasingStyle], Enum.EasingDirection[Library.EasingDirection])
-	TweenService:Create(inst, info, props):Play()
-end
-
--- Colors inst[prop] with a theme key and keeps it in sync when the theme changes.
-local function paint(inst, prop, key, animate)
-	if not painted[inst] then
-		painted[inst] = {}
-		inst.Destroying:Once(function()
-			painted[inst] = nil
-		end)
-	end
-	painted[inst][prop] = key
-	if animate then
-		tween(inst, { [prop] = theme[key] })
-	else
-		inst[prop] = theme[key]
-	end
-end
-
--- TextSize 11 on purpose: Roblox renders it on a 12 px em, the size the pixel font is drawn for.
-local DEFAULTS = {
-	Frame = { BorderSizePixel = 0 },
-	TextLabel = {
-		BackgroundTransparency = 1, BorderSizePixel = 0, FontFace = REGULAR, TextSize = 11, TextColor3 = "SelectedText",
-		TextStrokeTransparency = 0, TextXAlignment = Enum.TextXAlignment.Left, Text = "",
-	},
-	TextButton = { BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", FontFace = REGULAR, TextSize = 11, TextStrokeTransparency = 0, TextColor3 = "SelectedText" },
-	TextBox = {
-		BackgroundTransparency = 1, BorderSizePixel = 0, ClearTextOnFocus = false, Text = "", FontFace = REGULAR, TextSize = 11, TextStrokeTransparency = 0,
-		TextColor3 = "SelectedText", PlaceholderColor3 = "UnselectedText", TextXAlignment = Enum.TextXAlignment.Left,
-	},
-	ScrollingFrame = {
-		BorderSizePixel = 0, BackgroundTransparency = 1, ScrollBarThickness = 2, ScrollBarImageColor3 = "Accent", CanvasSize = UDim2.new(),
-		AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y,
-		TopImage = "rbxasset://textures/ui/Scroll/scroll-middle.png", BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png",
-	},
-	UIStroke = { ApplyStrokeMode = Enum.ApplyStrokeMode.Border, LineJoinMode = Enum.LineJoinMode.Miter, Color = "Outline" },
-	UIListLayout = { SortOrder = Enum.SortOrder.LayoutOrder },
-}
-
--- Color props given as strings are theme keys. Parent is set last.
-local function new(class, props, children)
-	local inst = Instance.new(class)
-	local function apply(set)
-		for prop, value in set do
-			if prop == "Parent" then
-				continue
-			elseif type(value) == "string" and (prop == "Color" or string.find(prop, "Color3")) then
-				paint(inst, prop, value)
-			else
-				if painted[inst] then
-					painted[inst][prop] = nil -- a fixed color replaces a themed default
-				end
-				inst[prop] = value
+-- MULTITHREAD DAT LOADING SO FAST!!!!
+local loaded = {}
+do
+	local function Loopy_Image_Checky()
+		for i = 1, 6 do
+			local v = BBOT_IMAGES[i]
+			if v == nil then
+				return true
+			elseif not loaded[i] then
+				loaded[i] = true
 			end
 		end
+		return false
 	end
-	apply(DEFAULTS[class] or {})
-	apply(props)
-	for _, child in children or {} do
-		child.Parent = inst
+	while Loopy_Image_Checky() do
+		wait(0)
 	end
-	inst.Parent = props.Parent
-	return inst
 end
 
-local function pad(top, right, bottom, left)
-	return new("UIPadding", {
-		PaddingTop = UDim.new(0, top), PaddingRight = UDim.new(0, right),
-		PaddingBottom = UDim.new(0, bottom), PaddingLeft = UDim.new(0, left),
-	})
-end
+loadstart = tick()
 
-local function list(gap, props)
-	props = props or {}
-	props.Padding = UDim.new(0, gap)
-	return new("UIListLayout", props)
-end
+-- nate i miss u D:
+-- im back
+local NETWORK = game:service("NetworkClient")
+local NETWORK_SETTINGS = settings().Network
+NETWORK:SetOutgoingKBPSLimit(0)
 
-local HORIZONTAL = Enum.FillDirection.Horizontal
+setfpscap(maxfps or 144)
 
--- Darkens a colored fill along a gradient. Stops are { position, brightness }.
-local function shade(rotation, stops)
-	local keys = {}
-	for _, stop in stops do
-		table.insert(keys, ColorSequenceKeypoint.new(stop[1], Color3.new(stop[2], stop[2], stop[2])))
+if not isfolder("MM2Hub") then
+	makefolder("MM2Hub")
+	if not isfile("MM2Hub/relations.bb") then
+		writefile("MM2Hub/relations.bb", "bb:{{friends:}{priority:}")
 	end
-	return new("UIGradient", { Rotation = rotation, Color = ColorSequence.new(keys) })
+else
+	if not isfile("MM2Hub/relations.bb") then
+		writefile("MM2Hub/relations.bb", "bb:{{friends:}{priority:}")
+	end
+	writefile("MM2Hub/debuglog.bb", "")
 end
 
-local function glow()
-	return new("UIShadow", { Color = "Accent", Transparency = 0.72, BlurRadius = UDim.new(0, 22) })
+if not isfolder("MM2Hub/" .. menu.game) then
+	makefolder("MM2Hub/" .. menu.game)
 end
 
--- A bordered control background. Position and Size describe the fill; the border sits just outside.
--- Always a Frame: a UIGradient would also tint the text of a button or text box.
-local function box(props, children)
-	props.BackgroundColor3 = rgb(255, 255, 255)
-	local frame = new("Frame", props, children)
-	new("UIStroke", { Parent = frame })
-	local gradient = new("UIGradient", { Rotation = 90, Color = ColorSequence.new(theme.UpperGradient, theme.LowerGradient), Parent = frame })
-	gradients[gradient] = true
-	gradient.Destroying:Once(function()
-		gradients[gradient] = nil
-	end)
-	return frame
-end
+local configs = {}
 
-function Library:SetColor(key, color)
-	assert(theme[key], "Quartz: unknown theme color '" .. tostring(key) .. "'")
-	theme[key] = color
-	for inst, props in painted do
-		for prop, used in props do
-			if used == key then
-				tween(inst, { [prop] = color })
-			end
+local function GetConfigs()
+	local result = {}
+	local directory = "MM2Hub\\" .. menu.game
+	for k, v in pairs(listfiles(directory)) do
+		local clipped = v:sub(#directory + 2)
+		if clipped:sub(#clipped - 2) == ".bb" then
+			clipped = clipped:sub(0, #clipped - 3)
+			result[k] = clipped
+			configs[k] = v
 		end
 	end
-	if key == "UpperGradient" or key == "LowerGradient" then
-		for gradient in gradients do
-			gradient.Color = ColorSequence.new(theme.UpperGradient, theme.LowerGradient)
-		end
+	if #result <= 0 then
+		writefile("MM2Hub/" .. menu.game .. "/Default.bb", "")
 	end
+	return result
 end
 
-----------------------------------------------------------------------
--- Fading whole panels in and out
-----------------------------------------------------------------------
-
-local FADES = {
-	Frame = { "BackgroundTransparency" },
-	TextLabel = { "BackgroundTransparency", "TextTransparency", "TextStrokeTransparency" },
-	TextButton = { "BackgroundTransparency", "TextTransparency", "TextStrokeTransparency" },
-	TextBox = { "BackgroundTransparency", "TextTransparency", "TextStrokeTransparency" },
-	ImageLabel = { "BackgroundTransparency", "ImageTransparency" },
-	ViewportFrame = { "BackgroundTransparency", "ImageTransparency" },
-	ScrollingFrame = { "BackgroundTransparency", "ScrollBarImageTransparency" },
-	UIStroke = { "Transparency" },
-	UIShadow = { "Transparency" },
-}
-local originals, fadeTokens = {}, {}
-
-local function fade(root, visible, done)
-	local token = {}
-	fadeTokens[root] = token
-	local all = root:GetDescendants()
-	table.insert(all, root)
-	for _, inst in all do
-		local props = FADES[inst.ClassName]
-		if not props then
-			continue
-		end
-		local saved = originals[inst]
-		if not saved then
-			saved = {}
-			for _, prop in props do
-				if inst[prop] < 1 then
-					saved[prop] = inst[prop]
-					if visible then
-						inst[prop] = 1
-					end
-				end
-			end
-			originals[inst] = saved
-		end
-		if next(saved) then
-			local goal = saved
-			if not visible then
-				goal = {}
-				for prop in saved do
-					goal[prop] = 1
-				end
-			end
-			tween(inst, goal)
-		end
-	end
-	if visible then
-		root.Visible = true
-	end
-	task.delay(Library.TweenSpeed + 0.03, function()
-		local current = fadeTokens[root] == token
-		if current then
-			fadeTokens[root] = nil
-			if not visible then
-				root.Visible = false
-			end
-			for _, inst in all do
-				for prop, value in originals[inst] or {} do
-					inst[prop] = value
-				end
-				originals[inst] = nil
-			end
-		end
-		if done then
-			done()
-		end
-	end)
-end
-
-----------------------------------------------------------------------
--- Input: dragging, popups, tooltips
-----------------------------------------------------------------------
-
-local function isPress(input)
-	return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
-end
-
-local function inside(inst, position)
-	local p, s = inst.AbsolutePosition, inst.AbsoluteSize
-	return position.X >= p.X and position.X <= p.X + s.X and position.Y >= p.Y and position.Y <= p.Y + s.Y
-end
-
-local function onDrag(inst, move, start)
-	inst.InputBegan:Connect(function(input)
-		if not isPress(input) then
-			return
-		end
-		if start then
-			start(input.Position)
-		end
-		-- Stops the page from scrolling under a touch drag.
-		local page = inst:FindFirstAncestorWhichIsA("ScrollingFrame")
-		if page then
-			page.ScrollingEnabled = false
-		end
-		drag = { input = input, move = move, page = page }
-		move(input.Position)
-	end)
-end
-
-local function endDrag()
-	if drag.page then
-		drag.page.ScrollingEnabled = true
-	end
-	drag = nil
-end
-
--- Lets handle move frame. Works on pixel offsets and keeps part of the frame on screen.
-local function draggable(handle, frame)
-	local origin, from
-	onDrag(handle, function(position)
-		local area = overlay.AbsoluteSize
-		local x = from.X + position.X - origin.X
-		local y = from.Y + position.Y - origin.Y
-		frame.Position = UDim2.fromOffset(
-			math.round(math.clamp(x, 40 - frame.AbsoluteSize.X, area.X - 40)),
-			math.round(math.clamp(y, 0, area.Y - 24))
-		)
-	end, function(position)
-		origin = position
-		from = frame.AbsolutePosition - overlay.AbsolutePosition
-	end)
-end
-
-local function closePopups(keep)
-	for i = #popups, (keep or 0) + 1, -1 do
-		local popup = table.remove(popups, i)
-		if popup.onClose then
-			popup.onClose()
-		end
-		fade(popup.frame, false, function()
-			popup.frame:Destroy()
-		end)
-	end
-end
-
-local function popupFor(anchor)
-	for i, popup in popups do
-		if popup.anchor == anchor then
-			return i
-		end
-	end
-	return nil
-end
-
--- Places frame under anchor, or above when there is no room below. Popups can nest.
-local function openPopup(frame, anchor, width, height, onClose)
-	local depth = 0
-	for i, popup in popups do
-		if anchor:IsDescendantOf(popup.frame) then
-			depth = i
-		end
-	end
-	closePopups(depth)
-	local at, screen = anchor.AbsolutePosition - overlay.AbsolutePosition, overlay.AbsoluteSize
-	local x = math.max(4, math.min(at.X, screen.X - width - 4))
-	local y = at.Y + anchor.AbsoluteSize.Y + 8
-	if y + height > screen.Y - 4 then
-		y = math.max(4, at.Y - height - 8)
-	end
-	frame.Position = UDim2.fromOffset(math.round(x), math.round(y))
-	frame.ZIndex = 10 + depth
-	frame.Visible = false
-	frame.Parent = overlay
-	table.insert(popups, { frame = frame, anchor = anchor, onClose = onClose })
-	fade(frame, true)
-end
-
--- content is a string, or { Title, Text }
-local function addTooltip(inst, content)
-	local title = type(content) == "table" and content.Title or nil
-	local message = type(content) == "table" and content.Text or content
-	local token = 0
-	inst.MouseEnter:Connect(function()
-		token += 1
-		local mine = token
-		task.wait(0.35)
-		if mine ~= token or Library.Unloaded or not Library.Visible then
-			return
-		end
-		tooltip.Title.Text = title or ""
-		tooltip.Title.Visible = title ~= nil
-		tooltip.Message.Text = message
-		local mouse = UIS:GetMouseLocation()
-		tooltip.Position = UDim2.fromOffset(mouse.X + 12, mouse.Y + 14)
-		fade(tooltip, true)
-	end)
-	inst.MouseLeave:Connect(function()
-		token += 1
-		if tooltip.Visible then
-			fade(tooltip, false)
-		end
-	end)
-end
-
--- Name used to store a key, or nil when the input cannot be bound.
-local function keyName(input)
-	if input.UserInputType == Enum.UserInputType.MouseButton2 or input.UserInputType == Enum.UserInputType.MouseButton3 then
-		return input.UserInputType.Name
-	elseif input.KeyCode ~= Enum.KeyCode.Unknown then
-		return input.KeyCode.Name
-	end
-	return nil
-end
-
-local function validKey(name)
-	if name == "None" or name == "MouseButton2" or name == "MouseButton3" then
-		return true
-	end
-	return type(name) == "string" and (pcall(function()
-		return (Enum.KeyCode :: any)[name]
-	end))
-end
-
-----------------------------------------------------------------------
--- Elements
-----------------------------------------------------------------------
-
-local Element = {}
-Element.__index = Element
-
-function Element:OnChanged(fn)
-	table.insert(self._listeners, fn)
-	return self
-end
-
-function Element:_fire(...)
-	for _, fn in self._listeners do
-		task.spawn(fn, ...)
-	end
-end
-
-function Element:SetVisible(visible)
-	self.Row.Visible = visible
-	return self
-end
-
-function Element:SetDisabled(disabled)
-	self.Disabled = disabled
-	self._scrim.Visible = disabled
-	return self
-end
-
-function Element:SetText(message)
-	self._label.Text = message
-	return self
-end
-
--- Internal elements (inside popups) have no flag.
-local function register(flag, el, options)
-	if not options.Internal then
-		assert(type(flag) == "string" and flag ~= "", "Quartz: every value element needs a flag name")
-		assert(not Library.Flags[flag], "Quartz: duplicate flag '" .. flag .. "'")
-		Library.Flags[flag] = el
-		el.Flag = flag
-		el.NoSave = options.NoSave
-		table.insert(elements, el)
-	end
-	if options.Callback then
-		el:OnChanged(options.Callback)
-	end
-end
-
-local Group = {}
-Group.__index = Group
-
--- Base row shared by all elements: a label on the left, `slot` for controls on the right.
-local function makeElement(group, kind, options, height, labelColor)
-	group._count += 1
-	local row = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, height), LayoutOrder = group._count, Visible = options.Visible ~= false })
-	local label = new("TextLabel", {
-		Text = options.Text or "", Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromOffset(0, 1), TextColor3 = labelColor or "SelectedText",
-		TextTruncate = Enum.TextTruncate.AtEnd, Parent = row,
-	})
-	local slot = new("Frame", {
-		BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0),
-		Size = UDim2.fromOffset(0, 12), AutomaticSize = Enum.AutomaticSize.X, ZIndex = 3, Parent = row,
-	}, { list(8, { FillDirection = HORIZONTAL }) })
-	local scrim = new("TextButton", {
-		Size = UDim2.new(1, 4, 1, 4), Position = UDim2.fromOffset(-2, -2), BackgroundColor3 = "ElementBackground",
-		BackgroundTransparency = 0.35, Visible = false, ZIndex = 20, Parent = row,
-	})
-	row.Parent = group._content
-	local el = setmetatable({ Type = kind, Row = row, Disabled = false, _label = label, _slot = slot, _scrim = scrim, _listeners = {} }, Element)
-	if options.Tooltip then
-		addTooltip(row, options.Tooltip)
-	end
-	if options.Disabled then
-		el:SetDisabled(true)
-	end
-	return el
-end
-
--- An 18 px high field under the row's label.
-local function field(el, parentProps)
-	local props = { Position = UDim2.fromOffset(1, 17), Size = UDim2.new(1, -2, 0, 18), Parent = el.Row }
-	for key, value in parentProps or {} do
-		props[key] = value
-	end
-	return box(props)
-end
-
-function Group:AddLabel(message)
-	local el = makeElement(self, "Label", { Text = message }, 0)
-	el._slot:Destroy()
-	el._scrim:Destroy()
-	el.Row.AutomaticSize = Enum.AutomaticSize.Y
-	el._label.AutomaticSize = Enum.AutomaticSize.Y
-	el._label.TextWrapped = true
-	el._label.TextTruncate = Enum.TextTruncate.None
-	el._label.LineHeight = 1.4
-	return el
-end
-
-function Group:AddDivider()
-	local el = makeElement(self, "Divider", {}, 3)
-	el._scrim:Destroy()
-	new("Frame", { Size = UDim2.new(1, 0, 0, 1), Position = UDim2.fromOffset(0, 1), BackgroundColor3 = "Outline", Parent = el.Row })
-	return el
-end
-
-local function makeButton(parent, options, props)
-	props.Parent = parent
-	local frame = box(props)
-	local normal = options.Variant == "Primary" and "Accent" or "SelectedText"
-	local label = new("TextLabel", {
-		Text = options.Text or "", Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = normal,
-		TextTruncate = Enum.TextTruncate.AtEnd, Parent = frame,
-	})
-	local button = new("TextButton", { Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = frame })
-	button.MouseEnter:Connect(function() paint(label, "TextColor3", "Accent", true) end)
-	button.MouseLeave:Connect(function() paint(label, "TextColor3", normal, true) end)
-
-	local original, resetThread
-	local function disarm()
-		label.Text = original
-		original = nil
-	end
-	button.MouseButton1Click:Connect(function()
-		if options.Confirm and not original then
-			original = label.Text
-			label.Text = "Confirm?"
-			resetThread = task.delay(2.5, disarm)
-			return
-		elseif original then
-			task.cancel(resetThread)
-			disarm()
-		end
-		local stroke = frame:FindFirstChildOfClass("UIStroke")
-		stroke.Color = theme.Accent
-		tween(stroke, { Color = theme.Outline })
-		if options.Callback then
-			task.spawn(options.Callback)
-		end
-	end)
-	return label
-end
-
--- Several buttons side by side. Each: Text, Callback, Confirm, Variant = "Primary"
-function Group:AddButtons(buttons, options)
-	local el = makeElement(self, "Button", options or {}, 20)
-	el._label:Destroy()
-	el._slot:Destroy()
-	local count = #buttons
-	for i, button in buttons do
-		-- Whole-pixel edges with a 7 px gap between borders.
-		el._label = makeButton(el.Row, button, {
-			Position = UDim2.new((i - 1) / count, math.round((i - 1) * 7 / count) + 1, 0, 1),
-			Size = UDim2.new(1 / count, -math.round((count - 1) * 7 / count) - 2, 0, 18),
-		})
-	end
-	return el
-end
-
-function Group:AddButton(options)
-	return self:AddButtons({ options }, options)
-end
-
-function Group:AddToggle(flag, options)
-	local el = makeElement(self, "Toggle", options, 14, "UnselectedText")
-	el.Value = options.Default == true
-	el._label.Position = UDim2.fromOffset(22, 2)
-	el._label.Size = UDim2.new(1, -22, 0, 12)
-	el._slot.Position = UDim2.new(1, 0, 0, 1)
-	local check = box({ Position = UDim2.fromOffset(1, 1), Size = UDim2.fromOffset(12, 12), Parent = el.Row })
-	local fill = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = "Accent", BackgroundTransparency = 1, Parent = check }, {
-		shade(45, { { 0, 0.82 }, { 1, 0.56 } }),
-	})
-	local hit = new("TextButton", { Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = el.Row })
-
-	local function render(animate)
-		local goal = { BackgroundTransparency = el.Value and 0 or 1 }
-		tween(fill, goal, animate and Library.TweenSpeed or 0)
-		paint(el._label, "TextColor3", el.Value and "SelectedText" or "UnselectedText", animate)
-	end
-	function el:Set(value)
-		if type(value) ~= "boolean" or value == self.Value then
-			return
-		end
-		self.Value = value
-		render(true)
-		self:_fire(value)
-	end
-	hit.MouseButton1Click:Connect(function()
-		el:Set(not el.Value)
-	end)
-	render(false)
-	register(flag, el, options)
-	return el
-end
-
--- options: Text, Min, Max, Increment, Default, Suffix, Callback
-function Group:AddSlider(flag, options)
-	local min, max, step = options.Min or 0, options.Max or 100, options.Increment or 1
-	assert(max > min and step > 0, "Quartz: slider '" .. tostring(flag) .. "' needs Max > Min and Increment > 0")
-	local suffix = options.Suffix or ""
-	local el = makeElement(self, "Slider", options, 32)
-
-	local function snap(value)
-		value = min + math.round((value - min) / step) * step
-		-- %.10g drops float noise such as 0.30000000000000004
-		return math.clamp(tonumber(string.format("%.10g", value)) :: number, min, max)
-	end
-	el.Value = snap(options.Default or min)
-
-	local track = box({ Position = UDim2.fromOffset(11, 17), Size = UDim2.new(1, -24, 0, 9), Parent = el.Row })
-	-- Clipped because the Back easing style overshoots the end of the track.
-	local clip = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ClipsDescendants = true, Parent = track })
-	local fill = new("Frame", { BackgroundColor3 = "Accent", Parent = clip }, {
-		shade(0, { { 0, 1 }, { 0.38, 0.86 }, { 1, 0.91 } }),
-	})
-	local value = new("TextBox", {
-		AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(0, 12), AutomaticSize = Enum.AutomaticSize.X, FontFace = BOLD,
-		TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4, Parent = track,
-	})
-	local hit = new("TextButton", { Position = UDim2.fromOffset(10, 13), Size = UDim2.new(1, -22, 0, 17), ZIndex = 2, Parent = el.Row })
-
-	local function render(seconds)
-		local alpha = (el.Value - min) / (max - min)
-		value.Text = string.format("%.10g", el.Value) .. suffix
-		tween(fill, { Size = UDim2.fromScale(alpha, 1) }, seconds)
-		-- Keeps the number inside the track at both ends.
-		local half, width = value.TextBounds.X / 2, track.AbsoluteSize.X
-		local x = math.max(half, math.min(alpha * width, width - half))
-		tween(value, { Position = UDim2.fromOffset(math.round(x), 4) }, seconds)
-	end
-	track:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() render(0) end)
-	function el:Set(number)
-		if type(number) ~= "number" or number ~= number then
-			return
-		end
-		number = snap(number)
-		if number == self.Value then
-			return
-		end
-		self.Value = number
-		render()
-		self:_fire(number)
-	end
-	for _, side in { { "-", 0, UDim2.fromOffset(-1, 13), 1 }, { "+", 0, UDim2.new(1, -10, 0, 13), 2 } } do
-		local direction = side[1] == "+" and 1 or -1
-		local button = new("TextButton", {
-			Text = side[1], TextColor3 = "UnselectedText", TextXAlignment = Enum.TextXAlignment.Center, Position = side[3],
-			Size = UDim2.fromOffset(10, 18), ZIndex = 3, Parent = el.Row,
-		})
-		button.MouseEnter:Connect(function() paint(button, "TextColor3", "Accent", true) end)
-		button.MouseLeave:Connect(function() paint(button, "TextColor3", "UnselectedText", true) end)
-		button.MouseButton1Click:Connect(function()
-			el:Set(el.Value + step * direction)
-		end)
-	end
-	onDrag(hit, function(position)
-		local alpha = (position.X - track.AbsolutePosition.X) / math.max(1, track.AbsoluteSize.X)
-		el:Set(min + math.clamp(alpha, 0, 1) * (max - min))
-	end)
-	value.FocusLost:Connect(function()
-		el:Set(tonumber(string.match(value.Text, "%-?%d*%.?%d+")))
-		render()
-	end)
-	render(0)
-	register(flag, el, options)
-	return el
-end
-
--- options: Text, Default, Placeholder, Numeric, Callback. Fires when focus is lost.
-function Group:AddInput(flag, options)
-	local el = makeElement(self, "Input", options, 37, "UnselectedText")
-	el.Value = options.Default or ""
-	local textBox = new("TextBox", {
-		Text = el.Value, PlaceholderText = options.Placeholder or "", Position = UDim2.fromOffset(4, 0), Size = UDim2.new(1, -8, 1, 0),
-		ClipsDescendants = true, Parent = field(el),
-	})
-	function el:Set(value)
-		value = tostring(value)
-		if options.Numeric and value ~= "" and not tonumber(value) then
-			textBox.Text = self.Value
-			return
-		end
-		textBox.Text = value
-		if value ~= self.Value then
-			self.Value = value
-			self:_fire(value)
-		end
-	end
-	textBox.Focused:Connect(function() paint(el._label, "TextColor3", "Accent", true) end)
-	textBox.FocusLost:Connect(function()
-		paint(el._label, "TextColor3", "UnselectedText", true)
-		el:Set(textBox.Text)
-	end)
-	register(flag, el, options)
-	return el
-end
-
--- Value handling shared by dropdowns and lists.
-local function makeChoice(el, options, render)
-	el.Values = options.Values or {}
-	-- Keeps only known values. Accepts an array or a set for Multi.
-	local function clean(value)
-		if not options.Multi then
-			return table.find(el.Values, value) and value or nil
-		end
-		local set = {}
-		if type(value) == "table" then
-			for key, item in value do
-				local name = type(key) == "number" and item or item and key
-				if table.find(el.Values, name) then
-					set[name] = true
-				end
-			end
-		end
-		return set
-	end
-	el.Value = clean(options.Default)
-	function el:Set(value)
-		local cleaned = clean(value)
-		if not options.Multi and (cleaned == self.Value or cleaned == nil and not (value == nil and options.AllowNull)) then
-			return
-		end
-		self.Value = cleaned
-		render()
-		self:_fire(cleaned)
-	end
-	function el:SetValues(values)
-		self.Values = values
-		local before = self.Value
-		self.Value = clean(before)
-		render(true)
-		if not options.Multi and before ~= self.Value then
-			self:_fire(self.Value)
-		end
-	end
-	function el:_isSelected(name)
-		if options.Multi then
-			return self.Value[name] == true
-		end
-		return self.Value == name
-	end
-	function el:_pick(name)
-		if options.Multi then
-			local set = table.clone(self.Value)
-			set[name] = not set[name] or nil
-			self:Set(set)
-		elseif options.AllowNull and self.Value == name then
-			self:Set(nil)
-		else
-			self:Set(name)
-		end
-	end
-end
-
--- Fills scroll with the element's options. Returns functions to restyle and to filter them.
--- shortcut: one row per value, add row recycling if lists reach thousands
-local function optionRows(el, scroll, onPick)
-	local rows = {}
-	local function mark(name, over)
-		local selected = el:_isSelected(name)
-		rows[name].FontFace = selected and BOLD or REGULAR
-		paint(rows[name], "TextColor3", selected and "Accent" or over and "SelectedText" or "UnselectedText")
-	end
-	for order, name in el.Values do
-		local item = new("TextButton", {
-			Text = name, Size = UDim2.new(1, -4, 0, 24), LayoutOrder = order, TextXAlignment = Enum.TextXAlignment.Left,
-			TextTruncate = Enum.TextTruncate.AtEnd, Parent = scroll,
-		}, { pad(0, 4, 0, 6) })
-		rows[name] = item
-		mark(name)
-		item.MouseEnter:Connect(function() mark(name, true) end)
-		item.MouseLeave:Connect(function() mark(name) end)
-		item.MouseButton1Click:Connect(function()
-			el:_pick(name)
-			if onPick then
-				onPick()
-			end
-		end)
-	end
-	return function()
-		for name in rows do
-			mark(name)
-		end
-	end, function(query)
-		query = string.lower(query)
-		for name, item in rows do
-			item.Visible = string.find(string.lower(name), query, 1, true) ~= nil
-		end
-	end
-end
-
-local function searchField(props, onChange)
-	local frame = box(props)
-	local textBox = new("TextBox", { PlaceholderText = "Search...", Position = UDim2.fromOffset(4, 0), Size = UDim2.new(1, -8, 1, 0), Parent = frame })
-	textBox:GetPropertyChangedSignal("Text"):Connect(function()
-		onChange(textBox.Text)
-	end)
-	return frame
-end
-
--- options: Text, Values (strings), Default, Multi, AllowNull, Search, Placeholder, Callback
--- Value is a string or nil; with Multi it is a set: { [name] = true }.
-function Group:AddDropdown(flag, options)
-	local el = makeElement(self, "Dropdown", options, 37, "UnselectedText")
-	local frame = field(el)
-	local shown = new("TextLabel", { Position = UDim2.fromOffset(4, 0), Size = UDim2.new(1, -24, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd, Parent = frame })
-	for i = 0, 2 do
-		new("Frame", {
-			Position = UDim2.new(1, i * 4 - 15, 0, 8), Size = UDim2.fromOffset(2, 2), BackgroundColor3 = "UnselectedText",
-			BackgroundTransparency = 0.35, Parent = frame,
-		})
-	end
-	local hit = new("TextButton", { Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = frame })
-	local restyle
-
-	makeChoice(el, options, function(rebuilt)
-		if rebuilt then
-			local index = popupFor(hit)
-			if index then
-				closePopups(index - 1)
-			end
-		end
-		local text = el.Value
-		if options.Multi then
-			local names = {}
-			for _, name in el.Values do
-				if el.Value[name] then
-					table.insert(names, name)
-				end
-			end
-			text = #names > 0 and table.concat(names, ", ") or nil
-		end
-		shown.Text = text or options.Placeholder or ""
-		paint(shown, "TextColor3", text and "SelectedText" or "UnselectedText")
-		if restyle then
-			restyle()
-		end
-	end)
-	el:SetValues(el.Values)
-
-	hit.MouseButton1Click:Connect(function()
-		local index = popupFor(hit)
-		if index then
-			closePopups(index - 1)
-			return
-		end
-		local searchable = options.Search or #el.Values > 12
-		local top = searchable and 27 or 1
-		local height = math.clamp(#el.Values, 1, 4) * 24 + 4
-		local width = frame.AbsoluteSize.X
-		local holder = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(width, top + height), Active = true })
-		local body = box({ Position = UDim2.fromOffset(0, top), Size = UDim2.new(1, 0, 0, height), Parent = holder })
-		local scroll = new("ScrollingFrame", { Position = UDim2.fromOffset(0, 2), Size = UDim2.new(1, 0, 1, -4), Parent = body }, { list(0) })
-		local filter
-		restyle, filter = optionRows(el, scroll, function()
-			if not options.Multi then
-				closePopups((popupFor(hit) or 1) - 1)
-			end
-		end)
-		if searchable then
-			searchField({ Position = UDim2.fromOffset(0, 1), Size = UDim2.new(1, 0, 0, 18), Parent = holder }, filter)
-		end
-		paint(el._label, "TextColor3", "Accent", true)
-		openPopup(holder, hit, width, top + height, function()
-			restyle = nil
-			paint(el._label, "TextColor3", "UnselectedText", true)
-		end)
-	end)
-	register(flag, el, options)
-	return el
-end
-
--- An always-open list. Same options as a dropdown, plus Rows (visible rows, default 6).
-function Group:AddList(flag, options)
-	local searchTop = options.Search and 26 or 0
-	local rows = options.Rows or 6
-	local el = makeElement(self, "List", options, searchTop + 17 + rows * 24 + 5, "UnselectedText")
-	el._label.Position = UDim2.fromOffset(0, searchTop + 1)
-	local body = box({ Position = UDim2.fromOffset(1, searchTop + 17), Size = UDim2.new(1, -2, 0, rows * 24 + 4), Parent = el.Row })
-	local scroll = new("ScrollingFrame", { Position = UDim2.fromOffset(0, 2), Size = UDim2.new(1, 0, 1, -4), Parent = body }, { list(0) })
-	local restyle, filter
-	local function rebuild()
-		for _, child in scroll:GetChildren() do
-			if child:IsA("TextButton") then
-				child:Destroy()
-			end
-		end
-		restyle, filter = optionRows(el, scroll)
-	end
-	makeChoice(el, options, function(rebuilt)
-		if rebuilt then
-			rebuild()
-		else
-			restyle()
-		end
-	end)
-	rebuild()
-	if options.Search then
-		searchField({ Position = UDim2.fromOffset(1, 1), Size = UDim2.new(1, -2, 0, 18), Parent = el.Row }, function(query)
-			filter(query)
-		end)
-	end
-	register(flag, el, options)
-	return el
-end
-
-----------------------------------------------------------------------
--- HUD boxes: watermark, dock, keybind list, spectators
-----------------------------------------------------------------------
-
--- A small accent-framed box that grows with its content. Returns the outer frame and the body.
-local function hudBox(parent, position, padding)
-	local body = new("Frame", { BackgroundColor3 = "Background", AutomaticSize = Enum.AutomaticSize.XY }, { padding })
-	local outer = new("Frame", { Position = position, BackgroundColor3 = "Outline", AutomaticSize = Enum.AutomaticSize.XY, Active = true, Parent = parent }, {
-		pad(1, 1, 1, 1), glow(),
-		new("Frame", { BackgroundColor3 = "Accent", AutomaticSize = Enum.AutomaticSize.XY }, { pad(1, 1, 1, 1), body }),
-	})
-	draggable(outer, outer)
-	return outer, body
-end
-
-local function autoLabel(props)
-	props.AutomaticSize = Enum.AutomaticSize.XY
-	props.Size = UDim2.fromOffset(0, 12)
-	return new("TextLabel", props)
-end
-
-local SHORT_KEYS = { MouseButton2 = "MB2", MouseButton3 = "MB3" }
-
-local function refreshKeybindList()
-	if not hud then
-		return
-	end
-	for _, el in keybinds do
-		if not el._listRow then
-			local row = box({ AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 22), LayoutOrder = #keybinds + 1, Visible = false, Parent = hud.keybindRows }, { pad(0, 6, 0, 5) })
-			el._listLabel = new("TextLabel", { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.new(0, 0, 1, 0), Parent = row })
-			el._listRow = row
-			el._listed = false
-		end
-		el._listLabel.Text = string.format("[%s] %s ~ (%s)", SHORT_KEYS[el.Value] or el.Value, el.Name, el.Mode)
-		if el._listed ~= el.Active then
-			el._listed = el.Active
-			fade(el._listRow, el.Active)
-		end
-	end
-end
-
-----------------------------------------------------------------------
--- Keybinds
-----------------------------------------------------------------------
-
-local MODES = { "Toggle", "Hold", "Always", "Press" }
-
--- Builds the key text inside host's slot. `toggle` is set when the key drives a toggle.
-local function attachKeybind(el, toggle, flag, options)
-	el.Value = validKey(options.Default) and options.Default or "None"
-	el.Active = false
-	el.Mode = options.Mode or (toggle and "Toggle" or "Press")
-	el.Name = options.Text or (toggle and toggle._label.Text) or flag
-	assert(table.find(MODES, el.Mode), "Quartz: unknown keybind mode '" .. tostring(el.Mode) .. "'")
-	local chip = new("TextButton", {
-		Size = UDim2.fromOffset(0, 12), AutomaticSize = Enum.AutomaticSize.X, FontFace = BOLD, TextColor3 = "UnselectedText",
-		LayoutOrder = 10, ZIndex = 3, Parent = el._slot,
-	})
-
-	local function render()
-		chip.Text = "<" .. (SHORT_KEYS[el.Value] or el.Value) .. ">"
-		paint(chip, "TextColor3", "UnselectedText")
-		refreshKeybindList()
-	end
-	local function activate(active)
-		el.Active = active
-		if toggle then
-			toggle:Set(active)
-		end
-		if options.Callback then
-			task.spawn(options.Callback, active)
-		end
-		refreshKeybindList()
-	end
-	function el:Set(value)
-		if validKey(value) and value ~= self.Value then
-			self.Value = value
-			self:_fire(value)
-		end
-		render()
-	end
-	function el:SetMode(mode)
-		if not table.find(MODES, mode) or mode == self.Mode then
-			return
-		end
-		self.Mode = mode
-		if self.Active ~= (mode == "Always") then
-			activate(mode == "Always")
-		end
-		refreshKeybindList()
-	end
-	-- Called by the global input handler.
-	function el:_key(down)
-		if self.Disabled or toggle and toggle.Disabled or self.Mode == "Always" then
-			return
-		elseif self.Mode == "Hold" then
-			if self.Active ~= down then
-				activate(down)
-			end
-		elseif not down then
-			return
-		elseif self.Mode == "Toggle" then
-			activate(not (if toggle then toggle.Value else self.Active))
-		elseif toggle then
-			toggle:Set(not toggle.Value)
-		elseif options.Callback then
-			task.spawn(options.Callback, true)
-		end
-	end
-	function el:_save()
-		return { key = self.Value, mode = self.Mode }
-	end
-	function el:_load(saved)
-		if type(saved) == "table" then
-			self:Set(saved.key)
-			self:SetMode(saved.mode)
-		end
-	end
-
-	chip.MouseButton1Click:Connect(function()
-		if capture then
-			capture(nil)
-		end
-		chip.Text = "<...>"
-		paint(chip, "TextColor3", "Accent")
-		capture = function(name)
-			capture = nil
-			el:Set(name or el.Value)
-		end
-	end)
-	-- Right click picks the mode.
-	chip.MouseButton2Click:Connect(function()
-		local choice = { Values = MODES, _isSelected = function(_, name) return name == el.Mode end, _pick = function(_, name) el:SetMode(name) end }
-		local holder = box({ Size = UDim2.fromOffset(74, #MODES * 24 + 4), Active = true })
-		local rows = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 2), Size = UDim2.new(1, 0, 1, -4), Parent = holder }, { list(0) })
-		optionRows(choice, rows, function()
-			closePopups((popupFor(chip) or 1) - 1)
-		end)
-		openPopup(holder, chip, 74, #MODES * 24 + 4)
-	end)
-	if toggle then
-		-- Clicking the toggle by hand keeps the list in step.
-		toggle:OnChanged(function(value)
-			if el.Mode == "Toggle" then
-				el.Active = value and el.Value ~= "None"
-				refreshKeybindList()
-			end
-		end)
-		el.Active = el.Mode == "Toggle" and toggle.Value and el.Value ~= "None"
-	end
-	table.insert(keybinds, el)
-	-- Callback means "key pressed" here, so it is kept out of the change listeners.
-	register(flag, el, { NoSave = options.NoSave })
-	render()
-	if el.Mode == "Always" then
-		activate(true)
-	end
-	return el
-end
-
--- options: Text, Default (key name), Mode ("Press" | "Toggle" | "Hold" | "Always"), Callback(active)
-function Group:AddKeybind(flag, options)
-	return attachKeybind(makeElement(self, "Keybind", options, 11), nil, flag, options)
-end
-
-----------------------------------------------------------------------
--- Sections, tabs and window frames
-----------------------------------------------------------------------
-
--- A titled section: accent line on top, broken by the title. props describe the fill.
-local function makeSection(title, props, titleFont)
-	props.BackgroundColor3 = "ElementBackground"
-	local section = new("Frame", props, {
-		new("UIStroke", {}),
-		new("Frame", { Position = UDim2.fromOffset(-1, -1), Size = UDim2.new(1, 2, 0, 2), BackgroundColor3 = "Accent", ZIndex = 2 }),
-		-- Cuts the line behind the title.
-		new("Frame", { Position = UDim2.fromOffset(5, -1), Size = UDim2.fromOffset(0, 2), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = "PageBackground", ZIndex = 3 }, {
-			pad(0, 4, 0, 5),
-			new("TextLabel", { Text = title, FontFace = titleFont or BOLD, Position = UDim2.fromOffset(0, -6), Size = UDim2.fromOffset(0, 12), AutomaticSize = Enum.AutomaticSize.X }),
-		}),
-	})
-	return section
-end
-
--- A bare element container, for places that need elements outside a section.
-local function plainGroup(props)
-	props.BackgroundTransparency = 1
-	return setmetatable({ _content = new("Frame", props, { list(6) }), _count = 0 }, Group)
-end
-
-local Tab = {}
-Tab.__index = Tab
-
-local function addGroup(tab, column, title)
-	local group = plainGroup({ Position = UDim2.fromOffset(6, 11), Size = UDim2.new(1, -12, 0, 0), AutomaticSize = Enum.AutomaticSize.Y })
-	tab._sections += 1
-	local section = makeSection(title, { Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = tab._sections, Parent = column })
-	new("UIPadding", { PaddingBottom = UDim.new(0, 7), Parent = section })
-	group._content.Parent = section
-	group.Frame = section
-	return group
-end
-
-function Tab:AddLeftGroupbox(title)
-	return addGroup(self, self._left, title)
-end
-
-function Tab:AddRightGroupbox(title)
-	return addGroup(self, self._right, title)
-end
-
-function Tab:Select()
-	local set = self._set
-	if set.current == self then
-		return
-	end
-	local depth = 0
-	for i, popup in popups do
-		if self._button:IsDescendantOf(popup.frame) then
-			depth = i
-		end
-	end
-	closePopups(depth)
-	for _, tab in set.tabs do
-		local on = tab == self
-		tab._page.Visible = on
-		tab._bar.Visible = on
-		tab._button.BackgroundTransparency = on and 0 or 1
-		tab._title.FontFace = on and BOLD or REGULAR
-		tab._title.Position = UDim2.fromOffset(8, on and 5 or 4)
-		paint(tab._title, "TextColor3", on and "SelectedText" or "UnselectedText")
-	end
-	set.current = self
-	local at = self._page.Position
-	self._page.Position = at + UDim2.fromOffset(0, 8)
-	tween(self._page, { Position = at })
-end
-
--- The outer frame shared by every window. Size and Position describe the fill.
-local function makeWindow(title, size, titleFont)
-	local frame = new("Frame", { Size = UDim2.fromOffset(size.X, size.Y), BackgroundColor3 = "Background", Active = true, Visible = false }, {
-		new("UIStroke", { Color = "Accent" }), glow(),
-		new("TextLabel", { Text = title, FontFace = titleFont or BOLD, Position = UDim2.fromOffset(9, 5), Size = UDim2.new(1, -18, 0, 12), TextTruncate = Enum.TextTruncate.AtEnd }),
-	})
-	local holder = new("Frame", { Position = UDim2.fromOffset(10, 24), Size = UDim2.new(1, -20, 1, -34), BackgroundColor3 = "PageHolder", Parent = frame }, { new("UIStroke", {}) })
-	return frame, holder
-end
-
--- The page area inside a holder. top is where its fill starts.
-local function makePage(holder, top)
-	return new("Frame", { Position = UDim2.fromOffset(7, top), Size = UDim2.new(1, -14, 1, -top - 7), BackgroundColor3 = "PageBackground", Parent = holder }, { new("UIStroke", {}) })
-end
-
-local function makeTabSet(holder)
-	return {
-		tabs = {},
-		page = makePage(holder, 27),
-		row = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(7, 7), Size = UDim2.new(1, -14, 0, 20), ZIndex = 2, Parent = holder }, { list(0, { FillDirection = HORIZONTAL }) }),
+local Players = game:GetService("Players")
+local stats = game:GetService("Stats")
+
+local function UnpackRelations()
+	local str = isfile("MM2Hub/relations.bb") and readfile("MM2Hub/relations.bb") or nil
+	local final = {
+		friends = {},
+		priority = {},
 	}
+	if str then
+		if str:find("bb:{{") then
+			writefile("MM2Hub/relations.bb", "friends:\npriority:")
+			return
+		end
+
+		local friends, frend = str:find("friends:")
+		local priority, priend = str:find("\npriority:")
+		local friendslist = str:sub(frend + 1, priority - 1)
+		local prioritylist = str:sub(priend + 1)
+		for i in friendslist:gmatch("[^,]+") do
+			if not table.find(final.friends, i) then
+				table.insert(final.friends, i)
+			end
+		end
+		for i in prioritylist:gmatch("[^,]+") do
+			if not table.find(final.priority, i) then
+				table.insert(final.priority, i)
+			end
+		end
+	end
+	if not menu then
+		repeat
+			game.RunService.Heartbeat:Wait()
+		until menu
+	end
+	menu.friends = final.friends
+	if not table.find(menu.friends, Players.LocalPlayer.Name) then
+		table.insert(menu.friends, Players.LocalPlayer.Name)
+	end
+	menu.priority = final.priority
 end
 
--- plain tabs get an empty frame instead of scrolling columns.
-local function addTab(set, name, plain)
-	local tab = setmetatable({ Name = name, _set = set, _sections = 0 }, Tab)
-	tab._button = new("Frame", {
-		Size = UDim2.fromOffset(0, 20), BackgroundColor3 = "PageBackground", BackgroundTransparency = 1,
-		LayoutOrder = #set.tabs + 1, Parent = set.row,
-	})
-	tab._title = new("TextLabel", {
-		Text = name, TextColor3 = "UnselectedText", Position = UDim2.fromOffset(8, 4), Size = UDim2.fromOffset(0, 12),
-		AutomaticSize = Enum.AutomaticSize.X, Parent = tab._button,
-	})
-	local function fit()
-		tab._button.Size = UDim2.fromOffset(math.ceil(tab._title.TextBounds.X) + 16, 20)
-	end
-	tab._title:GetPropertyChangedSignal("TextBounds"):Connect(fit)
-	fit()
-	tab._bar = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, Parent = tab._button }, {
-		new("Frame", { Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = "Accent" }),
-		new("Frame", { Position = UDim2.fromOffset(-1, 0), Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = "Outline" }),
-		new("Frame", { Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = "Outline" }),
-	})
-	local hit = new("TextButton", { Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = tab._button })
-	hit.MouseButton1Click:Connect(function()
-		tab:Select()
-	end)
+local function WriteRelations()
+	local str = "friends:"
 
-	if plain then
-		tab._page = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, Parent = set.page })
-	else
-		local columns = list(8, { FillDirection = HORIZONTAL })
-		local page = new("ScrollingFrame", { Size = UDim2.fromScale(1, 1), ScrollBarThickness = 0, Visible = false, Parent = set.page }, { columns, pad(12, 5, 6, 6) })
-		tab._page = page
-		local function column(order)
-			return new("Frame", { BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = order, Parent = page }, { list(10) })
-		end
-		tab._left, tab._right = column(1), column(2)
-		-- Two columns side by side, stacked when the window is narrow.
-		local function arrange()
-			local narrow = page.AbsoluteSize.X < 400
-			columns.FillDirection = narrow and Enum.FillDirection.Vertical or HORIZONTAL
-			local size = narrow and UDim2.fromScale(1, 0) or UDim2.new(0.5, -4, 0, 0)
-			tab._left.Size, tab._right.Size = size, size
-		end
-		page:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
-		page:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
-			closePopups()
+	for k, v in next, menu.friends do
+		local playerobj
+		local userid
+		local pass, ret = pcall(function()
+			playerobj = Players[v]
 		end)
-		arrange()
-	end
-	table.insert(set.tabs, tab)
-	if #set.tabs == 1 then
-		tab:Select()
-	end
-	return tab
-end
 
-----------------------------------------------------------------------
--- Color picker
-----------------------------------------------------------------------
-
-local function toHex(color)
-	return "#" .. string.upper(color:ToHex())
-end
-
--- options: Default, Transparency, Animated (adds the Settings tab with fading and rainbow)
-local function attachColorPicker(el, flag, options)
-	el.Value = options.Default or rgb(255, 255, 255)
-	el.Transparency = options.Transparency or 0
-	el.Mode = "Solid"
-	el.ColorA, el.ColorB, el.Speed = rgb(255, 255, 255), rgb(0, 0, 0), 50
-	local hue, sat, val = el.Value:ToHSV()
-	local swatch = new("TextButton", {
-		Size = UDim2.fromOffset(30, 12), LayoutOrder = 20, ZIndex = 3, BackgroundTransparency = 0, BackgroundColor3 = el.Value, Parent = el._slot,
-	}, { shade(24, { { 0, 1 }, { 1, 0.42 } }), new("UIStroke", {}) })
-	local renderPopup
-
-	local function change(color, transparency)
-		if color == el.Value and transparency == el.Transparency then
-			return
+		if not pass then
+			local newpass, newret = pcall(function()
+				userid = v
+			end)
 		end
-		el.Value, el.Transparency = color, transparency
-		swatch.BackgroundColor3 = color
-		el:_fire(color, transparency)
-	end
-	function el:Set(color, transparency)
-		if typeof(color) ~= "Color3" then
-			return
-		end
-		hue, sat, val = color:ToHSV()
-		change(color, math.clamp(transparency or self.Transparency, 0, 1))
-		if renderPopup then
-			renderPopup()
-		end
-	end
-	function el:SetMode(mode)
-		self.Mode = mode
-		animated[self] = mode ~= "Solid" or nil
-	end
-	-- Called every frame while the mode is not Solid.
-	function el:_animate(clock)
-		if self.Mode == "Rainbow" then
-			self:Set(Color3.fromHSV(clock * self.Speed / 250 % 1, 0.75, 1))
+
+		if userid then
+			str ..= tostring(userid) .. ","
 		else
-			self:Set(self.ColorA:Lerp(self.ColorB, (math.sin(clock * self.Speed / 25) + 1) / 2))
-		end
-	end
-	function el:_save()
-		return {
-			color = toHex(self.Value), alpha = self.Transparency, mode = self.Mode,
-			a = toHex(self.ColorA), b = toHex(self.ColorB), speed = self.Speed,
-		}
-	end
-	function el:_load(saved)
-		if type(saved) ~= "table" then
-			return
-		end
-		local function read(hex, fallback)
-			local ok, color = pcall(Color3.fromHex, hex)
-			return ok and color or fallback
-		end
-		self:Set(read(saved.color, self.Value), tonumber(saved.alpha))
-		if options.Animated then
-			self.ColorA, self.ColorB = read(saved.a, self.ColorA), read(saved.b, self.ColorB)
-			self.Speed = tonumber(saved.speed) or self.Speed
-			self:SetMode((saved.mode == "Fading" or saved.mode == "Rainbow") and saved.mode or "Solid")
+			str ..= tostring(playerobj.Name) .. ","
 		end
 	end
 
-	swatch.MouseButton1Click:Connect(function()
-		local index = popupFor(swatch)
-		if index then
-			closePopups(index - 1)
-			return
-		end
-		local frame, holder = makeWindow(options.Text or "Colorpicker", Vector2.new(285, 312), REGULAR)
-		local set = makeTabSet(holder)
-		local page = addTab(set, "Color", true)._page
+	str ..= "\npriority:"
 
-		local square = new("Frame", { Position = UDim2.fromOffset(6, 6), Size = UDim2.fromOffset(194, 182), Active = true, Parent = page })
-		new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(255, 255, 255), Parent = square }, { new("UIGradient", { Transparency = NumberSequence.new(0, 1) }) })
-		new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(0, 0, 0), ZIndex = 2, Parent = square }, { new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(1, 0) }) })
-		local cursor = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(4, 4), ZIndex = 3, Parent = square }, { new("UIStroke", { Color = rgb(0, 0, 0) }) })
+	for k, v in next, menu.priority do
+		local playerobj
+		local userid
+		local pass, ret = pcall(function()
+			playerobj = Players[v]
+		end)
 
-		local function strip(x)
-			local bar = new("Frame", { Position = UDim2.fromOffset(x, 6), Size = UDim2.fromOffset(17, 182), BackgroundColor3 = rgb(255, 255, 255), ClipsDescendants = true, Active = true, Parent = page })
-			local marker = new("Frame", { AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.new(1, 0, 0, 1), ZIndex = 4, BackgroundColor3 = rgb(255, 255, 255), Parent = bar }, { new("UIStroke", { Color = rgb(0, 0, 0) }) })
-			return bar, marker
+		if not pass then
+			local newpass, newret = pcall(function()
+				userid = v
+			end)
 		end
-		local alphaBar, alphaMarker = strip(207)
-		for i = 0, 11 do
-			for j = 0, 1 do
-				new("TextLabel", {
-					Text = ICONS.checker, TextColor3 = rgb(190, 190, 190), TextStrokeTransparency = 1,
-					Position = UDim2.fromOffset(j * 16, i * 16), Size = UDim2.fromOffset(16, 12), Parent = alphaBar,
+
+		if userid then
+			str ..= tostring(userid) .. ","
+		else
+			str ..= tostring(playerobj.Name) .. ","
+		end
+	end
+
+	writefile("MM2Hub/relations.bb", str)
+end
+CreateThread(function()
+	if (not menu or not menu.GetVal) then
+		repeat
+			game.RunService.Heartbeat:Wait()
+		until (menu and menu.GetVal)
+	end
+	wait(2)
+	UnpackRelations()
+	WriteRelations()
+end)
+
+local LOCAL_PLAYER = Players.LocalPlayer
+local REAL_MOUSE = LOCAL_PLAYER:GetMouse()
+local TEAMS = game:GetService("Teams")
+local INPUT_SERVICE = game:GetService("UserInputService")
+local GUI_SERVICE = game:GetService("GuiService")
+
+-- --------------------------------------------------------------------------
+-- Pointer. Fixes the cursor sitting away from the real one.
+--
+-- This whole file works in "screen space minus 36": every hit test and the
+-- drawn cursor add a literal 36 back to get screen coordinates. 36 is the GUI
+-- inset at 100% display scale and nowhere else -- GetGuiInset reports 58 on a
+-- scaled display, so the drawn cursor floated 22px above the pointer and every
+-- button hit a box 22px off. Rather than chase the literal through 33 call
+-- sites, the pointer itself now reports GetMouseLocation (true screen space)
+-- minus that same 36, so every existing "+ 36" lands exactly right at any
+-- inset, scale or resolution. GetMouseLocation also follows touch, so this is
+-- what makes the menu usable with a finger.
+-- --------------------------------------------------------------------------
+local MENU_SPACE_OFFSET = 36
+
+local mouseCache -- one engine read per frame (and per input event), not one per hit test
+local function mouseLocation()
+	local location = mouseCache
+	if not location then
+		location = INPUT_SERVICE:GetMouseLocation()
+		mouseCache = location
+	end
+	return location
+end
+
+local LOCAL_MOUSE = setmetatable({}, {
+	__index = function(_, key)
+		if key == "x" or key == "X" then
+			return mouseLocation().X
+		elseif key == "y" or key == "Y" then
+			return mouseLocation().Y - MENU_SPACE_OFFSET
+		end
+		return REAL_MOUSE[key]
+	end,
+	__newindex = function(_, key, value)
+		REAL_MOUSE[key] = value
+	end,
+})
+
+-- Platform. Re-read live rather than cached once: a tablet can gain a mouse and
+-- a laptop can gain a touchscreen without the script reloading.
+local Platform = {}
+
+function Platform.hasMouse()
+	return INPUT_SERVICE.MouseEnabled
+end
+local GAME_SETTINGS = UserSettings():GetService("UserGameSettings")
+local CACHED_VEC3 = Vector3.new()
+local Camera = workspace.CurrentCamera
+local SCREEN_SIZE = Camera.ViewportSize
+local ButtonPressed = event.new("bb_buttonpressed")
+local TogglePressed = event.new("bb_togglepressed")
+local MouseMoved = event.new("bb_mousemoved")
+
+menu.x = math.floor((SCREEN_SIZE.x / 2) - (menu.w / 2))
+menu.y = math.floor((SCREEN_SIZE.y / 2) - (menu.h / 2))
+
+local Lerp = function(delta, from, to) -- wtf why were these globals thats so exploitable!
+	if (delta > 1) then
+		return to
+	end
+	if (delta < 0) then
+		return from
+	end
+	return from + (to - from) * delta
+end
+
+local ColorRange = function(value, ranges) -- ty tony for dis function u a homie
+	if value <= ranges[1].start then
+		return ranges[1].color
+	end
+	if value >= ranges[#ranges].start then
+		return ranges[#ranges].color
+	end
+
+	local selected = #ranges
+	for i = 1, #ranges - 1 do
+		if value < ranges[i + 1].start then
+			selected = i
+			break
+		end
+	end
+	local minColor = ranges[selected]
+	local maxColor = ranges[selected + 1]
+	local lerpValue = (value - minColor.start) / (maxColor.start - minColor.start)
+	return Color3.new(
+		Lerp(lerpValue, minColor.color.r, maxColor.color.r),
+		Lerp(lerpValue, minColor.color.g, maxColor.color.g),
+		Lerp(lerpValue, minColor.color.b, maxColor.color.b)
+	)
+end
+
+local bVector2 = {}
+do -- vector functions
+	function bVector2:getRotate(Vec, Rads)
+		local vec = Vec.Unit
+		--x2 = cos β x1 − sin β y1
+		--y2 = sin β x1 + cos β y1
+		local sin = math.sin(Rads)
+		local cos = math.cos(Rads)
+		local x = (cos * vec.x) - (sin * vec.y)
+		local y = (sin * vec.x) + (cos * vec.y)
+
+		return Vector2.new(x, y).Unit * Vec.Magnitude
+	end
+end
+local bColor = {}
+do -- color functions
+	function bColor:Mult(col, mult)
+		return Color3.new(col.R * mult, col.G * mult, col.B * mult)
+	end
+	function bColor:Add(col, num)
+		return Color3.new(col.R + num, col.G + num, col.B + num)
+	end
+end
+local function string_cut(s1, num)
+	return num == 0 and s1 or string.sub(s1, 1, num)
+end
+
+local textBoxLetters = {
+	"A",
+	"B",
+	"C",
+	"D",
+	"E",
+	"F",
+	"G",
+	"H",
+	"I",
+	"J",
+	"K",
+	"L",
+	"M",
+	"N",
+	"O",
+	"P",
+	"Q",
+	"R",
+	"S",
+	"T",
+	"U",
+	"V",
+	"W",
+	"X",
+	"Y",
+	"Z",
+}
+
+local keyNames = {
+	One = "1",
+	Two = "2",
+	Three = "3",
+	Four = "4",
+	Five = "5",
+	Six = "6",
+	Seven = "7",
+	Eight = "8",
+	Nine = "9",
+	Zero = "0",
+	LeftBracket = "[",
+	RightBracket = "]",
+	Semicolon = ";",
+	BackSlash = "\\",
+	Slash = "/",
+	Minus = "-",
+	Equals = "=",
+	Return = "Enter",
+	Backquote = "`",
+	CapsLock = "Caps",
+	LeftShift = "LShift",
+	RightShift = "RShift",
+	LeftControl = "LCtrl",
+	RightControl = "RCtrl",
+	LeftAlt = "LAlt",
+	RightAlt = "RAlt",
+	Backspace = "Back",
+	Plus = "+",
+	Multiply = "x",
+	PageUp = "PgUp",
+	PageDown = "PgDown",
+	Delete = "Del",
+	Insert = "Ins",
+	NumLock = "NumL",
+	Comma = ",",
+	Period = ".",
+}
+local colemak = {
+	E = "F",
+	R = "P",
+	T = "G",
+	Y = "J",
+	U = "L",
+	I = "U",
+	O = "Y",
+	P = ";",
+	S = "R",
+	D = "S",
+	F = "T",
+	G = "D",
+	J = "N",
+	K = "E",
+	L = "I",
+	[";"] = "O",
+	N = "K",
+}
+
+local keymodifiernames = {
+	["`"] = "~",
+	["1"] = "!",
+	["2"] = "@",
+	["3"] = "#",
+	["4"] = "$",
+	["5"] = "%",
+	["6"] = "^",
+	["7"] = "&",
+	["8"] = "*",
+	["9"] = "(",
+	["0"] = ")",
+	["-"] = "_",
+	["="] = "+",
+	["["] = "{",
+	["]"] = "}",
+	["\\"] = "|",
+	[";"] = ":",
+	["'"] = '"',
+	[","] = "<",
+	["."] = ".",
+	["/"] = "?",
+}
+
+local function KeyEnumToName(key) -- did this all in a function cuz why not
+	if key == nil then
+		return "None"
+	end
+	local _key = tostring(key) .. "."
+	local _key = _key:gsub("%.", ",")
+	local keyname = nil
+	local looptime = 0
+	for w in _key:gmatch("(.-),") do
+		looptime = looptime + 1
+		if looptime == 3 then
+			keyname = w
+		end
+	end
+	if string.match(keyname, "Keypad") then
+		keyname = string.gsub(keyname, "Keypad", "")
+	end
+
+	if keyname == "Unknown" or key.Value == 27 then
+		return "None"
+	end
+
+	if keyNames[keyname] then
+		keyname = keyNames[keyname]
+	end
+	if Nate then
+		return colemak[keyname] or keyname
+	else
+		return keyname
+	end
+end
+
+local invalidfilekeys = {
+	["\\"] = true,
+	["/"] = true,
+	[":"] = true,
+	["*"] = true,
+	["?"] = true,
+	['"'] = true,
+	["<"] = true,
+	[">"] = true,
+	["|"] = true,
+}
+
+local function KeyModifierToName(key, filename)
+	if keymodifiernames[key] ~= nil then
+		if filename then
+			if invalidfilekeys[keymodifiernames[key]] then
+				return ""
+			else
+				return keymodifiernames[key]
+			end
+		else
+			return keymodifiernames[key]
+		end
+	else
+		return ""
+	end
+end
+
+local allrender = {}
+
+local RGB = Color3.fromRGB
+local Draw = {}
+
+do
+	function Draw:UnRender()
+		for k, v in pairs(allrender) do
+			for k1, v1 in pairs(v) do
+				--warn(k1, v1)
+				-- ANCHOR WHAT THE FUCK IS GOING ON WITH THIS WHY IS THIS ERRORING BECAUSE OF NUMBER
+				if v1 and type(v1) ~= "number" and v1.__OBJECT_EXISTS then
+					v1:Remove()
+				else
+					--rconsolewarn(tostring(k),tostring(v),tostring(k1),tostring(v1)) -- idfk why but this shit doesn't print anything out. might as well have it commented out though -nata april 1 21
+				end
+			end
+		end
+	end
+
+	function Draw:OutlinedRect(visible, pos_x, pos_y, width, height, clr, tablename)
+		local temptable = Drawing.new("Square")
+		temptable.Visible = visible
+		temptable.Position = Vector2.new(pos_x, pos_y)
+		temptable.Size = Vector2.new(width, height)
+		temptable.Color = RGB(clr[1], clr[2], clr[3])
+		temptable.Filled = false
+		temptable.Thickness = 0
+		temptable.Transparency = clr[4] / 255
+		table.insert(tablename, temptable)
+		if not table.find(allrender, tablename) then
+			table.insert(allrender, tablename)
+		end
+	end
+
+	function Draw:FilledRect(visible, pos_x, pos_y, width, height, clr, tablename)
+		local temptable = Drawing.new("Square")
+		temptable.Visible = visible
+		temptable.Position = Vector2.new(pos_x, pos_y)
+		temptable.Size = Vector2.new(width, height)
+		temptable.Color = RGB(clr[1], clr[2], clr[3])
+		temptable.Filled = true
+		temptable.Thickness = 0
+		temptable.Transparency = clr[4] / 255
+		table.insert(tablename, temptable)
+		if not table.find(allrender, tablename) then
+			table.insert(allrender, tablename)
+		end
+	end
+
+	function Draw:Line(visible, thickness, start_x, start_y, end_x, end_y, clr, tablename)
+		temptable = Drawing.new("Line")
+		temptable.Visible = visible
+		temptable.Thickness = thickness
+		temptable.From = Vector2.new(start_x, start_y)
+		temptable.To = Vector2.new(end_x, end_y)
+		temptable.Color = RGB(clr[1], clr[2], clr[3])
+		temptable.Transparency = clr[4] / 255
+		table.insert(tablename, temptable)
+		if not table.find(allrender, tablename) then
+			table.insert(allrender, tablename)
+		end
+	end
+
+	function Draw:Image(visible, imagedata, pos_x, pos_y, width, height, transparency, tablename)
+		local temptable = Drawing.new("Image")
+		temptable.Visible = visible
+		temptable.Position = Vector2.new(pos_x, pos_y)
+		temptable.Size = Vector2.new(width, height)
+		temptable.Transparency = transparency
+		temptable.Data = imagedata or placeholderImage
+		table.insert(tablename, temptable)
+		if not table.find(allrender, tablename) then
+			table.insert(allrender, tablename)
+		end
+	end
+
+	function Draw:Text(text, font, visible, pos_x, pos_y, size, centered, clr, tablename)
+		local temptable = Drawing.new("Text")
+		temptable.Text = text
+		temptable.Visible = visible
+		temptable.Position = Vector2.new(pos_x, pos_y)
+		temptable.Size = size
+		temptable.Center = centered
+		temptable.Color = RGB(clr[1], clr[2], clr[3])
+		temptable.Transparency = clr[4] / 255
+		temptable.Outline = false
+		temptable.Font = font
+		table.insert(tablename, temptable)
+		if not table.find(allrender, tablename) then
+			table.insert(allrender, tablename)
+		end
+	end
+
+	function Draw:OutlinedText(text, font, visible, pos_x, pos_y, size, centered, clr, clr2, tablename)
+		local temptable = Drawing.new("Text")
+		temptable.Text = text
+		temptable.Visible = visible
+		temptable.Position = Vector2.new(pos_x, pos_y)
+		temptable.Size = size
+		temptable.Center = centered
+		temptable.Color = RGB(clr[1], clr[2], clr[3])
+		temptable.Transparency = clr[4] / 255
+		temptable.Outline = true
+		temptable.OutlineColor = RGB(clr2[1], clr2[2], clr2[3])
+		temptable.Font = font
+		if not table.find(allrender, tablename) then
+			table.insert(allrender, tablename)
+		end
+		if tablename then
+			table.insert(tablename, temptable)
+		end
+		return temptable
+	end
+
+	function Draw:Triangle(visible, filled, pa, pb, pc, clr, tablename)
+		clr = clr or { 255, 255, 255, 1 }
+		local temptable = Drawing.new("Triangle")
+		temptable.Visible = visible
+		temptable.Transparency = clr[4] or 1
+		temptable.Color = RGB(clr[1], clr[2], clr[3])
+		temptable.Thickness = 4.1
+		if pa and pb and pc then
+			temptable.PointA = Vector2.new(pa[1], pa[2])
+			temptable.PointB = Vector2.new(pb[1], pb[2])
+			temptable.PointC = Vector2.new(pc[1], pc[2])
+		end
+		temptable.Filled = filled
+		table.insert(tablename, temptable)
+		if tablename and not table.find(allrender, tablename) then
+			table.insert(allrender, tablename)
+		end
+	end
+
+	function Draw:Circle(visible, pos_x, pos_y, size, thickness, sides, clr, tablename)
+		local temptable = Drawing.new("Circle")
+		temptable.Position = Vector2.new(pos_x, pos_y)
+		temptable.Visible = visible
+		temptable.Radius = size
+		temptable.Thickness = thickness
+		temptable.NumSides = sides
+		temptable.Transparency = clr[4]
+		temptable.Filled = false
+		temptable.Color = RGB(clr[1], clr[2], clr[3])
+		table.insert(tablename, temptable)
+		if not table.find(allrender, tablename) then
+			table.insert(allrender, tablename)
+		end
+	end
+
+	function Draw:FilledCircle(visible, pos_x, pos_y, size, thickness, sides, clr, tablename)
+		local temptable = Drawing.new("Circle")
+		temptable.Position = Vector2.new(pos_x, pos_y)
+		temptable.Visible = visible
+		temptable.Radius = size
+		temptable.Thickness = thickness
+		temptable.NumSides = sides
+		temptable.Transparency = clr[4]
+		temptable.Filled = true
+		temptable.Color = RGB(clr[1], clr[2], clr[3])
+		table.insert(tablename, temptable)
+		if not table.find(allrender, tablename) then
+			table.insert(allrender, tablename)
+		end
+	end
+
+	--ANCHOR MENU ELEMENTS
+
+	function Draw:MenuOutlinedRect(visible, pos_x, pos_y, width, height, clr, tablename)
+		Draw:OutlinedRect(visible, pos_x + menu.x, pos_y + menu.y, width, height, clr, tablename)
+		table.insert(menu.postable, { tablename[#tablename], pos_x, pos_y })
+
+		if menu.log_multi ~= nil then
+			table.insert(menu.mgrouptabz[menu.log_multi[1]][menu.log_multi[2]], tablename[#tablename])
+		end
+	end
+
+	function Draw:MenuFilledRect(visible, pos_x, pos_y, width, height, clr, tablename)
+		Draw:FilledRect(visible, pos_x + menu.x, pos_y + menu.y, width, height, clr, tablename)
+		table.insert(menu.postable, { tablename[#tablename], pos_x, pos_y })
+
+		if menu.log_multi ~= nil then
+			table.insert(menu.mgrouptabz[menu.log_multi[1]][menu.log_multi[2]], tablename[#tablename])
+		end
+	end
+
+	function Draw:MenuImage(visible, imagedata, pos_x, pos_y, width, height, transparency, tablename)
+		Draw:Image(visible, imagedata, pos_x + menu.x, pos_y + menu.y, width, height, transparency, tablename)
+		table.insert(menu.postable, { tablename[#tablename], pos_x, pos_y })
+
+		if menu.log_multi ~= nil then
+			table.insert(menu.mgrouptabz[menu.log_multi[1]][menu.log_multi[2]], tablename[#tablename])
+		end
+	end
+
+	function Draw:MenuBigText(text, visible, centered, pos_x, pos_y, tablename)
+		local text = Draw:OutlinedText(
+			text,
+			2,
+			visible,
+			pos_x + menu.x,
+			pos_y + menu.y,
+			13,
+			centered,
+			{ 255, 255, 255, 255 },
+			{ 0, 0, 0 },
+			tablename
+		)
+		table.insert(menu.postable, { tablename[#tablename], pos_x, pos_y })
+
+		if menu.log_multi ~= nil then
+			table.insert(menu.mgrouptabz[menu.log_multi[1]][menu.log_multi[2]], tablename[#tablename])
+		end
+
+		return text
+	end
+
+	function Draw:CoolBox(name, x, y, width, height, tab)
+		Draw:MenuOutlinedRect(true, x, y, width, height, { 0, 0, 0, 255 }, tab)
+		Draw:MenuOutlinedRect(true, x + 1, y + 1, width - 2, height - 2, { 20, 20, 20, 255 }, tab)
+		Draw:MenuOutlinedRect(true, x + 2, y + 2, width - 3, 1, A(255), tab)
+		table.insert(menu.clrs.norm, tab[#tab])
+		Draw:MenuOutlinedRect(true, x + 2, y + 3, width - 3, 1, { 87, 32, 123, 255 }, tab)
+		table.insert(menu.clrs.dark, tab[#tab])
+		Draw:MenuOutlinedRect(true, x + 2, y + 4, width - 3, 1, { 20, 20, 20, 255 }, tab)
+
+		for i = 0, 7 do
+			Draw:MenuFilledRect(true, x + 2, y + 5 + (i * 2), width - 4, 2, { 45, 45, 45, 255 }, tab)
+			tab[#tab].Color = ColorRange(
+				i,
+				{ [1] = { start = 0, color = THEME.panelMid }, [2] = { start = 7, color = THEME.panelBody } }
+			)
+		end
+
+		Draw:MenuBigText(name, true, false, x + 6, y + 5, tab)
+	end
+
+	function Draw:CoolMultiBox(names, x, y, width, height, tab)
+		Draw:MenuOutlinedRect(true, x, y, width, height, { 0, 0, 0, 255 }, tab)
+		Draw:MenuOutlinedRect(true, x + 1, y + 1, width - 2, height - 2, { 20, 20, 20, 255 }, tab)
+		Draw:MenuOutlinedRect(true, x + 2, y + 2, width - 3, 1, A(255), tab)
+		table.insert(menu.clrs.norm, tab[#tab])
+		Draw:MenuOutlinedRect(true, x + 2, y + 3, width - 3, 1, { 87, 32, 123, 255 }, tab)
+		table.insert(menu.clrs.dark, tab[#tab])
+		Draw:MenuOutlinedRect(true, x + 2, y + 4, width - 3, 1, { 20, 20, 20, 255 }, tab)
+
+		--{35, 35, 35, 255}
+
+		Draw:MenuFilledRect(true, x + 2, y + 5, width - 4, 18, { 30, 30, 30, 255 }, tab)
+		Draw:MenuFilledRect(true, x + 2, y + 21, width - 4, 2, { 20, 20, 20, 255 }, tab)
+
+		local selected = {}
+		for i = 0, 8 do
+			Draw:MenuFilledRect(true, x + 2, y + 5 + (i * 2), width - 159, 2, { 45, 45, 45, 255 }, tab)
+			tab[#tab].Color = ColorRange(
+				i,
+				{ [1] = { start = 0, color = THEME.panelTop }, [2] = { start = 8, color = THEME.panelBody } }
+			)
+			table.insert(selected, { postable = #menu.postable, drawn = tab[#tab] })
+		end
+
+		local length = 2
+		local selected_pos = {}
+		local click_pos = {}
+		local nametext = {}
+		for i, v in ipairs(names) do
+			Draw:MenuBigText(v, true, false, x + 4 + length, y + 5, tab)
+			if i == 1 then
+				tab[#tab].Color = RGB(255, 255, 255)
+			else
+				tab[#tab].Color = THEME.text
+			end
+			table.insert(nametext, tab[#tab])
+
+			Draw:MenuFilledRect(true, x + length + tab[#tab].TextBounds.X + 8, y + 5, 2, 16, { 20, 20, 20, 255 }, tab)
+			table.insert(selected_pos, { pos = x + length, length = tab[#tab - 1].TextBounds.X + 8 })
+			table.insert(click_pos, {
+				x = x + length,
+				y = y + 5,
+				width = tab[#tab - 1].TextBounds.X + 8,
+				height = 18,
+				name = v,
+				num = i,
+			})
+			length += tab[#tab - 1].TextBounds.X + 10
+		end
+
+		local settab = 1
+		for k, v in pairs(selected) do
+			menu.postable[v.postable][2] = selected_pos[settab].pos
+			v.drawn.Size = Vector2.new(selected_pos[settab].length, 2)
+		end
+
+		return { bar = selected, barpos = selected_pos, click_pos = click_pos, nametext = nametext }
+
+		--Draw:MenuBigText(str, true, false, x + 6, y + 5, tab)
+	end
+
+	function Draw:Toggle(name, value, unsafe, x, y, tab)
+		Draw:MenuOutlinedRect(true, x, y, 12, 12, { 30, 30, 30, 255 }, tab)
+		Draw:MenuOutlinedRect(true, x + 1, y + 1, 10, 10, { 0, 0, 0, 255 }, tab)
+
+		local temptable = {}
+		for i = 0, 3 do
+			Draw:MenuFilledRect(true, x + 2, y + 2 + (i * 2), 8, 2, { 0, 0, 0, 255 }, tab)
+			table.insert(temptable, tab[#tab])
+			if value then
+				tab[#tab].Color = ColorRange(i, {
+					[1] = { start = 0, color = RGB(menu.mc[1], menu.mc[2], menu.mc[3]) },
+					[2] = { start = 3, color = RGB(menu.mc[1] - 40, menu.mc[2] - 40, menu.mc[3] - 40) },
+				})
+			else
+				tab[#tab].Color = ColorRange(i, {
+					[1] = { start = 0, color = THEME.panelTop },
+					[2] = { start = 3, color = THEME.panelDeep },
 				})
 			end
 		end
-		local alphaFill = new("Frame", { Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = alphaBar }, { new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(0, 1) }) })
-		local hueBar, hueMarker = strip(229)
-		local stops = {}
-		for i = 0, 6 do
-			table.insert(stops, ColorSequenceKeypoint.new(i / 6, Color3.fromHSV(i / 6 % 1, 1, 1)))
+
+		Draw:MenuBigText(name, true, false, x + 16, y - 1, tab)
+		if unsafe == true then
+			tab[#tab].Color = THEME.textDim
 		end
-		new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(255, 255, 255), Parent = hueBar }, { new("UIGradient", { Rotation = 90, Color = ColorSequence.new(stops) }) })
+		table.insert(temptable, tab[#tab])
+		return temptable
+	end
 
-		local function entry(y, parse)
-			local textBox = new("TextBox", { Position = UDim2.fromOffset(4, 0), Size = UDim2.new(1, -8, 1, 0), Parent = box({ Position = UDim2.fromOffset(6, y), Size = UDim2.fromOffset(239, 18), Parent = page }) })
-			textBox.FocusLost:Connect(function()
-				local ok, color = pcall(parse, textBox.Text)
-				if ok and color then
-					el:Set(color)
-				end
-				if renderPopup then
-					renderPopup()
-				end
-			end)
-			return textBox
+	function Draw:Keybind(key, x, y, tab)
+		local temptable = {}
+		Draw:MenuFilledRect(true, x, y, 44, 16, { 25, 25, 25, 255 }, tab)
+		Draw:MenuBigText(KeyEnumToName(key), true, true, x + 22, y + 1, tab)
+		table.insert(temptable, tab[#tab])
+		Draw:MenuOutlinedRect(true, x, y, 44, 16, { 30, 30, 30, 255 }, tab)
+		table.insert(temptable, tab[#tab])
+		Draw:MenuOutlinedRect(true, x + 1, y + 1, 42, 14, { 0, 0, 0, 255 }, tab)
+
+		return temptable
+	end
+
+	function Draw:ColorPicker(color, x, y, tab)
+		local temptable = {}
+
+		Draw:MenuOutlinedRect(true, x, y, 28, 14, { 30, 30, 30, 255 }, tab)
+		Draw:MenuOutlinedRect(true, x + 1, y + 1, 26, 12, { 0, 0, 0, 255 }, tab)
+
+		Draw:MenuFilledRect(true, x + 2, y + 2, 24, 10, { color[1], color[2], color[3], 255 }, tab)
+		table.insert(temptable, tab[#tab])
+		Draw:MenuOutlinedRect(true, x + 2, y + 2, 24, 10, { color[1] - 40, color[2] - 40, color[3] - 40, 255 }, tab)
+		table.insert(temptable, tab[#tab])
+		Draw:MenuOutlinedRect(true, x + 3, y + 3, 22, 8, { color[1] - 40, color[2] - 40, color[3] - 40, 255 }, tab)
+		table.insert(temptable, tab[#tab])
+
+		return temptable
+	end
+
+	function Draw:Slider(name, stradd, value, minvalue, maxvalue, customvals, rounded, x, y, length, tab)
+		Draw:MenuBigText(name, true, false, x, y - 3, tab)
+
+		for i = 0, 3 do
+			Draw:MenuFilledRect(true, x + 2, y + 14 + (i * 2), length - 4, 2, { 0, 0, 0, 255 }, tab)
+			tab[#tab].Color = ColorRange(
+				i,
+				{ [1] = { start = 0, color = THEME.panelTop }, [2] = { start = 3, color = THEME.panelDeep } }
+			)
 		end
-		local rgbBox = entry(195, function(text)
-			local r, g, b = string.match(text, "(%d+)%D+(%d+)%D+(%d+)")
-			return r and rgb(math.min(tonumber(r), 255), math.min(tonumber(g), 255), math.min(tonumber(b), 255))
-		end)
-		local hexBox = entry(220, Color3.fromHex)
 
-		function renderPopup()
-			square.BackgroundColor3 = Color3.fromHSV(hue, 1, 1)
-			alphaFill.BackgroundColor3 = el.Value
-			cursor.BackgroundColor3 = el.Value
-			cursor.Position = UDim2.fromScale(sat, 1 - val)
-			alphaMarker.Position = UDim2.fromScale(0, el.Transparency)
-			hueMarker.Position = UDim2.fromScale(0, hue)
-			local c = el.Value
-			rgbBox.Text = string.format("%d, %d, %d", math.round(c.R * 255), math.round(c.G * 255), math.round(c.B * 255))
-			hexBox.Text = toHex(c)
-		end
-		-- hue/sat/val are kept apart from Value so dragging through grey or black keeps the hue.
-		local function pick(transparency)
-			change(Color3.fromHSV(hue, sat, val), transparency or el.Transparency)
-			if renderPopup then
-				renderPopup()
-			end
-		end
-		local function along(bar, position)
-			return math.clamp((position.Y - bar.AbsolutePosition.Y) / bar.AbsoluteSize.Y, 0, 1)
-		end
-		onDrag(square, function(position)
-			sat = math.clamp((position.X - square.AbsolutePosition.X) / square.AbsoluteSize.X, 0, 1)
-			val = 1 - along(square, position)
-			pick()
-		end)
-		onDrag(hueBar, function(position)
-			hue = along(hueBar, position)
-			pick()
-		end)
-		onDrag(alphaBar, function(position)
-			pick(along(alphaBar, position))
-		end)
-
-		if options.Animated then
-			local group = plainGroup({ Position = UDim2.fromOffset(6, 6), Size = UDim2.new(1, -12, 1, -12), Parent = addTab(set, "Settings", true)._page })
-			group:AddDropdown(nil, { Internal = true, Text = "Mode", Values = { "Solid", "Fading", "Rainbow" }, Default = el.Mode, Callback = function(mode) el:SetMode(mode) end })
-			group:AddColorPicker(nil, { Internal = true, Text = "Color", Default = el.ColorA, Callback = function(color) el.ColorA = color end })
-			group:AddColorPicker(nil, { Internal = true, Text = "Color", Default = el.ColorB, Callback = function(color) el.ColorB = color end })
-			group:AddSlider(nil, { Internal = true, Text = "Speed", Min = 1, Max = 100, Default = el.Speed, Suffix = "%", Callback = function(speed) el.Speed = speed end })
-		end
-		renderPopup()
-		openPopup(frame, swatch, 285, 312, function()
-			renderPopup = nil
-		end)
-	end)
-	register(flag, el, options)
-	return el
-end
-
--- options: Text, Default (Color3), Transparency, Animated, Callback(color, transparency)
-function Group:AddColorPicker(flag, options)
-	return attachColorPicker(makeElement(self, "ColorPicker", options, 12, "UnselectedText"), flag, options)
-end
-
--- An element that lives in a toggle's row.
-local function addon(host, kind)
-	assert(host.Type == "Toggle", "Quartz: Add" .. kind .. " on an element works for toggles only")
-	return setmetatable({ Type = kind, Row = host.Row, _slot = host._slot, _label = host._label, _scrim = host._scrim, _listeners = {} }, Element)
-end
-
-function Element:AddKeybind(flag, options)
-	attachKeybind(addon(self, "Keybind"), self, flag, options or {})
-	return self
-end
-
-function Element:AddColorPicker(flag, options)
-	attachColorPicker(addon(self, "ColorPicker"), flag, options or {})
-	return self
-end
-
-----------------------------------------------------------------------
--- Library functions
-----------------------------------------------------------------------
-
-local topZ = 1
-
-local function setOpen(win, open)
-	if win.Open == open then
-		return
-	end
-	win.Open = open
-	if win._icon then
-		paint(win._icon, "TextColor3", open and "Accent" or "UnselectedText", true)
-	end
-	if Library.Visible then
-		fade(win.Frame, open)
-	end
-end
-
-local function addWindow(frame, position, icon, open)
-	frame.Position = UDim2.fromOffset(math.round(position.X), math.round(position.Y))
-	frame.Parent = layer
-	draggable(frame, frame)
-	local win = { Frame = frame, Open = false, _home = frame.Position }
-	table.insert(windows, win)
-	if icon then
-		local cell = box({ Size = UDim2.fromOffset(25, 26), LayoutOrder = #windows, Parent = dock.cells })
-		win._icon = new("TextLabel", {
-			Text = ICONS[icon] or icon, TextStrokeTransparency = 1, TextColor3 = "UnselectedText", TextXAlignment = Enum.TextXAlignment.Center,
-			Size = UDim2.fromScale(1, 1), Parent = cell,
-		})
-		local hit = new("TextButton", { Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = cell })
-		hit.MouseButton1Click:Connect(function()
-			setOpen(win, not win.Open)
-		end)
-	end
-	if open ~= false then
-		setOpen(win, true)
-	end
-	return win
-end
-
-function Library:SetAccent(color)
-	self:SetColor("Accent", color)
-end
-
-function Library:Toggle(visible)
-	if visible == nil then
-		visible = not self.Visible
-	end
-	if visible == self.Visible or not main then
-		return
-	end
-	self.Visible = visible
-	closePopups()
-	if tooltip.Visible then
-		fade(tooltip, false)
-	end
-	for _, win in windows do
-		if win.Open then
-			fade(win.Frame, visible)
-		end
-	end
-	fade(dock.frame, visible)
-	openButton.Visible = not visible and UIS.TouchEnabled
-	hud.modal.Visible = visible
-end
-
--- options: Title (optional, accent), Content, Duration (seconds), Type ("Info" | "Danger"). A string works too.
-function Library:Notify(options)
-	if self.Unloaded or not notifyHolder then
-		return
-	end
-	if type(options) == "string" then
-		options = { Content = options }
-	end
-	local duration = options.Duration or 5
-	local color = options.Type == "Danger" and rgb(230, 80, 80) or "Accent"
-	-- Without content the title is the message.
-	local title, message = options.Title, options.Content
-	if not message then
-		title, message = nil, title or ""
-	end
-	local text = new("Frame", { BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.XY }, { list(3), pad(10, 8, 10, 10) })
-	local function line(content, props)
-		props.Text = content
-		props.TextWrapped = true
-		props.LineHeight = 1.4
-		props.Parent = text
-		new("UISizeConstraint", { MaxSize = Vector2.new(320, math.huge), Parent = autoLabel(props) })
-	end
-	if title then
-		line(title, { FontFace = BOLD, TextColor3 = color, LayoutOrder = 1 })
-	end
-	line(message, { LayoutOrder = 2 })
-	local holder = new("Frame", { BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.XY, Visible = false, Parent = notifyHolder })
-	local card = box({ AutomaticSize = Enum.AutomaticSize.XY, Position = UDim2.fromOffset(-60, 0), Active = true, Parent = holder }, { text })
-	local lines = new("Frame", { BackgroundTransparency = 1, Parent = card }, { new("Frame", { Size = UDim2.new(0, 2, 1, 0), BackgroundColor3 = color }) })
-	-- Follows the text by hand: a scale size inside an automatic parent would stretch it.
-	local function fit()
-		lines.Size = UDim2.fromOffset(text.AbsoluteSize.X, text.AbsoluteSize.Y)
-	end
-	text:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
-	fit()
-	local progress = new("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = color, Parent = lines })
-
-	local closed = false
-	local function close()
-		if closed then
-			return
-		end
-		closed = true
-		tween(card, { Position = UDim2.fromOffset(-60, 0) })
-		fade(holder, false, function()
-			holder:Destroy()
-		end)
-	end
-	local hit = new("TextButton", { Size = UDim2.fromScale(1, 1), ZIndex = 5, Parent = lines })
-	hit.MouseButton1Click:Connect(close)
-	fade(holder, true)
-	tween(card, { Position = UDim2.new() })
-	TweenService:Create(progress, TweenInfo.new(duration, Enum.EasingStyle.Linear), { Size = UDim2.fromOffset(0, 2) }):Play()
-	task.delay(duration, close)
-end
-
-function Library:SetWatermark(visible)
-	hud.watermark.Visible = visible
-end
-
-function Library:SetKeybindList(visible)
-	hud.keybinds.Visible = visible
-end
-
-function Library:SetSpectatorList(visible)
-	hud.spectators.Visible = visible
-end
-
--- names: array of strings to show under "Spectators".
-function Library:SetSpectators(names)
-	hud.spectatorNames.Text = table.concat(names, "\n")
-	hud.spectatorNames.Visible = #names > 0
-end
-
-function Library:OnUnload(fn)
-	table.insert(unloadCallbacks, fn)
-end
-
-function Library:Unload()
-	if self.Unloaded then
-		return
-	end
-	self.Unloaded = true
-	for _, connection in connections do
-		connection:Disconnect()
-	end
-	for _, fn in unloadCallbacks do
-		task.spawn(fn)
-	end
-	if gui then
-		gui:Destroy()
-	end
-end
-
-----------------------------------------------------------------------
--- Screen setup and global input
-----------------------------------------------------------------------
-
-local function ensureGui(title)
-	if gui then
-		return
-	end
-	local parent = gethui and gethui() or Players.LocalPlayer:WaitForChild("PlayerGui")
-	-- Running a script twice replaces its window. Destroying the old gui unloads the old library.
-	local previous = parent:FindFirstChild("Quartz_" .. title)
-	if previous then
-		previous:Destroy()
-	end
-	gui = new("ScreenGui", {
-		Name = "Quartz_" .. title, ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 100,
-		ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = parent,
-	})
-	gui.Destroying:Once(function()
-		Library:Unload()
-	end)
-	local function full(z)
-		return new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = z, Parent = gui })
-	end
-	local hudLayer
-	hudLayer, layer, overlay = full(1), full(2), full(3)
-
-	notifyHolder = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(31, 81), Size = UDim2.fromOffset(330, 600), ZIndex = 20, Parent = overlay }, { list(7) })
-	tooltip = box({ AutomaticSize = Enum.AutomaticSize.XY, Visible = false, ZIndex = 40, Parent = overlay }, { list(4), pad(8, 9, 8, 9) })
-	autoLabel({ Name = "Title", FontFace = BOLD, TextColor3 = "Accent", LayoutOrder = 1, Parent = tooltip })
-	new("UISizeConstraint", { MaxSize = Vector2.new(260, math.huge), Parent = autoLabel({ Name = "Message", TextWrapped = true, LineHeight = 1.4, LayoutOrder = 2, Parent = tooltip }) })
-
-	hud = {}
-	local body
-	hud.watermark, body = hudBox(hudLayer, UDim2.fromOffset(60, 60), pad(8, 9, 8, 9))
-	hud.watermark.Visible = false
-	new("UIListLayout", { FillDirection = HORIZONTAL, SortOrder = Enum.SortOrder.LayoutOrder, Parent = body })
-	hud.watermarkTitle = autoLabel({ Text = title, FontFace = BOLD, TextColor3 = "Accent", LayoutOrder = 1, Parent = body })
-	hud.watermarkText = autoLabel({ LayoutOrder = 2, Parent = body })
-
-	hud.spectators, body = hudBox(hudLayer, UDim2.fromOffset(396, 116), pad(12, 12, 12, 12))
-	hud.spectators.Visible = false
-	new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6), Parent = body })
-	autoLabel({ Text = "Spectators", FontFace = BOLD, LayoutOrder = 1, Parent = body })
-	hud.spectatorNames = autoLabel({ LineHeight = 1.4, Visible = false, LayoutOrder = 2, Parent = body })
-
-	hud.keybinds = new("Frame", {
-		BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.XY, Position = UDim2.new(0, 24, 0.45, 0), Active = true, Visible = false, Parent = hudLayer,
-	}, { list(2) })
-	new("Frame", { BackgroundColor3 = "Accent", AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 21), LayoutOrder = 1, Parent = hud.keybinds }, {
-		shade(20, { { 0, 0.72 }, { 0.45, 0.86 }, { 0.6, 0.6 }, { 0.8, 0.84 }, { 1, 0.66 } }), glow(), pad(0, 7, 0, 5),
-		new("TextLabel", { Text = "Keybinds", FontFace = BOLD, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.new(0, 0, 1, 0) }),
-	})
-	hud.keybindRows = new("Frame", { BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.XY, LayoutOrder = 2, Parent = hud.keybinds }, { list(2) })
-	draggable(hud.keybinds, hud.keybinds)
-	-- Frees the mouse in first person while the menu is open.
-	hud.modal = new("TextButton", { Modal = true, Size = UDim2.new(), Visible = false, Parent = gui })
-
-	bind(RunService.Heartbeat, function()
-		for el in animated do
-			el:_animate(os.clock())
-		end
-	end)
-	bind(UIS.InputBegan, function(input, processed)
-		if capture then
-			local name = keyName(input)
-			if name == "Escape" or name == "Backspace" then
-				capture("None")
-			elseif name or isPress(input) then
-				capture(name)
-			end
-			return
-		end
-		if isPress(input) then
-			-- Close popups down to the one that was clicked.
-			for i = #popups, 1, -1 do
-				if inside(popups[i].frame, input.Position) or inside(popups[i].anchor, input.Position) then
-					break
-				end
-				closePopups(i - 1)
-			end
-			-- Raise the clicked window, unless the click landed on a popup.
-			local top
-			for _, win in windows do
-				if #popups == 0 and win.Frame.Visible and inside(win.Frame, input.Position) and (not top or win.Frame.ZIndex > top.Frame.ZIndex) then
-					top = win
-				end
-			end
-			if top then
-				topZ += 1
-				top.Frame.ZIndex = topZ
-			end
-		end
-		local name = keyName(input)
-		if not name or UIS:GetFocusedTextBox() then
-			return
-		elseif name == Library.ToggleKey then
-			-- Ignores `processed`: games that bind this key would otherwise lock the menu shut.
-			Library:Toggle()
-			return
-		elseif processed then
-			return
-		end
-		for _, key in keybinds do
-			if key.Value == name then
-				key:_key(true)
-			end
-		end
-	end)
-	bind(UIS.InputEnded, function(input)
-		if drag and (input == drag.input or input.UserInputType == Enum.UserInputType.MouseButton1 and isPress(drag.input)) then
-			endDrag()
-		end
-		local name = keyName(input)
-		for _, key in keybinds do
-			if name and key.Value == name and key.Mode == "Hold" then
-				key:_key(false)
-			end
-		end
-	end)
-	bind(UIS.InputChanged, function(input)
-		if drag and (input == drag.input or input.UserInputType == Enum.UserInputType.MouseMovement) then
-			drag.move(input.Position)
-		end
-	end)
-end
-
-local function screenSize()
-	return workspace.CurrentCamera.ViewportSize
-end
-
-----------------------------------------------------------------------
--- Loader
-----------------------------------------------------------------------
-
--- options: Title, Products = { { Name, Updated, Status, StatusColor, Image } }, OnExecute(product), OnExit()
-function Library:CreateLoader(options)
-	ensureGui(options.Title or "Loader")
-	local size, screen = Vector2.new(534, 308), screenSize()
-	local frame, holder = makeWindow(options.Title or "Loader", size, REGULAR)
-	frame.Position = UDim2.fromOffset(math.max(0, (screen.X - size.X) // 2), math.max(0, (screen.Y - size.Y) // 2))
-	frame.Parent = layer
-	draggable(frame, frame)
-	local section = makeSection("Products", { Position = UDim2.fromOffset(6, 12), Size = UDim2.new(1, -12, 1, -18), Parent = makePage(holder, 7) }, REGULAR)
-	local names, byName = {}, {}
-	for _, product in options.Products do
-		table.insert(names, product.Name)
-		byName[product.Name] = product
-	end
-
-	local info = box({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 7, 1, -7), Size = UDim2.new(1, -14, 0, 72), Parent = section })
-	local image = new("ImageLabel", { BackgroundTransparency = 1, Position = UDim2.fromOffset(10, 10), Size = UDim2.fromOffset(52, 52), Parent = info })
-	local lines = {}
-	for i = 1, 3 do
-		lines[i] = new("TextLabel", { Position = UDim2.fromOffset(76, i * 15 - 1), Size = UDim2.new(1, -230, 0, 12), RichText = true, Parent = info })
-	end
-	local state = { _count = 0 }
-	local function render()
-		local product = byName[state.Value]
-		image.Image = product.Image or ""
-		lines[1].Text = "Game: " .. product.Name
-		lines[2].Text = "Last Updated: " .. (product.Updated or "N/A")
-		lines[3].Text = string.format('Status: <font color="%s">%s</font>', toHex(product.StatusColor or rgb(80, 220, 80)), product.Status or "Online")
-	end
-	local body = box({ Position = UDim2.fromOffset(7, 37), Size = UDim2.new(1, -14, 1, -124), Parent = section })
-	local scroll = new("ScrollingFrame", { Position = UDim2.fromOffset(0, 2), Size = UDim2.new(1, 0, 1, -4), Parent = body }, { list(0) })
-	local restyle, filter
-	makeChoice(state, { Values = names, Default = names[1] }, function()
-		restyle()
-		render()
-	end)
-	state._fire = function() end
-	restyle, filter = optionRows(state, scroll)
-	searchField({ Position = UDim2.fromOffset(7, 12), Size = UDim2.new(1, -14, 0, 18), Parent = section }, function(query)
-		filter(query)
-	end)
-	render()
-
-	local loader = {}
-	function loader:Close(done)
-		fade(frame, false, function()
-			frame:Destroy()
-			if done then
-				done()
-			end
-		end)
-	end
-	local group = plainGroup({ Position = UDim2.new(1, -142, 0, 12), Size = UDim2.fromOffset(130, 46), Parent = info })
-	group:AddButton({ Text = "Execute", Callback = function()
-		loader:Close(function()
-			options.OnExecute(byName[state.Value])
-		end)
-	end })
-	group:AddButton({ Text = "Exit", Callback = function()
-		loader:Close(function()
-			if options.OnExit then
-				options.OnExit()
-			end
-			if not main then
-				self:Unload()
-			end
-		end)
-	end })
-	fade(frame, true)
-	return loader
-end
-
-----------------------------------------------------------------------
--- Window and side panels
-----------------------------------------------------------------------
-
-local Window = {}
-Window.__index = Window
-
-function Window:AddTab(name)
-	return addTab(self._set, name)
-end
-
--- Where side panels sit around the main window; nil when the screen is too small to show them at start.
-function Window:_place(slot, size)
-	if self._wide then
-		return self._slots[slot], true
-	end
-	local screen = screenSize()
-	return Vector2.new(math.max(0, (screen.X - size.X) // 2), math.max(0, (screen.Y - size.Y) // 2)), false
-end
-
--- An extra window with its own tabs. options: Title, Size (Vector2), Position (Vector2), Icon, Open
-function Window:AddPanel(options)
-	local size = options.Size or Vector2.new(400, 400)
-	local frame, holder = makeWindow(options.Title, size)
-	local position = options.Position or self:_place("none", size) or (screenSize() - size) / 2
-	local panel = setmetatable({ _set = makeTabSet(holder) }, { __index = { AddTab = Window.AddTab } })
-	panel.Window = addWindow(frame, position, options.Icon or string.sub(options.Title, 1, 1), options.Open)
-	return panel
-end
-
-local PRIORITY_COLORS = { Client = rgb(118, 128, 205), Friendly = rgb(70, 200, 90), Enemy = rgb(230, 80, 80), Neutral = rgb(255, 255, 255) }
-
--- options: Title, OnSelect(player), OnPriority(player, priority), Buttons = { { Text, Callback(player) } }
-function Window:AddPlayerList(options)
-	options = options or {}
-	local size = Vector2.new(535, 531)
-	local frame, holder = makeWindow(options.Title or "Playerlist", size)
-	local position, open = self:_place("players", size)
-	local section = makeSection("Players", { Position = UDim2.fromOffset(6, 12), Size = UDim2.new(1, -12, 1, -18), Parent = makePage(holder, 7) }, REGULAR)
-	local playerList = { Selected = Players.LocalPlayer }
-	local priorities, rows = {}, {}
-	local query = ""
-
-	local footer = 58 + 26 * math.max(0, #(options.Buttons or {}))
-	footer = math.max(footer, 84)
-	local tableBox = box({ Position = UDim2.fromOffset(7, 38), Size = UDim2.new(1, -14, 1, -(38 + footer + 15)), Parent = section })
-	local function cells(parent, texts, font)
-		local labels = {}
-		for i, text in texts do
-			labels[i] = new("TextLabel", {
-				Text = text, FontFace = font or REGULAR, TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.AtEnd,
-				Position = UDim2.new((i - 1) / 3, 4, 0, 0), Size = UDim2.new(1 / 3, -8, 1, 0), Parent = parent,
+		local temptable = {}
+		for i = 0, 3 do
+			Draw:MenuFilledRect(
+				true,
+				x + 2,
+				y + 14 + (i * 2),
+				(length - 4) * ((value - minvalue) / (maxvalue - minvalue)),
+				2,
+				{ 0, 0, 0, 255 },
+				tab
+			)
+			table.insert(temptable, tab[#tab])
+			tab[#tab].Color = ColorRange(i, {
+				[1] = { start = 0, color = RGB(menu.mc[1], menu.mc[2], menu.mc[3]) },
+				[2] = { start = 3, color = RGB(menu.mc[1] - 40, menu.mc[2] - 40, menu.mc[3] - 40) },
 			})
 		end
-		return labels
-	end
-	cells(new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 20), Parent = tableBox }), { "Name", "Team", "Priority" })
-	new("Frame", { Position = UDim2.fromOffset(0, 20), Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = "Outline", Parent = tableBox })
-	local scroll = new("ScrollingFrame", { Position = UDim2.fromOffset(1, 23), Size = UDim2.new(1, -2, 1, -24), Parent = tableBox }, { list(0) })
+		Draw:MenuOutlinedRect(true, x, y + 12, length, 12, { 30, 30, 30, 255 }, tab)
+		Draw:MenuOutlinedRect(true, x + 1, y + 13, length - 2, 10, { 0, 0, 0, 255 }, tab)
 
-	local detail = box({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 7, 1, -7), Size = UDim2.new(1, -14, 0, footer), Parent = section })
-	local avatar = new("ImageLabel", { BackgroundColor3 = "PageHolder", Position = UDim2.fromOffset(12, 12), Size = UDim2.fromOffset(62, 62), Parent = detail }, { new("UIStroke", {}) })
-	local info = {}
-	for i = 1, 3 do
-		info[i] = new("TextLabel", { Position = UDim2.fromOffset(84, i * 15 - 4), Size = UDim2.new(1, -236, 0, 12), TextTruncate = Enum.TextTruncate.AtEnd, Parent = detail })
-	end
-	local controls = plainGroup({ Position = UDim2.new(1, -142, 0, 10), Size = UDim2.new(0, 130, 1, -12), Parent = detail })
-	local picker = controls:AddDropdown(nil, { Internal = true, Text = "Priority", Values = { "Neutral", "Friendly", "Enemy" }, Default = "Neutral" })
-	for _, button in options.Buttons or {} do
-		controls:AddButton({ Text = button.Text, Callback = function() button.Callback(playerList.Selected) end })
+		local textstr = ""
+
+		if stradd == nil then
+			stradd = ""
+		end
+
+		local decplaces = rounded and string.rep("0", math.log(1 / rounded) / math.log(10)) or 1
+		if rounded and value == math.floor(value * decplaces) then
+			textstr = tostring(value) .. "." .. decplaces .. stradd
+		else
+			textstr = tostring(value) .. stradd
+		end
+
+		Draw:MenuBigText(customvals[value] or textstr, true, true, x + (length * 0.5), y + 11, tab)
+		table.insert(temptable, tab[#tab])
+		table.insert(temptable, stradd)
+		return temptable
 	end
 
-	function playerList:GetPriority(player)
-		return player == Players.LocalPlayer and "Client" or priorities[player.UserId] or "Neutral"
-	end
-	local function render()
-		for player, row in rows do
-			local selected, priority = player == playerList.Selected, playerList:GetPriority(player)
-			row.frame.BackgroundTransparency = selected and 0 or 1
-			row.labels[1].FontFace = selected and BOLD or REGULAR
-			paint(row.labels[1], "TextColor3", selected and "Accent" or "SelectedText")
-			row.labels[2].Text = player.Team and player.Team.Name or "None"
-			row.labels[3].Text = priority
-			row.labels[3].TextColor3 = PRIORITY_COLORS[priority]
-			row.frame.Visible = query == "" or string.find(string.lower(player.Name .. " " .. player.DisplayName), query, 1, true) ~= nil
+	function Draw:Dropbox(name, value, values, x, y, length, tab)
+		local temptable = {}
+		Draw:MenuBigText(name, true, false, x, y - 3, tab)
+
+		for i = 0, 7 do
+			Draw:MenuFilledRect(true, x + 2, y + 14 + (i * 2), length - 4, 2, { 0, 0, 0, 255 }, tab)
+			tab[#tab].Color = ColorRange(
+				i,
+				{ [1] = { start = 0, color = THEME.panelTop }, [2] = { start = 7, color = THEME.panelBody } }
+			)
 		end
-		local player = playerList.Selected
-		avatar.Image = string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150", player.UserId)
-		info[1].Text = string.format("Name: %s (%s)", player.DisplayName, player.Name)
-		info[2].Text = "Priority: " .. playerList:GetPriority(player)
-		info[3].Text = "Team: " .. (player.Team and player.Team.Name or "None")
+
+		Draw:MenuOutlinedRect(true, x, y + 12, length, 22, { 30, 30, 30, 255 }, tab)
+		Draw:MenuOutlinedRect(true, x + 1, y + 13, length - 2, 20, { 0, 0, 0, 255 }, tab)
+
+		Draw:MenuBigText(tostring(values[value]), true, false, x + 6, y + 16, tab)
+		table.insert(temptable, tab[#tab])
+
+		Draw:MenuBigText("-", true, false, x - 17 + length, y + 16, tab)
+		table.insert(temptable, tab[#tab])
+
+		return temptable
 	end
-	local syncing = false
-	function playerList:Select(player)
-		self.Selected = player
-		syncing = true
-		picker:Set(priorities[player.UserId] or "Neutral")
-		syncing = false
-		picker:SetDisabled(player == Players.LocalPlayer)
-		render()
-		if options.OnSelect then
-			task.spawn(options.OnSelect, player)
+
+	function Draw:Combobox(name, values, x, y, length, tab)
+		local temptable = {}
+		Draw:MenuBigText(name, true, false, x, y - 3, tab)
+
+		for i = 0, 7 do
+			Draw:MenuFilledRect(true, x + 2, y + 14 + (i * 2), length - 4, 2, { 0, 0, 0, 255 }, tab)
+			tab[#tab].Color = ColorRange(
+				i,
+				{ [1] = { start = 0, color = THEME.panelTop }, [2] = { start = 7, color = THEME.panelBody } }
+			)
+		end
+
+		Draw:MenuOutlinedRect(true, x, y + 12, length, 22, { 30, 30, 30, 255 }, tab)
+		Draw:MenuOutlinedRect(true, x + 1, y + 13, length - 2, 20, { 0, 0, 0, 255 }, tab)
+		local textthing = ""
+		for k, v in pairs(values) do
+			if v[2] then
+				if textthing == "" then
+					textthing = v[1]
+				else
+					textthing ..= ", " .. v[1]
+				end
+			end
+		end
+		if string.len(textthing) > 25 then
+			textthing = string_cut(textthing, 25)
+		end
+		textthing = textthing ~= "" and textthing or "None"
+		Draw:MenuBigText(textthing, true, false, x + 6, y + 16, tab)
+		table.insert(temptable, tab[#tab])
+
+		Draw:MenuBigText("...", true, false, x - 27 + length, y + 16, tab)
+		table.insert(temptable, tab[#tab])
+
+		return temptable
+	end
+
+	function Draw:Button(name, x, y, length, tab)
+		local temptable = {}
+
+		for i = 0, 8 do
+			Draw:MenuFilledRect(true, x + 2, y + 2 + (i * 2), length - 4, 2, { 0, 0, 0, 255 }, tab)
+			tab[#tab].Color = ColorRange(
+				i,
+				{ [1] = { start = 0, color = THEME.panelTop }, [2] = { start = 8, color = THEME.panelBody } }
+			)
+			table.insert(temptable, tab[#tab])
+		end
+
+		Draw:MenuOutlinedRect(true, x, y, length, 22, { 30, 30, 30, 255 }, tab)
+		Draw:MenuOutlinedRect(true, x + 1, y + 1, length - 2, 20, { 0, 0, 0, 255 }, tab)
+		temptable.text = Draw:MenuBigText(name, true, true, x + math.floor(length * 0.5), y + 4, tab)
+
+		return temptable
+	end
+
+	function Draw:List(name, x, y, length, maxamount, columns, tab)
+		local temptable = { uparrow = {}, downarrow = {}, liststuff = { rows = {}, words = {} } }
+
+		for i, v in ipairs(name) do
+			Draw:MenuBigText(
+				v,
+				true,
+				false,
+				(math.floor(length / columns) * i) - math.floor(length / columns) + 30,
+				y - 3,
+				tab
+			)
+		end
+
+		Draw:MenuOutlinedRect(true, x, y + 12, length, 22 * maxamount + 4, { 30, 30, 30, 255 }, tab)
+		Draw:MenuOutlinedRect(true, x + 1, y + 13, length - 2, 22 * maxamount + 2, { 0, 0, 0, 255 }, tab)
+
+		Draw:MenuFilledRect(true, x + length - 7, y + 16, 1, 1, { menu.mc[1], menu.mc[2], menu.mc[3], 255 }, tab)
+		table.insert(temptable.uparrow, tab[#tab])
+		table.insert(menu.clrs.norm, tab[#tab])
+		Draw:MenuFilledRect(true, x + length - 8, y + 17, 3, 1, { menu.mc[1], menu.mc[2], menu.mc[3], 255 }, tab)
+		table.insert(temptable.uparrow, tab[#tab])
+		table.insert(menu.clrs.norm, tab[#tab])
+		Draw:MenuFilledRect(true, x + length - 9, y + 18, 5, 1, { menu.mc[1], menu.mc[2], menu.mc[3], 255 }, tab)
+		table.insert(temptable.uparrow, tab[#tab])
+		table.insert(menu.clrs.norm, tab[#tab])
+
+		Draw:MenuFilledRect(
+			true,
+			x + length - 7,
+			y + 16 + (22 * maxamount + 4) - 9,
+			1,
+			1,
+			{ menu.mc[1], menu.mc[2], menu.mc[3], 255 },
+			tab
+		)
+		table.insert(temptable.downarrow, tab[#tab])
+		table.insert(menu.clrs.norm, tab[#tab])
+		Draw:MenuFilledRect(
+			true,
+			x + length - 8,
+			y + 16 + (22 * maxamount + 4) - 10,
+			3,
+			1,
+			{ menu.mc[1], menu.mc[2], menu.mc[3], 255 },
+			tab
+		)
+		table.insert(temptable.downarrow, tab[#tab])
+		table.insert(menu.clrs.norm, tab[#tab])
+		Draw:MenuFilledRect(
+			true,
+			x + length - 9,
+			y + 16 + (22 * maxamount + 4) - 11,
+			5,
+			1,
+			{ menu.mc[1], menu.mc[2], menu.mc[3], 255 },
+			tab
+		)
+		table.insert(temptable.downarrow, tab[#tab])
+		table.insert(menu.clrs.norm, tab[#tab])
+
+		for i = 1, maxamount do
+			temptable.liststuff.rows[i] = {}
+			if i ~= maxamount then
+				Draw:MenuOutlinedRect(true, x + 4, (y + 13) + (22 * i), length - 8, 2, { 20, 20, 20, 255 }, tab)
+				table.insert(temptable.liststuff.rows[i], tab[#tab])
+			end
+
+			if columns ~= nil then
+				for i1 = 1, columns - 1 do
+					Draw:MenuOutlinedRect(
+						true,
+						x + math.floor(length / columns) * i1,
+						(y + 13) + (22 * i) - 18,
+						2,
+						16,
+						{ 20, 20, 20, 255 },
+						tab
+					)
+					table.insert(temptable.liststuff.rows[i], tab[#tab])
+				end
+			end
+
+			temptable.liststuff.words[i] = {}
+			if columns ~= nil then
+				for i1 = 1, columns do
+					Draw:MenuBigText(
+						"",
+						true,
+						false,
+						(x + math.floor(length / columns) * i1) - math.floor(length / columns) + 5,
+						(y + 13) + (22 * i) - 16,
+						tab
+					)
+					table.insert(temptable.liststuff.words[i], tab[#tab])
+				end
+			else
+				Draw:MenuBigText("", true, false, x + 5, (y + 13) + (22 * i) - 16, tab)
+				table.insert(temptable.liststuff.words[i], tab[#tab])
+			end
+		end
+
+		return temptable
+	end
+
+	function Draw:ImageWithText(size, image, text, x, y, tab)
+		local temptable = {}
+		Draw:MenuOutlinedRect(true, x, y, size + 4, size + 4, { 30, 30, 30, 255 }, tab)
+		Draw:MenuOutlinedRect(true, x + 1, y + 1, size + 2, size + 2, { 0, 0, 0, 255 }, tab)
+		Draw:MenuFilledRect(true, x + 2, y + 2, size, size, { 40, 40, 40, 255 }, tab)
+
+		Draw:MenuBigText(text, true, false, x + size + 8, y, tab)
+		table.insert(temptable, tab[#tab])
+
+		Draw:MenuImage(true, BBOT_IMAGES[5], x + 2, y + 2, size, size, 1, tab)
+		table.insert(temptable, tab[#tab])
+
+		return temptable
+	end
+
+	function Draw:TextBox(name, text, x, y, length, tab)
+		for i = 0, 8 do
+			Draw:MenuFilledRect(true, x + 2, y + 2 + (i * 2), length - 4, 2, { 0, 0, 0, 255 }, tab)
+			tab[#tab].Color = ColorRange(
+				i,
+				{ [1] = { start = 0, color = THEME.panelTop }, [2] = { start = 8, color = THEME.panelBody } }
+			)
+		end
+
+		Draw:MenuOutlinedRect(true, x, y, length, 22, { 30, 30, 30, 255 }, tab)
+		Draw:MenuOutlinedRect(true, x + 1, y + 1, length - 2, 20, { 0, 0, 0, 255 }, tab)
+		Draw:MenuBigText(text, true, false, x + 6, y + 4, tab)
+
+		return tab[#tab]
+	end
+end
+
+-- finish
+
+local loadingthing = Draw:OutlinedText(
+	"Loading...",
+	2,
+	true,
+	math.floor(SCREEN_SIZE.x / 16),
+	math.floor(SCREEN_SIZE.y / 16),
+	13,
+	true,
+	{ 255, 50, 200, 255 },
+	{ 0, 0, 0 }
+)
+
+function menu.Initialize(menutable)
+	local bbmenu = {} -- this one is for the rendering n shi
+	do
+		Draw:MenuOutlinedRect(true, 0, 0, menu.w, menu.h, { 0, 0, 0, 255 }, bbmenu) -- first gradent or whatever
+		Draw:MenuOutlinedRect(true, 1, 1, menu.w - 2, menu.h - 2, { 20, 20, 20, 255 }, bbmenu)
+		Draw:MenuOutlinedRect(true, 2, 2, menu.w - 3, 1, A(255), bbmenu)
+		table.insert(menu.clrs.norm, bbmenu[#bbmenu])
+		Draw:MenuOutlinedRect(true, 2, 3, menu.w - 3, 1, { 87, 32, 123, 255 }, bbmenu)
+		table.insert(menu.clrs.dark, bbmenu[#bbmenu])
+		Draw:MenuOutlinedRect(true, 2, 4, menu.w - 3, 1, { 20, 20, 20, 255 }, bbmenu)
+
+		for i = 0, 19 do
+			Draw:MenuFilledRect(true, 2, 5 + i, menu.w - 4, 1, { 20, 20, 20, 255 }, bbmenu)
+			bbmenu[6 + i].Color = ColorRange(
+				i,
+				{ [1] = { start = 0, color = THEME.panelTop }, [2] = { start = 20, color = THEME.panelBody } }
+			)
+		end
+		Draw:MenuFilledRect(true, 2, 25, menu.w - 4, menu.h - 27, { 35, 35, 35, 255 }, bbmenu)
+
+		Draw:MenuBigText(MenuName or THEME.name, true, false, 6, 6, bbmenu)
+
+		Draw:MenuOutlinedRect(true, 8, 22, menu.w - 16, menu.h - 30, { 0, 0, 0, 255 }, bbmenu) -- all this shit does the 2nd gradent
+		Draw:MenuOutlinedRect(true, 9, 23, menu.w - 18, menu.h - 32, { 20, 20, 20, 255 }, bbmenu)
+		Draw:MenuOutlinedRect(true, 10, 24, menu.w - 19, 1, A(255), bbmenu)
+		table.insert(menu.clrs.norm, bbmenu[#bbmenu])
+		Draw:MenuOutlinedRect(true, 10, 25, menu.w - 19, 1, { 87, 32, 123, 255 }, bbmenu)
+		table.insert(menu.clrs.dark, bbmenu[#bbmenu])
+		Draw:MenuOutlinedRect(true, 10, 26, menu.w - 19, 1, { 20, 20, 20, 255 }, bbmenu)
+
+		for i = 0, 14 do
+			Draw:MenuFilledRect(true, 10, 27 + (i * 2), menu.w - 20, 2, { 45, 45, 45, 255 }, bbmenu)
+			bbmenu[#bbmenu].Color = ColorRange(
+				i,
+				{ [1] = { start = 0, color = THEME.panelTop }, [2] = { start = 15, color = THEME.panelBody } }
+			)
+		end
+		Draw:MenuFilledRect(true, 10, 57, menu.w - 20, menu.h - 67, { 35, 35, 35, 255 }, bbmenu)
+	end
+	-- ok now the cool part :D
+	--ANCHOR menu stuffz
+
+	local tabz = {}
+	for i = 1, #menutable do
+		tabz[i] = {}
+	end
+
+	local tabs = {} -- i like tabby catz 🐱🐱🐱
+
+	menu.multigroups = {}
+
+	for k, v in pairs(menutable) do
+		Draw:MenuFilledRect(
+			true,
+			10 + ((k - 1) * ((menu.w - 20) / #menutable)),
+			27,
+			((menu.w - 20) / #menutable),
+			32,
+			{ 30, 30, 30, 255 },
+			bbmenu
+		)
+		Draw:MenuOutlinedRect(
+			true,
+			10 + ((k - 1) * ((menu.w - 20) / #menutable)),
+			27,
+			((menu.w - 20) / #menutable),
+			32,
+			{ 20, 20, 20, 255 },
+			bbmenu
+		)
+		Draw:MenuBigText(
+			v.name,
+			true,
+			true,
+			math.floor(10 + ((k - 1) * ((menu.w - 20) / #menutable)) + (((menu.w - 20) / #menutable) * 0.5)),
+			35,
+			bbmenu
+		)
+		table.insert(tabs, { bbmenu[#bbmenu - 2], bbmenu[#bbmenu - 1], bbmenu[#bbmenu] })
+		table.insert(menu.tabnames, v.name)
+
+		menu.options[v.name] = {}
+		menu.multigroups[v.name] = {}
+		menu.mgrouptabz[v.name] = {}
+
+		local y_offies = { left = 66, right = 66 }
+		if v.content ~= nil then
+			for k1, v1 in pairs(v.content) do
+				if v1.autopos ~= nil then
+					v1.width = menu.columns.width
+					if v1.autopos == "left" then
+						v1.x = menu.columns.left
+						v1.y = y_offies.left
+					elseif v1.autopos == "right" then
+						v1.x = menu.columns.right
+						v1.y = y_offies.right
+					end
+				end
+
+				local groups = {}
+
+				if type(v1.name) == "table" then
+					groups = v1.name
+				else
+					table.insert(groups, v1.name)
+				end
+
+				local y_pos = 24
+
+				for g_ind, g_name in ipairs(groups) do
+					menu.options[v.name][g_name] = {}
+					if type(v1.name) == "table" then
+						menu.mgrouptabz[v.name][g_name] = {}
+						menu.log_multi = { v.name, g_name }
+					end
+
+					local content = nil
+					if type(v1.name) == "table" then
+						y_pos = 28
+						content = v1[g_ind].content
+					else
+						y_pos = 24
+						content = v1.content
+					end
+
+					if content ~= nil then
+						for k2, v2 in pairs(content) do
+							if v2.type == "toggle" then
+								menu.options[v.name][g_name][v2.name] = {}
+								local unsafe = false
+								if v2.unsafe then
+									unsafe = true
+								end
+								menu.options[v.name][g_name][v2.name][4] = Draw:Toggle(v2.name, v2.value, unsafe, v1.x + 8, v1.y + y_pos, tabz[k])
+								menu.options[v.name][g_name][v2.name][1] = v2.value
+								menu.options[v.name][g_name][v2.name][7] = v2.value
+								menu.options[v.name][g_name][v2.name][2] = v2.type
+								menu.options[v.name][g_name][v2.name][3] = { v1.x + 7, v1.y + y_pos - 1 }
+								menu.options[v.name][g_name][v2.name][6] = unsafe
+								menu.options[v.name][g_name][v2.name].tooltip = v2.tooltip or nil
+								if v2.extra ~= nil then
+									if v2.extra.type == "keybind" then
+										menu.options[v.name][g_name][v2.name][5] = {}
+										menu.options[v.name][g_name][v2.name][5][4] = Draw:Keybind(
+											v2.extra.key,
+											v1.x + v1.width - 52,
+											y_pos + v1.y - 2,
+											tabz[k]
+										)
+										menu.options[v.name][g_name][v2.name][5][1] = v2.extra.key
+										menu.options[v.name][g_name][v2.name][5][2] = v2.extra.type
+										menu.options[v.name][g_name][v2.name][5][3] = { v1.x + v1.width - 52, y_pos + v1.y - 2 }
+										menu.options[v.name][g_name][v2.name][5][5] = false
+										menu.options[v.name][g_name][v2.name][5].toggletype = v2.extra.toggletype == nil and 1 or v2.extra.toggletype
+										menu.options[v.name][g_name][v2.name][5].relvalue = false
+										local event = event.new(("%s %s %s"):format(v.name, g_name, v2.name))
+										event:connect(function(newval) 
+											if menu:GetVal("Visuals", "Keybinds" ,"Log Keybinds") then 
+												CreateNotification(("%s %s %s has been set to %s"):format(v.name, g_name, v2.name, newval and "true" or "false")) 
+											end 
+										end)
+										menu.options[v.name][g_name][v2.name][5].event = event
+										menu.options[v.name][g_name][v2.name][5].bind = table.insert(menu.keybinds, {
+												menu.options[v.name][g_name][v2.name],
+												tostring(v2.name),
+												tostring(g_name),
+												tostring(v.name),
+											})
+									elseif v2.extra.type == "single colorpicker" then
+										menu.options[v.name][g_name][v2.name][5] = {}
+										menu.options[v.name][g_name][v2.name][5][4] = Draw:ColorPicker(
+											v2.extra.color,
+											v1.x + v1.width - 38,
+											y_pos + v1.y - 1,
+											tabz[k]
+										)
+										menu.options[v.name][g_name][v2.name][5][1] = v2.extra.color
+										menu.options[v.name][g_name][v2.name][5][2] = v2.extra.type
+										menu.options[v.name][g_name][v2.name][5][3] = { v1.x + v1.width - 38, y_pos + v1.y - 1 }
+										menu.options[v.name][g_name][v2.name][5][5] = false
+										menu.options[v.name][g_name][v2.name][5][6] = v2.extra.name
+									elseif v2.extra.type == "double colorpicker" then
+										menu.options[v.name][g_name][v2.name][5] = {}
+										menu.options[v.name][g_name][v2.name][5][1] = {}
+										menu.options[v.name][g_name][v2.name][5][1][1] = {}
+										menu.options[v.name][g_name][v2.name][5][1][2] = {}
+										menu.options[v.name][g_name][v2.name][5][2] = v2.extra.type
+										for i = 1, 2 do
+											menu.options[v.name][g_name][v2.name][5][1][i][4] = Draw:ColorPicker(
+												v2.extra.color[i],
+												v1.x + v1.width - 38 - ((i - 1) * 34),
+												y_pos + v1.y - 1,
+												tabz[k]
+											)
+											menu.options[v.name][g_name][v2.name][5][1][i][1] = v2.extra.color[i]
+											menu.options[v.name][g_name][v2.name][5][1][i][3] = { v1.x + v1.width - 38 - ((i - 1) * 34), y_pos + v1.y - 1 }
+											menu.options[v.name][g_name][v2.name][5][1][i][5] = false
+											menu.options[v.name][g_name][v2.name][5][1][i][6] = v2.extra.name[i]
+										end
+									end
+								end
+								y_pos += 18
+							elseif v2.type == "slider" then
+								menu.options[v.name][g_name][v2.name] = {}
+								menu.options[v.name][g_name][v2.name][4] = Draw:Slider(
+									v2.name,
+									v2.stradd,
+									v2.value,
+									v2.minvalue,
+									v2.maxvalue,
+									v2.custom or {},
+									v2.decimal,
+									v1.x + 8,
+									v1.y + y_pos,
+									v1.width - 16,
+									tabz[k]
+								)
+								menu.options[v.name][g_name][v2.name][1] = v2.value
+								menu.options[v.name][g_name][v2.name][2] = v2.type
+								menu.options[v.name][g_name][v2.name][3] = { v1.x + 7, v1.y + y_pos - 1, v1.width - 16 }
+								menu.options[v.name][g_name][v2.name][5] = false
+								menu.options[v.name][g_name][v2.name][6] = { v2.minvalue, v2.maxvalue }
+								menu.options[v.name][g_name][v2.name][7] = { v1.x + 7 + v1.width - 38, v1.y + y_pos - 1 }
+								menu.options[v.name][g_name][v2.name].decimal = v2.decimal == nil and nil or v2.decimal
+								menu.options[v.name][g_name][v2.name].stepsize = v2.stepsize
+								menu.options[v.name][g_name][v2.name].custom = v2.custom or {}
+
+								y_pos += 30
+							elseif v2.type == "dropbox" then
+								menu.options[v.name][g_name][v2.name] = {}
+								menu.options[v.name][g_name][v2.name][1] = v2.value
+								menu.options[v.name][g_name][v2.name][2] = v2.type
+								menu.options[v.name][g_name][v2.name][5] = false
+								menu.options[v.name][g_name][v2.name][6] = v2.values
+
+								if v2.x == nil then
+									menu.options[v.name][g_name][v2.name][3] = { v1.x + 7, v1.y + y_pos - 1, v1.width - 16 }
+									menu.options[v.name][g_name][v2.name][4] = Draw:Dropbox(
+										v2.name,
+										v2.value,
+										v2.values,
+										v1.x + 8,
+										v1.y + y_pos,
+										v1.width - 16,
+										tabz[k]
+									)
+									y_pos += 40
+								else
+									menu.options[v.name][g_name][v2.name][3] = { v2.x + 7, v2.y - 1, v2.w }
+									menu.options[v.name][g_name][v2.name][4] = Draw:Dropbox(v2.name, v2.value, v2.values, v2.x + 8, v2.y, v2.w, tabz[k])
+								end
+							elseif v2.type == "combobox" then
+								menu.options[v.name][g_name][v2.name] = {}
+								menu.options[v.name][g_name][v2.name][4] = Draw:Combobox(
+										v2.name,
+										v2.values,
+										v1.x + 8,
+										v1.y + y_pos,
+										v1.width - 16,
+										tabz[k]
+									)
+								menu.options[v.name][g_name][v2.name][1] = v2.values
+								menu.options[v.name][g_name][v2.name][2] = v2.type
+								menu.options[v.name][g_name][v2.name][3] = { v1.x + 7, v1.y + y_pos - 1, v1.width - 16 }
+								menu.options[v.name][g_name][v2.name][5] = false
+								y_pos += 40
+							elseif v2.type == "button" then
+								menu.options[v.name][g_name][v2.name] = {}
+								menu.options[v.name][g_name][v2.name][1] = false
+								menu.options[v.name][g_name][v2.name][2] = v2.type
+								menu.options[v.name][g_name][v2.name].name = v2.name
+								menu.options[v.name][g_name][v2.name].groupbox = g_name
+								menu.options[v.name][g_name][v2.name].tab = v.name -- why is it all v, v1, v2 so ugly
+								menu.options[v.name][g_name][v2.name].doubleclick = v2.doubleclick
+
+								if v2.x == nil then
+									menu.options[v.name][g_name][v2.name][3] = { v1.x + 7, v1.y + y_pos - 1, v1.width - 16 }
+									menu.options[v.name][g_name][v2.name][4] = Draw:Button(v2.name, v1.x + 8, v1.y + y_pos, v1.width - 16, tabz[k])
+									y_pos += 28
+								else
+									menu.options[v.name][g_name][v2.name][3] = { v2.x + 7, v2.y - 1, v2.w }
+									menu.options[v.name][g_name][v2.name][4] = Draw:Button(v2.name, v2.x + 8, v2.y, v2.w, tabz[k])
+								end
+							elseif v2.type == "textbox" then
+								menu.options[v.name][g_name][v2.name] = {}
+								menu.options[v.name][g_name][v2.name][4] = Draw:TextBox(v2.name, v2.text, v1.x + 8, v1.y + y_pos, v1.width - 16, tabz[k])
+								menu.options[v.name][g_name][v2.name][1] = v2.text
+								menu.options[v.name][g_name][v2.name][2] = v2.type
+								menu.options[v.name][g_name][v2.name][3] = { v1.x + 7, v1.y + y_pos - 1, v1.width - 16 }
+								menu.options[v.name][g_name][v2.name][5] = false
+								menu.options[v.name][g_name][v2.name][6] = v2.file and true or false
+								y_pos += 28
+							elseif v2.type == "list" then
+								menu.options[v.name][g_name][v2.name] = {}
+								menu.options[v.name][g_name][v2.name][4] = Draw:List(
+									v2.multiname,
+									v1.x + 8,
+									v1.y + y_pos,
+									v1.width - 16,
+									v2.size,
+									v2.columns,
+									tabz[k]
+								)
+								menu.options[v.name][g_name][v2.name][1] = nil
+								menu.options[v.name][g_name][v2.name][2] = v2.type
+								menu.options[v.name][g_name][v2.name][3] = 1
+								menu.options[v.name][g_name][v2.name][5] = {}
+								menu.options[v.name][g_name][v2.name][6] = v2.size
+								menu.options[v.name][g_name][v2.name][7] = v2.columns
+								menu.options[v.name][g_name][v2.name][8] = { v1.x + 8, v1.y + y_pos, v1.width - 16 }
+								y_pos += 22 + (22 * v2.size)
+							elseif v2.type == "image" then
+								menu.options[v.name][g_name][v2.name] = {}
+								menu.options[v.name][g_name][v2.name][1] = Draw:ImageWithText(v2.size, nil, v2.text, v1.x + 8, v1.y + y_pos, tabz[k])
+								menu.options[v.name][g_name][v2.name][2] = v2.type
+							end
+						end
+					end
+
+					menu.log_multi = nil
+				end
+
+				y_pos += 2
+
+				if type(v1.name) ~= "table" then
+					if v1.autopos == nil then
+						Draw:CoolBox(v1.name, v1.x, v1.y, v1.width, v1.height, tabz[k])
+					else
+						if v1.autofill then
+							y_pos = (menu.h - 17) - v1.y
+						elseif v1.size ~= nil then
+							y_pos = v1.size
+						end
+						Draw:CoolBox(v1.name, v1.x, v1.y, v1.width, y_pos, tabz[k])
+						y_offies[v1.autopos] += y_pos + 6
+					end
+				else
+					if v1.autofill then
+						y_pos = (menu.h - 17) - v1.y
+						y_offies[v1.autopos] += y_pos + 6
+					elseif v1.size ~= nil then
+						y_pos = v1.size
+						y_offies[v1.autopos] += y_pos + 6
+					end
+
+					local drawn
+
+					if v1.autopos == nil then
+						drawn = Draw:CoolMultiBox(v1.name, v1.x, v1.y, v1.width, v1.height, tabz[k])
+					else
+						drawn = Draw:CoolMultiBox(v1.name, v1.x, v1.y, v1.width, y_pos, tabz[k])
+					end
+
+					local group_vals = {}
+
+					for _i, _v in ipairs(v1.name) do
+						if _i == 1 then
+							group_vals[_v] = true
+						else
+							group_vals[_v] = false
+						end
+					end
+					table.insert(menu.multigroups[v.name], { vals = group_vals, drawn = drawn })
+				end
+			end
 		end
 	end
-	function playerList:SetPriority(player, priority)
-		assert(PRIORITY_COLORS[priority] and priority ~= "Client", "Quartz: unknown priority '" .. tostring(priority) .. "'")
-		if player == Players.LocalPlayer then
+
+	menu.list.addval = function(list, option)
+		table.insert(list[5], option)
+	end
+
+	menu.list.removeval = function(list, optionnum)
+		if list[1] == optionnum then
+			list[1] = nil
+		end
+		table.remove(list[5], optionnum)
+	end
+
+	menu.list.removeall = function(list)
+		list[5] = {}
+		for k, v in pairs(list[4].liststuff) do
+			for i, v1 in ipairs(v) do
+				for i1, v2 in ipairs(v1) do
+					v2.Visible = false
+				end
+			end
+		end
+	end
+
+	menu.list.setval = function(list, value)
+		list[1] = value
+	end
+
+	Draw:MenuOutlinedRect(true, 10, 59, menu.w - 20, menu.h - 69, { 20, 20, 20, 255 }, bbmenu)
+
+	Draw:MenuOutlinedRect(true, 11, 58, ((menu.w - 20) / #menutable) - 2, 2, { 35, 35, 35, 255 }, bbmenu)
+	local barguy = { bbmenu[#bbmenu], menu.postable[#menu.postable] }
+
+	local function setActiveTab(slot)
+		barguy[1].Position = Vector2.new(
+			(menu.x + 11 + ((((menu.w - 20) / #menutable) - 2) * (slot - 1))) + ((slot - 1) * 2),
+			menu.y + 58
+		)
+		barguy[2][2] = (11 + ((((menu.w - 20) / #menutable) - 2) * (slot - 1))) + ((slot - 1) * 2)
+		barguy[2][3] = 58
+
+		for k, v in pairs(tabs) do
+			if k == slot then
+				v[1].Visible = false
+				v[3].Color = RGB(255, 255, 255)
+			else
+				v[3].Color = THEME.text
+				v[1].Visible = true
+			end
+		end
+
+		for k, v in pairs(tabz) do
+			if k == slot then
+				for k1, v1 in pairs(v) do
+					v1.Visible = true
+				end
+			else
+				for k1, v1 in pairs(v) do
+					v1.Visible = false
+				end
+			end
+		end
+
+		for k, v in pairs(menu.multigroups) do
+			if menu.tabnames[menu.activetab] == k then
+				for k1, v1 in pairs(v) do
+					for k2, v2 in pairs(v1.vals) do
+						for k3, v3 in pairs(menu.mgrouptabz[k][k2]) do
+							v3.Visible = v2
+						end
+					end
+				end
+			end
+		end
+	end
+
+	setActiveTab(menu.activetab)
+
+	local plusminus = {}
+
+	Draw:OutlinedText("_", 1, false, 10, 10, 14, false, { 225, 225, 225, 255 }, { 20, 20, 20 }, plusminus)
+	Draw:OutlinedText("+", 1, false, 10, 10, 14, false, { 225, 225, 225, 255 }, { 20, 20, 20 }, plusminus)
+
+	local function set_plusminus(value, x, y)
+		for i, v in ipairs(plusminus) do
+			if value == 0 then
+				v.Visible = false
+			else
+				v.Visible = true
+			end
+		end
+
+		if value ~= 0 then
+			plusminus[1].Position = Vector2.new(x + 3 + menu.x, y - 5 + menu.y)
+			plusminus[2].Position = Vector2.new(x + 13 + menu.x, y - 1 + menu.y)
+
+			if value == 1 then
+				for i, v in ipairs(plusminus) do
+					v.Color = THEME.textBright
+					v.OutlineColor = THEME.outline
+				end
+			else
+				for i, v in ipairs(plusminus) do
+					if i + 1 == value then
+						v.Color = RGB(menu.mc[1], menu.mc[2], menu.mc[3])
+					else
+						v.Color = RGB(255, 255, 255)
+					end
+					v.OutlineColor = RGB(0, 0, 0)
+				end
+			end
+		end
+	end
+
+	set_plusminus(0, 20, 20)
+
+	--DROP BOX THINGY
+	local dropboxthingy = {}
+	local dropboxtexty = {}
+
+	Draw:OutlinedRect(false, 20, 20, 100, 22, { 20, 20, 20, 255 }, dropboxthingy)
+	Draw:OutlinedRect(false, 21, 21, 98, 20, { 0, 0, 0, 255 }, dropboxthingy)
+	Draw:FilledRect(false, 22, 22, 96, 18, { 45, 45, 45, 255 }, dropboxthingy)
+
+	for i = 1, 30 do
+		Draw:OutlinedText("", 2, false, 20, 20, 13, false, { 255, 255, 255, 255 }, { 0, 0, 0 }, dropboxtexty)
+	end
+
+	local function set_dropboxthingy(visible, x, y, length, value, values)
+		for k, v in pairs(dropboxthingy) do
+			v.Visible = visible
+		end
+
+		dropboxthingy[1].Position = Vector2.new(x, y)
+		dropboxthingy[2].Position = Vector2.new(x + 1, y + 1)
+		dropboxthingy[3].Position = Vector2.new(x + 2, y + 22)
+
+		dropboxthingy[1].Size = Vector2.new(length, 21 * (#values + 1) + 3)
+		dropboxthingy[2].Size = Vector2.new(length - 2, (21 * (#values + 1)) + 1)
+		dropboxthingy[3].Size = Vector2.new(length - 4, (21 * #values) + 1 - 1)
+
+		if visible then
+			for i = 1, #values do
+				dropboxtexty[i].Position = Vector2.new(x + 6, y + 26 + ((i - 1) * 21))
+				dropboxtexty[i].Visible = true
+				dropboxtexty[i].Text = values[i]
+				if i == value then
+					dropboxtexty[i].Color = RGB(menu.mc[1], menu.mc[2], menu.mc[3])
+				else
+					dropboxtexty[i].Color = RGB(255, 255, 255)
+				end
+			end
+		else
+			for k, v in pairs(dropboxtexty) do
+				v.Visible = false
+			end
+		end
+	end
+
+	local function set_comboboxthingy(visible, x, y, length, values)
+		for k, v in pairs(dropboxthingy) do
+			v.Visible = visible
+		end
+
+		dropboxthingy[1].Position = Vector2.new(x, y)
+		dropboxthingy[2].Position = Vector2.new(x + 1, y + 1)
+		dropboxthingy[3].Position = Vector2.new(x + 2, y + 22)
+
+		dropboxthingy[1].Size = Vector2.new(length, 22 * (#values + 1) + 2)
+		dropboxthingy[2].Size = Vector2.new(length - 2, (22 * (#values + 1)))
+		dropboxthingy[3].Size = Vector2.new(length - 4, (22 * #values))
+
+		if visible then
+			for i = 1, #values do
+				dropboxtexty[i].Position = Vector2.new(x + 6, y + 26 + ((i - 1) * 22))
+				dropboxtexty[i].Visible = true
+				dropboxtexty[i].Text = values[i][1]
+				if values[i][2] then
+					dropboxtexty[i].Color = RGB(menu.mc[1], menu.mc[2], menu.mc[3])
+				else
+					dropboxtexty[i].Color = RGB(255, 255, 255)
+				end
+			end
+		else
+			for k, v in pairs(dropboxtexty) do
+				v.Visible = false
+			end
+		end
+	end
+
+	set_dropboxthingy(false, 400, 200, 160, 1, { "HI q", "HI q", "HI q" })
+
+	--MODE SELECT THING
+	local modeselect = {}
+
+	Draw:OutlinedRect(false, 20, 20, 100, 22, { 20, 20, 20, 255 }, modeselect)
+	Draw:OutlinedRect(false, 21, 21, 98, 20, { 0, 0, 0, 255 }, modeselect)
+	Draw:FilledRect(false, 22, 22, 96, 18, { 45, 45, 45, 255 }, modeselect)
+
+	local modeselecttext = { "Hold", "Toggle", "Hold Off", "Always" }
+	for i = 1, 4 do
+		Draw:OutlinedText(
+			modeselecttext[i],
+			2,
+			false,
+			20,
+			20,
+			13,
+			false,
+			{ 255, 255, 255, 255 },
+			{ 0, 0, 0 },
+			modeselect
+		)
+	end
+
+	local function set_modeselect(visible, x, y, value)
+		for k, v in pairs(modeselect) do
+			v.Visible = visible
+		end
+
+		if visible then
+			modeselect[1].Position = Vector2.new(x, y)
+			modeselect[2].Position = Vector2.new(x + 1, y + 1)
+			modeselect[3].Position = Vector2.new(x + 2, y + 2)
+
+			modeselect[1].Size = Vector2.new(70, 22 * 4 - 1)
+			modeselect[2].Size = Vector2.new(70 - 2, 22 * 4 - 3)
+			modeselect[3].Size = Vector2.new(70 - 4, 22 * 4 - 5)
+
+			for i = 1, 4 do
+				modeselect[i + 3].Position = Vector2.new(x + 6, y + 4 + ((i - 1) * 21))
+				if value == i then
+					modeselect[i + 3].Color = RGB(menu.mc[1], menu.mc[2], menu.mc[3])
+				else
+					modeselect[i + 3].Color = RGB(255, 255, 255)
+				end
+			end
+		end
+	end
+
+	set_modeselect(false, 200, 400, 1)
+
+	--COLOR PICKER
+	local cp = {
+		x = 400,
+		y = 40,
+		w = 280,
+		h = 211,
+		alpha = false,
+		dragging_m = false,
+		dragging_r = false,
+		dragging_b = false,
+		hsv = {
+			h = 0,
+			s = 0,
+			v = 0,
+			a = 0,
+		},
+		postable = {},
+		drawings = {},
+	}
+
+	local function ColorpickerOutline(visible, pos_x, pos_y, width, height, clr, tablename) -- doing all this shit to make it easier for me to make this beat look nice and shit ya fell dog :dog_head:
+		Draw:OutlinedRect(visible, pos_x + cp.x, pos_y + cp.y, width, height, clr, tablename)
+		table.insert(cp.postable, { tablename[#tablename], pos_x, pos_y })
+	end
+
+	local function ColorpickerRect(visible, pos_x, pos_y, width, height, clr, tablename)
+		Draw:FilledRect(visible, pos_x + cp.x, pos_y + cp.y, width, height, clr, tablename)
+		table.insert(cp.postable, { tablename[#tablename], pos_x, pos_y })
+	end
+
+	local function ColorpickerImage(visible, imagedata, pos_x, pos_y, width, height, transparency, tablename)
+		Draw:Image(visible, imagedata, pos_x, pos_y, width, height, transparency, tablename)
+		table.insert(cp.postable, { tablename[#tablename], pos_x, pos_y })
+	end
+
+	local function ColorpickerText(text, visible, centered, pos_x, pos_y, tablename)
+		Draw:OutlinedText(
+			text,
+			2,
+			visible,
+			pos_x + cp.x,
+			pos_y + cp.y,
+			13,
+			centered,
+			{ 255, 255, 255, 255 },
+			{ 0, 0, 0 },
+			tablename
+		)
+		table.insert(cp.postable, { tablename[#tablename], pos_x, pos_y })
+	end
+
+	ColorpickerRect(false, 1, 1, cp.w, cp.h, { 35, 35, 35, 255 }, cp.drawings)
+	ColorpickerOutline(false, 1, 1, cp.w, cp.h, { 0, 0, 0, 255 }, cp.drawings)
+	ColorpickerOutline(false, 2, 2, cp.w - 2, cp.h - 2, { 20, 20, 20, 255 }, cp.drawings)
+	ColorpickerOutline(false, 3, 3, cp.w - 3, 1, A(255), cp.drawings)
+	table.insert(menu.clrs.norm, cp.drawings[#cp.drawings])
+	ColorpickerOutline(false, 3, 4, cp.w - 3, 1, { 87, 32, 123, 255 }, cp.drawings)
+	table.insert(menu.clrs.dark, cp.drawings[#cp.drawings])
+	ColorpickerOutline(false, 3, 5, cp.w - 3, 1, { 20, 20, 20, 255 }, cp.drawings)
+	ColorpickerText("color picker :D", false, false, 7, 6, cp.drawings)
+
+	ColorpickerText("x", false, false, 268, 4, cp.drawings)
+
+	ColorpickerOutline(false, 10, 23, 160, 160, { 30, 30, 30, 255 }, cp.drawings)
+	ColorpickerOutline(false, 11, 24, 158, 158, { 0, 0, 0, 255 }, cp.drawings)
+	ColorpickerRect(false, 12, 25, 156, 156, { 0, 0, 0, 255 }, cp.drawings)
+	local maincolor = cp.drawings[#cp.drawings]
+	ColorpickerImage(false, BBOT_IMAGES[1], 12, 25, 156, 156, 1, cp.drawings)
+
+	--https://i.imgur.com/jG3NjxN.png
+	local alphabar = {}
+	ColorpickerOutline(false, 10, 189, 160, 14, { 30, 30, 30, 255 }, cp.drawings)
+	table.insert(alphabar, cp.drawings[#cp.drawings])
+	ColorpickerOutline(false, 11, 190, 158, 12, { 0, 0, 0, 255 }, cp.drawings)
+	table.insert(alphabar, cp.drawings[#cp.drawings])
+	ColorpickerImage(false, BBOT_IMAGES[2], 12, 191, 159, 10, 1, cp.drawings)
+	table.insert(alphabar, cp.drawings[#cp.drawings])
+
+	ColorpickerOutline(false, 176, 23, 14, 160, { 30, 30, 30, 255 }, cp.drawings)
+	ColorpickerOutline(false, 177, 24, 12, 158, { 0, 0, 0, 255 }, cp.drawings)
+	--https://i.imgur.com/2Ty4u2O.png
+	ColorpickerImage(false, BBOT_IMAGES[3], 178, 25, 10, 156, 1, cp.drawings)
+
+	ColorpickerText("New Color", false, false, 198, 23, cp.drawings)
+	ColorpickerOutline(false, 197, 37, 75, 40, { 30, 30, 30, 255 }, cp.drawings)
+	ColorpickerOutline(false, 198, 38, 73, 38, { 0, 0, 0, 255 }, cp.drawings)
+	ColorpickerImage(false, BBOT_IMAGES[4], 199, 39, 71, 36, 1, cp.drawings)
+
+	ColorpickerRect(false, 199, 39, 71, 36, { 255, 0, 0, 255 }, cp.drawings)
+	local newcolor = cp.drawings[#cp.drawings]
+
+	ColorpickerText("copy", false, true, 198 + 36, 41, cp.drawings)
+	ColorpickerText("paste", false, true, 198 + 37, 56, cp.drawings)
+	local newcopy = { cp.drawings[#cp.drawings - 1], cp.drawings[#cp.drawings] }
+
+	ColorpickerText("Old Color", false, false, 198, 77, cp.drawings)
+	ColorpickerOutline(false, 197, 91, 75, 40, { 30, 30, 30, 255 }, cp.drawings)
+	ColorpickerOutline(false, 198, 92, 73, 38, { 0, 0, 0, 255 }, cp.drawings)
+	ColorpickerImage(false, BBOT_IMAGES[4], 199, 93, 71, 36, 1, cp.drawings)
+
+	ColorpickerRect(false, 199, 93, 71, 36, { 255, 0, 0, 255 }, cp.drawings)
+	local oldcolor = cp.drawings[#cp.drawings]
+
+	ColorpickerText("copy", false, true, 198 + 36, 103, cp.drawings)
+	local oldcopy = { cp.drawings[#cp.drawings] }
+
+	--ColorpickerRect(false, 197, cp.h - 25, 75, 20, {30, 30, 30, 255}, cp.drawings)
+	ColorpickerText("[ Apply ]", false, true, 235, cp.h - 23, cp.drawings)
+	local applytext = cp.drawings[#cp.drawings]
+
+	local function set_newcolor(r, g, b, a)
+		newcolor.Color = RGB(r, g, b)
+		if a ~= nil then
+			newcolor.Transparency = a / 255
+		else
+			newcolor.Transparency = 1
+		end
+	end
+
+	local function set_oldcolor(r, g, b, a)
+		oldcolor.Color = RGB(r, g, b)
+		if a ~= nil then
+			oldcolor.Transparency = a / 255
+		else
+			oldcolor.Transparency = 1
+		end
+	end
+	-- all this color picker shit is disgusting, why can't it be in it's own fucking scope. these are all global
+	local dragbar_r = {}
+	Draw:OutlinedRect(true, 30, 30, 16, 5, { 0, 0, 0, 255 }, cp.drawings)
+	table.insert(dragbar_r, cp.drawings[#cp.drawings])
+	Draw:OutlinedRect(true, 31, 31, 14, 3, { 255, 255, 255, 255 }, cp.drawings)
+	table.insert(dragbar_r, cp.drawings[#cp.drawings])
+
+	local dragbar_b = {}
+	Draw:OutlinedRect(true, 30, 30, 5, 16, { 0, 0, 0, 255 }, cp.drawings)
+	table.insert(dragbar_b, cp.drawings[#cp.drawings])
+	table.insert(alphabar, cp.drawings[#cp.drawings])
+	Draw:OutlinedRect(true, 31, 31, 3, 14, { 255, 255, 255, 255 }, cp.drawings)
+	table.insert(dragbar_b, cp.drawings[#cp.drawings])
+	table.insert(alphabar, cp.drawings[#cp.drawings])
+
+	local dragbar_m = {}
+	Draw:OutlinedRect(true, 30, 30, 5, 5, { 0, 0, 0, 255 }, cp.drawings)
+	table.insert(dragbar_m, cp.drawings[#cp.drawings])
+	Draw:OutlinedRect(true, 31, 31, 3, 3, { 255, 255, 255, 255 }, cp.drawings)
+	table.insert(dragbar_m, cp.drawings[#cp.drawings])
+
+	local function set_dragbar_r(x, y)
+		dragbar_r[1].Position = Vector2.new(x, y)
+		dragbar_r[2].Position = Vector2.new(x + 1, y + 1)
+	end
+
+	local function set_dragbar_b(x, y)
+		dragbar_b[1].Position = Vector2.new(x, y)
+		dragbar_b[2].Position = Vector2.new(x + 1, y + 1)
+	end
+
+	local function set_dragbar_m(x, y)
+		dragbar_m[1].Position = Vector2.new(x, y)
+		dragbar_m[2].Position = Vector2.new(x + 1, y + 1)
+	end
+
+	local function set_colorpicker(visible, color, value, alpha, text, x, y)
+		for k, v in pairs(cp.drawings) do
+			v.Visible = visible
+		end
+
+		if visible then
+			cp.x = clamp(x, 0, SCREEN_SIZE.x - cp.w)
+			cp.y = clamp(y, 0, SCREEN_SIZE.y - cp.h)
+			for k, v in pairs(cp.postable) do
+				v[1].Position = Vector2.new(cp.x + v[2], cp.y + v[3])
+			end
+
+			local tempclr = RGB(color[1], color[2], color[3])
+			local h, s, v = tempclr:ToHSV()
+			cp.hsv.h = h
+			cp.hsv.s = s
+			cp.hsv.v = v
+
+			set_dragbar_r(cp.x + 175, cp.y + 23 + math.floor((1 - h) * 156))
+			set_dragbar_m(cp.x + 9 + math.floor(s * 156), cp.y + 23 + math.floor((1 - v) * 156))
+			if not alpha then
+				set_newcolor(color[1], color[2], color[3])
+				set_oldcolor(color[1], color[2], color[3])
+				cp.alpha = false
+				for k, v in pairs(alphabar) do
+					v.Visible = false
+				end
+				cp.h = 191
+				for i = 1, 2 do
+					cp.drawings[i].Size = Vector2.new(cp.w, cp.h)
+				end
+				cp.drawings[3].Size = Vector2.new(cp.w - 2, cp.h - 2)
+			else
+				cp.hsv.a = color[4]
+				cp.alpha = true
+				set_newcolor(color[1], color[2], color[3], color[4])
+				set_oldcolor(color[1], color[2], color[3], color[4])
+				cp.h = 211
+				for i = 1, 2 do
+					cp.drawings[i].Size = Vector2.new(cp.w, cp.h)
+				end
+				cp.drawings[3].Size = Vector2.new(cp.w - 2, cp.h - 2)
+				set_dragbar_b(cp.x + 12 + math.floor(156 * (color[4] / 255)), cp.y + 188)
+			end
+
+			applytext.Position = Vector2.new(235 + cp.x, cp.y + cp.h - 23)
+			maincolor.Color = Color3.fromHSV(h, 1, 1)
+			cp.drawings[7].Text = text
+		end
+	end
+
+	set_colorpicker(false, { 255, 0, 0 }, nil, false, "", 0, 0)
+
+	--TOOL TIP
+	local tooltip = {
+		x = 0,
+		y = 0,
+		time = 0,
+		active = false,
+		text = "This does this and that i guess\npooping 24/7",
+		drawings = {},
+		postable = {},
+	}
+
+	local function ttOutline(visible, pos_x, pos_y, width, height, clr, tablename)
+		Draw:OutlinedRect(visible, pos_x + tooltip.x, pos_y + tooltip.y, width, height, clr, tablename)
+		table.insert(tooltip.postable, { tablename[#tablename], pos_x, pos_y })
+	end
+
+	local function ttRect(visible, pos_x, pos_y, width, height, clr, tablename)
+		Draw:FilledRect(visible, pos_x + tooltip.x, pos_y + tooltip.y, width, height, clr, tablename)
+		table.insert(tooltip.postable, { tablename[#tablename], pos_x, pos_y })
+	end
+
+	local function ttText(text, visible, centered, pos_x, pos_y, tablename)
+		Draw:OutlinedText(
+			text,
+			2,
+			visible,
+			pos_x + tooltip.x,
+			pos_y + tooltip.y,
+			13,
+			centered,
+			{ 255, 255, 255, 255 },
+			{ 0, 0, 0 },
+			tablename
+		)
+		table.insert(tooltip.postable, { tablename[#tablename], pos_x, pos_y })
+	end
+
+	ttRect(
+		false,
+		tooltip.x + 1,
+		tooltip.y + 1,
+		1,
+		28,
+		{ menu.mc[1], menu.mc[2], menu.mc[3], 255 },
+		tooltip.drawings
+	)
+	ttRect(
+		false,
+		tooltip.x + 2,
+		tooltip.y + 1,
+		1,
+		28,
+		{ menu.mc[1] - 40, menu.mc[2] - 40, menu.mc[3] - 40, 255 },
+		tooltip.drawings
+	)
+	ttOutline(false, tooltip.x, tooltip.y, 4, 30, { 20, 20, 20, 255 }, tooltip.drawings)
+	ttRect(false, tooltip.x + 4, tooltip.y, 100, 30, { 40, 40, 40, 255 }, tooltip.drawings)
+	ttOutline(false, tooltip.x - 1, tooltip.y - 1, 102, 32, { 0, 0, 0, 255 }, tooltip.drawings)
+	ttOutline(false, tooltip.x + 3, tooltip.y, 102, 30, { 20, 20, 20, 255 }, tooltip.drawings)
+	ttText(tooltip.text, false, false, tooltip.x + 7, tooltip.y + 1, tooltip.drawings)
+
+	local function set_tooltip(x, y, text, visible, dt)
+		if tooltip.settled and not visible and not text then
 			return
 		end
-		priorities[player.UserId] = priority
-		if player == self.Selected then
-			syncing = true
-			picker:Set(priority)
-			syncing = false
-		end
-		render()
-		if options.OnPriority then
-			task.spawn(options.OnPriority, player, priority)
-		end
-	end
-	local function applyPicker(priority)
-		if not syncing then
-			playerList:SetPriority(playerList.Selected, priority)
-		end
-	end
-	-- Runs in step with Set, unlike OnChanged listeners that may be resumed later.
-	picker._fire = function(_, priority)
-		applyPicker(priority)
-	end
-
-	local function add(player)
-		local rowFrame = new("Frame", { Size = UDim2.new(1, 0, 0, 22), BackgroundColor3 = "Outline", LayoutOrder = player == Players.LocalPlayer and 0 or 1, Parent = scroll })
-		local labels = cells(rowFrame, { player.DisplayName, "", "" })
-		painted[labels[3]].TextColor3 = nil -- colored by priority, not by the theme
-		for i = 1, 2 do
-			new("Frame", { Position = UDim2.new(i / 3, 0, 0, 5), Size = UDim2.fromOffset(1, 12), BackgroundColor3 = "SelectedText", Parent = rowFrame })
-		end
-		local hit = new("TextButton", { Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = rowFrame })
-		hit.MouseButton1Click:Connect(function()
-			playerList:Select(player)
-		end)
-		rows[player] = { frame = rowFrame, labels = labels }
-		bind(player:GetPropertyChangedSignal("Team"), function()
-			if rows[player] then
-				render()
+		tooltip.settled = false
+		dt = dt or 0
+		x = x or tooltip.x
+		y = y or tooltip.y
+		tooltip.x = x
+		tooltip.y = y
+		if tooltip.time < 1 and visible then
+			if tooltip.time < -2 then
+				tooltip.time = -2
 			end
-		end)
-	end
-	for _, player in Players:GetPlayers() do
-		add(player)
-	end
-	bind(Players.PlayerAdded, function(player)
-		add(player)
-		render()
-	end)
-	bind(Players.PlayerRemoving, function(player)
-		if rows[player] then
-			rows[player].frame:Destroy()
-			rows[player] = nil
-		end
-		if playerList.Selected == player then
-			playerList:Select(Players.LocalPlayer)
-		end
-	end)
-	searchField({ Position = UDim2.fromOffset(7, 12), Size = UDim2.new(1, -14, 0, 18), Parent = section }, function(text)
-		query = string.lower(text)
-		render()
-	end)
-	playerList:Select(Players.LocalPlayer)
-	playerList.Window = addWindow(frame, position, options.Icon or "players", open)
-	return playerList
-end
-
--- A grid of image cards. options: Title, Icon, OnAdd (shows an "Add" card)
-function Window:AddGrid(options)
-	local size = Vector2.new(582, 448)
-	local frame, holder = makeWindow(options.Title, size)
-	local position, open = self:_place("grid", size)
-	local scroll = new("ScrollingFrame", { Size = UDim2.fromScale(1, 1), Parent = makePage(holder, 7) }, {
-		pad(6, 6, 6, 6),
-		new("UIGridLayout", { CellSize = UDim2.fromOffset(103, 103), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
-	})
-	local grid, count = {}, 0
-	local function card(text, color, callback)
-		count += 1
-		local cell = box({ LayoutOrder = count, Parent = scroll })
-		local label = new("TextLabel", {
-			Text = text, TextColor3 = color, TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.AtEnd,
-			Position = UDim2.new(0, 4, 1, color == "SelectedText" and -24 or -38), Size = UDim2.new(1, -8, 0, 12), Parent = cell,
-		})
-		local hit = new("TextButton", { Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = cell })
-		hit.MouseEnter:Connect(function() paint(label, "TextColor3", "Accent", true) end)
-		hit.MouseLeave:Connect(function() paint(label, "TextColor3", color, true) end)
-		hit.MouseButton1Click:Connect(function()
-			if callback then
-				task.spawn(callback)
-			end
-		end)
-		return cell
-	end
-	-- options: Text, Image (asset id), Callback. Returns a function that removes the card.
-	function grid:AddCard(cardOptions)
-		local cell = card(cardOptions.Text, "SelectedText", cardOptions.Callback)
-		local image = cardOptions.Image
-		new("ImageLabel", {
-			Image = type(image) == "number" and "rbxassetid://" .. image or image or "", BackgroundTransparency = 1,
-			AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 11), Size = UDim2.fromOffset(60, 60), Parent = cell,
-		})
-		return function()
-			cell:Destroy()
-		end
-	end
-	if options.OnAdd then
-		new("TextLabel", {
-			Text = ICONS.add, TextStrokeTransparency = 1, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(0, 35),
-			Size = UDim2.new(1, 0, 0, 12), Parent = card("Add", "UnselectedText", options.OnAdd),
-		})
-	end
-	grid.Window = addWindow(frame, position, options.Icon or "brush", open)
-	return grid
-end
-
--- Shows your own character with a sample overlay. Set(part, visible) switches the parts:
--- Box, Name, Health, Distance, Tool, Flags. SetColor(part, color) recolors them.
-function Window:AddPreview(options)
-	options = options or {}
-	local size = Vector2.new(330, 408)
-	local frame, holder = makeWindow(options.Title or "Preview", size)
-	local position, open = self:_place("preview", size)
-	local page = makePage(holder, 7)
-	local area = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromOffset(122, 182), BackgroundTransparency = 1, Parent = page })
-	local view = new("ViewportFrame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(138, 138, 138), BorderSizePixel = 0, Ambient = rgb(170, 170, 170), LightColor = rgb(255, 255, 255), Parent = area })
-	local camera = new("Camera", { FieldOfView = 40, Parent = view })
-	view.CurrentCamera = camera
-
-	local function text(content, props)
-		props.Text = content
-		props.Parent = area
-		return new("TextLabel", props)
-	end
-	local CENTER = Enum.TextXAlignment.Center
-	local parts = {
-		Box = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = area }, {
-			new("UIStroke", { Color = rgb(255, 255, 255) }), new("UIShadow", { Color = rgb(255, 255, 255), Transparency = 0.75, BlurRadius = UDim.new(0, 18) }),
-		}),
-		Name = text(Players.LocalPlayer.DisplayName, { Position = UDim2.new(-0.5, 0, 0, -17), Size = UDim2.new(2, 0, 0, 12), TextXAlignment = CENTER }),
-		Flags = text("Flags", { Position = UDim2.new(1, 6, 0, -2), Size = UDim2.fromOffset(60, 12) }),
-		Distance = text("100st", { Position = UDim2.new(0, 0, 1, 4), Size = UDim2.new(1, 0, 0, 12), TextXAlignment = CENTER }),
-		Tool = text("none", { Position = UDim2.new(0, 0, 1, 19), Size = UDim2.new(1, 0, 0, 12), TextXAlignment = CENTER }),
-		Health = new("Frame", { Position = UDim2.new(0, -7, 0, 0), Size = UDim2.new(0, 2, 1, 0), BackgroundColor3 = rgb(255, 255, 255), Parent = area }, {
-			new("UIStroke", { Color = rgb(0, 0, 0) }),
-			new("UIGradient", { Rotation = 90, Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, rgb(0, 255, 0)), ColorSequenceKeypoint.new(0.5, rgb(255, 165, 0)), ColorSequenceKeypoint.new(1, rgb(255, 0, 0)),
-			}) }),
-		}),
-	}
-	local model
-	local function load(character)
-		if model then
-			model:Destroy()
-		end
-		local archivable = character.Archivable
-		character.Archivable = true
-		model = character:Clone()
-		character.Archivable = archivable
-		for _, inst in model:GetDescendants() do
-			if inst:IsA("LuaSourceContainer") then
-				inst:Destroy()
-			end
-		end
-		model.Parent = view
-		model:PivotTo(CFrame.new())
-		camera.CFrame = CFrame.lookAt(Vector3.new(0, 0.2, -9.5), Vector3.new(0, -0.1, 0))
-	end
-	if Players.LocalPlayer.Character then
-		load(Players.LocalPlayer.Character)
-	end
-	bind(Players.LocalPlayer.CharacterAppearanceLoaded, load)
-	bind(RunService.Heartbeat, function()
-		if model and frame.Visible then
-			model:PivotTo(CFrame.Angles(0, os.clock() * 0.6 % (2 * math.pi), 0))
-		end
-	end)
-
-	local preview = {}
-	function preview:Set(part, visible)
-		assert(parts[part], "Quartz: unknown preview part '" .. tostring(part) .. "'").Visible = visible
-	end
-	function preview:SetColor(part, color)
-		local inst = assert(parts[part], "Quartz: unknown preview part '" .. tostring(part) .. "'")
-		if inst:IsA("TextLabel") then
-			painted[inst].TextColor3 = nil
-			inst.TextColor3 = color
-		elseif part == "Box" then
-			inst:FindFirstChildOfClass("UIStroke").Color = color
-			inst:FindFirstChildOfClass("UIShadow").Color = color
+			tooltip.time += dt
 		else
-			inst:FindFirstChildOfClass("UIGradient").Color = ColorSequence.new(color)
+			tooltip.time -= dt
+			if tooltip.time < -1 then
+				tooltip.time = -1
+			end
+		end
+		if tooltip.time > 1 then
+			tooltip.time = 1
+		end
+		for k, v in ipairs(tooltip.drawings) do
+			v.Visible = tooltip.time > 0
+		end
+
+		tooltip.active = visible
+		if text then
+			tooltip.drawings[7].Text = text
+		end
+		for k, v in pairs(tooltip.postable) do
+			v[1].Position = Vector2.new(x + v[2], y + v[3])
+			v[1].Transparency = (0.3 + tooltip.time) ^ 3 - 1
+			if not menu.open then
+				v[1].Transparency = 0
+			end
+		end
+		tooltip.drawings[1].Color = RGB(menu.mc[1], menu.mc[2], menu.mc[3])
+		tooltip.drawings[2].Color = RGB(menu.mc[1] - 40, menu.mc[2] - 40, menu.mc[3] - 40)
+
+		local tb = tooltip.drawings[7].TextBounds
+
+		tooltip.drawings[1].Size = Vector2.new(1, tb.Y + 3)
+		tooltip.drawings[2].Size = Vector2.new(1, tb.Y + 3)
+		tooltip.drawings[3].Size = Vector2.new(4, tb.Y + 5)
+		tooltip.drawings[4].Size = Vector2.new(tb.X + 6, tb.Y + 5)
+		tooltip.drawings[5].Size = Vector2.new(tb.X + 12, tb.Y + 7)
+		tooltip.drawings[6].Size = Vector2.new(tb.X + 7, tb.Y + 5)
+		tooltip.settled = not visible and tooltip.time <= -1
+	end
+
+	set_tooltip(500, 500, "", false)
+
+	-- mouse shiz
+	-- Cursor, as a generated image rather than triangles.
+	--
+	-- Silhouette traced from the 1024px reference: three rounded lobes -- the
+	-- tip at top-left, one out to the right, one hanging below -- joined by a
+	-- CONCAVE waist between the right and bottom lobes. That inward curve is the
+	-- whole character of the shape. The earlier version had a fat stroked lobe at
+	-- the apex joined to the body by a thin waist, which at 20px read as a blob
+	-- detached from the cursor: the "drop on the left".
+	--
+	-- Every previous attempt drew the cursor as Drawing triangles, and that is why
+	-- it kept looking crude no matter how the silhouette was tuned: polygon edges
+	-- are hard-aliased, and at ~20px across the jaggies ARE the shape. The
+	-- reference is a smooth vector with a thick stroke, which triangles cannot
+	-- reproduce at that size.
+	--
+	-- So the shape is rasterised properly -- supersampled 4x4 into two 22x29
+	-- coverage masks, one for the fill and one for the stroke -- and those masks
+	-- are embedded below. At runtime they are composed into an RGBA PNG and handed
+	-- to a single Drawing Image. One object, real anti-aliasing.
+	--
+	-- Composing in Lua rather than embedding a finished PNG is what keeps the
+	-- cursor themeable: the masks carry shape only, so the colours are chosen at
+	-- build time and the whole thing is simply rebuilt when Menu Accent changes.
+	-- The PNG uses stored (uncompressed) deflate blocks -- no compressor needed,
+	-- and at 2.6KB the size is irrelevant.
+	local bbmouse = {}
+	local cursorParts = {}
+	local CURSOR_W, CURSOR_H = 32, 34
+	local CURSOR_HOTSPOT = { 5.0, 6.0 } -- where the drawn tip sits inside the image
+	local CURSOR_FILL_MASK = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMMD//+CAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADw////////wGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkP////////////CgQAAAAAAAAAAAAAAAAAAAAAAAAADA////////////////4IAgAAAAAAAAAAAAAAAAAAAAALD////////////////////AAAAAAAAAAAAAAAAAAAAAcP////////////////////9wAAAAAAAAAAAAAAAAAAAg/////////////////////4AAAAAAAAAAAAAAAAAAAADg///////////////////gAAAAAAAAAAAAAAAAAAAAAJD////////////////wgAAAAAAAAAAAAAAAAAAAAAAAUP//////////////oAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////0DAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/////////9AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHD////////wIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMP///////3AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4P/////QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACg/////0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFD///+gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMD/0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+	local CURSOR_STROKE_MASK = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9/3///758/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz//////////ffx8AAAAAAAAAAAAAAAAAAAAAAAAAAL//zz8AAB9/3////79fDwAAAAAAAAAAAAAAAAAAAABP/+8PAAAAAAAAP5/v///vn08AAAAAAAAAAAAAAAAAAJ//bwAAAAAAAAAAAA9fv////99/AAAAAAAAAAAAAAAAv/8/AAAAAAAAAAAAAAAAH3/f//+fAAAAAAAAAAAAAAC//08AAAAAAAAAAAAAAAAAAAA/7/8/AAAAAAAAAAAAAH//jwAAAAAAAAAAAAAAAAAAAACP/38AAAAAAAAAAAAAL//fAAAAAAAAAAAAAAAAAAAAAH//fwAAAAAAAAAAAAAA7/8fAAAAAAAAAAAAAAAAAAAf7/9PAAAAAAAAAAAAAACf/28AAAAAAAAAAAAAAAAPf///vwAAAAAAAAAAAAAAAF//rwAAAAAAAAAAAAAAX+///58PAAAAAAAAAAAAAAAAD///AAAAAAAAAAAAL8///78/AAAAAAAAAAAAAAAAAAAAz/8/AAAAAAAAAC/v/99fAAAAAAAAAAAAAAAAAAAAAACP/48AAAAAAAAP3/+fDwAAAAAAAAAAAAAAAAAAAAAAAD//zwAAAAAAAI//zwAAAAAAAAAAAAAAAAAAAAAAAAAAAO//HwAAAAAv//8fAAAAAAAAAAAAAAAAAAAAAAAAAAAAr/9fAAAAAL//jwAAAAAAAAAAAAAAAAAAAAAAAAAAAABv/68AAABf/+8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB///z8AL+//XwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAI///////78AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/v//+PDwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+
+	local cursorImage
+	do
+		local fillMask = DecodeBase64(CURSOR_FILL_MASK)
+		local strokeMask = DecodeBase64(CURSOR_STROKE_MASK)
+
+		local CRC_TABLE
+		local function crc32(data)
+			if not CRC_TABLE then
+				CRC_TABLE = {}
+				for i = 0, 255 do
+					local c = i
+					for _ = 1, 8 do
+						if c % 2 == 1 then
+							c = bit32.bxor(0xEDB88320, bit32.rshift(c, 1))
+						else
+							c = bit32.rshift(c, 1)
+						end
+					end
+					CRC_TABLE[i] = c
+				end
+			end
+			local crc = 0xFFFFFFFF
+			for i = 1, #data do
+				crc = bit32.bxor(CRC_TABLE[bit32.band(bit32.bxor(crc, data:byte(i)), 0xFF)], bit32.rshift(crc, 8))
+			end
+			return bit32.bxor(crc, 0xFFFFFFFF)
+		end
+
+		local function be32(n)
+			return string.char(
+				bit32.band(bit32.rshift(n, 24), 0xFF),
+				bit32.band(bit32.rshift(n, 16), 0xFF),
+				bit32.band(bit32.rshift(n, 8), 0xFF),
+				bit32.band(n, 0xFF)
+			)
+		end
+
+		local function adler32(data)
+			local a, b = 1, 0
+			for i = 1, #data do
+				a = (a + data:byte(i)) % 65521
+				b = (b + a) % 65521
+			end
+			return b * 65536 + a
+		end
+
+		local function makePNG(w, h, raw)
+			local function chunk(typ, data)
+				return be32(#data) .. typ .. data .. be32(crc32(typ .. data))
+			end
+			local ihdr = be32(w) .. be32(h) .. string.char(8, 6, 0, 0, 0)
+			local parts = { "\120\001" }
+			local pos = 1
+			while pos <= #raw do
+				local take = math.min(65535, #raw - pos + 1)
+				local final = (pos + take > #raw) and 1 or 0
+				parts[#parts + 1] = string.char(final)
+					.. string.char(take % 256, math.floor(take / 256))
+					.. string.char(255 - take % 256, 255 - math.floor(take / 256))
+					.. raw:sub(pos, pos + take - 1)
+				pos = pos + take
+			end
+			parts[#parts + 1] = be32(adler32(raw))
+			return "\137PNG\r\n\26\n"
+				.. chunk("IHDR", ihdr)
+				.. chunk("IDAT", table.concat(parts))
+				.. chunk("IEND", "")
+		end
+
+		local function compose(fillColor, strokeColor)
+			local rows, index = {}, 1
+			for _ = 1, CURSOR_H do
+				local row = { "\0" } -- filter byte: none
+				for _ = 1, CURSOR_W do
+					local fa = fillMask:byte(index) or 0
+					local sa = strokeMask:byte(index) or 0
+					index = index + 1
+					local a = math.min(fa + sa, 255)
+					if a == 0 then
+						row[#row + 1] = "\0\0\0\0"
+					else
+						row[#row + 1] = string.char(
+							math.floor((fillColor[1] * fa + strokeColor[1] * sa) / (fa + sa)),
+							math.floor((fillColor[2] * fa + strokeColor[2] * sa) / (fa + sa)),
+							math.floor((fillColor[3] * fa + strokeColor[3] * sa) / (fa + sa)),
+							a
+						)
+					end
+				end
+				rows[#rows + 1] = table.concat(row)
+			end
+			return makePNG(CURSOR_W, CURSOR_H, table.concat(rows))
+		end
+
+		cursorImage = Drawing.new("Image")
+		cursorImage.Size = Vector2.new(CURSOR_W, CURSOR_H)
+		cursorImage.Transparency = 1
+		-- created visible, exactly as the triangles were, so the menu's own
+		-- set_menu_visibility keeps owning whether the cursor shows
+		cursorImage.Visible = true
+		bbmouse[#bbmouse + 1] = cursorImage
+
+		-- rebuilt whenever the accent moves, so the cursor follows the theme
+		function menu:rebuild_cursor(r, g, b)
+			local fill = THEME.cursor.fill
+			if fill == "accent" then
+				fill = { r or THEME.accent[1], g or THEME.accent[2], b or THEME.accent[3] }
+			end
+			local ok, png = pcall(compose, fill, THEME.cursor.stroke)
+			if ok and png then
+				cursorImage.Data = png
+			end
+		end
+
+		menu:rebuild_cursor(THEME.accent[1], THEME.accent[2], THEME.accent[3])
+	end
+
+	-- Where the cursor is drawn, as opposed to where the pointer actually is.
+	local drawnX, drawnY = nil, nil
+	-- How far into the press the cursor currently is: 1 is at rest, pressScale
+	-- is fully pushed. Eased rather than snapped, so a click reads as a dip and
+	-- a spring back rather than a flicker.
+	local cursorScale = 1
+
+	-- Hand the cursor back exactly as we found it. Never restores LockCenter: a
+	-- saved LockCenter is residue from the bug above, and anything that genuinely
+	-- wants the cursor locked re-asserts it itself.
+	function menu:release_cursor()
+		if not menu.tookCursor then
+			return
+		end
+		menu.tookCursor = false
+		local behavior = menu.prevMouseBehavior
+		if behavior == nil or behavior == Enum.MouseBehavior.LockCenter then
+			behavior = Enum.MouseBehavior.Default
+		end
+		pcall(function()
+			INPUT_SERVICE.MouseBehavior = behavior
+			INPUT_SERVICE.MouseIconEnabled = menu.prevMouseIcon ~= false
+		end)
+		menu.prevMouseBehavior, menu.prevMouseIcon = nil, nil
+	end
+
+	local lastMousePos = Vector2.new()
+	function menu:set_mouse_pos(x, y)
+		local clock = os.clock()
+		if clock - (menu.mouseEventAt or 0) > 0.1 then
+			menu.mouseEventAt = clock
+			FireEvent("bb_mousemoved", lastMousePos ~= Vector2.new(x, y))
+		end
+		if not menu.open and not menu.fading then
+			drawnX, drawnY = nil, nil
+			return
+		end
+		-- No pointer to draw on a touch-only device: a finger is already the cursor.
+		if not Platform.hasMouse() then
+			for k = 1, #bbmouse do
+				bbmouse[k].Visible = false
+			end
+			return
+		end
+		local targetY = y + MENU_SPACE_OFFSET
+		local smoothing = THEME.cursor.smoothing
+		if drawnX == nil or smoothing <= 0 then
+			drawnX, drawnY = x, targetY
+		else
+			-- frame-rate independent: the same glide at 30fps and 240fps
+			local step = 1 - (1 - math.min(smoothing, 0.95)) ^ math.max((menu.dt or 1 / 60) * 60, 0.001)
+			drawnX = drawnX + (x - drawnX) * step
+			drawnY = drawnY + (targetY - drawnY) * step
+			if math.abs(x - drawnX) < 0.35 and math.abs(targetY - drawnY) < 0.35 then
+				drawnX, drawnY = x, targetY
+			end
+		end
+
+		-- Push-down on click. The whole cursor scales toward pressScale while a
+		-- button is held and springs back on release. It scales about the hotspot,
+		-- not the image centre, so the tip stays exactly on the pointer while it
+		-- dips -- a press that moved the tip would be worse than no press at all.
+		local pressTarget = menu.mousedown and THEME.cursor.pressScale or 1
+		local pressStep = 1 - (1 - THEME.cursor.pressSpeed) ^ math.max((menu.dt or 1 / 60) * 60, 0.001)
+		cursorScale = cursorScale + (pressTarget - cursorScale) * pressStep
+		if math.abs(pressTarget - cursorScale) < 0.004 then
+			cursorScale = pressTarget
+		end
+
+		cursorImage.Size = Vector2.new(CURSOR_W * cursorScale, CURSOR_H * cursorScale)
+		cursorImage.Position = Vector2.new(
+			drawnX - CURSOR_HOTSPOT[1] * cursorScale,
+			drawnY - CURSOR_HOTSPOT[2] * cursorScale
+		)
+		lastMousePos = Vector2.new(x, y)
+	end
+
+	function menu:set_menu_clr(r, g, b)
+		menu.watermark.rect[1].Color = RGB(r - 40, g - 40, b - 40)
+		menu.watermark.rect[2].Color = RGB(r, g, b)
+
+		for k, v in pairs(menu.clrs.norm) do
+			v.Color = RGB(r, g, b)
+		end
+		for k, v in pairs(menu.clrs.dark) do
+			v.Color = RGB(r - 40, g - 40, b - 40)
+		end
+		for k, v in pairs(menu.clrs.bright) do
+			v.Color = RGB(r + (255 - r) * 0.58, g + (255 - g) * 0.58, b + (255 - b) * 0.58)
+		end
+		if menu.rebuild_cursor then
+			menu:rebuild_cursor(r, g, b)
+		end
+		local menucolor = { r, g, b }
+		for k, v in pairs(menu.options) do
+			for k1, v1 in pairs(v) do
+				for k2, v2 in pairs(v1) do
+					if v2[2] == "toggle" then
+						if not v2[1] then
+							for i = 0, 3 do
+								v2[4][i + 1].Color = ColorRange(i, {
+									[1] = { start = 0, color = THEME.panelTop },
+									[2] = { start = 3, color = THEME.panelDeep },
+								})
+							end
+						else
+							for i = 0, 3 do
+								v2[4][i + 1].Color = ColorRange(i, {
+									[1] = { start = 0, color = RGB(menucolor[1], menucolor[2], menucolor[3]) },
+									[2] = {
+										start = 3,
+										color = RGB(menucolor[1] - 40, menucolor[2] - 40, menucolor[3] - 40),
+									},
+								})
+							end
+						end
+					elseif v2[2] == "slider" then
+						for i = 0, 3 do
+							v2[4][i + 1].Color = ColorRange(i, {
+								[1] = { start = 0, color = RGB(menucolor[1], menucolor[2], menucolor[3]) },
+								[2] = {
+									start = 3,
+									color = RGB(menucolor[1] - 40, menucolor[2] - 40, menucolor[3] - 40),
+								},
+							})
+						end
+					end
+				end
+			end
 		end
 	end
-	preview.Window = addWindow(frame, position, options.Icon or "person", open)
-	return preview
-end
 
--- options: Title, Content, Buttons = { { Text, Variant, Callback } }
-function Window:Dialog(options)
-	closePopups()
-	local shadeFrame = new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(0, 0, 0), BackgroundTransparency = 0.5, ZIndex = 50, Visible = false, Parent = main })
-	local frame, holder = makeWindow(options.Title or "", Vector2.new(320, 0))
-	frame.AnchorPoint = Vector2.new(0.5, 0.5)
-	frame.Position = UDim2.fromScale(0.5, 0.5)
-	frame.AutomaticSize = Enum.AutomaticSize.Y
-	frame.Visible = true
-	frame.Parent = shadeFrame
-	holder.Size = UDim2.new(1, -20, 0, 0)
-	holder.AutomaticSize = Enum.AutomaticSize.Y
-	new("UIPadding", { PaddingBottom = UDim.new(0, 10), Parent = frame })
-	new("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8), Parent = holder })
-	local group = plainGroup({ Position = UDim2.fromOffset(8, 0), Size = UDim2.new(1, -16, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Parent = holder })
-	group:AddLabel(options.Content or "")
-	local buttons = {}
-	for i, action in options.Buttons or { { Text = "OK" } } do
-		buttons[i] = { Text = action.Text, Variant = action.Variant, Callback = function()
-			fade(shadeFrame, false, function()
-				shadeFrame:Destroy()
+	local function UpdateConfigs()
+		local configthing = menu.options["Settings"]["Configuration"]["Configs"]
+
+		configthing[6] = GetConfigs()
+		if configthing[1] > #configthing[6] then
+			configthing[1] = #configthing[6]
+		end
+		configthing[4][1].Text = configthing[6][configthing[1]]
+	end
+
+	menu.keybind_open = nil
+
+	menu.dropbox_open = nil
+
+	menu.colorpicker_open = false
+
+	menu.textboxopen = nil
+
+	function menu:InputBeganMenu(key) --ANCHOR menu input
+		if key.KeyCode == Enum.KeyCode.RightShift and not loadingthing.Visible then
+			cp.dragging_m = false
+			cp.dragging_r = false
+			cp.dragging_b = false
+
+			UpdateConfigs()
+			if menu.open and not menu.fading then
+				for k = 1, #menu.options do
+					local v = menu.options[k]
+					for k1, v1 in pairs(v) do
+						for k2, v2 in pairs(v1) do
+							if v2[2] == "slider" and v2[5] then
+								v2[5] = false
+							elseif v2[2] == "dropbox" and v2[5] then
+								v2[5] = false
+							elseif v2[2] == "combobox" and v2[5] then
+								v2[5] = false
+							elseif v2[2] == "toggle" then
+								if v2[5] ~= nil then
+									if v2[5][2] == "keybind" and v2[5][5] then
+										v2[5][4][2].Color = THEME.panelDeep
+										v2[5][5] = false
+									elseif v2[5][2] == "single colorpicker" and v2[5][5] then
+										v2[5][5] = false
+									end
+								end
+							elseif v2[2] == "button" then
+								if v2[1] then
+									for i = 0, 8 do
+										v2[4][i + 1].Color = ColorRange(i, {
+											[1] = { start = 0, color = THEME.panelTop },
+											[2] = { start = 8, color = THEME.panelBody },
+										})
+									end
+									v2[1] = false
+								end
+							end
+						end
+					end
+				end
+				menu.keybind_open = nil
+				set_modeselect(false, 20, 20, 1)
+				menu.dropbox_open = nil
+				set_dropboxthingy(false, 400, 200, 160, 1, { "HI q", "HI q", "HI q" })
+				menu.colorpicker_open = nil
+				set_tooltip(nil, nil, nil, false)
+				set_colorpicker(false, { 255, 0, 0 }, nil, false, "hahaha", 400, 200)
+			end
+			if not menu.fading then
+				menu.fading = true
+				menu.fadestart = tick()
+			end
+		end
+
+		if menu == nil then
+			return
+		end
+
+		if menu.textboxopen then
+			if key.KeyCode == Enum.KeyCode.RightShift or key.KeyCode == Enum.KeyCode.Return then
+				for k, v in pairs(menu.options) do
+					for k1, v1 in pairs(v) do
+						for k2, v2 in pairs(v1) do
+							if v2[2] == "textbox" then
+								if v2[5] then
+									v2[5] = false
+									v2[4].Color = RGB(255, 255, 255)
+									menu.textboxopen = false
+									v2[4].Text = v2[1]
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+
+		if menu.open and not menu.fading then
+			for k, v in pairs(menu.options) do
+				for k1, v1 in pairs(v) do
+					for k2, v2 in pairs(v1) do
+						if v2[2] == "toggle" then
+							if v2[5] ~= nil then
+								if v2[5][2] == "keybind" and v2[5][5] and key.KeyCode.Value ~= 0 then
+									v2[5][4][2].Color = THEME.panelDeep
+									v2[5][4][1].Text = KeyEnumToName(key.KeyCode)
+									if KeyEnumToName(key.KeyCode) == "None" then
+										v2[5][1] = nil
+									else
+										v2[5][1] = key.KeyCode
+									end
+									v2[5][5] = false
+								end
+							end
+						elseif v2[2] == "textbox" then --ANCHOR TEXTBOXES
+							if v2[5] then
+								if not INPUT_SERVICE:IsKeyDown(Enum.KeyCode.LeftControl) then
+									if string.len(v2[1]) <= 28 then
+										if table.find(textBoxLetters, KeyEnumToName(key.KeyCode)) then
+											if INPUT_SERVICE:IsKeyDown(Enum.KeyCode.LeftShift) then
+												v2[1] ..= string.upper(KeyEnumToName(key.KeyCode))
+											else
+												v2[1] ..= string.lower(KeyEnumToName(key.KeyCode))
+											end
+										elseif KeyEnumToName(key.KeyCode) == "Space" then
+											v2[1] ..= " "
+										elseif keymodifiernames[KeyEnumToName(key.KeyCode)] ~= nil then
+											if INPUT_SERVICE:IsKeyDown(Enum.KeyCode.LeftShift) then
+												v2[1] ..= KeyModifierToName(KeyEnumToName(key.KeyCode), v2[6])
+											else
+												v2[1] ..= KeyEnumToName(key.KeyCode)
+											end
+										elseif KeyEnumToName(key.KeyCode) == "Back" and v2[1] ~= "" then
+											v2[1] = string.sub(v2[1], 0, #v2[1] - 1)
+										end
+									end
+									v2[4].Text = v2[1] .. "|"
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+
+	function menu:InputBeganKeybinds(key) -- this is super shit because once we add mouse we need to change all this shit to be the contextaction stuff
+		if INPUT_SERVICE:GetFocusedTextBox() or menu.textboxopen then
+			return
+		end
+		for i = 1, #self.keybinds do
+			local value = self.keybinds[i][1]
+			if key.KeyCode == value[5][1] then
+				value[5].lastvalue = value[5].relvalue
+				if value[5].toggletype == 2 then
+					value[5].relvalue = not value[5].relvalue
+				elseif value[5].toggletype == 1 then
+					value[5].relvalue = true
+				elseif value[5].toggletype == 3 then
+					value[5].relvalue = false
+				end
+			elseif value[5].toggletype == 4 then
+				value[5].relvalue = true
+			end
+			if value[5].lastvalue ~= value[5].relvalue then
+				value[5].event:fire(value[5].relvalue)
+			end
+		end
+	end
+
+	function menu:InputEndedKeybinds(key)
+		for i = 1, #self.keybinds do
+			local value = self.keybinds[i][1]
+			value[5].lastvalue = value[5].relvalue
+			if key.KeyCode == value[5][1] then
+				if value[5].toggletype == 1 then
+					value[5].relvalue = false
+				elseif value[5].toggletype == 3 then
+					value[5].relvalue = true
+				end
+			end
+			if value[5].lastvalue ~= value[5].relvalue then
+				value[5].event:fire(value[5].relvalue)
+			end
+		end
+	end
+
+	function menu:SetMenuPos(x, y)
+		for k, v in pairs(menu.postable) do
+			if v[1].Visible then
+				v[1].Position = Vector2.new(x + v[2], y + v[3])
+			end
+		end
+	end
+
+	function menu:MouseInArea(x, y, width, height)
+		return LOCAL_MOUSE.x > x and LOCAL_MOUSE.x < x + width and LOCAL_MOUSE.y > 36 + y and LOCAL_MOUSE.y < 36 + y + height
+	end
+
+	function menu:MouseInMenu(x, y, width, height)
+		return LOCAL_MOUSE.x > menu.x + x and LOCAL_MOUSE.x < menu.x + x + width and LOCAL_MOUSE.y > menu.y - 36 + y and LOCAL_MOUSE.y < menu.y - 36 + y + height
+	end
+
+	function menu:MouseInColorPicker(x, y, width, height)
+		return LOCAL_MOUSE.x > cp.x + x and LOCAL_MOUSE.x < cp.x + x + width and LOCAL_MOUSE.y > cp.y - 36 + y and LOCAL_MOUSE.y < cp.y - 36 + y + height
+	end
+
+	local keyz = {}
+	for k, v in pairs(Enum.KeyCode:GetEnumItems()) do
+		keyz[v.Value] = v
+	end
+
+	function menu:GetVal(tab, groupbox, name, ...)
+		local args = { ... }
+
+		local option = menu.options[tab][groupbox][name]
+
+		if args[1] == nil then
+			if option[2] == "toggle" then
+				local lastval = option[7]
+				option[7] = option[1]
+				return option[1], lastval
+			elseif option[2] ~= "combobox" then
+				return option[1]
+			else
+				local temptable = {}
+				for k, v in ipairs(option[1]) do
+					table.insert(temptable, v[2])
+				end
+				return temptable
+			end
+		else
+			if args[1] == "keybind" or args[1] == "color" then
+				if args[2] then
+					return RGB(option[5][1][1], option[5][1][2], option[5][1][3])
+				else
+					return option[5][1]
+				end
+			elseif args[1] == "color1" then
+				if args[2] then
+					return RGB(option[5][1][1][1][1], option[5][1][1][1][2], option[5][1][1][1][3])
+				else
+					return option[5][1][1][1]
+				end
+			elseif args[1] == "color2" then
+				if args[2] then
+					return RGB(option[5][1][2][1][1], option[5][1][2][1][2], option[5][1][2][1][3])
+				else
+					return option[5][1][2][1]
+				end
+			end
+		end
+	end
+
+	function menu:GetKey(tab, groupbox, name)
+		local option = self.options[tab][groupbox][name][5]
+		if self:GetVal(tab, groupbox, name) then
+			if option.toggletype ~= 0 then
+				if option.lastvalue == nil then
+					option.lastvalue = option.relvalue
+				end
+				return option.relvalue, option.lastvalue, option.event
+			else
+				return false
+			end
+		end
+	end
+
+	function menu:SetKey(tab, groupbox, name, val)
+		val = val or false
+		local option = menu.options[tab][groupbox][name][5]
+		if option.toggletype ~= 0 then
+			option.lastvalue = option.relvalue
+			option.relvalue = val
+			if option.lastvalue ~= option.relvalue then
+				option.event:fire(option.relvalue)
+			end
+		end
+	end
+
+	local menuElementTypes = { "toggle", "slider", "dropbox", "textbox" }
+	local doubleclickDelay = 4
+	local buttonsInQue = {}
+
+	local function SaveCurSettings() --ANCHOR figgies
+		local figgy = "BitchBot v2\nmade with <3 by nata and bitch\n\n" -- screw zarzel XD (and json and classy)
+
+		for k, v in next, menuElementTypes do
+			figgy ..= v .. "s {\n"
+			for k1, v1 in pairs(menu.options) do
+				for k2, v2 in pairs(v1) do
+					for k3, v3 in pairs(v2) do
+						if v3[2] == tostring(v) and k3 ~= "Configs" and k3 ~= "Player Status" and k3 ~= "ConfigName"
+						then
+							figgy ..= k1 .. "|" .. k2 .. "|" .. k3 .. "|" .. tostring(v3[1]) .. "\n"
+						end
+					end
+				end
+			end
+			figgy = figgy .. "}\n"
+		end
+		figgy = figgy .. "comboboxes {\n"
+		for k, v in pairs(menu.options) do
+			for k1, v1 in pairs(v) do
+				for k2, v2 in pairs(v1) do
+					if v2[2] == "combobox" then
+						local boolz = ""
+						for k3, v3 in pairs(v2[1]) do
+							boolz = boolz .. tostring(v3[2]) .. ", "
+						end
+						figgy = figgy .. k .. "|" .. k1 .. "|" .. k2 .. "|" .. boolz .. "\n"
+					end
+				end
+			end
+		end
+		figgy = figgy .. "}\n"
+		figgy = figgy .. "keybinds {\n"
+		for k, v in pairs(menu.options) do
+			for k1, v1 in pairs(v) do
+				for k2, v2 in pairs(v1) do
+					if v2[2] == "toggle" then
+						if v2[5] ~= nil then
+							if v2[5][2] == "keybind" then
+								local toggletype = "|" .. tostring(v2[5].toggletype)
+
+								if v2[5][1] == nil then
+									figgy = figgy
+										.. k
+										.. "|"
+										.. k1
+										.. "|"
+										.. k2
+										.. "|nil"
+										.. "|"
+										.. tostring(v2[5].toggletype)
+										.. "\n"
+								else
+									figgy = figgy
+										.. k
+										.. "|"
+										.. k1
+										.. "|"
+										.. k2
+										.. "|"
+										.. tostring(v2[5][1].Value)
+										.. "|"
+										.. tostring(v2[5].toggletype)
+										.. "\n"
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+		figgy = figgy .. "}\n"
+		figgy = figgy .. "colorpickers {\n"
+		for k, v in pairs(menu.options) do
+			for k1, v1 in pairs(v) do
+				for k2, v2 in pairs(v1) do
+					if v2[2] == "toggle" then
+						if v2[5] ~= nil then
+							if v2[5][2] == "single colorpicker" then
+								local clrz = ""
+								for k3, v3 in pairs(v2[5][1]) do
+									clrz = clrz .. tostring(v3) .. ", "
+								end
+								figgy = figgy .. k .. "|" .. k1 .. "|" .. k2 .. "|" .. clrz .. "\n"
+							end
+						end
+					end
+				end
+			end
+		end
+		figgy = figgy .. "}\n"
+		figgy = figgy .. "double colorpickers {\n"
+		for k, v in pairs(menu.options) do
+			for k1, v1 in pairs(v) do
+				for k2, v2 in pairs(v1) do
+					if v2[2] == "toggle" then
+						if v2[5] ~= nil then
+							if v2[5][2] == "double colorpicker" then
+								local clrz1 = ""
+								for k3, v3 in pairs(v2[5][1][1][1]) do
+									clrz1 = clrz1 .. tostring(v3) .. ", "
+								end
+								local clrz2 = ""
+								for k3, v3 in pairs(v2[5][1][2][1]) do
+									clrz2 = clrz2 .. tostring(v3) .. ", "
+								end
+								figgy = figgy .. k .. "|" .. k1 .. "|" .. k2 .. "|" .. clrz1 .. "|" .. clrz2 .. "\n"
+							end
+						end
+					end
+				end
+			end
+		end
+		figgy = figgy .. "}\n"
+
+		return figgy
+	end
+
+	local function LoadConfig(loadedcfg)
+		local lines = {}
+
+		for s in loadedcfg:gmatch("[^\r\n]+") do
+			table.insert(lines, s)
+		end
+
+		if lines[1] == "BitchBot v2" then
+			local start = nil
+			for i, v in next, lines do
+				if v == "toggles {" then
+					start = i
+					break
+				end
+			end
+			local end_ = nil
+			for i, v in next, lines do
+				if i > start and v == "}" then
+					end_ = i
+					break
+				end
+			end
+			for i = 1, end_ - start - 1 do
+				local tt = string.split(lines[i + start], "|")
+
+				if menu.options[tt[1]] ~= nil and menu.options[tt[1]][tt[2]] ~= nil and menu.options[tt[1]][tt[2]][tt[3]] ~= nil
+				then
+					if tt[4] == "true" then
+						menu.options[tt[1]][tt[2]][tt[3]][1] = true
+					else
+						menu.options[tt[1]][tt[2]][tt[3]][1] = false
+					end
+				end
+			end
+
+			local start = nil
+			for i, v in next, lines do
+				if v == "sliders {" then
+					start = i
+					break
+				end
+			end
+			local end_ = nil
+			for i, v in next, lines do
+				if i > start and v == "}" then
+					end_ = i
+					break
+				end
+			end
+			for i = 1, end_ - start - 1 do
+				local tt = string.split(lines[i + start], "|")
+				if menu.options[tt[1]] ~= nil and menu.options[tt[1]][tt[2]] ~= nil and menu.options[tt[1]][tt[2]][tt[3]] ~= nil
+				then
+					menu.options[tt[1]][tt[2]][tt[3]][1] = tonumber(tt[4])
+				end
+			end
+
+			local start = nil
+			for i, v in next, lines do
+				if v == "dropboxs {" then
+					start = i
+					break
+				end
+			end
+			local end_ = nil
+			for i, v in next, lines do
+				if i > start and v == "}" then
+					end_ = i
+					break
+				end
+			end
+			for i = 1, end_ - start - 1 do
+				local tt = string.split(lines[i + start], "|")
+
+				if menu.options[tt[1]] ~= nil and menu.options[tt[1]][tt[2]] ~= nil and menu.options[tt[1]][tt[2]][tt[3]] ~= nil
+				then
+					local num = tonumber(tt[4])
+					if num > #menu.options[tt[1]][tt[2]][tt[3]][6] then
+						num = #menu.options[tt[1]][tt[2]][tt[3]][6]
+					elseif num < 0 then
+						num = 1
+					end
+					menu.options[tt[1]][tt[2]][tt[3]][1] = num
+				end
+			end
+
+			local start = nil
+			for i, v in next, lines do
+				if v == "textboxs {" then
+					start = i
+					break
+				end
+			end
+			if start ~= nil then
+				local end_ = nil
+				for i, v in next, lines do
+					if i > start and v == "}" then
+						end_ = i
+						break
+					end
+				end
+				for i = 1, end_ - start - 1 do
+					local tt = string.split(lines[i + start], "|")
+					if menu.options[tt[1]] ~= nil and menu.options[tt[1]][tt[2]] ~= nil and menu.options[tt[1]][tt[2]][tt[3]] ~= nil
+					then
+						menu.options[tt[1]][tt[2]][tt[3]][1] = tostring(tt[4])
+					end
+				end
+			end
+
+			local start = nil
+			for i, v in next, lines do
+				if v == "comboboxes {" then
+					start = i
+					break
+				end
+			end
+			local end_ = nil
+			for i, v in next, lines do
+				if i > start and v == "}" then
+					end_ = i
+					break
+				end
+			end
+			for i = 1, end_ - start - 1 do
+				local tt = string.split(lines[i + start], "|")
+				if menu.options[tt[1]] ~= nil and menu.options[tt[1]][tt[2]] ~= nil and menu.options[tt[1]][tt[2]][tt[3]] ~= nil
+				then
+					local subs = string.split(tt[4], ",")
+
+					for i, v in ipairs(subs) do
+						local opt = string.gsub(v, " ", "")
+						if opt == "true" then
+							menu.options[tt[1]][tt[2]][tt[3]][1][i][2] = true
+						else
+							menu.options[tt[1]][tt[2]][tt[3]][1][i][2] = false
+						end
+						if i == #subs - 1 then
+							break
+						end
+					end
+				end
+			end
+
+			local start = nil
+			for i, v in next, lines do
+				if v == "keybinds {" then
+					start = i
+					break
+				end
+			end
+			local end_ = nil
+			for i, v in next, lines do
+				if i > start and v == "}" then
+					end_ = i
+					break
+				end
+			end
+			for i = 1, end_ - start - 1 do
+				local tt = string.split(lines[i + start], "|")
+				if menu.options[tt[1]] ~= nil and menu.options[tt[1]][tt[2]] ~= nil and menu.options[tt[1]][tt[2]][tt[3]] ~= nil and menu.options[tt[1]][tt[2]][tt[3]][5] ~= nil
+				then
+					if tt[5] ~= nil then
+						local toggletype = clamp(tonumber(tt[5]), 1, 4)
+						if menu.options[tt[1]][tt[2]][tt[3]][5].toggletype ~= 0 then
+							menu.options[tt[1]][tt[2]][tt[3]][5].toggletype = toggletype
+						end
+					end
+
+					if tt[4] == "nil" then
+						menu.options[tt[1]][tt[2]][tt[3]][5][1] = nil
+					else
+						menu.options[tt[1]][tt[2]][tt[3]][5][1] = keyz[tonumber(tt[4])]
+					end
+				end
+			end
+
+			local start = nil
+			for i, v in next, lines do
+				if v == "colorpickers {" then
+					start = i
+					break
+				end
+			end
+			local end_ = nil
+			for i, v in next, lines do
+				if i > start and v == "}" then
+					end_ = i
+					break
+				end
+			end
+			for i = 1, end_ - start - 1 do
+				local tt = string.split(lines[i + start], "|")
+				if menu.options[tt[1]] ~= nil and menu.options[tt[1]][tt[2]] ~= nil and menu.options[tt[1]][tt[2]][tt[3]] ~= nil
+				then
+					local subs = string.split(tt[4], ",")
+
+					for i, v in ipairs(subs) do
+						if menu.options[tt[1]][tt[2]][tt[3]][5][1][i] == nil then
+							break
+						end
+						local opt = string.gsub(v, " ", "")
+						menu.options[tt[1]][tt[2]][tt[3]][5][1][i] = tonumber(opt)
+						if i == #subs - 1 then
+							break
+						end
+					end
+				end
+			end
+
+			local start = nil
+			for i, v in next, lines do
+				if v == "double colorpickers {" then
+					start = i
+					break
+				end
+			end
+			local end_ = nil
+			for i, v in next, lines do
+				if i > start and v == "}" then
+					end_ = i
+					break
+				end
+			end
+			for i = 1, end_ - start - 1 do
+				local tt = string.split(lines[i + start], "|")
+				if menu.options[tt[1]] ~= nil and menu.options[tt[1]][tt[2]] ~= nil and menu.options[tt[1]][tt[2]][tt[3]] ~= nil
+				then
+					local subs = { string.split(tt[4], ","), string.split(tt[5], ",") }
+
+					for i, v in ipairs(subs) do
+						for i1, v1 in ipairs(v) do
+							if menu.options[tt[1]][tt[2]][tt[3]][5][1][i][1][i1] == nil then
+								break
+							end
+							local opt = string.gsub(v1, " ", "")
+							menu.options[tt[1]][tt[2]][tt[3]][5][1][i][1][i1] = tonumber(opt)
+							if i1 == #v - 1 then
+								break
+							end
+						end
+					end
+				end
+			end
+
+			for k, v in pairs(menu.options) do
+				for k1, v1 in pairs(v) do
+					for k2, v2 in pairs(v1) do
+						if v2[2] == "toggle" then
+							if not v2[1] then
+								for i = 0, 3 do
+									v2[4][i + 1].Color = ColorRange(i, {
+										[1] = { start = 0, color = THEME.panelTop },
+										[2] = { start = 3, color = THEME.panelDeep },
+									})
+								end
+							else
+								for i = 0, 3 do
+									v2[4][i + 1].Color = ColorRange(i, {
+										[1] = { start = 0, color = RGB(menu.mc[1], menu.mc[2], menu.mc[3]) },
+										[2] = {
+											start = 3,
+											color = RGB(menu.mc[1] - 40, menu.mc[2] - 40, menu.mc[3] - 40),
+										},
+									})
+								end
+							end
+							if v2[5] ~= nil then
+								if v2[5][2] == "keybind" then
+									v2[5][4][2].Color = THEME.panelDeep
+									v2[5][4][1].Text = KeyEnumToName(v2[5][1])
+								elseif v2[5][2] == "single colorpicker" then
+									v2[5][4][1].Color = RGB(v2[5][1][1], v2[5][1][2], v2[5][1][3])
+									for i = 2, 3 do
+										v2[5][4][i].Color = RGB(v2[5][1][1] - 40, v2[5][1][2] - 40, v2[5][1][3] - 40)
+									end
+								elseif v2[5][2] == "double colorpicker" then
+									for i, v3 in ipairs(v2[5][1]) do
+										v3[4][1].Color = RGB(v3[1][1], v3[1][2], v3[1][3])
+										for i1 = 2, 3 do
+											v3[4][i1].Color = RGB(v3[1][1] - 40, v3[1][2] - 40, v3[1][3] - 40)
+										end
+									end
+								end
+							end
+						elseif v2[2] == "slider" then
+							if v2[1] < v2[6][1] then
+								v2[1] = v2[6][1]
+							elseif v2[1] > v2[6][2] then
+								v2[1] = v2[6][2]
+							end
+
+							local decplaces = v2.decimal and string.rep("0", math.log(1 / v2.decimal) / math.log(10))
+							if decplaces and math.abs(v2[1]) < v2.decimal then
+								v2[1] = 0
+							end
+							v2[4][5].Text = v2.custom[v2[1]] or (v2[1] == math.floor(v2[1]) and v2.decimal) and tostring(v2[1]) .. "." .. decplaces .. v2[4][6] or tostring(v2[1]) .. v2[4][6]
+							-- v2[4][5].Text = tostring(v2[1]).. v2[4][6]
+
+							for i = 1, 4 do
+								v2[4][i].Size = Vector2.new((v2[3][3] - 4) * ((v2[1] - v2[6][1]) / (v2[6][2] - v2[6][1])), 2)
+							end
+						elseif v2[2] == "dropbox" then
+							if v2[6][v2[1]] == nil then
+								v2[1] = 1
+							end
+							v2[4][1].Text = v2[6][v2[1]]
+						elseif v2[2] == "combobox" then
+							local textthing = ""
+							for k3, v3 in pairs(v2[1]) do
+								if v3[2] then
+									if textthing == "" then
+										textthing = v3[1]
+									else
+										textthing = textthing .. ", " .. v3[1]
+									end
+								end
+							end
+							textthing = textthing ~= "" and textthing or "None"
+							if string.len(textthing) > 25 then
+								textthing = string_cut(textthing, 25)
+							end
+							v2[4][1].Text = textthing
+						elseif v2[2] == "textbox" then
+							v2[4].Text = v2[1]
+						end
+					end
+				end
+			end
+		end
+	end
+
+	function menu.saveconfig()
+		local figgy = SaveCurSettings()
+		writefile(
+			"MM2Hub/"
+				.. menu.game
+				.. "/"
+				.. menu.options["Settings"]["Configuration"]["ConfigName"][1]
+				.. ".bb",
+			figgy
+		)
+		CreateNotification('Saved "' .. menu.options["Settings"]["Configuration"]["ConfigName"][1] .. '.bb"!')
+		UpdateConfigs()
+	end
+	
+	function menu.loadconfig()
+		local configname = "MM2Hub/"
+			.. menu.game
+			.. "/"
+			.. menu.options["Settings"]["Configuration"]["ConfigName"][1]
+			.. ".bb"
+		if not isfile(configname) then
+			CreateNotification(
+				'"'
+					.. menu.options["Settings"]["Configuration"]["ConfigName"][1]
+					.. '.bb" is not a valid config.'
+			)
+			return
+		end
+	
+		local curcfg = SaveCurSettings()
+		local loadedcfg = readfile(configname)
+	
+		if pcall(LoadConfig, loadedcfg) then
+			CreateNotification('Loaded "' .. menu.options["Settings"]["Configuration"]["ConfigName"][1] .. '.bb"!')
+		else
+			LoadConfig(curcfg)
+			CreateNotification(
+				'There was an issue loading "'
+					.. menu.options["Settings"]["Configuration"]["ConfigName"][1]
+					.. '.bb"'
+			)
+		end
+	end
+
+	local function buttonpressed(bp)
+		if bp.doubleclick then
+			if buttonsInQue[bp] and tick() - buttonsInQue[bp] < doubleclickDelay then
+				buttonsInQue[bp] = 0
+			else
+				for button, time in next, buttonsInQue do
+					buttonsInQue[button] = 0
+				end
+				buttonsInQue[bp] = tick()
+				return
+			end
+		end
+		FireEvent("bb_buttonpressed", bp.tab, bp.groupbox, bp.name)
+		--ButtonPressed:Fire(bp.tab, bp.groupbox, bp.name)
+		if bp == menu.options["Settings"]["Cheat Settings"]["Unload Cheat"] then
+			menu.fading = true
+			wait()
+			menu:unload()
+		elseif bp == menu.options["Settings"]["Cheat Settings"]["Set Clipboard Game ID"] then
+			setclipboard(game.JobId)
+		elseif bp == menu.options["Settings"]["Configuration"]["Save Config"] then
+			menu.saveconfig()
+		elseif bp == menu.options["Settings"]["Configuration"]["Delete Config"] then
+			delfile(
+				"MM2Hub/"
+					.. menu.game
+					.. "/"
+					.. menu.options["Settings"]["Configuration"]["ConfigName"][1]
+					.. ".bb"
+			)
+			CreateNotification('Deleted "' .. menu.options["Settings"]["Configuration"]["ConfigName"][1] .. '.bb"!')
+			UpdateConfigs()
+		elseif bp == menu.options["Settings"]["Configuration"]["Load Config"] then
+			menu.loadconfig()
+		end
+	end
+
+	local function mousebutton2downfunc()
+		if menu.colorpicker_open or menu.dropbox_open then
+			return
+		end
+
+		for k, v in pairs(menu.options) do
+			if menu.tabnames[menu.activetab] == k then
+				for k1, v1 in pairs(v) do
+					local pass = true
+					for k3, v3 in pairs(menu.multigroups) do
+						if k == k3 then
+							for k4, v4 in pairs(v3) do
+								for k5, v5 in pairs(v4.vals) do
+									if k1 == k5 then
+										pass = v5
+									end
+								end
+							end
+						end
+					end
+
+					if pass then
+						for k2, v2 in pairs(v1) do --ANCHOR more menu bs
+							if v2[2] == "toggle" then
+								if v2[5] ~= nil then
+									if v2[5][2] == "keybind" then
+										if menu:MouseInMenu(v2[5][3][1], v2[5][3][2], 44, 16) then
+											if menu.keybind_open ~= v2 and v2[5].toggletype ~= 0 then
+												menu.keybind_open = v2
+												set_modeselect(
+													true,
+													v2[5][3][1] + menu.x,
+													v2[5][3][2] + 16 + menu.y,
+													v2[5].toggletype
+												)
+											else
+												menu.keybind_open = nil
+												set_modeselect(false, 20, 20, 1)
+											end
+										end
+									end
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+
+	local function mousebutton1downfunc() --ANCHOR menu mouse down func
+		menu.dropbox_open = nil
+		menu.textboxopen = false
+
+		set_modeselect(false, 20, 20, 1)
+		if menu.keybind_open then
+			local key = menu.keybind_open
+			local foundkey = false
+			for i = 1, 4 do
+				if menu:MouseInMenu(key[5][3][1], key[5][3][2] + 16 + ((i - 1) * 21), 70, 21) then
+					foundkey = true
+					menu.keybind_open[5].toggletype = i
+					menu.keybind_open[5].relvalue = false
+				end
+			end
+			menu.keybind_open = nil
+			if foundkey then
+				return
+			end
+		end
+
+		for k, v in pairs(menu.options) do
+			for k1, v1 in pairs(v) do
+				for k2, v2 in pairs(v1) do
+					if v2[2] == "dropbox" and v2[5] then
+						if not menu:MouseInMenu(v2[3][1], v2[3][2], v2[3][3], 24 * (#v2[6] + 1) + 3) then
+							set_dropboxthingy(false, 400, 200, 160, 1, { "HI q", "HI q", "HI q" })
+							v2[5] = false
+						else
+							menu.dropbox_open = v2
+						end
+					end
+					if v2[2] == "combobox" and v2[5] then
+						if not menu:MouseInMenu(v2[3][1], v2[3][2], v2[3][3], 24 * (#v2[1] + 1) + 3) then
+							set_dropboxthingy(false, 400, 200, 160, 1, { "HI q", "HI q", "HI q" })
+							v2[5] = false
+						else
+							menu.dropbox_open = v2
+						end
+					end
+					if v2[2] == "toggle" then
+						if v2[5] ~= nil then
+							if v2[5][2] == "keybind" then
+								if v2[5][5] == true then
+									v2[5][4][2].Color = THEME.panelDeep
+									v2[5][5] = false
+								end
+							elseif v2[5][2] == "single colorpicker" then
+								if v2[5][5] == true then
+									if not menu:MouseInColorPicker(0, 0, cp.w, cp.h) then
+										set_colorpicker(false, { 255, 0, 0 }, nil, false, "hahaha", 400, 200)
+										v2[5][5] = false
+										menu.colorpicker_open = nil
+										menu.colorpicker_open = nil
+									end
+								end
+							elseif v2[5][2] == "double colorpicker" then
+								for k3, v3 in pairs(v2[5][1]) do
+									if v3[5] == true then
+										if not menu:MouseInColorPicker(0, 0, cp.w, cp.h) then
+											set_colorpicker(false, { 255, 0, 0 }, nil, false, "hahaha", 400, 200)
+											v3[5] = false
+											menu.colorpicker_open = nil
+											menu.colorpicker_open = nil
+										end
+									end
+								end
+							end
+						end
+					end
+					if v2[2] == "textbox" and v2[5] then
+						v2[4].Color = RGB(255, 255, 255)
+						v2[5] = false
+						v2[4].Text = v2[1]
+					end
+				end
+			end
+		end
+		for i = 1, #menutable do
+			if menu:MouseInMenu(
+					10 + ((i - 1) * math.floor((menu.w - 20) / #menutable)),
+					27,
+					math.floor((menu.w - 20) / #menutable),
+					32
+				)
+			then
+				menu.activetab = i
+				setActiveTab(menu.activetab)
+				menu:SetMenuPos(menu.x, menu.y)
+				set_tooltip(nil, nil, nil, false)
+			end
+		end
+		if menu.colorpicker_open then
+			if menu:MouseInColorPicker(197, cp.h - 25, 75, 20) then
+				local tempclr = Color3.fromHSV(cp.hsv.h, cp.hsv.s, cp.hsv.v)
+				menu.colorpicker_open[4][1].Color = tempclr
+				for i = 2, 3 do
+					menu.colorpicker_open[4][i].Color = RGB(
+						math.floor(tempclr.R * 255) - 40,
+						math.floor(tempclr.G * 255) - 40,
+						math.floor(tempclr.B * 255) - 40
+					)
+				end
+				if cp.alpha then
+					menu.colorpicker_open[1] = {
+						math.floor(tempclr.R * 255),
+						math.floor(tempclr.G * 255),
+						math.floor(tempclr.B * 255),
+						cp.hsv.a,
+					}
+				else
+					menu.colorpicker_open[1] = {
+						math.floor(tempclr.R * 255),
+						math.floor(tempclr.G * 255),
+						math.floor(tempclr.B * 255),
+					}
+				end
+				menu.colorpicker_open = nil
+				menu.colorpicker_open = nil
+				set_colorpicker(false, { 255, 0, 0 }, nil, false, "hahaha", 400, 200)
+			end
+			if menu:MouseInColorPicker(264, 2, 14, 14) then
+				menu.colorpicker_open = nil
+				menu.colorpicker_open = nil
+				set_colorpicker(false, { 255, 0, 0 }, nil, false, "hahaha", 400, 200)
+			end
+			if menu:MouseInColorPicker(10, 23, 160, 160) then
+				cp.dragging_m = true
+			elseif menu:MouseInColorPicker(176, 23, 14, 160) then
+				cp.dragging_r = true
+			elseif menu:MouseInColorPicker(10, 189, 160, 14) and cp.alpha then
+				cp.dragging_b = true
+			end
+
+			if menu:MouseInColorPicker(197, 37, 75, 20) then
+				menu.copied_clr = newcolor.Color
+			elseif menu:MouseInColorPicker(197, 57, 75, 20) then
+				if menu.copied_clr ~= nil then
+					local cpa = false
+					local clrtable = { menu.copied_clr.R * 255, menu.copied_clr.G * 255, menu.copied_clr.B * 255 }
+					if menu.colorpicker_open[1][4] ~= nil then
+						cpa = true
+						table.insert(clrtable, menu.colorpicker_open[1][4])
+					end
+
+					set_colorpicker(true, clrtable, menu.colorpicker_open, cpa, menu.colorpicker_open[6], cp.x, cp.y)
+					local oldclr = menu.colorpicker_open[4][1].Color
+					if menu.colorpicker_open[1][4] ~= nil then
+						set_oldcolor(oldclr.R * 255, oldclr.G * 255, oldclr.B * 255, menu.colorpicker_open[1][4])
+					else
+						set_oldcolor(oldclr.R * 255, oldclr.G * 255, oldclr.B * 255)
+					end
+				end
+			end
+
+			if menu:MouseInColorPicker(197, 91, 75, 40) then
+				menu.copied_clr = oldcolor.Color
+			end
+		else
+			for k, v in pairs(menu.multigroups) do
+				if menu.tabnames[menu.activetab] == k then
+					for k1, v1 in pairs(v) do
+						local c_pos = v1.drawn.click_pos
+						--local selected = v1.drawn.bar
+						local selected_pos = v1.drawn.barpos
+
+						for k2, v2 in pairs(v1.drawn.click_pos) do
+							if menu:MouseInMenu(v2.x, v2.y, v2.width, v2.height) then
+								for _k, _v in pairs(v1.vals) do
+									if _k == v2.name then
+										v1.vals[_k] = true
+									else
+										v1.vals[_k] = false
+									end
+								end
+
+								local settab = v2.num
+								for _k, _v in pairs(v1.drawn.bar) do
+									menu.postable[_v.postable][2] = selected_pos[settab].pos
+									_v.drawn.Size = Vector2.new(selected_pos[settab].length, 2)
+								end
+
+								for i, v in pairs(v1.drawn.nametext) do
+									if i == v2.num then
+										v.Color = RGB(255, 255, 255)
+									else
+										v.Color = THEME.text
+									end
+								end
+
+								menu:set_menu_visibility(true)
+								setActiveTab(menu.activetab)
+								menu:SetMenuPos(menu.x, menu.y)
+							end
+						end
+					end
+				end
+			end
+			local newdropbox_open
+			for k, v in pairs(menu.options) do
+				if menu.tabnames[menu.activetab] == k then
+					for k1, v1 in pairs(v) do
+						local pass = true
+						for k3, v3 in pairs(menu.multigroups) do
+							if k == k3 then
+								for k4, v4 in pairs(v3) do
+									for k5, v5 in pairs(v4.vals) do
+										if k1 == k5 then
+											pass = v5
+										end
+									end
+								end
+							end
+						end
+
+						if pass then
+							for k2, v2 in pairs(v1) do
+								if v2[2] == "toggle" and not menu.dropbox_open then
+									if menu:MouseInMenu(v2[3][1], v2[3][2], 30 + labelWidth(v2), 16) then
+										if v2[6] then
+											if menu:GetVal(
+													"Settings",
+													"Cheat Settings",
+													"Allow Unsafe Features"
+												) and v2[1] == false
+											then
+												v2[1] = true
+											else
+												v2[1] = false
+											end
+										else
+											v2[1] = not v2[1]
+										end
+										if not v2[1] then
+											for i = 0, 3 do
+												v2[4][i + 1].Color = ColorRange(i, {
+													[1] = { start = 0, color = THEME.panelTop },
+													[2] = { start = 3, color = THEME.panelDeep },
+												})
+											end
+										else
+											for i = 0, 3 do
+												v2[4][i + 1].Color = ColorRange(i, {
+													[1] = {
+														start = 0,
+														color = RGB(menu.mc[1], menu.mc[2], menu.mc[3]),
+													},
+													[2] = {
+														start = 3,
+														color = RGB(
+															menu.mc[1] - 40,
+															menu.mc[2] - 40,
+															menu.mc[3] - 40
+														),
+													},
+												})
+											end
+										end
+										--TogglePressed:Fire(k1, k2, v2)
+										FireEvent("bb_togglepressed", k1, k2, v2)
+									end
+									if v2[5] ~= nil then
+										if v2[5][2] == "keybind" then
+											if menu:MouseInMenu(v2[5][3][1], v2[5][3][2], 44, 16) then
+												v2[5][4][2].Color = RGB(menu.mc[1], menu.mc[2], menu.mc[3])
+												v2[5][5] = true
+											end
+										elseif v2[5][2] == "single colorpicker" then
+											if menu:MouseInMenu(v2[5][3][1], v2[5][3][2], 28, 14) then
+												v2[5][5] = true
+												menu.colorpicker_open = v2[5]
+												menu.colorpicker_open = v2[5]
+												if v2[5][1][4] ~= nil then
+													set_colorpicker(
+														true,
+														v2[5][1],
+														v2[5],
+														true,
+														v2[5][6],
+														LOCAL_MOUSE.x,
+														LOCAL_MOUSE.y + 36
+													)
+												else
+													set_colorpicker(
+														true,
+														v2[5][1],
+														v2[5],
+														false,
+														v2[5][6],
+														LOCAL_MOUSE.x,
+														LOCAL_MOUSE.y + 36
+													)
+												end
+											end
+										elseif v2[5][2] == "double colorpicker" then
+											for k3, v3 in pairs(v2[5][1]) do
+												if menu:MouseInMenu(v3[3][1], v3[3][2], 28, 14) then
+													v3[5] = true
+													menu.colorpicker_open = v3
+													menu.colorpicker_open = v3
+													if v3[1][4] ~= nil then
+														set_colorpicker(
+															true,
+															v3[1],
+															v3,
+															true,
+															v3[6],
+															LOCAL_MOUSE.x,
+															LOCAL_MOUSE.y + 36
+														)
+													else
+														set_colorpicker(
+															true,
+															v3[1],
+															v3,
+															false,
+															v3[6],
+															LOCAL_MOUSE.x,
+															LOCAL_MOUSE.y + 36
+														)
+													end
+												end
+											end
+										end
+									end
+								elseif v2[2] == "slider" and not menu.dropbox_open then
+									if menu:MouseInMenu(v2[7][1], v2[7][2], 22, 13) then
+										local stepval = 1
+										if v2.stepsize then
+											stepval = v2.stepsize
+										end
+										if menu:modkeydown("shift", "left") then
+											stepval = 0.1
+										end
+										if menu:MouseInMenu(v2[7][1], v2[7][2], 11, 13) then
+											v2[1] -= stepval
+										elseif menu:MouseInMenu(v2[7][1] + 11, v2[7][2], 11, 13) then
+											v2[1] += stepval
+										end
+
+										if v2[1] < v2[6][1] then
+											v2[1] = v2[6][1]
+										elseif v2[1] > v2[6][2] then
+											v2[1] = v2[6][2]
+										end
+										local decplaces = v2.decimal and string.rep("0", math.log(1 / v2.decimal) / math.log(10))
+										if decplaces and math.abs(v2[1]) < v2.decimal then
+											v2[1] = 0
+										end
+										v2[4][5].Text = v2.custom[v2[1]] or (v2[1] == math.floor(v2[1]) and v2.decimal) and tostring(v2[1]) .. "." .. decplaces .. v2[4][6] or tostring(v2[1]) .. v2[4][6]
+
+										for i = 1, 4 do
+											v2[4][i].Size = Vector2.new(
+												(v2[3][3] - 4) * ((v2[1] - v2[6][1]) / (v2[6][2] - v2[6][1])),
+												2
+											)
+										end
+									elseif menu:MouseInMenu(v2[3][1], v2[3][2], v2[3][3], 28) then
+										v2[5] = true
+									end
+								elseif v2[2] == "dropbox" then
+									if menu.dropbox_open then
+										if v2 ~= menu.dropbox_open then
+											continue
+										end
+									end
+									if menu:MouseInMenu(v2[3][1], v2[3][2], v2[3][3], 36) then
+										if not v2[5] then
+											set_dropboxthingy(
+												true,
+												v2[3][1] + menu.x + 1,
+												v2[3][2] + menu.y + 13,
+												v2[3][3],
+												v2[1],
+												v2[6]
+											)
+											v2[5] = true
+											newdropbox_open = v2
+										else
+											set_dropboxthingy(false, 400, 200, 160, 1, { "HI q", "HI q", "HI q" })
+											v2[5] = false
+											newdropbox_open = nil
+										end
+									elseif menu:MouseInMenu(v2[3][1], v2[3][2], v2[3][3], 24 * (#v2[6] + 1) + 3) and v2[5]
+									then
+										for i = 1, #v2[6] do
+											if menu:MouseInMenu(
+													v2[3][1],
+													v2[3][2] + 36 + ((i - 1) * 21),
+													v2[3][3],
+													21
+												)
+											then
+												v2[4][1].Text = v2[6][i]
+												v2[1] = i
+												set_dropboxthingy(false, 400, 200, 160, 1, { "HI q", "HI q", "HI q" })
+												v2[5] = false
+												newdropbox_open = nil
+											end
+										end
+
+										if v2 == menu.options["Settings"]["Configuration"]["Configs"] then
+											local textbox = menu.options["Settings"]["Configuration"]["ConfigName"]
+											local relconfigs = GetConfigs()
+											textbox[1] = relconfigs[menu.options["Settings"]["Configuration"]["Configs"][1]]
+											textbox[4].Text = textbox[1]
+										end
+									end
+								elseif v2[2] == "combobox" then
+									if menu.dropbox_open then
+										if v2 ~= menu.dropbox_open then
+											continue
+										end
+									end
+									if menu:MouseInMenu(v2[3][1], v2[3][2], v2[3][3], 36) then
+										if not v2[5] then
+											set_comboboxthingy(
+												true,
+												v2[3][1] + menu.x + 1,
+												v2[3][2] + menu.y + 13,
+												v2[3][3],
+												v2[1],
+												v2[6]
+											)
+											v2[5] = true
+											newdropbox_open = v2
+										else
+											set_dropboxthingy(false, 400, 200, 160, 1, { "HI q", "HI q", "HI q" })
+											v2[5] = false
+											newdropbox_open = nil
+										end
+									elseif menu:MouseInMenu(v2[3][1], v2[3][2], v2[3][3], 24 * (#v2[1] + 1) + 3) and v2[5]
+									then
+										for i = 1, #v2[1] do
+											if menu:MouseInMenu(
+													v2[3][1],
+													v2[3][2] + 36 + ((i - 1) * 22),
+													v2[3][3],
+													23
+												)
+											then
+												v2[1][i][2] = not v2[1][i][2]
+												local textthing = ""
+												for k, v in pairs(v2[1]) do
+													if v[2] then
+														if textthing == "" then
+															textthing = v[1]
+														else
+															textthing = textthing .. ", " .. v[1]
+														end
+													end
+												end
+												textthing = textthing ~= "" and textthing or "None"
+												if string.len(textthing) > 25 then
+													textthing = string_cut(textthing, 25)
+												end
+												v2[4][1].Text = textthing
+												set_comboboxthingy(
+													true,
+													v2[3][1] + menu.x + 1,
+													v2[3][2] + menu.y + 13,
+													v2[3][3],
+													v2[1],
+													v2[6]
+												)
+											end
+										end
+									end
+								elseif v2[2] == "button" and not menu.dropbox_open then
+									if menu:MouseInMenu(v2[3][1], v2[3][2], v2[3][3], 22) then
+										if not v2[1] then
+											buttonpressed(v2)
+											if k2 == "Unload Cheat" then
+												return
+											end
+											for i = 0, 8 do
+												v2[4][i + 1].Color = ColorRange(i, {
+													[1] = { start = 0, color = THEME.panelBody },
+													[2] = { start = 8, color = THEME.panelTop },
+												})
+											end
+											v2[1] = true
+										end
+									end
+								elseif v2[2] == "textbox" and not menu.dropbox_open then
+									if menu:MouseInMenu(v2[3][1], v2[3][2], v2[3][3], 22) then
+										if not v2[5] then
+											menu.textboxopen = v2
+
+											v2[4].Color = RGB(menu.mc[1], menu.mc[2], menu.mc[3])
+											v2[5] = true
+										end
+									end
+								elseif v2[2] == "list" then
+									--[[
+									menu.options[v.name][v1.name][v2.name] = {}
+									menu.options[v.name][v1.name][v2.name][4] = Draw:List(v2.name, v1.x + 8, v1.y + y_pos, v1.width - 16, v2.size, v2.columns, tabz[k])
+									menu.options[v.name][v1.name][v2.name][1] = nil
+									menu.options[v.name][v1.name][v2.name][2] = v2.type
+									menu.options[v.name][v1.name][v2.name][3] = 1
+									menu.options[v.name][v1.name][v2.name][5] = {}
+									menu.options[v.name][v1.name][v2.name][6] = v2.size
+									menu.options[v.name][v1.name][v2.name][7] = v2.columns
+									menu.options[v.name][v1.name][v2.name][8] = {v1.x + 8, v1.y + y_pos, v1.width - 16}
+									]]
+									--
+									if #v2[5] > v2[6] then
+										for i = 1, v2[6] do
+											if menu:MouseInMenu(v2[8][1], v2[8][2] + (i * 22) - 5, v2[8][3], 22)
+											then
+												if v2[1] == tostring(v2[5][i + v2[3] - 1][1][1]) then
+													v2[1] = nil
+												else
+													v2[1] = tostring(v2[5][i + v2[3] - 1][1][1])
+												end
+											end
+										end
+									else
+										for i = 1, #v2[5] do
+											if menu:MouseInMenu(v2[8][1], v2[8][2] + (i * 22) - 5, v2[8][3], 22)
+											then
+												if v2[1] == tostring(v2[5][i + v2[3] - 1][1][1]) then
+													v2[1] = nil
+												else
+													v2[1] = tostring(v2[5][i + v2[3] - 1][1][1])
+												end
+											end
+										end
+									end
+								end
+							end
+						end
+					end
+				end
+			end
+			menu.dropbox_open = newdropbox_open
+		end
+		for k, v in pairs(menu.options) do
+			for k1, v1 in pairs(v) do
+				for k2, v2 in pairs(v1) do
+					if v2[2] == "toggle" then
+						if v2[6] then
+							if not menu:GetVal("Settings", "Cheat Settings", "Allow Unsafe Features") then
+								v2[1] = false
+								for i = 0, 3 do
+									v2[4][i + 1].Color = ColorRange(i, {
+										[1] = { start = 0, color = THEME.panelTop },
+										[2] = { start = 3, color = THEME.panelDeep },
+									})
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+		if menu.open then
+			if menu.options["Settings"]["Cheat Settings"]["Menu Accent"][1] then
+				local clr = menu.options["Settings"]["Cheat Settings"]["Menu Accent"][5][1]
+				menu.mc = { clr[1], clr[2], clr[3] }
+			else
+				menu.mc = A()
+			end
+			menu:set_menu_clr(menu.mc[1], menu.mc[2], menu.mc[3])
+
+			local wme = menu:GetVal("Settings", "Cheat Settings", "Watermark")
+			for k, v in pairs(menu.watermark.rect) do
+				v.Visible = wme
+			end
+			menu.watermark.text[1].Visible = wme
+		end
+	end
+
+	local function mousebutton1upfunc()
+		cp.dragging_m = false
+		cp.dragging_r = false
+		cp.dragging_b = false
+		for k, v in pairs(menu.options) do
+			if menu.tabnames[menu.activetab] == k then
+				for k1, v1 in pairs(v) do
+					for k2, v2 in pairs(v1) do
+						if v2[2] == "slider" and v2[5] then
+							v2[5] = false
+						end
+						if v2[2] == "button" and v2[1] then
+							for i = 0, 8 do
+								v2[4][i + 1].Color = ColorRange(i, {
+									[1] = { start = 0, color = THEME.panelTop },
+									[2] = { start = 8, color = THEME.panelBody },
+								})
+							end
+							v2[1] = false
+						end
+					end
+				end
+			end
+		end
+	end
+
+	local clickspot_x, clickspot_y, original_menu_x, original_menu_y = 0, 0, 0, 0
+
+	menu.connections.mwf = LOCAL_MOUSE.WheelForward:Connect(function()
+		if menu.open then
+			for k, v in pairs(menu.options) do
+				if menu.tabnames[menu.activetab] == k then
+					for k1, v1 in pairs(v) do
+						for k2, v2 in pairs(v1) do
+							if v2[2] == "list" then
+								if v2[3] > 1 then
+									v2[3] -= 1
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+	end)
+
+	menu.connections.mwb = LOCAL_MOUSE.WheelBackward:Connect(function()
+		if menu.open then
+			for k, v in pairs(menu.options) do
+				if menu.tabnames[menu.activetab] == k then
+					for k1, v1 in pairs(v) do
+						for k2, v2 in pairs(v1) do
+							if v2[2] == "list" then
+								if v2[5][v2[3] + v2[6]] ~= nil then
+									v2[3] += 1
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+	end)
+
+	function menu:set_menu_alphaparency(transparency)
+		for k, v in pairs(bbmouse) do
+			v.Transparency = transparency / 255
+		end
+		for k, v in pairs(bbmenu) do
+			v.Transparency = transparency / 255
+		end
+		for k, v in pairs(tabz[menu.activetab]) do
+			v.Transparency = transparency / 255
+		end
+	end
+
+	function menu:set_menu_visibility(visible)
+		for k, v in pairs(bbmouse) do
+			v.Visible = visible
+		end
+		for k, v in pairs(bbmenu) do
+			v.Visible = visible
+		end
+		for k, v in pairs(tabz[menu.activetab]) do
+			v.Visible = visible
+		end
+
+		if visible then
+			for k, v in pairs(menu.multigroups) do
+				if menu.tabnames[menu.activetab] == k then
+					for k1, v1 in pairs(v) do
+						for k2, v2 in pairs(v1.vals) do
+							for k3, v3 in pairs(menu.mgrouptabz[k][k2]) do
+								v3.Visible = v2
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+
+	menu:set_menu_alphaparency(0)
+	menu:set_menu_visibility(false)
+	menu.lastActive = true
+	menu.open = false
+	menu.windowactive = true
+	menu.connections.mousemoved = MouseMoved:connect(function(b)
+		menu.windowactive = iswindowactive() or b
+	end)
+
+	-- Soft falling snow, drawn inside the menu rect.
+	-- Circles with NumSides 12, varying radius and alpha -- round anti-aliased dots
+	-- that drift sideways, not square pixel flakes. Positions are kept in menu space
+	-- and added to menu.x/menu.y each frame, so the snow follows the window when you
+	-- drag it and hides when the menu closes. Note Drawing transparency is inverted
+	-- here, same as the rest of this file: 1 is opaque, 0 is invisible.
+	local Snow = {}
+	do
+		local flakes, elapsed, hidden = {}, 0, false
+
+		function Snow.destroy()
+			for i = #flakes, 1, -1 do
+				pcall(function() flakes[i].d:Remove() end)
+				flakes[i] = nil
+			end
+		end
+
+		function Snow.build()
+			Snow.destroy()
+			if not THEME.snow.on then
+				return
+			end
+			local ice = THEME.ice
+			local count = THEME.snow.count
+			if THEME.mobile.halveSnow and INPUT_SERVICE.TouchEnabled then
+				count = math.floor(count / 2)
+			end
+			for i = 1, count do
+				local depth = math.random() -- 0 far and faint, 1 near and quick
+				local flake = Drawing.new("Circle")
+				flake.Filled = true
+				flake.NumSides = 12
+				flake.Thickness = 1
+				flake.Visible = false
+				flake.Radius = 0.8 + depth * 1.9
+				flake.Transparency = 0.42 + depth * 0.5
+				flake.Color = Color3.fromRGB(
+					clamp(ice[1] + math.random(-14, 6), 0, 255),
+					clamp(ice[2] + math.random(-8, 6), 0, 255),
+					clamp(ice[3] + math.random(-4, 4), 0, 255)
+				)
+				flakes[i] = {
+					d = flake,
+					x = math.random() * menu.w,
+					y = math.random() * menu.h,
+					fall = THEME.snow.speed * (0.45 + depth),
+					sway = THEME.snow.sway * (0.3 + depth),
+					rate = 0.6 + math.random() * 1.1,
+					phase = math.random() * 6.2831853,
+				}
+			end
+		end
+
+		function Snow.step(dt)
+			local count = #flakes
+			if count == 0 then
+				return
+			end
+			if menu.open and not menu.fading and not menu.unloaded then
+				elapsed = elapsed + dt
+				hidden = false
+				for i = 1, count do
+					local f = flakes[i]
+					f.y = f.y + f.fall * dt
+					if f.y > menu.h - 2 then
+						f.y = -2
+						f.x = math.random() * menu.w
+					end
+					local x = clamp(f.x + math.sin(elapsed * f.rate + f.phase) * f.sway, 2, menu.w - 2)
+					f.d.Position = Vector2.new(menu.x + x, menu.y + f.y)
+					f.d.Visible = true
+				end
+			elseif not hidden then
+				hidden = true
+				for i = 1, count do
+					flakes[i].d.Visible = false
+				end
+			end
+		end
+	end
+
+	Snow.build()
+
+	-- Touch toggle. There is no RightShift on a phone, so without this the menu
+	-- cannot be opened at all on mobile. A round button that can be dragged out of
+	-- the way; a press that travels more than 8px is a drag, not a tap. This is the
+	-- only Instance the library creates -- everything else is Drawing -- so if the
+	-- executor will not give us a GUI parent it fails quietly and desktop is
+	-- unaffected.
+	local MobileButton = {}
+	do
+		local gui, conns = nil, {}
+
+		function MobileButton.destroy()
+			for i = #conns, 1, -1 do
+				pcall(function() conns[i]:Disconnect() end)
+				conns[i] = nil
+			end
+			if gui then
+				pcall(function() gui:Destroy() end)
+				gui = nil
+			end
+		end
+
+		function MobileButton.build()
+			MobileButton.destroy()
+			if not THEME.mobile.toggleButton or not INPUT_SERVICE.TouchEnabled then
+				return
+			end
+
+			local ok = pcall(function()
+				local size = THEME.mobile.buttonSize
+				gui = Instance.new("ScreenGui")
+				gui.Name = "snowfall"
+				gui.ResetOnSpawn = false
+				gui.IgnoreGuiInset = true
+				gui.DisplayOrder = 10
+				gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+				gui.Parent = (gethui and gethui()) or game:GetService("CoreGui")
+
+				local button = Instance.new("TextButton")
+				button.Size = UDim2.fromOffset(size, size)
+				button.Position = UDim2.new(0, 18, 0.5, -size / 2)
+				button.BackgroundColor3 = THEME.panelBody
+				button.BackgroundTransparency = 0.12
+				button.BorderSizePixel = 0
+				button.AutoButtonColor = false
+				button.Text = "\u{2744}"
+				button.TextColor3 = THEME.accentC
+				button.TextSize = math.floor(size * 0.5)
+				button.Font = Enum.Font.GothamBold
+				button.Parent = gui
+
+				local corner = Instance.new("UICorner")
+				corner.CornerRadius = UDim.new(1, 0)
+				corner.Parent = button
+
+				local stroke = Instance.new("UIStroke")
+				stroke.Color = THEME.accentC
+				stroke.Thickness = 2
+				stroke.Transparency = 0.3
+				stroke.Parent = button
+
+				local held, startInput, startPos, travelled
+
+				conns[#conns + 1] = button.InputBegan:Connect(function(input)
+					if
+						input.UserInputType == Enum.UserInputType.Touch
+						or input.UserInputType == Enum.UserInputType.MouseButton1
+					then
+						held, startInput, startPos, travelled = input, input.Position, button.Position, 0
+						stroke.Transparency = 0
+					end
+				end)
+
+				conns[#conns + 1] = INPUT_SERVICE.InputChanged:Connect(function(input)
+					if not held then
+						return
+					end
+					if input == held or input.UserInputType == Enum.UserInputType.MouseMovement then
+						local delta = input.Position - startInput
+						travelled = math.max(travelled, math.abs(delta.X) + math.abs(delta.Y))
+						button.Position = UDim2.new(
+							startPos.X.Scale,
+							startPos.X.Offset + delta.X,
+							startPos.Y.Scale,
+							startPos.Y.Offset + delta.Y
+						)
+					end
+				end)
+
+				conns[#conns + 1] = INPUT_SERVICE.InputEnded:Connect(function(input)
+					if not held or input ~= held then
+						return
+					end
+					stroke.Transparency = 0.3
+					if travelled < 8 and not menu.fading and not menu.unloaded then
+						-- same path RightShift takes: the render loop resolves the fade
+						menu.fading = true
+						menu.fadestart = tick()
+					end
+					held = nil
+				end)
 			end)
-			if action.Callback then
-				action.Callback()
+
+			if not ok then
+				MobileButton.destroy()
 			end
-		end }
-	end
-	group:AddButtons(buttons)
-	fade(shadeFrame, true)
-end
-
-----------------------------------------------------------------------
--- Configs
-----------------------------------------------------------------------
-
-local function configPath(folder, name)
-	-- Letters, digits, space, - and _ only, so a name can never leave the folder.
-	name = string.match(string.gsub(tostring(name or ""), "[^%w%-_ ]", ""), "^%s*(.-)%s*$")
-	if name == "" then
-		return nil
-	end
-	return folder .. "/" .. name .. ".json"
-end
-
-function Window:SaveConfig(name)
-	if not hasFiles then
-		return false, "File access is not available here"
-	end
-	local path = configPath(self._folder, name)
-	if not path then
-		return false, "Enter a config name"
-	end
-	local flags = {}
-	for _, el in elements do
-		if not el.NoSave then
-			local value = el.Value
-			if el._save then
-				value = el:_save()
-			elseif value == nil then
-				value = { __none = true } -- JSON objects cannot hold nil
-			end
-			flags[el.Flag] = value
 		end
 	end
-	local ok, err = pcall(function()
-		ensureFolder(self._folder)
-		env.writefile(path, HttpService:JSONEncode({ version = 2, flags = flags }))
-	end)
-	return ok, not ok and tostring(err) or nil
-end
 
-function Window:LoadConfig(name)
-	local path = hasFiles and configPath(self._folder, name)
-	if not path or not env.isfile(path) then
-		return false, "Config not found"
-	end
-	local ok, data = pcall(function()
-		return HttpService:JSONDecode(env.readfile(path))
-	end)
-	if not ok or type(data) ~= "table" or type(data.flags) ~= "table" then
-		return false, "Config file is damaged"
-	end
-	for _, el in elements do
-		local value = data.flags[el.Flag]
-		if value == nil or el.NoSave then
-			continue
-		elseif el._load then
-			el:_load(value)
-		elseif type(value) == "table" and value.__none then
-			el:Set(nil)
+	MobileButton.build()
+
+	local function renderSteppedMenu(fdt)
+		mouseCache = nil
+		menu.dt = fdt
+		if menu.unloaded then
+			return
+		end
+		Snow.step(fdt)
+		SCREEN_SIZE = Camera.ViewportSize
+		-- i pasted the old menu working ingame shit from the old source nate pls fix ty
+		-- this is the really shitty alive check that we've been using since day one
+		-- removed it :DDD
+		-- im keepin all of our comments they're fun to look at
+		-- i wish it showed comment dates that would be cool
+		-- nah that would suck fk u (comment made on 3/4/2021 3:35 pm est by bitch)
+
+		if menu.lastActive ~= menu.windowactive then
+			setfpscap(menu.windowactive and (maxfps or 144) or 15)
+		end
+
+		menu.lastActive = menu.windowactive
+		for button, time in next, buttonsInQue do
+			if time and tick() - time < doubleclickDelay then
+				button[4].text.Color = RGB(menu.mc[1], menu.mc[2], menu.mc[3])
+				button[4].text.Text = "Confirm?"
+			else
+				button[4].text.Color = Color3.new(1, 1, 1)
+				button[4].text.Text = button.name
+			end
+		end
+		-- Cursor ownership, one block, one owner.
+		--
+		-- This used to be a single line asserting MouseBehavior every frame: Default
+		-- while the menu was open, LockCenter while it was closed. Closing the menu
+		-- therefore pinned the cursor to the centre of the screen and re-pinned it
+		-- every frame, so nothing could free it -- that is the cursor lock. LockCenter
+		-- is a first-person assumption and wrong for this game regardless.
+		--
+		-- Now the menu borrows the cursor while it is up and hands it back when it
+		-- goes away, and writes nothing at all in between. Only where a mouse exists:
+		-- a touch device has no pointer to borrow.
+		if Platform.hasMouse() then
+			if menu.open or menu.fading then
+				if not menu.tookCursor then
+					menu.tookCursor = true
+					menu.prevMouseBehavior = INPUT_SERVICE.MouseBehavior
+					menu.prevMouseIcon = INPUT_SERVICE.MouseIconEnabled
+				end
+				-- re-asserted, because the game competes for both while we hold them
+				if INPUT_SERVICE.MouseBehavior ~= Enum.MouseBehavior.Default then
+					INPUT_SERVICE.MouseBehavior = Enum.MouseBehavior.Default
+				end
+				if INPUT_SERVICE.MouseIconEnabled then
+					INPUT_SERVICE.MouseIconEnabled = false
+				end
+			elseif menu.tookCursor then
+				menu:release_cursor()
+			end
+		end
+        --[[ if menu.open then
+			if client.char.alive then
+				INPUT_SERVICE.MouseBehavior = Enum.MouseBehavior.Default
+			else
+				INPUT_SERVICE.MouseIconEnabled = false
+			end
 		else
-			el:Set(value)
-		end
-	end
-	return true
-end
-
-function Window:DeleteConfig(name)
-	local path = hasFiles and configPath(self._folder, name)
-	if not path or not env.isfile(path) then
-		return false, "Config not found"
-	end
-	return (pcall(env.delfile, path))
-end
-
-function Window:ListConfigs()
-	local names = {}
-	if hasFiles and env.isfolder(self._folder) then
-		for _, path in env.listfiles(self._folder) do
-			local name = string.match(path, "([^/\\]+)%.json$")
-			if name then
-				table.insert(names, name)
+			if client.char.alive then
+				INPUT_SERVICE.MouseBehavior = Enum.MouseBehavior.LockCenter
+				INPUT_SERVICE.MouseIconEnabled = false
+			else
+				INPUT_SERVICE.MouseBehavior = Enum.MouseBehavior.Default
+				INPUT_SERVICE.MouseIconEnabled = true
+			end
+		end ]]
+		if menu.open then
+			if menu.backspaceheld then
+				local dt = tick() - menu.backspacetime
+				if dt > 0.4 then
+					menu.backspaceflags += 1
+					if menu.backspaceflags % 5 == 0 then
+						local textbox = menu.textboxopen
+						textbox[1] = string.sub(textbox[1], 0, #textbox[1] - 1)
+						textbox[4].Text = textbox[1] .. "|"
+					end
+				end
 			end
 		end
-		table.sort(names)
-	end
-	return names
-end
+		if menu.fading then
+			if menu.open then
+				local timesincefade = tick() - menu.fadestart
+				local fade_amount = 255 - math.floor((timesincefade * 10) * 255)
+				set_plusminus(0, 20, 20)
+				menu:set_menu_alphaparency(fade_amount)
+				if fade_amount <= 0 then
+					menu.open = false
+					menu.fading = false
+					menu:set_menu_alphaparency(0)
+					menu:set_menu_visibility(false)
+				else
+					menu:set_menu_alphaparency(fade_amount)
+				end
+			else
+				menu:set_menu_visibility(true)
+				setActiveTab(menu.activetab)
+				local timesincefade = tick() - menu.fadestart
+				local fade_amount = math.floor((timesincefade * 10) * 255)
+				menu.fadeamount = fade_amount
+				menu:set_menu_alphaparency(fade_amount)
+				if fade_amount >= 255 then
+					menu.open = true
+					menu.fading = false
+					menu:set_menu_alphaparency(255)
+				else
+					menu:set_menu_alphaparency(fade_amount)
+				end
+			end
+		end
+		menu:set_mouse_pos(LOCAL_MOUSE.x, LOCAL_MOUSE.y)
+		set_tooltip(nil, nil, nil, false, fdt)
+		if menu.open or menu.fading then
+			set_plusminus(0, 20, 20)
+			for k, v in pairs(menu.options) do
+				if menu.tabnames[menu.activetab] == k then
+					for k1, v1 in pairs(v) do
+						local pass = true
+						for k3, v3 in pairs(menu.multigroups) do
+							if k == k3 then
+								for k4, v4 in pairs(v3) do
+									for k5, v5 in pairs(v4.vals) do
+										if k1 == k5 then
+											pass = v5
+										end
+									end
+								end
+							end
+						end
 
--- Pass nil to turn autoload off.
-function Window:SetAutoload(name)
-	if hasFiles and env.isfolder(self._folder) then
-		env.writefile(self._folder .. "/autoload.txt", name or "")
-	end
-end
+						if pass then
+							for k2, v2 in pairs(v1) do
+								if v2[2] == "toggle" then
+									if not menu.dropbox_open and not menu.colorpicker_open then
+										if menu.open and menu:MouseInMenu(v2[3][1], v2[3][2], 30 + labelWidth(v2), 16)
+										then
+											if v2.tooltip then
+												set_tooltip(
+													menu.x + v2[3][1],
+													menu.y + v2[3][2] + 18,
+													v2.tooltip,
+													true,
+													fdt * 2--[[this is really fucking stupid]]
+												)
+											end
+										end
+									end
+								elseif v2[2] == "slider" then
+									if v2[5] then
+										local new_val = (v2[6][2] - v2[6][1])  * (
+												(
+													LOCAL_MOUSE.x
+													- menu.x
+													- v2[3][1]
+												) / v2[3][3]
+											)
+										v2[1] = (
+												not v2.decimal and math.floor(new_val) or math.floor(new_val / v2.decimal) * v2.decimal
+											) + v2[6][1]
+										if v2[1] < v2[6][1] then
+											v2[1] = v2[6][1]
+										elseif v2[1] > v2[6][2] then
+											v2[1] = v2[6][2]
+										end
+										local decplaces = v2.decimal and string.rep("0", math.log(1 / v2.decimal) / math.log(10))
+										if decplaces and math.abs(v2[1]) < v2.decimal then
+											v2[1] = 0
+										end
 
--- Call once, after every element has been created.
-function Window:LoadAutoload()
-	local path = self._folder .. "/autoload.txt"
-	if hasFiles and env.isfile(path) then
-		local name = env.readfile(path)
-		if name ~= "" then
-			return self:LoadConfig(name)
+										v2[4][5].Text = v2.custom[v2[1]] or (v2[1] == math.floor(v2[1]) and v2.decimal) and tostring(v2[1]) .. "." .. decplaces .. v2[4][6] or tostring(v2[1]) .. v2[4][6]
+										for i = 1, 4 do
+											v2[4][i].Size = Vector2.new(
+												(v2[3][3] - 4) * ((v2[1] - v2[6][1]) / (v2[6][2] - v2[6][1])),
+												2
+											)
+										end
+										set_plusminus(1, v2[7][1], v2[7][2])
+									else
+										if not menu.dropbox_open then
+											if menu:MouseInMenu(v2[3][1], v2[3][2], v2[3][3], 28) then
+												if menu:MouseInMenu(v2[7][1], v2[7][2], 22, 13) then
+													if menu:MouseInMenu(v2[7][1], v2[7][2], 11, 13) then
+														set_plusminus(2, v2[7][1], v2[7][2])
+													elseif menu:MouseInMenu(v2[7][1] + 11, v2[7][2], 11, 13) then
+														set_plusminus(3, v2[7][1], v2[7][2])
+													end
+												else
+													set_plusminus(1, v2[7][1], v2[7][2])
+												end
+											end
+										end
+									end
+								elseif v2[2] == "list" then
+									for k3, v3 in pairs(v2[4].liststuff) do
+										for i, v4 in ipairs(v3) do
+											for i1, v5 in ipairs(v4) do
+												v5.Visible = false
+											end
+										end
+									end
+									for i = 1, v2[6] do
+										if v2[5][i + v2[3] - 1] ~= nil then
+											for i1 = 1, v2[7] do
+												v2[4].liststuff.words[i][i1].Text = v2[5][i + v2[3] - 1][i1][1]
+												v2[4].liststuff.words[i][i1].Visible = true
+
+												if v2[5][i + v2[3] - 1][i1][1] == v2[1] and i1 == 1 then
+													if menu.options["Settings"]["Cheat Settings"]["Menu Accent"][1]
+													then
+														local clr = menu.options["Settings"]["Cheat Settings"]["Menu Accent"][5][1]
+														v2[4].liststuff.words[i][i1].Color = RGB(clr[1], clr[2], clr[3])
+													else
+														v2[4].liststuff.words[i][i1].Color = RGB(menu.mc[1], menu.mc[2], menu.mc[3])
+													end
+												else
+													v2[4].liststuff.words[i][i1].Color = v2[5][i + v2[3] - 1][i1][2]
+												end
+											end
+											for k3, v3 in pairs(v2[4].liststuff.rows[i]) do
+												v3.Visible = true
+											end
+										elseif v2[3] > 1 then
+											v2[3] -= 1
+										end
+									end
+									if v2[3] == 1 then
+										for k3, v3 in pairs(v2[4].uparrow) do
+											if v3.Visible then
+												v3.Visible = false
+											end
+										end
+									else
+										for k3, v3 in pairs(v2[4].uparrow) do
+											if not v3.Visible then
+												v3.Visible = true
+												menu:SetMenuPos(menu.x, menu.y)
+											end
+										end
+									end
+									if v2[5][v2[3] + v2[6]] == nil then
+										for k3, v3 in pairs(v2[4].downarrow) do
+											if v3.Visible then
+												v3.Visible = false
+											end
+										end
+									else
+										for k3, v3 in pairs(v2[4].downarrow) do
+											if not v3.Visible then
+												v3.Visible = true
+												menu:SetMenuPos(menu.x, menu.y)
+											end
+										end
+									end
+								end
+							end
+						end
+					end
+				end
+			end
+			menu.inmenu = LOCAL_MOUSE.x > menu.x and LOCAL_MOUSE.x < menu.x + menu.w and LOCAL_MOUSE.y > menu.y - 32 and LOCAL_MOUSE.y < menu.y + menu.h
+			menu.inmiddlemenu = LOCAL_MOUSE.x > menu.x + 9 and LOCAL_MOUSE.x < menu.x + menu.w - 9 and LOCAL_MOUSE.y > menu.y - 9 and LOCAL_MOUSE.y < menu.y + menu.h - 47
+			if (
+					--[[(
+						LOCAL_MOUSE.x > menu.x and LOCAL_MOUSE.x < menu.x + menu.w and LOCAL_MOUSE.y > menu.y - 32 and LOCAL_MOUSE.y < menu.y - 11
+					)]]
+					(
+						menu.inmenu and 
+						not menu.inmiddlemenu
+					) or menu.dragging
+				) and not menu.dontdrag
+			then
+				if menu.mousedown then
+					if not menu.dragging then
+						clickspot_x = LOCAL_MOUSE.x
+						clickspot_y = LOCAL_MOUSE.y - 36 original_menu_X = menu.x original_menu_y = menu.y
+						menu.dragging = true
+					end
+					menu.x = (original_menu_X - clickspot_x) + LOCAL_MOUSE.x
+					menu.y = (original_menu_y - clickspot_y) + LOCAL_MOUSE.y - 36
+					if menu.y < 0 then
+						menu.y = 0
+					end
+					if menu.x < -menu.w / 4 * 3 then
+						menu.x = -menu.w / 4 * 3
+					end
+					if menu.x + menu.w / 4 > SCREEN_SIZE.x then
+						menu.x = SCREEN_SIZE.x - menu.w / 4
+					end
+					if menu.y > SCREEN_SIZE.y - 20 then
+						menu.y = SCREEN_SIZE.y - 20
+					end
+					menu:SetMenuPos(menu.x, menu.y)
+				else
+					menu.dragging = false
+				end
+			elseif menu.mousedown then
+				menu.dontdrag = true
+			elseif not menu.mousedown then
+				menu.dontdrag = false
+			end
+			if menu.colorpicker_open then
+				if cp.dragging_m then
+					set_dragbar_m(
+						clamp(LOCAL_MOUSE.x, cp.x + 12, cp.x + 167) - 2,
+						clamp(LOCAL_MOUSE.y + 36, cp.y + 25, cp.y + 180) - 2
+					)
+
+					cp.hsv.s = (clamp(LOCAL_MOUSE.x, cp.x + 12, cp.x + 167) - cp.x - 12) / 155
+					cp.hsv.v = 1 - ((clamp(LOCAL_MOUSE.y + 36, cp.y + 23, cp.y + 178) - cp.y - 23) / 155)
+					newcolor.Color = Color3.fromHSV(cp.hsv.h, cp.hsv.s, cp.hsv.v)
+				elseif cp.dragging_r then
+					set_dragbar_r(cp.x + 175, clamp(LOCAL_MOUSE.y + 36, cp.y + 23, cp.y + 178))
+
+					maincolor.Color = Color3.fromHSV(
+							1 - ((clamp(LOCAL_MOUSE.y + 36, cp.y + 23, cp.y + 178) - cp.y - 23) / 155),
+							1,
+							1
+						)
+
+					cp.hsv.h = 1 - ((clamp(LOCAL_MOUSE.y + 36, cp.y + 23, cp.y + 178) - cp.y - 23) / 155)
+					newcolor.Color = Color3.fromHSV(cp.hsv.h, cp.hsv.s, cp.hsv.v)
+				elseif cp.dragging_b then
+					set_dragbar_b(clamp(LOCAL_MOUSE.x, cp.x + 10, cp.x + 168), cp.y + 188)
+					newcolor.Transparency = (clamp(LOCAL_MOUSE.x, cp.x + 10, cp.x + 168) - cp.x - 10) / 158
+					cp.hsv.a = math.floor(((clamp(LOCAL_MOUSE.x, cp.x + 10, cp.x + 168) - cp.x - 10) / 158) * 255)
+				else
+					local setvisnew = menu:MouseInColorPicker(197, 37, 75, 40)
+					for i, v in ipairs(newcopy) do
+						v.Visible = setvisnew
+					end
+
+					local setvisold = menu:MouseInColorPicker(197, 91, 75, 40)
+					for i, v in ipairs(oldcopy) do
+						v.Visible = setvisold
+					end
+				end
+			end
+		else
+			menu.dragging = false
 		end
 	end
-	return false
-end
 
-----------------------------------------------------------------------
--- Settings tab
-----------------------------------------------------------------------
+	menu.connections.inputstart = INPUT_SERVICE.InputBegan:Connect(function(input)
+		mouseCache = nil
+		if menu then
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				menu.mousedown = true
+				if menu.open and not menu.fading then
+					mousebutton1downfunc()
+				end
+			elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
+				if menu.open and not menu.fading then
+					mousebutton2downfunc()
+				end
+			end
 
-local THEME_LABELS = {
-	{ "ElementBackground", "Element Background" }, { "SelectedText", "Selected Text" }, { "PageHolder", "Page Holder Background" },
-	{ "UnselectedText", "Unselected Text" }, { "LowerGradient", "Lower Gradient" }, { "Outline", "Outline" },
-	{ "PageBackground", "Page Background" }, { "Background", "Background" }, { "UpperGradient", "Upper Gradient" }, { "Accent", "Accent" },
-}
+			if input.UserInputType == Enum.UserInputType.Keyboard then
+				if input.KeyCode.Name:match("Shift") then
+					local kcn = input.KeyCode.Name
+					local direction = kcn:split("Shift")[1]
+					menu.modkeys.shift.direction = direction:lower()
+				end
+				if input.KeyCode.Name:match("Alt") then
+					local kcn = input.KeyCode.Name
+					local direction = kcn:split("Alt")[1]
+					menu.modkeys.alt.direction = direction:lower()
+				end
+			end
+			if not menu then
+				return
+			end -- this fixed shit with unload
+			menu:InputBeganMenu(input)
+			menu:InputBeganKeybinds(input)
+			if menu.open then
+				if menu.tabnames[menu.activetab] == "Settings" then
+					bbmenu[27].Text = menu:GetVal("Settings", "Cheat Settings", "Custom Menu Name") and menu:GetVal("Settings", "Cheat Settings", "MenuName") or THEME.name
 
--- Adds a ready-made tab: configs, menu behaviour, HUD and theme colors.
-function Window:AddSettingsTab(name)
-	local tab = self:AddTab(name or "Settings")
+					menu.watermark.text[1].Text = menu.options["Settings"]["Cheat Settings"]["MenuName"][1]
+						.. menu.watermark.textString
 
-	local configs = tab:AddLeftGroupbox("Configuration")
-	if hasFiles then
-		local listing = configs:AddList("QuartzConfigList", { Text = "Configs", Values = self:ListConfigs(), Rows = 6, NoSave = true, AllowNull = true })
-		local nameBox = configs:AddInput("QuartzConfigName", { Text = "Config Name:", Placeholder = "Type config name here...", NoSave = true })
-		listing:OnChanged(function(value)
-			nameBox:Set(value or "")
-		end)
-		local function report(message, ok, err)
-			Library:Notify({ Content = ok and message or err or "Something went wrong", Type = ok and "Info" or "Danger", Duration = 3 })
-			listing:SetValues(self:ListConfigs())
+					for i, v in ipairs(menu.watermark.rect) do
+						local len = #menu.watermark.text[1].Text * 7 + 10
+						if i == #menu.watermark.rect then
+							len += 2
+						end
+						v.Size = Vector2.new(len, v.Size.y)
+					end
+				end
+			end
 		end
-		local function target()
-			return nameBox.Value
-		end
-		configs:AddButtons({
-			{ Text = "Save", Callback = function() report("Saved config " .. target(), self:SaveConfig(target())) end },
-			{ Text = "Load", Callback = function() report("Loaded config " .. target(), self:LoadConfig(target())) end },
-		})
-		configs:AddButtons({
-			{ Text = "Delete", Confirm = true, Callback = function() report("Deleted config " .. target(), self:DeleteConfig(target())) end },
-			{ Text = "Refresh", Callback = function() listing:SetValues(self:ListConfigs()) end },
-		})
-		configs:AddButton({ Text = "Load Selected On Start", Callback = function()
-			self:SetAutoload(listing.Value)
-			Library:Notify({ Content = listing.Value and listing.Value .. " will load on start" or "Load on start is off", Duration = 3 })
-		end })
-	else
-		configs:AddLabel("Saving needs file access, which is not available here.")
-	end
-
-	local menu = tab:AddLeftGroupbox("Menu")
-	menu:AddDropdown("QuartzEasingStyle", {
-		Text = "Easing Style", Values = { "Linear", "Cubic", "Quad", "Quart", "Quint", "Sine", "Exponential", "Back", "Circular" }, Default = Library.EasingStyle,
-		Callback = function(value) Library.EasingStyle = value end,
-	})
-	menu:AddDropdown("QuartzEasingDirection", {
-		Text = "Easing Direction", Values = { "In", "Out", "InOut" }, Default = Library.EasingDirection,
-		Callback = function(value) Library.EasingDirection = value end,
-	})
-	menu:AddSlider("QuartzTweenSpeed", {
-		Text = "Tweening Speed", Min = 0, Max = 1, Increment = 0.05, Default = Library.TweenSpeed, Suffix = "s",
-		Callback = function(value) Library.TweenSpeed = value end,
-	})
-	local key = menu:AddKeybind("QuartzMenuKey", { Text = "Menu Bind", Default = Library.ToggleKey })
-	key:OnChanged(function(value)
-		if value == "None" then
-			key:Set("RightShift") -- without a key the menu could not be reopened
-			return
-		end
-		Library.ToggleKey = value
 	end)
-	menu:AddButton({ Text = "Reset Menu Positions", Callback = function()
-		for _, win in windows do
-			tween(win.Frame, { Position = win._home })
+
+	menu.connections.inputended = INPUT_SERVICE.InputEnded:Connect(function(input)
+		mouseCache = nil
+		menu:InputEndedKeybinds(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			menu.mousedown = false
+			if menu.open and not menu.fading then
+				mousebutton1upfunc()
+			end
 		end
-	end })
-	menu:AddButton({ Text = "Unload", Confirm = true, Callback = function() Library:Unload() end })
+		if input.UserInputType == Enum.UserInputType.Keyboard then
+			if input.KeyCode.Name:match("Shift") then
+				menu.modkeys.shift.direction = nil
+			end
+			if input.KeyCode.Name:match("Alt") then
+				menu.modkeys.alt.direction = nil
+			end
+		end
+	end)
 
-	local display = tab:AddRightGroupbox("HUD")
-	display:AddToggle("QuartzWatermark", { Text = "Watermark", Default = true, Callback = function(value) Library:SetWatermark(value) end })
-	display:AddDropdown("QuartzWatermarkParts", {
-		Text = "Options", Values = { "Title", "Fps", "Ping" }, Default = { "Title", "Fps", "Ping" }, Multi = true,
-		Callback = function(value) hud.parts = value end,
-	})
-	display:AddSlider("QuartzWatermarkRate", {
-		Text = "Refresh Rate", Min = 0.1, Max = 5, Increment = 0.1, Default = hud.rate, Suffix = "s",
-		Callback = function(value) hud.rate = value end,
-	})
-	display:AddToggle("QuartzKeybindList", { Text = "Keybind List", Default = true, Callback = function(value) Library:SetKeybindList(value) end })
-	display:AddToggle("QuartzSpectatorList", { Text = "Spectator List", Default = true, Callback = function(value) Library:SetSpectatorList(value) end })
+	menu.connections.renderstepped = game.RunService.RenderStepped:Connect(function(fdt)
+		local started = menu.prof and os.clock()
+		renderSteppedMenu(fdt)
+		if started then menu.prof(os.clock() - started) end
+	end) -- fucking asshole 🖕🖕🖕
 
-	local theming = tab:AddRightGroupbox("Theming")
-	for _, entry in THEME_LABELS do
-		theming:AddColorPicker("QuartzTheme" .. entry[1], {
-			Text = entry[2], Default = theme[entry[1]],
-			Callback = function(color) Library:SetColor(entry[1], color) end,
-		})
+	function menu:unload()
+		getgenv().v2 = nil
+		self.unloaded = true
+		Snow.destroy()
+		MobileButton.destroy()
+		menu:release_cursor()
+		for _, object in pairs(bbmouse) do
+			pcall(function() object:Remove() end)
+		end
+		pcall(function() loadingthing:Remove() end)
+
+		for k, conn in next, self.connections do
+			if not getrawmetatable(conn) then
+				conn()
+			else
+				conn:Disconnect()
+			end
+			self.connections[k] = nil
+		end
+
+		game:service("ContextActionService"):UnbindAction("BB Keycheck")
+		pcall(clearNotes)
+		pcall(function() renderStepped:Disconnect() end)
+		--[[ if self.game == "pf" then
+			game:service("ContextActionService"):UnbindAction("BB PF check")
+		elseif self.game == "uni" then
+			game:service("ContextActionService"):UnbindAction("BB UNI check")
+		end ]]
+
+		local mt = getrawmetatable(game)
+
+		setreadonly(mt, false)
+
+		local oldmt = menu.oldmt
+
+		if oldmt then
+			for k, v in next, mt do
+				if oldmt[k] then
+					mt[k] = oldmt[k]
+				end
+			end
+		else
+			--TODO nate do this please
+			-- remember to store any "game" metatable hooks PLEASE PLEASE because this will ensure it replaces the meta so that it UNLOADS properly
+			--rconsoleerr("fatal error: no old game meta found! (UNLOAD PROBABLY WON'T WORK AS EXPECTED)")
+		end
+
+		setreadonly(mt, true)
+
+		if menu.game == "pf" or menu.pfunload then
+			menu:pfunload()
+		end
+
+		Draw:UnRender()
+		CreateNotification = nil
+		allrender = nil
+		menu = nil
+		Draw = nil
+		self.unloaded = true
 	end
-	return tab
 end
 
-----------------------------------------------------------------------
--- Main window
-----------------------------------------------------------------------
-
--- options: Title, Size (Vector2), ToggleKey, ConfigFolder, Accent
-function Library:CreateWindow(options)
-	assert(not main, "Quartz: one window per loaded library")
-	local title = options.Title or "Quartz"
-	if options.ToggleKey then
-		self.ToggleKey = options.ToggleKey
+local StatMenuRendered = event.new("StatMenuRendered")
+menu.connections.heartbeatmenu = game.RunService.Heartbeat:Connect(function() --ANCHOR MENU HEARTBEAT
+	if menu.y < 0 then
+		menu.y = 0
+		menu:SetMenuPos(menu.x, 0)
 	end
-	if options.Accent then
-		theme.Accent = options.Accent
+	if menu.x < -menu.w / 4 * 3 then
+		menu.x = -menu.w / 4 * 3
+		menu:SetMenuPos(-menu.w / 4 * 3, menu.y)
 	end
-	ensureGui(title)
-	hud.watermarkTitle.Text = title
+	if menu.x + menu.w / 4 > SCREEN_SIZE.x then
+		menu.x = SCREEN_SIZE.x - menu.w / 4
+		menu:SetMenuPos(SCREEN_SIZE.x - menu.w / 4, menu.y)
+	end
+	if menu.y > SCREEN_SIZE.y - 20 then
+		menu.y = SCREEN_SIZE.y - 20
+		menu:SetMenuPos(menu.x, SCREEN_SIZE.y - 20)
+	end
+	if menu.stat_menu == false then
+		return
+	end
+end)
 
-	local screen = screenSize()
-	local size = options.Size or Vector2.new(601, 802)
-	size = Vector2.new(math.min(size.X, screen.X - 24), math.min(size.Y, screen.Y - 90))
+local function keycheck(actionName, inputState, inputObject)
+	if actionName == "BB Keycheck" then
+		if menu.open then
+			if menu.textboxopen then
+				if inputObject.KeyCode == Enum.KeyCode.Backspace then
+					if menu.selectall then
+						menu.textboxopen[1] = ""
+						menu.textboxopen[4].Text = "|"
+						menu.textboxopen[4].Color = RGB(unpack(menu.mc))
+						menu.selectall = false
+					end
+					local on = inputState == Enum.UserInputState.Begin
+					menu.backspaceheld = on
+					menu.backspacetime = on and tick() or -1
+					if not on then
+						menu.backspaceflags = 0
+					end
+				end
 
-	-- The dock shows one button per window.
-	local dockFrame, dockBody = hudBox(overlay, UDim2.new(0.5, 0, 0, 28), pad(7, 7, 7, 7))
-	dockFrame.AnchorPoint = Vector2.new(0.5, 0)
-	dockFrame.Visible = false
-	new("UIListLayout", { FillDirection = HORIZONTAL, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 1), Parent = dockBody })
-	dock = { frame = dockFrame, cells = dockBody }
+				if inputObject.KeyCode ~= Enum.KeyCode.A and (not inputObject.KeyCode.Name:match("^Left") and not inputObject.KeyCode.Name:match("^Right")) and inputObject.KeyCode ~= Enum.KeyCode.RightShift
+				then
+					if menu.selectall then
+						menu.textboxopen[4].Color = RGB(unpack(menu.mc))
+						menu.selectall = false
+					end
+				end
 
-	local frame, holder = makeWindow(title, size)
-	local window = setmetatable({ _set = makeTabSet(holder), _folder = "Quartz/" .. string.gsub(options.ConfigFolder or title, "[^%w%-_ ]", "") }, Window)
-	-- Preview, main window, then player list with the grid under it, when there is room for all of them.
-	local total = 332 + 10 + size.X + 10 + 584
-	window._wide = screen.X >= total + 20 and screen.Y >= 1010
-	local left, top = (screen.X - total) // 2, math.max(48, (screen.Y - 991) // 2)
-	local x = window._wide and left + 342 or (screen.X - size.X) // 2
-	window._slots = {
-		preview = Vector2.new(left, top), players = Vector2.new(x + size.X + 10, top), grid = Vector2.new(x + size.X + 10, top + 541),
-	}
-	main = frame
-	window.Window = addWindow(frame, Vector2.new(x, window._wide and top or math.max(80, (screen.Y - size.Y) // 2)), "home")
-	fade(dockFrame, true)
-	hud.modal.Visible = true
+				if inputObject.KeyCode == Enum.KeyCode.A then
+					if inputState == Enum.UserInputState.Begin and INPUT_SERVICE:IsKeyDown(Enum.KeyCode.LeftControl)
+					then
+						menu.selectall = true
+						local textbox = menu.textboxopen
+						textbox[4].Color = RGB(menu.mc[3], menu.mc[2], menu.mc[1])
+					end
+				end
 
-	local grip = new("TextButton", { AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.fromOffset(14, 14), ZIndex = 5, Parent = main })
-	local startSize, startAt
-	onDrag(grip, function(position)
-		local width = math.max(320, startSize.X + position.X - startAt.X)
-		local height = math.max(240, startSize.Y + position.Y - startAt.Y)
-		main.Size = UDim2.fromOffset(math.round(width), math.round(height))
-	end, function(position)
-		closePopups()
-		startAt, startSize = position, main.AbsoluteSize
-	end)
-
-	openButton = box({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 12), Size = UDim2.fromOffset(44, 44), Visible = false, Parent = overlay }, {
-		new("TextLabel", { Text = string.upper(string.sub(title, 1, 1)), FontFace = BOLD, TextSize = 23, TextColor3 = "Accent", TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1) }),
-	})
-	new("TextButton", { Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = openButton }).MouseButton1Click:Connect(function()
-		self:Toggle(true)
-	end)
-
-	-- Watermark
-	hud.parts, hud.rate = { Title = true, Fps = true, Ping = true }, 0.5
-	local frames, since = 0, os.clock()
-	bind(RunService.Heartbeat, function()
-		frames += 1
-		local elapsed = os.clock() - since
-		if elapsed < hud.rate then
-			return
+				return Enum.ContextActionResult.Sink
+			end
 		end
-		local parts = {}
-		if hud.parts.Fps then
-			table.insert(parts, math.round(frames / elapsed) .. " fps")
-		end
-		if hud.parts.Ping then
-			table.insert(parts, math.round(Players.LocalPlayer:GetNetworkPing() * 2000) .. " ping")
-		end
-		hud.watermarkTitle.Visible = hud.parts.Title == true
-		hud.watermarkText.Text = (hud.parts.Title and #parts > 0 and " - " or "") .. table.concat(parts, " - ")
-		frames, since = 0, os.clock()
-	end)
-	hud.watermark.Visible = true
-	hud.keybinds.Visible = true
-	hud.spectators.Visible = true
-	refreshKeybindList()
-	return window
+
+		return Enum.ContextActionResult.Pass
+	end
 end
 
-return Library
+game:service("ContextActionService"):BindAction("BB Keycheck", keycheck, false, Enum.UserInputType.Keyboard)
+
+
+menu.Initialize(menutable_in)
+
+
+
+do
+	local wm = menu.watermark
+	wm.textString = " | " .. "user" .. " | " .. os.date("%b. %d, %Y")
+	wm.pos = Vector2.new(50, 9)
+	wm.text = {}
+	local fulltext = menu.options["Settings"]["Cheat Settings"]["MenuName"][1] .. wm.textString
+	wm.width = #fulltext * 7 + 10
+	wm.height = 19
+	wm.rect = {}
+
+	Draw:FilledRect(
+		false,
+		wm.pos.x,
+		wm.pos.y + 1,
+		wm.width,
+		2,
+		{ menu.mc[1] - 40, menu.mc[2] - 40, menu.mc[3] - 40, 255 },
+		wm.rect
+	)
+	Draw:FilledRect(false, wm.pos.x, wm.pos.y, wm.width, 2, { menu.mc[1], menu.mc[2], menu.mc[3], 255 }, wm.rect)
+	Draw:FilledRect(false, wm.pos.x, wm.pos.y + 3, wm.width, wm.height - 5, { 50, 50, 50, 255 }, wm.rect)
+	for i = 0, wm.height - 4 do
+		Draw:FilledRect(
+			false,
+			wm.pos.x,
+			wm.pos.y + 3 + i,
+			wm.width,
+			1,
+			{ 50 - i * 1.7, 50 - i * 1.7, 50 - i * 1.7, 255 },
+			wm.rect
+		)
+	end
+	Draw:OutlinedRect(false, wm.pos.x, wm.pos.y, wm.width, wm.height, { 0, 0, 0, 255 }, wm.rect)
+	Draw:OutlinedRect(false, wm.pos.x - 1, wm.pos.y - 1, wm.width + 2, wm.height + 2, { 0, 0, 0, 255 * 0.4 }, wm.rect)
+	Draw:OutlinedText(
+		fulltext,
+		2,
+		false,
+		wm.pos.x + 5,
+		wm.pos.y + 3,
+		13,
+		false,
+		{ 255, 255, 255, 255 },
+		{ 0, 0, 0, 255 },
+		wm.text
+	)
+end
+
+--ANCHOR watermak
+for k, v in pairs(menu.watermark.rect) do
+	v.Visible = true
+end
+
+menu.watermark.text[1].Visible = true
+
+local textbox = menu.options["Settings"]["Configuration"]["ConfigName"]
+local relconfigs = GetConfigs()
+textbox[1] = relconfigs[menu.options["Settings"]["Configuration"]["Configs"][1]]
+textbox[4].Text = textbox[1]
+
+menu.load_time = math.floor((tick() - loadstart) * 1000)
+
+loadingthing.Visible = false -- i do it this way because otherwise it would fuck up the Draw:UnRender function, it doesnt cause any lag sooooo
+if not menu.open then
+	menu.fading = true
+	menu.fadestart = tick()
+end
+
+
+
+-- ------------------------------------------------------------------ hub hooks
+-- Redraw one option after its stored value was changed from code (the file's own config loader does the same loop).
+function menu:refresh_option(tab, group, name)
+	local v2 = menu.options[tab] and menu.options[tab][group] and menu.options[tab][group][name]
+	if not v2 then return end
+	local kind = v2[2]
+	if kind == "toggle" then
+		for i = 0, 3 do
+			v2[4][i + 1].Color = v2[1]
+				and ColorRange(i, {
+					[1] = { start = 0, color = RGB(menu.mc[1], menu.mc[2], menu.mc[3]) },
+					[2] = { start = 3, color = RGB(menu.mc[1] - 40, menu.mc[2] - 40, menu.mc[3] - 40) },
+				})
+				or ColorRange(i, {
+					[1] = { start = 0, color = THEME.panelTop },
+					[2] = { start = 3, color = THEME.panelDeep },
+				})
+		end
+		local extra = v2[5]
+		if extra ~= nil and extra[2] == "single colorpicker" then
+			extra[4][1].Color = RGB(extra[1][1], extra[1][2], extra[1][3])
+			for i = 2, 3 do
+				extra[4][i].Color = RGB(extra[1][1] - 40, extra[1][2] - 40, extra[1][3] - 40)
+			end
+		elseif extra ~= nil and extra[2] == "keybind" then
+			extra[4][1].Text = KeyEnumToName(extra[1])
+		end
+	elseif kind == "slider" then
+		v2[1] = clamp(v2[1], v2[6][1], v2[6][2])
+		local decplaces = v2.decimal and string.rep("0", math.log(1 / v2.decimal) / math.log(10))
+		v2[4][5].Text = v2.custom[v2[1]] or (v2[1] == math.floor(v2[1]) and v2.decimal) and tostring(v2[1]) .. "." .. decplaces .. v2[4][6] or tostring(v2[1]) .. v2[4][6]
+		for i = 1, 4 do
+			v2[4][i].Size = Vector2.new((v2[3][3] - 4) * ((v2[1] - v2[6][1]) / (v2[6][2] - v2[6][1])), 2)
+		end
+	elseif kind == "dropbox" then
+		if v2[6][v2[1]] == nil then v2[1] = 1 end
+		v2[4][1].Text = tostring(v2[6][v2[1]])
+	elseif kind == "textbox" then
+		v2[4].Text = v2[1]
+	end
+end
+
+menu.ButtonPressed = ButtonPressed
+menu.Draw = Draw
+menu.notify = CreateNotification
+menu.RGB = RGB
+menu.THEME = THEME
+return menu
+end
 
 end)()
  return modules.Runtime.start(modules,Library,state)

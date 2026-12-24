@@ -87,7 +87,7 @@ end''')
         fixed.append(line)
     source = ''.join(fixed)
 
-    library = read(ROOT / 'src/Quartz.luau')
+    library = read(ROOT / 'src/Snowfall.luau')
     if 'loadstring(' in library:
         raise ValueError('Unreviewed executable dependency remains in the UI library')
 
@@ -121,7 +121,7 @@ end
                 'artifacts': {key: {'sha256': digest(body.encode('utf-8')), 'bytes': len(body.encode('utf-8'))}
                               for key, body in versions.items()},
                 'modules': {name: digest((ROOT / 'src' / (name + '.luau')).read_bytes()) for name in MODULES},
-                'ui': {'Quartz': digest((ROOT / 'src/Quartz.luau').read_bytes())},
+                'ui': {'Snowfall': digest((ROOT / 'src/Snowfall.luau').read_bytes())},
                 'reference_sources_executed': False}
     (ROOT / 'dist/build.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8', newline='\n')
     print(json.dumps(manifest['artifacts'], indent=2))
